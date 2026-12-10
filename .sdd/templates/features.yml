@@ -1,0 +1,94 @@
+# 特性注册表
+# 用途：机器可读的单一状态源，供站会、周报、CI 与代理读取。
+# 维护：项目经理维护 status 与 owner；架构师维护 entities / contracts；产品维护 priority 与 depends_on。
+# 规则：id 一经分配不复用；status 只能按 not_started → ready → in_progress → review → done 前进，回退需记录原因。
+
+version: 2
+updated_at: "2026-12-06"
+
+features:
+  - id: F-000
+    name: 项目骨架
+    priority: P0
+    depends_on: []
+    spec_dir: specs/F-000-foundation
+    owner: <架构师>
+    status: done
+    merged_at: "2026-12-06"
+    iteration: W3-W4
+    engineering_prerequisite: null
+    entities: []
+    contracts: []
+    exceptions: []
+
+  - id: F-001
+    name: 用户认证
+    priority: P1
+    depends_on: []
+    spec_dir: specs/F-001-user-auth
+    owner: <开发姓名>
+    status: not_started
+    merged_at: null
+    iteration: W4-W5
+    engineering_prerequisite: F-000
+    entities:
+      - User
+      - Session
+    contracts:
+      - auth-api
+    exceptions: []
+
+  - id: F-002
+    name: 订单创建
+    priority: P1
+    depends_on:
+      - F-001
+    spec_dir: specs/F-002-order-create
+    owner: <开发姓名>
+    status: blocked
+    merged_at: null
+    iteration: W5-W6
+    engineering_prerequisite: F-000
+    entities:
+      - Order
+      - OrderItem
+    contracts:
+      - order-api
+      - inventory-api
+    exceptions:
+      - id: EX-F002-G2-01
+        gate: G2
+        item: 依赖 F-001 的鉴权中间件
+        severity: high
+        gap_id: GAP-002
+        owner: <项目经理>
+        status: open
+        reason: 等待 F-001 合并
+        approved_by: <项目经理>
+        approved_at: YYYY-MM-DD
+        expires: "YYYY-MM-DD"
+
+# status 取值：
+#   not_started  未开始
+#   ready        已过 G2，可开工
+#   in_progress  开发中
+#   review       已过 G3 且已合入主干，等待 G4
+#   done         已过 G4
+#   blocked      阻塞，必须在 exceptions 中说明原因与解除条件
+#   dropped      已取消，保留记录不复用编号
+
+# 依赖判定（g2_ready 为派生值，不单独存储）：
+#   g2_ready = depends_on 全部满足 + engineering_prerequisite 为 done
+#   depends_on 满足 = status=done，或 status=review 且 merged_at 非空、G3 签字完成
+#   G2 允许 review 作为依赖；G4 时所有依赖必须 done
+# G3 签字不单独存布尔字段：status=review 时，以 merged_at 非空 + docs/verification/G3-F-00x.md 的测试/架构签字为准。
+# ready 只表示已过 G2，可开工，不要求 merged_at；示例 F-001/F-002 是初始态，不是 ready 示例。
+
+# 约束：
+# 1. depends_on 中每个特性必须满足上述 g2_ready 规则，才允许本特性进入 ready。
+# 2. entities 与 contracts 必须已在 domain-model.md 与 contracts/ 中存在。
+# 3. 同一实体只允许一个特性处于 in_progress 写入状态。
+# 4. exceptions 必须含 id、gate、item、severity、gap_id、owner、status、approved_by、approved_at、expires；过期自动失效。
+# 5. status=review 或 done 时，merged_at 必须非空；status=done 时，所有 depends_on 必须 done。
+# 6. engineering_prerequisite 默认 F-000；F-000 自身为 null。它不替代 depends_on，二者都要满足。
+# 7. 从 v1 升级到 v2：为每个特性补 merged_at 与 engineering_prerequisite；为未关闭 exceptions 补 severity、gap_id、owner、status。

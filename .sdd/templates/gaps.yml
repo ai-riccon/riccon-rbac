@@ -1,0 +1,51 @@
+# GAP 登记表
+# 用途：统一登记 checklist、analyze、测试、架构评审中发现的缺口，避免只写在会议纪要里。
+# 维护：项目经理维护 status / owner / due；架构师确认 severity 与 waiver；提出人补证据。
+# 规则：id 一经分配不复用；关闭必须有 close_evidence；豁免必须有签字与到期日。
+
+version: 1
+updated_at: "YYYY-MM-DD"
+
+# severity 口径（与方案 6.1 一致）：
+#   critical  阻断 G2/G3/G4，不允许豁免
+#   high      合并前修复；确需延后须架构师书面豁免并登记到期日
+#   medium    本迭代或下迭代修复；项目经理可批准短期豁免
+#   low       可合并，排入技术债；项目经理可批准豁免
+#   未关闭的 critical/high 不得通过 G3/G4。
+#   checklist 未勾项：critical/high 不得豁免；medium/low 豁免必须经项目经理 + 测试签字。
+
+gaps:
+  - id: GAP-001
+    feature: F-00x
+    source: checklists/requirements.md#CHK-003
+    severity: high
+    description: <缺口事实，一句话；不写解决方案>
+    owner: <姓名>
+    due: "YYYY-MM-DD"
+    status: open          # open / closed / waived
+    waiver:
+      approved_by: <姓名>
+      approved_at: "YYYY-MM-DD"
+      expires: "YYYY-MM-DD"
+      rationale: <为什么可以延后，影响范围是什么>
+    close_evidence: <测试记录、PR、commit 或复测结论；关闭时必填>
+
+  - id: GAP-002
+    feature: F-002
+    source: specs/F-002-order-create/tasks.md#T0xx
+    severity: high
+    description: <F-002 的缺口事实，一句话；不写解决方案>
+    owner: <姓名>
+    due: "YYYY-MM-DD"
+    status: open
+    waiver:
+      approved_by: <姓名>
+      approved_at: "YYYY-MM-DD"
+      expires: "YYYY-MM-DD"
+      rationale: <为什么可以延后，影响范围是什么>
+    close_evidence: <测试记录、PR、commit 或复测结论；关闭时必填>
+
+# 与 features.yml 的关系：
+# - features.yml 的 exceptions 记录“门禁项豁免”，必须带 gap_id 指向本表。
+# - 本表记录缺口本身，不替代 features.yml 的状态机。
+# - analyze 的 CRITICAL/HIGH 也必须登记到本表，不能只留在 analysis.md。

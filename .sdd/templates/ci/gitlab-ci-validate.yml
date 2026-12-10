@@ -1,0 +1,12 @@
+spec-kit-validate:
+  image: python:3.12-slim
+  stage: test
+  interruptible: true
+  rules:
+    - changes:
+        - docs/features.yml
+        - docs/gaps.yml
+        - scripts/validate_features.py
+  script:
+    - python -m pip install --disable-pip-version-check pyyaml
+    - python scripts/validate_features.py docs/features.yml --gaps docs/gaps.yml --strict
