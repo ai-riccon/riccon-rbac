@@ -3,7 +3,7 @@
   "packVersion": "4.1.0",
   "templateVersion": "v4.0",
   "installedAt": "2026-12-29T22:31:30+08:00",
-  "updatedAt": "2026-12-29T22:31:30+08:00",
+  "updatedAt": "2026-12-30T00:53:13+08:00",
   "replacePrefixes": [
     "contracts/",
     "docs/00-governance/templates/",
@@ -28,11 +28,11 @@
     },
     ".opencode/plugins/sdlc-guard.js": {
       "policy": "replace",
-      "kitSha256": "ccce14308630a7768c0f5d2007313bee3f3c015755393a6f2a862ac30486cfc3"
+      "kitSha256": "b8dbfb32e9ef722b0f2223b57ab21593beb315941d354c521ee1733587ba0515"
     },
     ".sdlc/guard-policy.json": {
       "policy": "seed",
-      "kitSha256": "4692e0fc302fa9af973045db489a11af69e0efd25608ce0e52f8c07256e2a21a"
+      "kitSha256": "cd98e284fe24ca942a8f13da761e519b6d1e68bfbe393d96e329163262c64b61"
     },
     ".sdlc/review-policy.json": {
       "policy": "seed",
@@ -45,7 +45,7 @@
     },
     "CLAUDE.md": {
       "policy": "seed",
-      "kitSha256": "a07631c4bd30755a42380b53af9ea63d7ecb0d6bc1b28730f2b95dc4fb94051e"
+      "kitSha256": "c97d2e5c5a15a70576f3113d879a5278417c8b300a960e534f3c835cefb19557"
     },
     "contracts/api/contract.json": {
       "policy": "replace",
@@ -93,7 +93,7 @@
     },
     "contracts/readability/standard.json": {
       "policy": "replace",
-      "kitSha256": "aefe31d63819d5960d3581f558338ba55f996d6976a49afcebcbb21c324dd0a6"
+      "kitSha256": "93983e8f54c84ec68741a26fae94c0edb31925bc63fde3f39b12bccfd5dea398"
     },
     "contracts/review/review.json": {
       "policy": "replace",
@@ -141,7 +141,7 @@
     },
     "docs/00-governance/scripts/sdlc-gate.cjs": {
       "policy": "replace",
-      "kitSha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a"
+      "kitSha256": "9328cef8245f97ce26dcd77e36c3f3642cb16053b4ed5b7f171c7c2fd2891b75"
     },
     "docs/00-governance/seed/intent-template.md": {
       "policy": "seed",
@@ -157,7 +157,7 @@
     },
     "docs/00-governance/templates/adr-template.md": {
       "policy": "replace",
-      "kitSha256": "62bb3b0a81a861e6732bb51468ac3f657604a1e67c047d023fe01c196021be20"
+      "kitSha256": "fa4a96a45e957cfd7b170b2039a5a422c8854006cde9362a270e97e4b7ed2e05"
     },
     "docs/00-governance/templates/api-boundary-schema.template.ts": {
       "policy": "replace",
@@ -165,11 +165,11 @@
     },
     "docs/00-governance/templates/api-doc-template.md": {
       "policy": "replace",
-      "kitSha256": "58bde52831dd254b384bf9dd7dc70609505e2a2b88549b3e7f5de07503f20ce1"
+      "kitSha256": "c93e43788dcff88420f093a23aa7141368229698dad43f4711bb60dd731451cd"
     },
     "docs/00-governance/templates/bug-registry-template.md": {
       "policy": "replace",
-      "kitSha256": "ae22c2e5cdbd1ef06fb72f26bee0c146e474a6acdbb3bd26dea25f1d6450cb97"
+      "kitSha256": "938eb5b2363cd516a4b398c7d0fa55775afe9961ade6dc5201ffef37f1d87cd0"
     },
     "docs/00-governance/templates/change-request-template.md": {
       "policy": "replace",
@@ -177,27 +177,27 @@
     },
     "docs/00-governance/templates/db-design-template.md": {
       "policy": "replace",
-      "kitSha256": "d5786293abc49c0368f0f04d8984757979431db04aa95f5b7b3ca537f54bbd91"
+      "kitSha256": "0c37d8f19ecc70ba3372241e3bd4ffc99c8fe35c0cd558fe945a19304b6baf63"
     },
     "docs/00-governance/templates/delivery-note-template.md": {
       "policy": "replace",
-      "kitSha256": "d7bf59cd77df9c7121a6fba485e672e8f7161a9e535e58a14af9e887da2708c0"
+      "kitSha256": "40b34f2ee52cb67cfabee9a66ecdd79ccddbc7f597b816e754590169118425d2"
     },
     "docs/00-governance/templates/feature-card-template.md": {
       "policy": "replace",
-      "kitSha256": "8639e141429c46e0c4e8bea519cdaf306d3567caf9c061ad72751f7c9aa7ead5"
+      "kitSha256": "65f6e600b951a986fac239cd6c78277eeb8cdfc4b869a316c104a181820419b0"
     },
     "docs/00-governance/templates/incident-review-template.md": {
       "policy": "replace",
-      "kitSha256": "fa43b2553dfad6091986735c525be21caf60c424b380e4982b73a4d6a12f1e2e"
+      "kitSha256": "046748911ab5a8b12b9a629bf60936e8ffedb603c1a059c542b8c96dd3c6df7a"
     },
     "docs/00-governance/templates/iteration-plan-template.md": {
       "policy": "replace",
-      "kitSha256": "15b112be7527b0145028eba308a24332110c1e4dde95ffae93dbd5e014daf982"
+      "kitSha256": "502bf5d3455cb735c247a14940d6ac94402af99e6dabd58626fe99156585da89"
     },
     "docs/00-governance/templates/module-requirement-template.md": {
       "policy": "replace",
-      "kitSha256": "7d38a245b3609fcc2c9e767867e1fa858d8f57aea6444e98ea231530d4d45709"
+      "kitSha256": "57deba976932ef4901162bfc6717ebc56af8cfc552379f7877640d93003dcb36"
     },
     "docs/00-governance/templates/openapi-skeleton.yaml": {
       "policy": "replace",
@@ -205,55 +205,55 @@
     },
     "docs/00-governance/templates/ops-runbook-template.md": {
       "policy": "replace",
-      "kitSha256": "ff56e228df082c45dcc1e2ce48d863fa79b841f97aefb4491717c6fe728f2a24"
+      "kitSha256": "ebba91a247b09e5b7c1b742942b26ca4db89e162c3faf536b9d5f01c3a764f12"
     },
     "docs/00-governance/templates/README.md": {
       "policy": "replace",
-      "kitSha256": "9b031684adda1c93c5d0d88859f8b1e3902c502957b94bbd8b15f4c775cdce3f"
+      "kitSha256": "c6e503ae43c445a88d4e72bb5821f2661f6b0d7c5d0a63d1f2ead748c8c83ecd"
     },
     "docs/00-governance/templates/release-plan-template.md": {
       "policy": "replace",
-      "kitSha256": "c8112d5796fc46aae8110e2595dce5e775fcc1c6547203f0075f21c660f09062"
+      "kitSha256": "ff41fbece59fea7779fdd55258b928320b611d182dc29a5311e33fc6b9cd8938"
     },
     "docs/00-governance/templates/requirement-outline-template.md": {
       "policy": "replace",
-      "kitSha256": "c9b6c949ee1e63ba77005195455c399ddbc649d04f6b93a10802339907fde9f6"
+      "kitSha256": "a0ae795d43791ce0b1867b9f978a6f60cc657255041efd8dcd41abd6e29feb88"
     },
     "docs/00-governance/templates/review-report-template.md": {
       "policy": "replace",
-      "kitSha256": "a69a6beca17e66e9770451741a0ff273b84c6c1994b63db8adc8db8cd0411c7b"
+      "kitSha256": "c5b83bbe41f0344df297655addb290fd0f2a8a743f166a30d91fe3e25281535f"
     },
     "docs/00-governance/templates/security-incident-template.md": {
       "policy": "replace",
-      "kitSha256": "3c73b83cc4ccb0b68159d4b67877b8b8596f7d9ef81442f1a625dd2796dce505"
+      "kitSha256": "3e276a7c8be124de528d843dd83659fb2f7bbd92669c89ad8cea65d5e5d52b29"
     },
     "docs/00-governance/templates/task-list-template.md": {
       "policy": "replace",
-      "kitSha256": "f946b5ea7a4f5f812fc78068a74ce686a65f9dbc058f3eb4bf9bd899e23cce8b"
+      "kitSha256": "f18f1cd57ae035f643cb0d96ed0cd1e47e33b91e0f5c776ae385b1b70d4ae1cb"
     },
     "docs/00-governance/templates/task-pack-template.md": {
       "policy": "replace",
-      "kitSha256": "3b91b61fecce02fae41dbbf581787fd8a9b9015f99243545535e5c6d628ac689"
+      "kitSha256": "d30cbee7eba2afdf43f1ab395f3106e4a1dfe494cc9fc4a28255593ebb411d2f"
     },
     "docs/00-governance/templates/technical-design-template.md": {
       "policy": "replace",
-      "kitSha256": "d46fbdfdb1068418919cfbb93bbe4e58523beeebb9e5591be4ec64177a77d5be"
+      "kitSha256": "de74fb6d3bd51c9c105c9080a0935ae485df69b3662d430746e9228d8ef4f94f"
     },
     "docs/00-governance/templates/test-case-template.md": {
       "policy": "replace",
-      "kitSha256": "c40192c1736a5f18d8e22ebbf5a2e52437d97061608826c6e6627baa53c728f7"
+      "kitSha256": "2560a70336b15ad6bcaafa0c23b04d66002a2aaed0201e6dbba2de5d5a51ddbf"
     },
     "docs/00-governance/templates/test-plan-template.md": {
       "policy": "replace",
-      "kitSha256": "a6a8a6057152de5002d367fdc0b8086a50c72a25ef064fcfcf1562e6fa7527a4"
+      "kitSha256": "3b4b0000874d2d32afb825f757cdcf75e7548bb2765ab8bd579a450ee54c2a52"
     },
     "docs/00-governance/templates/test-report-template.md": {
       "policy": "replace",
-      "kitSha256": "a53116ac8c2856f8f252ba9a4416fe0e579a1aff05700b637febc45db5771de8"
+      "kitSha256": "b720ef19bfbb538adf5201e46ed773e8bfe1e23fe981cca9107dbc957cd80f0c"
     },
     "docs/00-governance/templates/uiux-spec-template.md": {
       "policy": "replace",
-      "kitSha256": "62edeee6b593d3be0d7b79ab2b7ff6d0acf8a80571446d009f751057722f12a5"
+      "kitSha256": "b8ef629afb2a5ece982f7a001bd9d8300d18c79e3a965edbc9236dc4b2614260"
     },
     "docs/00-governance/traceability-matrix.md": {
       "policy": "living",
@@ -273,7 +273,7 @@
     },
     "docs/README.md": {
       "policy": "seed",
-      "kitSha256": "b41a33d47b73ab6cc9c02a8d8138721f2e3df6ecda906498bcc3525ab05848a3"
+      "kitSha256": "190b4c8183e336d9a1052395e5805842f31cb96a4aff958c886ca3674b6b3b75"
     },
     "docs/requirements/.gitkeep": {
       "policy": "seed",
@@ -361,7 +361,7 @@
     },
     "README.md": {
       "policy": "seed",
-      "kitSha256": "294cfe01b2d6deebba950669082fe876b949846d53cbe071c9d757c6a37c2bdb"
+      "kitSha256": "bece13bd80059138e0c9add28f937f690991ff9662407c15747d1646e9335f31"
     },
     "REVIEW.md": {
       "policy": "seed",
