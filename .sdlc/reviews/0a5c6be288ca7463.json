@@ -1,0 +1,147 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/config/config-feat-02-parameter.md",
+  "target_hash": "sha256:ec7fd80959501c31c264c307550e20453bf5d485d39ccd98aebba83d76ff83f1",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 2,
+  "findings": [
+    {
+      "target": "docs/requirements/rbac/config/config-feat-02-parameter.md",
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "第5节 业务规则（首句规则范围声明）",
+      "summary": "第5节声明本特性执行 BR-CONFIG-01-05 至 BR-CONFIG-01-07，遗漏读取鉴权规则 BR-CONFIG-01-08，但同段对应关系又引用 BR-CONFIG-01-08，规则范围声明自相矛盾。",
+      "evidence": "第5节首句：「本特性执行 MOD-CONFIG 第 7 节 BR-CONFIG-01-05 至 BR-CONFIG-01-07，不新增其他业务规则。」同段：「FR-CONFIG-02-04 对应 BR-CONFIG-01-06、BR-CONFIG-01-08」；MOD-CONFIG 第7节 BR-CONFIG-01-08 定义字典/参数读取权限项校验。",
+      "suggestion": "将 BR-CONFIG-01-08 加入第5节执行规则范围（如「BR-CONFIG-01-05 至 BR-CONFIG-01-08」）。"
+    },
+    {
+      "target": "docs/requirements/rbac/config/config-feat-02-parameter.md",
+      "severity": "minor",
+      "dimension": "spec-correctness",
+      "location": "第6节 验收标准 AC-CONFIG-02-05、AC-CONFIG-02-06、AC-CONFIG-02-07 前提列与 AC-CONFIG-02-09 对应 FR",
+      "summary": "按参数编码读取的 AC-02-05/06/07 前提未声明调用方具备参数读取权限项（FR-CONFIG-02-04 要求）；同时 FR-CONFIG-02-03 启停参数的权限限制无用例覆盖，AC-02-09 只映射 FR-CONFIG-02-05 且操作仅为新增参数与删除已有参数。",
+      "evidence": "FR-CONFIG-02-04：「调用方须具备参数读取权限项，未授权调用被拒绝且不返回数据」；AC-CONFIG-02-05 前提「存在启用参数 sys.upload.limit，参数值为 10」，AC-CONFIG-02-06 前提同，AC-CONFIG-02-07 前提「不存在参数编码 sys.unknown」，均未写调用方权限；FR-CONFIG-02-03 要求支持启用与停用参数，AC-CONFIG-02-05 只测正向启停，AC-CONFIG-02-09（对应 FR-CONFIG-02-05）操作「新增参数并删除已有参数」未覆盖无参数管理权限用户执行启停。",
+      "suggestion": "为 AC-02-05/06/07 前提补充「调用方具备参数读取权限项」；在权限类 AC（如 AC-02-09，并补充对应 FR-CONFIG-02-03）中增加无参数管理权限用户停用/启用参数被拒绝且数据不变的场景。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:ec7fd80959501c31c264c307550e20453bf5d485d39ccd98aebba83d76ff83f1",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 2
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:33:32.352Z"
+  },
+  "bundle_hash": "sha256:579edad4723688937a7189c5cead9dc92171e3790c8456ed4b2d7b2ea3ba34fc",
+  "bundle_size": 3,
+  "bundle_targets": [
+    "docs/requirements/rbac/role/role-mod.md",
+    "docs/requirements/rbac/config/config-feat-01-dictionary.md",
+    "docs/requirements/rbac/config/config-feat-02-parameter.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d9493adffe1g0c3NsMWyM74c",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "deviation",
+      "evidence": "MOD-ROLE 与 FEAT-CONFIG 的 FR 均有 AC 覆盖且预期可判定，但存在轻微覆盖缺口：AC-CONFIG-01-05 未覆盖字典项状态非法值，AC-CONFIG-01-07/08/09 与 AC-CONFIG-02-05/06/07 前提未声明读取权限项，FR-CONFIG-02-03 启停参数缺少无权限限制用例（见 findings）。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.4 业务规则的描述",
+      "verdict": "compliant",
+      "evidence": "MOD-ROLE 第7节 BR-ROLE-01-01 至 BR-ROLE-01-12 均按条件/结果描述，含公式/精度/时区、正例与反例，例如 BR-ROLE-01-07 写明五类数据范围与自定义部门至少选一个，正例「选择部门 A、B 保存成功」反例「未选择任何部门被拒绝」。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.5 特性卡与依赖关系",
+      "verdict": "compliant",
+      "evidence": "FEAT-CONFIG-01 的 FR-CONFIG-01-01 至 05 与 FEAT-CONFIG-02 的 FR-CONFIG-02-01 至 05 均至少有一条带「对应 FR」列的 AC 覆盖；依赖表仅维护单边依赖 FEAT-AUDIT-01 与 FEAT-ROLE-02，未维护反向关系。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "7.4 合规与安全约束",
+      "verdict": "compliant",
+      "evidence": "MOD-ROLE 第9/10节声明服务端权限默认拒绝、身份取自当前登录用户、操作审计保留不少于 180 天；FEAT-CONFIG-01 FR-CONFIG-01-04/AC-CONFIG-01-16 与 FEAT-CONFIG-02 FR-CONFIG-02-04/AC-CONFIG-02-12 明确字典/参数读取需具备读取权限项，未授权被拒绝且不返回数据。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "三份目标文档 frontmatter 均 template_version v4.0，H2 章节标题与顺序匹配 module-requirement-template.md / feature-card-template.md，无模板指引句或尖括号占位符；门禁 lint 三目标均 exitCode=0、errors=0、warnings=0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "3.2 编号规则",
+      "verdict": "compliant",
+      "evidence": "MOD-ROLE 的 BR-ROLE-01-01 至 12、FEAT-CONFIG-01/02 的 FR-CONFIG-0x-01 至 05 与 AC-CONFIG-0x-01 至 16/12 编号唯一且格式与 code 一致，lint 通过；引用 MOD-MENU BR-MENU-01-05、MOD-CONFIG BR-CONFIG-01-08 等编号真实存在。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "MOD-ROLE BR-ROLE-01-11「服务端按当前登录用户权限标识集合校验受保护操作…无对应权限标识拒绝且不返回数据」；FEAT-CONFIG-01 FR-CONFIG-01-04 与 FEAT-CONFIG-02 FR-CONFIG-02-04 要求调用方具备字典/参数读取权限项，AC-CONFIG-01-16/AC-CONFIG-02-12 覆盖有权限与无权限调用。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "MOD-ROLE 第10节「角色与授权的增删改、启停、权限项分配、数据范围配置均形成操作审计并由 MOD-AUDIT 保留不少于 180 天」；FEAT-CONFIG-01 AC-CONFIG-01-15 与 FEAT-CONFIG-02 AC-CONFIG-02-11 覆盖成功与失败写操作的审计字段。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "三份目标文档文首均标注「本文档由 Agent 生成，依据：PRD-100 第 … 节、MOD-… 第 7 节与 2026-12-29 grilling 澄清记录」，引用编号与章节可核对。"
+    },
+    {
+      "standard": "contracts/review/review.json",
+      "clause": "notReportingBoundaries",
+      "verdict": "compliant",
+      "evidence": "本报告仅报告目标文档的可核对正确性问题，每条 finding 含合法 target、severity、dimension、location、summary、evidence 与 suggestion；未修改任何仓库文件。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/requirements/rbac/role/role-mod.md",
+      "exit_code": 0,
+      "summary": "sdlc-gate lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/requirements/rbac/config/config-feat-01-dictionary.md",
+      "exit_code": 0,
+      "summary": "sdlc-gate lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/requirements/rbac/config/config-feat-02-parameter.md",
+      "exit_code": 0,
+      "summary": "sdlc-gate lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:1325492c460179f5d6bbcfa8cc62eb6af4061b4f92c69041f801186157c30a42",
+  "record_hash": "sha256:6a7886ea6b31299aff901edf95383bd9c8b9b809e48df3d2ce640fa2197ba9ff"
+}

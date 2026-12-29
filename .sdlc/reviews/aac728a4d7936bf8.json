@@ -1,0 +1,104 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/audit/audit-feat-01-audit-log.md",
+  "target_hash": "sha256:23c95224feb15f134386cf46e530abcc2430d86da154b498f7bf689fca28ed2c",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 2,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "spec-correctness",
+      "location": "docs/requirements/rbac/audit/audit-feat-01-audit-log.md:56,58,67（AC-AUDIT-01-04、AC-AUDIT-01-06、AC-AUDIT-01-15）",
+      "summary": "新增用户设置初始密码的审计记录未明确断言不包含初始密码，BR-AUDIT-01-03/GBR-05 中“密码设置”敏感值不得落日志的要求在该路径缺少验收校验。",
+      "evidence": "FR-AUDIT-01-02（第37行）要求操作审计“不记录密码与验证码等敏感值”；上游 MOD-AUDIT BR-AUDIT-01-03（audit-mod.md:59）条件含“记录密码设置、修改、重置或图形验证码生成与校验等敏感操作”，MOD-AUTH BR-AUTH-01-07（auth-mod.md:60）明确“设置或修改密码（新增用户初始密码、管理员重置密码、用户修改本人密码）”，PRD-100 GBR-05（prd-100-rbac-framework.md:86）同。但 AC-AUDIT-01-04（第56行）对新增用户操作审计仅断言“包含……变更后值”，未断言不包含初始密码或密码密文/哈希；AC-AUDIT-01-06（第58行）覆盖重置密码与修改密码（含强制改密），AC-AUDIT-01-15（第67行）覆盖登录成功/失败与图形验证码，均未覆盖新增用户初始密码设置路径。",
+      "suggestion": "在 AC-AUDIT-01-04 或 AC-AUDIT-01-15 补充断言：管理员新增用户并设置初始密码后，对应操作审计记录（含变更后值）不包含初始密码明文、密文或哈希；必要时同步补充导出文件不含敏感值的断言。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "spec-correctness",
+      "location": "docs/requirements/rbac/audit/audit-feat-01-audit-log.md:55（AC-AUDIT-01-03）",
+      "summary": "AC-AUDIT-01-03 同一场景先让用户退出登录再由管理员对同一用户强制下线，退出后已无在线会话，强制下线前置条件不成立且“结果成功”不可判定。",
+      "evidence": "AC-AUDIT-01-03 前提为“用户已登录且管理员具备在线会话管理权限”，操作为“用户执行退出登录，管理员按用户执行强制下线”，预期操作审计“结果成功”；上游 BR-AUTH-01-06（auth-mod.md:59）规定按用户强制下线使“目标用户全部在线会话立即失效”，AC-AUTH-01-17（auth-feat-01-login-session.md:70）前提为“存在目标用户在线会话”。同一用户退出后已无在线会话，按字面无法构造强制下线对象。",
+      "suggestion": "在前提/操作中明确使用两个已登录用户（用户 A 退出登录、另一在线用户 B 被管理员强制下线）或要求被下线用户在退出登录后重新登录，并断言强制下线登录日志与操作审计均新增成功记录。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:23c95224feb15f134386cf46e530abcc2430d86da154b498f7bf689fca28ed2c",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 2
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:45:49.119Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d8aa1f2ffehip0dEiviVb45j",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "第6节 AC-AUDIT-01-01 至 AC-AUDIT-01-18 均按前提/操作/预期结果编写，预期结果可判定且无“正常/正确/符合预期”等模糊词；覆盖正向（AC-01、04、05、06、08、09、12、15、16）、边界（AC-11 25条记录分页返回 10/10/5、AC-14 满 180 天查询与导出）、异常（AC-02、07、18）与权限（AC-10 登录日志按账号/时间范围/来源地址/结果/事件类型筛选及无权限拒绝，AC-13 导出拒绝、AC-17 脱敏与完整账号查看权限）。仅存在两条不影响基线正确性的 minor 完善项（见 findings）。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.5 特性卡与依赖关系",
+      "verdict": "compliant",
+      "evidence": "第4节 FR-AUDIT-01-01 至 FR-AUDIT-01-06 均被第6节至少一条 AC 通过“对应 FR”列覆盖（FR-01-01→AC-01/02/03/15；FR-01-02→AC-03/04/05/06/07/08/13/15/16/17/18；FR-01-03→AC-09/10/11；FR-01-04→AC-12/13；FR-01-05→AC-14；FR-01-06→AC-16/17/18），每条 AC 均指向本特性 FR；第5节声明执行 MOD-AUDIT 第7节 BR-AUDIT-01-01 至 BR-AUDIT-01-07 不新增规则并给出映射；依赖关系表为空、正文声明无前置依赖，未手工维护“被依赖特性”双向关系。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "7.4 合规与安全约束",
+      "verdict": "compliant",
+      "evidence": "FR-AUDIT-01-02（第37行）要求操作审计不记录密码与验证码等敏感值；FR-AUDIT-01-06（第41行）与 AC-AUDIT-01-17（第69行）规定查询界面默认脱敏账号（a***n、z***n、长度不足3全部替换为 ***）、查看完整账号须单独敏感数据查看权限并记录操作审计、无权限被拒绝并生成失败审计；FR-AUDIT-01-05（第40行）与 AC-AUDIT-01-14（第66行）规定保留不少于 180 天且修改/删除被拒绝（含超级管理员）；FR-AUDIT-01-04（第39行）与 AC-AUDIT-01-12/13 规定导出校验权限、记录导出审计与失败审计。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "目标 frontmatter 含 code: FEAT-AUDIT-01、template_version: v4.0、version: v1.0、title、所属模块: MOD-AUDIT、所属总纲: PRD-100；H2 章节及顺序与 feature-card-template.md 一致（1 业务概述、2 前置条件、3 范围、4 功能需求、5 业务规则、6 验收标准、7 依赖关系、8 开放问题、变更记录）；表头与模板一致，无 section-spec 模板指引句、尖括号占位符或全横线假行，空表（依赖/开放问题/change-map）符合模板与初始版本说明。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "FR-AUDIT-01-05（第40行）规定登录日志与操作审计保留期限不少于 180 天、产生满 180 天（含）仍可查询与导出、超过 180 天由运维归档或清理、任何用户含超级管理员不可修改或删除；AC-AUDIT-01-14（第66行）验证满 180 天操作审计与登录日志查询/导出成功及修改/删除被拒绝，满足不少于 180 天要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "FR-AUDIT-01-06（第41行）与 AC-AUDIT-01-17（第69行）要求查询界面登录账号与操作人账号默认脱敏（a***n、z***n、ab 显示为 ***），查看完整账号须校验敏感数据查看权限并记录操作审计，无权限被拒绝并生成失败审计；FR-AUDIT-01-04（第39行）与 AC-AUDIT-01-12（第64行）要求导出需导出权限、生成操作类型为导出且包含导出条件的操作审计记录。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "目标第12行文首标注“本文档由 Agent 生成，依据：PRD-100 第 5、6 节、MOD-AUDIT 第 7 节与 2026-12-29 grilling 澄清记录”，标注置于文首未逐节重复；第18行与第5节进一步给出 GBR-02、GBR-05 与 BR-AUDIT-01-01 至 BR-AUDIT-01-07 依据。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:bed0828bcb5c90480638cf7a0a3b8033a33c24e7e170634e8fb942a692ccc278",
+  "record_hash": "sha256:8087e3f77ac64d3a62e336ec7a47276305957e689558bfc165f3b02c86d40056"
+}

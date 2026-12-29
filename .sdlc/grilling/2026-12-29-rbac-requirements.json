@@ -1,0 +1,118 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-requirements",
+  "project": "riccon-rbac",
+  "round": 1,
+  "date": "2026-12-29",
+  "source": "用户原始诉求 + 第一轮 sdlc-grilling 问答（9 个问题）",
+  "decisions": [
+    {
+      "question_id": "Q-PROD-01",
+      "skill": "sdlc-to-requirements",
+      "answer": "adopt_recommended",
+      "decision": "统一权限与系统管理底座：业务项目无需自研，直接复用认证、RBAC、菜单/按钮权限、部门、字典、参数、审计与安全策略；成功标准为首版特性全部通过验收、管理员写操作与登录事件 100% 审计可查、未授权访问全部被拒绝、新项目可按接入规范复用。",
+      "decider": "用户",
+      "decided_at": "2026-12-29",
+      "evidence_refs": [
+        "conversation:2026-12-29-grilling-round-1",
+        "contracts/grilling/questions.json#Q-PROD-01"
+      ]
+    },
+    {
+      "question_id": "Q-PROD-02",
+      "skill": "sdlc-to-requirements",
+      "answer": "adopt_recommended",
+      "decision": "首版范围=已列出项 + 安全基线：用户、角色、权限、菜单/按钮权限、部门、字典、参数、操作审计、密码复杂度、登录有效期、密码有效期、图形验证码，并补齐登录失败锁定、修改本人密码、审计日志查询与导出、初始超级管理员初始化；延期：多租户、SSO/第三方登录、自助注册、短信/邮件找回密码、定时任务、代码生成、文件管理。",
+      "decider": "用户",
+      "decided_at": "2026-12-29",
+      "evidence_refs": [
+        "conversation:2026-12-29-grilling-round-1",
+        "contracts/grilling/questions.json#Q-PROD-02"
+      ]
+    },
+    {
+      "question_id": "Q-RBAC-01",
+      "skill": "sdlc-to-requirements",
+      "answer": "adopt_recommended",
+      "decision": "单租户 + 部门树 + 角色数据范围：数据范围取值为全部、本部门及子部门、本部门、仅本人、自定义部门；业务项目可按该数据范围过滤业务数据；首版不做多租户。",
+      "decider": "用户",
+      "decided_at": "2026-12-29",
+      "evidence_refs": [
+        "conversation:2026-12-29-grilling-round-1"
+      ]
+    },
+    {
+      "question_id": "Q-RBAC-02",
+      "skill": "sdlc-to-requirements",
+      "answer": "adopt_recommended",
+      "decision": "交付管理端 Web 界面 + 底座后端 + 其它项目接入规范与初始化说明；管理端按菜单/按钮权限控制界面元素；不交付代码生成器。",
+      "decider": "用户",
+      "decided_at": "2026-12-29",
+      "evidence_refs": [
+        "conversation:2026-12-29-grilling-round-1"
+      ]
+    },
+    {
+      "question_id": "Q-REQ-01",
+      "skill": "sdlc-to-requirements",
+      "answer": "adopt_recommended",
+      "decision": "安全策略参数可后台配置并留审计，对新登录/新改密生效；默认口径：密码长度 8–20 且至少包含大写、小写、数字、特殊字符四类中的三类；密码有效期 90 天，到期后仅允许修改密码；登录有效期空闲 30 分钟或绝对 8 小时先到先失效；图形验证码登录时始终校验、5 分钟有效、使用一次即失效；连续登录失败 5 次锁定 15 分钟。",
+      "decider": "用户",
+      "decided_at": "2026-12-29",
+      "evidence_refs": [
+        "conversation:2026-12-29-grilling-round-1",
+        "contracts/grilling/questions.json#Q-REQ-01"
+      ]
+    },
+    {
+      "question_id": "Q-REQ-02",
+      "skill": "sdlc-to-requirements",
+      "answer": "override",
+      "override_reason": "用户明确选择首版不含多因素认证并记录规范偏离，后续版本补齐；审计日志保留仍不少于 180 天。",
+      "decision": "首版不启用多因素认证（MFA），以用户名密码 + 图形验证码 + 登录失败锁定 + 密码复杂度/有效期 + 会话有效期作为补偿控制；按《安全开发规范》2.4 在技术方案阶段记录偏离原因、影响与补偿措施；安全审计日志保留不少于 180 天。",
+      "decider": "用户",
+      "decided_at": "2026-12-29",
+      "evidence_refs": [
+        "conversation:2026-12-29-grilling-round-1",
+        "docs/standards/secure-development-standard.md#2.4",
+        "docs/standards/secure-development-standard.md#7.4"
+      ]
+    },
+    {
+      "question_id": "Q-SCOPE-01",
+      "skill": "sdlc-to-requirements",
+      "answer": "adopt_recommended",
+      "decision": "全新绿地项目，无既有系统/账号/权限/组织数据需要兼容或迁移；底座独立部署，按接入规范向业务项目提供复用能力，不破坏既有系统。",
+      "decider": "用户",
+      "decided_at": "2026-12-29",
+      "evidence_refs": [
+        "conversation:2026-12-29-grilling-round-1",
+        "contracts/grilling/questions.json#Q-SCOPE-01"
+      ]
+    },
+    {
+      "question_id": "Q-CONSTRAINT-01",
+      "skill": "sdlc-to-requirements",
+      "answer": "adopt_recommended",
+      "decision": "技术栈基线为 Java 后端、Web 前端管理端与关系型数据库，沿用仓库《Java 后端编码规范》《前端编码规范》《MySQL 数据库设计规范》；企业内网部署，不依赖外部短信/邮件/第三方身份服务；密码不可逆存储、审计不少于 180 天、敏感数据脱敏；单人 + Agent 推进，无硬性截止日期。",
+      "decider": "用户",
+      "decided_at": "2026-12-29",
+      "evidence_refs": [
+        "conversation:2026-12-29-grilling-round-1",
+        "contracts/grilling/questions.json#Q-CONSTRAINT-01"
+      ]
+    },
+    {
+      "question_id": "Q-RBAC-03",
+      "skill": "sdlc-to-requirements",
+      "answer": "override",
+      "override_reason": "用户在推荐审计口径基础上增加“在线用户与会话强制下线”；明确不纳入导入导出模板、通知公告与文件管理、定时任务与代码生成。",
+      "decision": "操作审计口径：记录登录/退出与全部管理写操作（增删改、授权变更、密码重置、策略变更、强制下线、审计导出），包含操作人、时间、来源地址、模块、操作类型、操作对象、结果、变更前后值、失败原因；支持条件查询与导出，导出行为本身审计，不记录密码/验证码等敏感值；首版额外包含在线用户查询与会话强制下线。",
+      "decider": "用户",
+      "decided_at": "2026-12-29",
+      "evidence_refs": [
+        "conversation:2026-12-29-grilling-round-1"
+      ]
+    }
+  ]
+}

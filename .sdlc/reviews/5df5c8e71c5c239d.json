@@ -1,0 +1,93 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/auth/auth-feat-02-password-policy.md",
+  "target_hash": "sha256:d28ef76ebc411aa21850afdfc076681846485cb595d3798cd8cf8783be5aedbb",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:50e8fd2a4cf804bc6d6c65e167c5a3e4af8791fb064ec4fd0de17e419780a025",
+      "verdict": "revise",
+      "blocking_count": 1,
+      "finding_count": 1
+    },
+    {
+      "target_hash": "sha256:1c81061cf687feb06cb145ff7c93acaaf9aa35942714f95a66daef5bf63f96c6",
+      "verdict": "revise",
+      "blocking_count": 1,
+      "finding_count": 1
+    },
+    {
+      "target_hash": "sha256:d28ef76ebc411aa21850afdfc076681846485cb595d3798cd8cf8783be5aedbb",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:26:17.042Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d981831ffefpPjN1JR0BRRXM",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "复检确认上一轮阻断已关闭：第 62 行 AC-AUTH-02-11 前提已补齐为“安全策略为默认值，用户已分配包含用户管理权限项的启用角色，用户密码已过期且用户已登录”，操作“修改本人密码成功后访问用户管理功能”，预期“修改成功并访问用户管理功能成功，密码有效期从修改成功时间重新计算 90 天”，与相邻 AC-AUTH-02-10/12/16/17 及 MOD-AUTH BR-AUTH-01-08 口径一致。全部 19 条 AC 均含前提/操作/可判定预期结果，覆盖正向、边界、异常与权限场景；FR-AUTH-02-01 至 05 均被 AC 覆盖。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.5 特性卡与依赖关系",
+      "verdict": "compliant",
+      "evidence": "§4 FR-AUTH-02-01 至 FR-AUTH-02-05 与 §6 AC 表“对应 FR”列双向对应：FR-01→AC-01/02/03/04/19，FR-02→AC-05 至 09，FR-03→AC-10/11/12，FR-04→AC-13/14，FR-05→AC-15 至 18；§7 依赖关系仅单边声明且未依赖下游文档。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "frontmatter 含 template_version: v4.0、code: FEAT-AUTH-02；H2 章节（1 业务概述、2 前置条件、3 范围、4 功能需求、5 业务规则、6 验收标准、7 依赖关系、8 开放问题、变更记录）与表头完整，无模板指引句残留或尖括号占位符，开放问题为空表并说明当前无未闭环问题。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.1 认证",
+      "verdict": "compliant",
+      "evidence": "FR-AUTH-02-03/04/05 与 AC-AUTH-02-10 至 18 覆盖密码有效期限制、修改本人密码校验原密码、初始/首次登录强制改密及当前会话保留且其他会话失效；FR-AUTH-02-04 要求审计且不记录密码值，与 2.1 登录失败锁定/会话过期要求一致（阈值 5 次/15 分钟默认值及可配置范围引用 BR-AUTH-01-03）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "FR-AUTH-02-01 要求策略变更记录审计，AC-AUTH-02-01 预期“审计日志记录策略变更前后值”，AC-AUTH-02-13 预期“审计日志记录密码修改且不包含密码值”，§1 成功标准明确“密码相关审计记录不包含密码值”，符合审计要求。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "第 12 行文首标注“本文档由 Agent 生成，依据：PRD-100 第 5、6 节、MOD-AUTH 第 7 节与 2026-12-29 grilling 澄清记录”，可核对引用来源。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:f74113dff3c8ec9af942556a500f62e6ebe9fb34aa039c6e2939a10bee526d7c",
+  "record_hash": "sha256:4e43b3527fcd44eaf8108e9dc6a3223897bbdc283fa5987f636a427c4a6e3581"
+}

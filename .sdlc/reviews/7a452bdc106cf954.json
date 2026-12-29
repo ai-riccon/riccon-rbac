@@ -1,0 +1,87 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/audit/audit-mod.md",
+  "target_hash": "sha256:1b726f26609be276a938a785e19f2be3cc432382165a283721c4163ad437e67d",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:bd06df7b8c88564db48a4d247a66f49d55496d96b414e4679613b2ac453c6f6b",
+      "verdict": "revise",
+      "blocking_count": 2,
+      "finding_count": 4
+    },
+    {
+      "target_hash": "sha256:1b726f26609be276a938a785e19f2be3cc432382165a283721c4163ad437e67d",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:36:44.534Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d8f4d89ffepct6MStpSbh3KT",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "MOD-AUDIT 第62行 BR-AUDIT-01-06 已区分操作审计筛选字段（时间范围、操作人、模块、操作类型、结果）与登录日志筛选字段（账号、操作时间范围、来源地址、结果、事件类型：登录成功、登录失败、退出登录、强制下线），与第57行/第77行登录日志数据字段一致；FEAT-AUDIT-01 第62行 AC-AUDIT-01-10 给出具体筛选条件与期望记录集合（按账号 zhangsan、结果失败、事件类型登录失败仅返回 zhangsan 失败记录；按账号 lisi、事件类型退出登录仅返回 lisi 退出记录），可观察可判定。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.4 业务规则的描述",
+      "verdict": "compliant",
+      "evidence": "第55-63行 rule-list 的 BR-AUDIT-01-01 至 BR-AUDIT-01-07 均按条件、结果、公式/精度/时区（UTC+8）及正例、反例描述；新增 BR-AUDIT-01-07 明确脱敏规则（首字符与末字符保留、中间替换为 ***，长度不足 3 时全部替换为 ***）、完整账号查看权限与操作审计留痕、导出文件保留完整账号，并给出正反例。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "MOD-AUDIT 第63行 BR-AUDIT-01-07 规定查询界面登录账号与操作人账号默认脱敏，具备敏感数据查看权限的管理员查看完整账号时记录操作审计（操作人、操作时间、来源地址、模块、操作类型查看用户完整信息、操作对象、结果）；第47行/第62行规定导出校验权限、导出行为生成操作类型为导出的审计记录，与 PRD-100 第113行脱敏与导出留痕口径一致。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "MOD-AUDIT 第61行 BR-AUDIT-01-05 与第77行 §10 规定日志保留期限不少于 180 天、产生满 180 天（含）仍可查询与导出、超过 180 天由运维按规范归档或清理；第60行 BR-AUDIT-01-04 禁止任何用户（含超级管理员）修改或删除日志。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "目标文档保留模板 H2 章节结构与 table 锚点（rule-list、role-matrix、open-questions、change-map），无占位符；实测 `node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/requirements/rbac/audit/audit-mod.md` 输出 ok=true exitCode=0 errors=0 warnings=0。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "MOD-AUDIT 第11行标注“本文档由 Agent 生成，依据：PRD-100 第 2、5、6、8 节与 2026-12-29 grilling 澄清记录（.sdlc/grilling/2026-12-29-rbac-requirements.json）”；新增 BR-AUDIT-01-07 脱敏规则与 PRD-100 第113行一致。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:629ae9de76fc93d0e799146842d4a6b2a5f73b4a0997dc4f96e720d5f85dceef",
+  "record_hash": "sha256:3c35416c474e39c43fe5bc33546128460d4a363cd8938d41b3924eabaa969f56"
+}

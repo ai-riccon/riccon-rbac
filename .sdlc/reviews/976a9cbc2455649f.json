@@ -1,0 +1,90 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/role/role-feat-02-permission-data-scope.md",
+  "target_hash": "sha256:f1ac7ce7f1d17d038e51abdff88135968814b7d7c0dd530de30070c551a51f8a",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 1,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/requirements/rbac/role/role-mod.md 第64行 BR-ROLE-01-11 正例（关联 FEAT-ROLE-02 §6 AC-ROLE-02-16 第68行）",
+      "summary": "上游 MOD-ROLE 的 BR-ROLE-01-11 正例仍表述“仅拥有用户查询权限项的用户可见用户管理菜单与查询按钮”，与本 FEAT 已修正的 AC-ROLE-02-16（需同时拥有用户管理菜单权限项与用户查询按钮权限项）及 MOD-MENU BR-MENU-01-02 一节点一唯一权限标识规则不一致；属上游示例文字陈旧，不阻断本 FEAT。",
+      "evidence": "MOD-ROLE 第64行：“正例：仅拥有用户查询权限项的用户可见用户管理菜单与查询按钮，不显示新增按钮”；MOD-MENU 第55行 BR-MENU-01-02：“菜单与按钮必须填写全局唯一的权限标识”；本 FEAT 第68行 AC-ROLE-02-16：“前提：用户拥有用户管理菜单权限项与用户查询按钮权限项，未拥有新增与删除按钮权限项”。",
+      "suggestion": "本 FEAT 无需再改；后续由上游按变更流程发起 CR 修正 MOD-ROLE BR-ROLE-01-11 正例措辞（如“同时拥有用户管理菜单权限项与用户查询权限项的用户可见用户管理菜单与查询按钮”），使上游示例与 BR-MENU-01-02 及本 FEAT AC-ROLE-02-16 一致。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:4510f427bd514d676863e7a20d60499284fc1b5469148a3a368cc29c84376548",
+      "verdict": "revise",
+      "blocking_count": 3,
+      "finding_count": 3
+    },
+    {
+      "target_hash": "sha256:f1ac7ce7f1d17d038e51abdff88135968814b7d7c0dd530de30070c551a51f8a",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 1
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:30:20.025Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d9493afffeL2Eqw8k72OwNO0",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "第73行新增 AC-ROLE-02-21（对应 FR-ROLE-02-04）覆盖“本部门”数据范围判定，前提/操作/预期均为可观察允许或拒绝；第68行 AC-ROLE-02-16 前提明确用户管理菜单权限项与用户查询按钮权限项；第59行 AC-ROLE-02-07 前提明确停用角色、停用菜单下启用按钮与停用按钮权限项，预期明确仅返回用户查询与角色查询两项；第53–73行未见“正常/正确/符合预期”等不可判定表述。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.5 特性卡与依赖关系",
+      "verdict": "compliant",
+      "evidence": "§6 第53–73行每条 AC 均填写“对应 FR”列，FR-ROLE-02-01 至 06 六条 FR 均被至少一条 AC 覆盖（FR-ROLE-02-04 由 AC-ROLE-02-13/14/15/19/21 及 AC-ROLE-02-12 覆盖）；§7 第79–83行依赖表仅单边列出依赖 FEAT-ROLE-01、FEAT-MENU-01、FEAT-DEPT-01，未维护“被依赖特性”。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "文档 frontmatter template_version 为 v4.0，H2 章节依次为业务概述、前置条件、范围、功能需求、业务规则、验收标准、依赖关系、开放问题与变更记录，与模板一致；第89–92行开放问题为符合契约的空表，未残留模板指引句、尖括号占位符或全横线假行。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "FR-ROLE-02-01（第36行）要求“按当前登录用户权限标识执行服务端校验，未登录要求登录，无权限默认拒绝且不返回数据”，身份取自当前登录用户；AC-ROLE-02-02/03/05/06（第54/55/57/58行）覆盖未登录拒绝、无权限拒绝及角色停用/权限项取消/菜单停用后立即拒绝且不返回数据；AC-ROLE-02-07（第59行）验证停用或非生效节点不进入权限集合。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "第12行文首标注“本文档由 Agent 生成，依据：PRD-100 第 5、6 节、MOD-ROLE 第 7 节与 2026-12-29 grilling 澄清记录”，引用来源可核对且未逐节重复标注。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:ca35cdaeec056634f9484df5396e9df9b972c2db12d31d9e630275ca44ec9a0e",
+  "record_hash": "sha256:e4d7758bbc987f4f96889de36ced96f7911a9945500f81f0ddf2e35b167716ea"
+}

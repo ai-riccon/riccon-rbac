@@ -1,0 +1,125 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/menu/menu-mod.md",
+  "target_hash": "sha256:df4eda2d357075eca6ee06e834e76b2478fea49b114a7ecd613c7981b61fbace",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 2,
+  "findings": [
+    {
+      "target": "docs/requirements/rbac/menu/menu-mod.md",
+      "severity": "minor",
+      "dimension": "spec-correctness",
+      "location": "§6 业务流程（第40行）、§7 BR-MENU-01-05（第58行）",
+      "summary": "菜单节点状态未定义新增时的默认状态与非法状态值拒绝规则，与同类模块 MOD-CONFIG/MOD-ROLE 的明确默认口径不一致，可能导致实现与验收歧义。",
+      "evidence": "第40行流程要求填写“状态”，但第54–60行业务规则仅在第58行 BR-MENU-01-05 公式列写“状态取值启用或停用”，未规定新增未指定状态时的默认值（启用或停用）及非法状态的拒绝行为；对比 MOD-CONFIG 第51行 BR-CONFIG-01-01/第55行 BR-CONFIG-01-05 规定“新增未指定状态时默认启用”“状态非法……被拒绝”，MOD-ROLE 第56行 BR-ROLE-01-03 规定新增角色默认状态为启用。",
+      "suggestion": "在 BR-MENU-01-05 或新增业务规则中明确新增菜单节点未指定状态时的默认状态、允许的状态取值及非法状态的拒绝提示，并同步到 FEAT-MENU-01 对应验收标准。"
+    },
+    {
+      "target": "docs/requirements/rbac/menu/menu-mod.md",
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "§14 依赖与假设（第96行）、§2/§6/§10",
+      "summary": "§14 声明“不依赖其他模块的前置能力；被 MOD-ROLE 引用”，与正文依赖 MOD-AUDIT 留存操作审计及与 MOD-ROLE 同步清理授权关系的描述不一致，依赖声明不完整。",
+      "evidence": "第96行：“不依赖其他模块的前置能力；被 MOD-ROLE 引用。”但 §2 写明“审计查询归 MOD-AUDIT”，§10 第74行写明“菜单节点的增删改与启停均形成操作审计并由 MOD-AUDIT 保留不少于 180 天”“角色对菜单与按钮的授权关系由 MOD-ROLE 维护，删除节点时同步清理”，§6 第46行要求删除时同步移除角色权限分配；同类 MOD-CONFIG §14 已明确“写操作审计依赖 MOD-AUDIT 记录”。",
+      "suggestion": "在 §14 补充对 MOD-AUDIT（操作审计记录与保留）及与 MOD-ROLE（角色授权关系联动清理）的依赖说明，并写明依赖不满足时的处理方案。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:df4eda2d357075eca6ee06e834e76b2478fea49b114a7ecd613c7981b61fbace",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 2
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:28:22.062Z"
+  },
+  "bundle_hash": "sha256:35436d28c32ee6f4756a5b33043b33a0043857163b5865509b913fb4a99c0964",
+  "bundle_size": 3,
+  "bundle_targets": [
+    "docs/requirements/rbac/menu/menu-mod.md",
+    "docs/requirements/rbac/config/config-mod.md",
+    "docs/requirements/rbac/role/role-feat-02-permission-data-scope.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d9a7a15ffe2yfXNzvrU8cA0S",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "deviation",
+      "evidence": "FEAT-ROLE-02 FR-ROLE-02-04 要求覆盖六类数据范围判定，但 §6 第64–72行缺少“本部门”判定 AC；AC-ROLE-02-16 前提“仅拥有用户查询权限项”与 MOD-MENU BR-MENU-01-02 菜单/按钮权限标识全局唯一及 BR-ROLE-01-11 按权限标识集合显示菜单按钮矛盾，前提不可判定；MOD-MENU/MOD-CONFIG 的 BR 正反例已具备，但菜单状态默认/非法值规则缺失。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.4 业务规则的描述",
+      "verdict": "compliant",
+      "evidence": "MOD-MENU 第54–60行 BR-MENU-01-01 至 01-07、MOD-CONFIG 第51–57行 BR-CONFIG-01-01 至 01-07 均按“条件/结果”逐条编写，含公式/精度/时区、正例与反例；输出标注引用 PRD-100 与 grilling 记录。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.5 特性卡与依赖关系",
+      "verdict": "compliant",
+      "evidence": "FEAT-ROLE-02 §4 FR-ROLE-02-01 至 06 与 §6 验收标准表设“对应 FR”列，每条 FR 至少一条 AC；§7 依赖表仅维护单边“依赖”（FEAT-ROLE-01、FEAT-MENU-01、FEAT-DEPT-01），未维护被依赖特性。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "7.4 合规与安全约束",
+      "verdict": "compliant",
+      "evidence": "MOD-MENU 第74行与 MOD-CONFIG 第71行均要求增删改与启停操作审计由 MOD-AUDIT 保留不少于 180 天；MOD-CONFIG 第71行声明不存储密码、凭据或敏感个人信息；FEAT-ROLE-02 FR-ROLE-02-01 要求服务端默认拒绝且不返回数据。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "三份目标 frontmatter 均为 template_version: v4.0；MOD-MENU/MOD-CONFIG 含 1–18 章及附录、FEAT-ROLE-02 含 1–8 章及变更记录，H2 结构与模板一致；未发现尖括号占位符、模板指引句或全横线假行；开放问题与 change-map 空表均有完成态说明。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.4 管理后台",
+      "verdict": "deviation",
+      "evidence": "管理后台写操作审计已覆盖：MOD-MENU BR-MENU-01-06/AC-MENU-01-16 与 MOD-CONFIG BR-CONFIG-01-07 要求记录操作人、时间、来源地址、模块、操作类型、操作对象、结果与变更前后值/失败原因；多因素认证按 grilling Q-REQ-02 用户确认首版不启用并在 PRD-100 §2/§8 记录偏离原因、影响与补偿措施（技术方案阶段细化），属已记录偏离。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.5 频率限制",
+      "verdict": "not-applicable",
+      "evidence": "三份目标为菜单与按钮权限、字典与参数配置、权限校验与数据范围需求，不包含登录、找回密码、短信或邮件发送接口；认证类接口频率限制由 MOD-AUTH/FEAT-AUTH-01 承载。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "MOD-MENU 第74行“菜单节点的增删改与启停均形成操作审计并由 MOD-AUDIT 保留不少于 180 天”；MOD-CONFIG 第71行“增删改与状态变更均形成操作审计并由 MOD-AUDIT 保留不少于 180 天”。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "三份目标文首均标注“本文档由 Agent 生成，依据：PRD-100 第…节、MOD-…第7节与 2026-12-29 grilling 澄清记录…”，并给出 PRD/MOD/grilling 引用依据。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:411d66994ef8062d98fa1d66260a77c7536e0a1b29bf2f2de8130517c450d374",
+  "record_hash": "sha256:033e015f5f3a9f096e0f58470326982843dc2b698ca8eddb604c234d82172a11"
+}

@@ -1,0 +1,78 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/dept/dept-mod.md",
+  "target_hash": "sha256:861d360a60b80073bb15c0100cb5692fffbb57f83b26a2318c2f687ba4e8bad7",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 1,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/requirements/rbac/dept/dept-mod.md §4（第27行）、§6（第45行）、§9（第67行）、§11（第82行）、附录（第132行）",
+      "summary": "原阻断已通过 BR-DEPT-01-04、§10、FEAT-DEPT-01 FR/AC 及 MOD-ROLE BR-ROLE-01-07 修复，但本模块若干描述性段落仍只写“下级部门或关联用户”删除约束，未同步新增的“被角色自定义数据范围引用不可删除”，属口径未完全同步的轻微一致性问题（规范性规则表与验收标准已完整，不构成阻断矛盾）。",
+      "evidence": "§6 第45行：“删除流程：管理员删除部门前校验不是根部门、无下级部门且无归属用户；校验通过后删除并记录审计”；§11 第82行：“不可删除根部门及存在下级部门或关联用户的部门”；附录第132行：“通过证据 | 存在下级部门或关联用户时删除被拒绝”。对照 BR-DEPT-01-04 第58行：“被任何角色自定义数据范围引用的部门不可删除”。",
+      "suggestion": "将 §4 范围、§6 删除流程、§9 安全、§11 权限矩阵说明与附录第132行核对证据同步补充“未被任何角色自定义数据范围引用/被引用不可删除”，使全文口径与 BR-DEPT-01-04 一致。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:ad6d202b1b01ed0604d0bd0900cb2cb26fb32fc80f3c28ee3baf49600d6c5a5d",
+      "verdict": "revise",
+      "blocking_count": 1,
+      "finding_count": 1
+    },
+    {
+      "target_hash": "sha256:861d360a60b80073bb15c0100cb5692fffbb57f83b26a2318c2f687ba4e8bad7",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 1
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:24:50.307Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d9a7a4affecF8PGNZBUNw63N",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.4 业务规则的描述",
+      "verdict": "compliant",
+      "evidence": "MOD-DEPT §7 BR-DEPT-01-04 第58行现明确“被任何角色自定义数据范围引用的部门不可删除……拒绝时提示对应原因且部门保留”，并给出正例“删除无下级、无归属用户且未被角色自定义数据范围引用的普通部门成功”与反例“删除被角色自定义数据范围引用的部门被拒绝并提示被数据范围引用”，条件/结果/正反例齐全。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "§13 索引 AC-DEPT-01-01 至 AC-DEPT-01-14，与 FEAT-DEPT-01 §6 一致；AC-DEPT-01-07（FEAT-DEPT-01 第57行）新增“存在被角色自定义数据范围引用的部门 E……删除部门 E 被拒绝并提示被数据范围引用”，AC-DEPT-01-08（第58行）以“未被角色自定义数据范围引用的普通部门”为删除成功前提，预期结果可判定。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "目标文档 frontmatter template_version: v4.0，H2 章节 1–18 及附录与 MOD 模板一致，rule-list/role-matrix/open-questions/change-map 表头完整，无尖括号占位符与模板指引句残留。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:61f0e70cf3be99438c07b2092e9d849244e0c18c3e2ccbb3e8c09411a8a2f63f",
+  "record_hash": "sha256:59b5c7a5bd153ed97cd512972fbeaad1585b98eeaf5e8f83d3c4ffd0d6ce94af"
+}

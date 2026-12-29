@@ -1,0 +1,156 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/role/role-mod.md",
+  "target_hash": "sha256:4d0c2c66a933af19b702833f30a3d1774db67ae06db2ae8fed6b866a2beab7f6",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 3,
+  "findings": [
+    {
+      "target": "docs/requirements/rbac/role/role-mod.md",
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "附录：业务侧验收核对要点（第2行核对项）",
+      "summary": "附录核对项声明的业务规则范围为 BR-ROLE-01-01 至 BR-ROLE-01-11，遗漏第7节实际存在的 BR-ROLE-01-12，范围声明与正文规则清单不一致。",
+      "evidence": "第7节 rule-list 包含 BR-ROLE-01-12「按名称、编码、状态查询角色列表与详情」且含正例/反例；附录写「核对第 7 节 rule-list | BR-ROLE-01-01 至 BR-ROLE-01-11 均含正例与反例」。",
+      "suggestion": "将附录核对项范围更新为「BR-ROLE-01-01 至 BR-ROLE-01-12」。"
+    },
+    {
+      "target": "docs/requirements/rbac/role/role-mod.md",
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "第6节 业务流程（角色维护流程） 对照 第4节/BR-ROLE-01-06",
+      "summary": "第6节写「分配启用状态的菜单与按钮权限项」，与第4节「生效权限项」及 BR-ROLE-01-06「仅可分配生效状态的菜单或按钮权限项（自身状态为启用且全部上级节点为启用）」的生效口径不一致，可能被误读为仅校验自身启用状态。",
+      "evidence": "第6节：「管理员新增或编辑角色（名称与编码唯一，编码不可修改），分配启用状态的菜单与按钮权限项」；BR-ROLE-01-06：「仅可分配生效状态的菜单或按钮权限项（生效条件为自身状态为启用且全部上级节点为启用，定义见 MOD-MENU BR-MENU-01-05）」；MOD-MENU BR-MENU-01-05 明确区分「启用」与「生效」。",
+      "suggestion": "将第6节「启用状态」改为「生效状态」，与第4节及 BR-ROLE-01-06 统一。"
+    },
+    {
+      "target": "docs/requirements/rbac/role/role-mod.md",
+      "severity": "minor",
+      "dimension": "spec-correctness",
+      "location": "第11节 权限矩阵（具备角色管理权限的管理员行）",
+      "summary": "权限矩阵将角色管理管理员的数据范围写为「按角色数据范围」，但正文未定义角色管理数据按数据范围过滤，且与 BR-ROLE-01-12/AC-ROLE-01-01 无条件按名称、编码、状态分页查询角色相冲突，存在实现歧义。",
+      "evidence": "第11节行内容「具备角色管理权限的管理员 | 角色查询、新增、编辑、启停、删除、分配权限项、配置数据范围 | 按角色数据范围」；BR-ROLE-01-12 结果「按名称、编码、状态筛选仅返回匹配记录；角色详情返回相同字段」，未定义数据范围过滤；同类模块矩阵均写「全部角色/全部菜单节点/全部部门」。",
+      "suggestion": "将该行数据范围明确为「全部角色」，或补充角色管理受数据范围约束的具体规则并同步 BR/AC；不要保留无口径的「按角色数据范围」。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:4d0c2c66a933af19b702833f30a3d1774db67ae06db2ae8fed6b866a2beab7f6",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 3
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:33:32.352Z"
+  },
+  "bundle_hash": "sha256:579edad4723688937a7189c5cead9dc92171e3790c8456ed4b2d7b2ea3ba34fc",
+  "bundle_size": 3,
+  "bundle_targets": [
+    "docs/requirements/rbac/role/role-mod.md",
+    "docs/requirements/rbac/config/config-feat-01-dictionary.md",
+    "docs/requirements/rbac/config/config-feat-02-parameter.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d9493adffe1g0c3NsMWyM74c",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "deviation",
+      "evidence": "MOD-ROLE 与 FEAT-CONFIG 的 FR 均有 AC 覆盖且预期可判定，但存在轻微覆盖缺口：AC-CONFIG-01-05 未覆盖字典项状态非法值，AC-CONFIG-01-07/08/09 与 AC-CONFIG-02-05/06/07 前提未声明读取权限项，FR-CONFIG-02-03 启停参数缺少无权限限制用例（见 findings）。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.4 业务规则的描述",
+      "verdict": "compliant",
+      "evidence": "MOD-ROLE 第7节 BR-ROLE-01-01 至 BR-ROLE-01-12 均按条件/结果描述，含公式/精度/时区、正例与反例，例如 BR-ROLE-01-07 写明五类数据范围与自定义部门至少选一个，正例「选择部门 A、B 保存成功」反例「未选择任何部门被拒绝」。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.5 特性卡与依赖关系",
+      "verdict": "compliant",
+      "evidence": "FEAT-CONFIG-01 的 FR-CONFIG-01-01 至 05 与 FEAT-CONFIG-02 的 FR-CONFIG-02-01 至 05 均至少有一条带「对应 FR」列的 AC 覆盖；依赖表仅维护单边依赖 FEAT-AUDIT-01 与 FEAT-ROLE-02，未维护反向关系。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "7.4 合规与安全约束",
+      "verdict": "compliant",
+      "evidence": "MOD-ROLE 第9/10节声明服务端权限默认拒绝、身份取自当前登录用户、操作审计保留不少于 180 天；FEAT-CONFIG-01 FR-CONFIG-01-04/AC-CONFIG-01-16 与 FEAT-CONFIG-02 FR-CONFIG-02-04/AC-CONFIG-02-12 明确字典/参数读取需具备读取权限项，未授权被拒绝且不返回数据。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "三份目标文档 frontmatter 均 template_version v4.0，H2 章节标题与顺序匹配 module-requirement-template.md / feature-card-template.md，无模板指引句或尖括号占位符；门禁 lint 三目标均 exitCode=0、errors=0、warnings=0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "3.2 编号规则",
+      "verdict": "compliant",
+      "evidence": "MOD-ROLE 的 BR-ROLE-01-01 至 12、FEAT-CONFIG-01/02 的 FR-CONFIG-0x-01 至 05 与 AC-CONFIG-0x-01 至 16/12 编号唯一且格式与 code 一致，lint 通过；引用 MOD-MENU BR-MENU-01-05、MOD-CONFIG BR-CONFIG-01-08 等编号真实存在。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "MOD-ROLE BR-ROLE-01-11「服务端按当前登录用户权限标识集合校验受保护操作…无对应权限标识拒绝且不返回数据」；FEAT-CONFIG-01 FR-CONFIG-01-04 与 FEAT-CONFIG-02 FR-CONFIG-02-04 要求调用方具备字典/参数读取权限项，AC-CONFIG-01-16/AC-CONFIG-02-12 覆盖有权限与无权限调用。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "MOD-ROLE 第10节「角色与授权的增删改、启停、权限项分配、数据范围配置均形成操作审计并由 MOD-AUDIT 保留不少于 180 天」；FEAT-CONFIG-01 AC-CONFIG-01-15 与 FEAT-CONFIG-02 AC-CONFIG-02-11 覆盖成功与失败写操作的审计字段。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "三份目标文档文首均标注「本文档由 Agent 生成，依据：PRD-100 第 … 节、MOD-… 第 7 节与 2026-12-29 grilling 澄清记录」，引用编号与章节可核对。"
+    },
+    {
+      "standard": "contracts/review/review.json",
+      "clause": "notReportingBoundaries",
+      "verdict": "compliant",
+      "evidence": "本报告仅报告目标文档的可核对正确性问题，每条 finding 含合法 target、severity、dimension、location、summary、evidence 与 suggestion；未修改任何仓库文件。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/requirements/rbac/role/role-mod.md",
+      "exit_code": 0,
+      "summary": "sdlc-gate lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/requirements/rbac/config/config-feat-01-dictionary.md",
+      "exit_code": 0,
+      "summary": "sdlc-gate lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/requirements/rbac/config/config-feat-02-parameter.md",
+      "exit_code": 0,
+      "summary": "sdlc-gate lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:01d5360cfa1debe6606c96106bc69762c151d3820aa1ad454f72a11ea0cc5ff5",
+  "record_hash": "sha256:c96e4db344066401f9f04b98d2c84e3572b2da8b1fc02d6beaae46be01133c8c"
+}
