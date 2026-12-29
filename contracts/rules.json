@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 2,
+  "kind": "gate-rules",
+  "version": "4.1.0",
+  "exitCodes": {
+    "pass": 0,
+    "ruleFailure": 1,
+    "envOrUsageError": 2
+  },
+  "rules": [
+    {
+      "id": "GATE-ENV-NO-DOCS",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 2,
+      "title": "受检文档数为 0 或显式路径不存在（环境/输入错误，拒绝静默通过）"
+    },
+    {
+      "id": "GATE-ENV-UNRECOGNIZED",
+      "severity": "error",
+      "tier": "P1",
+      "exitCode": 2,
+      "title": "显式指定的文档全部无法归类到 22 类受治理文档契约"
+    },
+    {
+      "id": "GATE-ARGS-UNKNOWN",
+      "severity": "error",
+      "tier": "P1",
+      "exitCode": 2,
+      "title": "CLI 命令/参数未知、缺值或子动作非法（fail-closed）"
+    },
+    {
+      "id": "GATE-ENV-INTERNAL",
+      "severity": "error",
+      "tier": "P1",
+      "exitCode": 2,
+      "title": "门禁运行期环境或内部错误（引擎异常）"
+    },
+    {
+      "id": "LINT-TYPE-UNRECOGNIZED",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "受治理目录内 Markdown 文档无法归类到已知文档类型"
+    },
+    {
+      "id": "LINT-FRONTMATTER-SCHEMA",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "frontmatter 可解析、必填字段非空且结构化字段符合契约"
+    },
+    {
+      "id": "LINT-ID-CONSISTENCY",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "文件名编号段与 frontmatter 编号一致（含 ADR 标题、FEAT 域与 AC 前缀）"
+    },
+    {
+      "id": "LINT-ID-REPO-UNIQUE",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "全库实时 ID 索引查重（文档编号与结构化行定义编号均唯一）"
+    },
+    {
+      "id": "LINT-ID-FORMAT-NO-SKIP",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "文档编号与编号类列单元格必须符合 id-patterns 契约格式"
+    },
+    {
+      "id": "LINT-TEMPLATE-VERSION",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "template_version 必须等于当前契约模板版本"
+    },
+    {
+      "id": "LINT-SECTIONS-EXACT",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "二级标题文本与顺序必须与模板契约完全一致且章节非空"
+    },
+    {
+      "id": "LINT-TABLE-ALL-NOT-FIRST",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "章节必需表格与锚点齐全、列结构完整、有效数据行满足下限"
+    },
+    {
+      "id": "LINT-PLACEHOLDER-ZERO",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "占位符零容忍（尖括号占位、下划线占位，白名单 HTML 标签除外）"
+    },
+    {
+      "id": "LINT-AC-TESTABLE",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "AC 前提/操作/预期非空可观察、预期无模糊词、FR 映射有效且每条 FR 被 AC 覆盖"
+    },
+    {
+      "id": "API-OPENAPI-PARSE",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "OpenAPI 3.1 契约 YAML 可解析且通过结构与版本校验"
+    },
+    {
+      "id": "API-CONTRACT-MATCH",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "API 文档与 OpenAPI 契约路径/方法/operationId/响应信封/幂等/错误码一致"
+    },
+    {
+      "id": "API-IF-IN-TD",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "API 引用的接口项必须登记在所属 TD 接口清单表行定义中"
+    },
+    {
+      "id": "DB-LOGIC-DELETE",
+      "severity": "error",
+      "tier": "P1",
+      "exitCode": 1,
+      "title": "表名规则与逻辑删除 is_deleted/delete_token 方案及唯一索引校验（含 DDL）"
+    },
+    {
+      "id": "SEC-CRED-SCAN",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "扫描私钥块、令牌与明文密码/密钥赋值（覆盖受检文档）"
+    },
+    {
+      "id": "SEC-MCP-ISOLATION",
+      "severity": "error",
+      "tier": "P1",
+      "exitCode": 1,
+      "title": "MCP 配置禁止自动放行/通配全放行，外部来源切片须以不可信标签隔离"
+    },
+    {
+      "id": "REQ-LAYERING-AST",
+      "severity": "error",
+      "tier": "P1",
+      "exitCode": 1,
+      "title": "需求层（PRD/MOD/FEAT）AST 禁止技术实现细节泄漏"
+    },
+    {
+      "id": "DOC-FILLER-ZERO",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "文档不得保留模板填充句或未替换 fill 指令"
+    },
+    {
+      "id": "DOC-READABILITY",
+      "severity": "error",
+      "tier": "P1",
+      "exitCode": 1,
+      "title": "文档具备 H1 标题、无禁用完成语、判定面无模糊词"
+    },
+    {
+      "id": "TASK-SLICE-SET-MATCH",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "TASK §2 切片声明、§3 生成区集合、slice_sha256 与校验值一致且未被手改"
+    },
+    {
+      "id": "TASK-UPSTREAM-MISSING",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "TASK 引用的上游文档/定位/章节缺失或无法解析"
+    },
+    {
+      "id": "TASK-CONTEXT-INCOMPLETE",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "focused 任务生成区语义投影缺少任务范围必需上下文（AC/FR/规则/端点/表/UI 状态/页面）或 covers_ac 声明非法/上游不存在"
+    },
+    {
+      "id": "TASK-WRITE-SCOPE",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "TASK frontmatter.write_scope 非空合法且与实现约束表一致"
+    },
+    {
+      "id": "TRACE-GRAPH-FIELDS-ONLY",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "追溯只认结构化字段/关系表/矩阵中的真实编号，失效引用必报"
+    },
+    {
+      "id": "TRACE-ORPHAN-MATRIX",
+      "severity": "error",
+      "tier": "P1",
+      "exitCode": 1,
+      "title": "追溯矩阵主表列齐全、引用的特性存在且每个特性均登记（无孤立特性）"
+    },
+    {
+      "id": "TRACE-COVERAGE-JUNIT",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "TC 必须关联真实 AC、每条 AC 有用例覆盖；自动化用例在真实通过的 JUnit 中存在"
+    },
+    {
+      "id": "TRACE-TR-RELEASE-STATE",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "矩阵状态/发布版本要求存在对应测试报告与包含该特性的发布范围"
+    },
+    {
+      "id": "TRACE-COVERAGE-ALL-ITEMS",
+      "severity": "error",
+      "tier": "P1",
+      "exitCode": 1,
+      "title": "追溯矩阵 17 项契约检查项齐全、无重复且结论与证据有效"
+    },
+    {
+      "id": "STAGE-CHECK-GATE",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "阶段要求的交付物存在且通过结果正确性检查"
+    },
+    {
+      "id": "STAGE-OPEN-QUESTIONS",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "阶段门禁阻断未关闭开放问题（须先经 sdlc-grilling 澄清并回填结论/关闭状态）"
+    },
+    {
+      "id": "REVIEW-SCHEMA-INVALID",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "Critic 结果不符合 critic-report/v1 结构、证据字段或与 verdict 自洽"
+    },
+    {
+      "id": "REVIEW-BLOCKING-FINDINGS",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "Critic 结果包含阻断级阻断问题（blocker/major）"
+    },
+    {
+      "id": "REVIEW-RESULT-STALE",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "记录的 Critic 结果与当前文档内容哈希不一致（目标已变更，须重新审查）"
+    },
+    {
+      "id": "BASELINE-IMMUTABLE",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "已提交基线受管文档不得原地改写或未原样归档删除：Git 基线相对工作区/分支出现同路径修改或非原样归档即阻断"
+    },
+    {
+      "id": "LINEAGE-ARCHIVE-TRACE",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "定稿文档替代/归档链完整：变更来源 CR 存在、归档路径可解析、版本递增、change-map 覆盖新旧结构化定义"
+    },
+    {
+      "id": "TASKLIST-CONSISTENCY",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "TASKLIST 活清单与活动 FEAT/AC/TASK/TC/DELIVERY/TR 一致且状态、计数、双向索引无漂移"
+    },
+    {
+      "id": "CR-IMPACT-SYNC",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "CR 变更影响清单完整：上游/下游/同级依赖方逐项列入 change-impact 并给出合法处置与验证证据"
+    },
+    {
+      "id": "TRACE-DIRECTION",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "结构化引用方向合法：下游/执行/记录文档不得作为上游文档的依赖（TASK §2 仅允许上游需求/设计文档）"
+    },
+    {
+      "id": "G5-EVIDENCE-STALE",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "G5 DELIVERY 当前交付证据哈希与审查记录 evidence_hash 不一致（审查后代码/JUnit/计划变化或旧记录未绑定证据）"
+    },
+    {
+      "id": "TASK-SCOPE-DIFF",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "G5 实际改动文件超出 TASK write_scope/doc_scope、未在允许的 .sdlc 证据目录内或触碰 kit 受保护路径"
+    },
+    {
+      "id": "TASK-PLAN-MISSING",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "G5 缺少 .sdlc/plans/<TASK>.json 实现计划或其结构/路径非法（task-plan/v1）"
+    },
+    {
+      "id": "TASK-PLAN-MISMATCH",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "G5 实际改动代码文件不在计划 files 内且未在 DELIVERY §3 偏差与处理中登记"
+    },
+    {
+      "id": "REVIEW-SESSION-MISSING",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "Critic 报告/审查记录缺少会话隔离证据（缺作者会话标识、critic_session.session_id 或 isolated=true）"
+    },
+    {
+      "id": "REVIEW-SESSION-NOT-ISOLATED",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "Critic 会话标识与作者会话相同（审查未在独立隔离会话中完成，禁止自审）"
+    },
+    {
+      "id": "REVIEW-STANDARDS-EVIDENCE-INVALID",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "standards_checked 缺失/为空，或引用的规范文件不存在、条款无法在文件内命中、verdict/evidence 非法"
+    },
+    {
+      "id": "REVIEW-VERIFICATION-RUNS-MISSING",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "DELIVERY 审查缺少抽样复跑记录（verification_runs 为空、command/summary 缺失或 exit_code 不为 0）"
+    },
+    {
+      "id": "REVIEW-MANUAL-MISSING",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "策略要求人类复核时 manual_review 缺失或 reviewer/reviewed_at/verdict 不合法"
+    },
+    {
+      "id": "REVIEW-RECORD-TAMPERED",
+      "severity": "error",
+      "tier": "P0",
+      "exitCode": 1,
+      "title": "审查记录 record_hash 与记录内容不一致（记录被手工改写，须重新 review pack/submit）"
+    },
+    {
+      "id": "EVIDENCE-JUNIT-META",
+      "severity": "error",
+      "tier": "P1",
+      "exitCode": 1,
+      "title": "项目策略 junitMetadata=required 时 JUnit 证据缺少执行时间/CI 运行链接或时间戳非法（未来时间）"
+    }
+  ]
+}

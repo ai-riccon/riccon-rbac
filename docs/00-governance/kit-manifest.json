@@ -1,0 +1,371 @@
+{
+  "kitVersion": "4.1.0",
+  "packVersion": "4.1.0",
+  "templateVersion": "v4.0",
+  "installedAt": "2026-12-29T22:31:30+08:00",
+  "updatedAt": "2026-12-29T22:31:30+08:00",
+  "replacePrefixes": [
+    "contracts/",
+    "docs/00-governance/templates/",
+    "docs/00-governance/scripts/",
+    "docs/standards/",
+    ".opencode/plugins/"
+  ],
+  "livingFiles": [
+    "docs/00-governance/traceability-matrix.md"
+  ],
+  "managedBlockFiles": [
+    "AGENTS.md"
+  ],
+  "files": {
+    ".github/workflows/sdlc-gate.yml": {
+      "policy": "seed",
+      "kitSha256": "2d41e693ad71bd9a3712483b8250598fbd943c36415fbc8d5bd40641e9de3651"
+    },
+    ".opencode/opencode.json": {
+      "policy": "seed",
+      "kitSha256": "5ec0e6a0890528097035f7ca225ed630ec871c8df899a30affdf5fc33b50ff79"
+    },
+    ".opencode/plugins/sdlc-guard.js": {
+      "policy": "replace",
+      "kitSha256": "ccce14308630a7768c0f5d2007313bee3f3c015755393a6f2a862ac30486cfc3"
+    },
+    ".sdlc/guard-policy.json": {
+      "policy": "seed",
+      "kitSha256": "4692e0fc302fa9af973045db489a11af69e0efd25608ce0e52f8c07256e2a21a"
+    },
+    ".sdlc/review-policy.json": {
+      "policy": "seed",
+      "kitSha256": "2e6e9887466d18cf3deb464ff23b6d6e44d79fd90eeff3e51d647b4ff22badaf"
+    },
+    "AGENTS.md": {
+      "policy": "managed",
+      "kitSha256": "412e980a396f5593cf0f8f7a1450b2dcecff49d31d0d608321b604be682d568f",
+      "managedBlockSha256": "c37aafbb9b2fd31d376d461a51981f00bfc095d3b1afa68fcc9d79e402ba381d"
+    },
+    "CLAUDE.md": {
+      "policy": "seed",
+      "kitSha256": "a07631c4bd30755a42380b53af9ea63d7ecb0d6bc1b28730f2b95dc4fb94051e"
+    },
+    "contracts/api/contract.json": {
+      "policy": "replace",
+      "kitSha256": "d71cc05d11a42da72956b8b2723a338dd3a505020cd17d738140ffa73970455b"
+    },
+    "contracts/api/openapi-baseline.yaml": {
+      "policy": "replace",
+      "kitSha256": "0d2cb60558cb20fa2ba5a135fa1fce08c4be2c5554096dc25f09b56f6080dd33"
+    },
+    "contracts/api/response-envelope.json": {
+      "policy": "replace",
+      "kitSha256": "11e92b46a1b1f08e3efd243425695581b73a7a1b30f630b8995657ec097a8e22"
+    },
+    "contracts/conventions/id-patterns.json": {
+      "policy": "replace",
+      "kitSha256": "6a41f1eba571542bf56ce0e8eb55d0393dc48950bebed1196104a639421c4599"
+    },
+    "contracts/conventions/req-layering.json": {
+      "policy": "replace",
+      "kitSha256": "fa1084f0c093a4d7b0b4dc87e609ea772cbac6f3295e73414811ced8359df1b6"
+    },
+    "contracts/db/database.json": {
+      "policy": "replace",
+      "kitSha256": "635f24eaf2a401e125b83f11d0007326b386b531cc9da1e2d9e852bf85b1d9d7"
+    },
+    "contracts/docs/matrix.json": {
+      "policy": "replace",
+      "kitSha256": "2108b6891d151cc1b89f6086dd8f206d96b17244771a7881054636c5fc6d55ed"
+    },
+    "contracts/docs/section-specs.json": {
+      "policy": "replace",
+      "kitSha256": "03ab49c18ee85ecbbc0c5451b4bc92dc02bd5d350d0ac64f2fdd88a6f242de65"
+    },
+    "contracts/docs/types.json": {
+      "policy": "replace",
+      "kitSha256": "544cc2c230af75b713a2d3213e5c47e9472a40513ab8a7ea25ce6d94e4bb3ed5"
+    },
+    "contracts/grilling/questions.json": {
+      "policy": "replace",
+      "kitSha256": "f8069dc7e549befaabef69d5d5de58c76c9fbf783d5d056983b2dcb562dade4c"
+    },
+    "contracts/meta.json": {
+      "policy": "replace",
+      "kitSha256": "5f99eb911fa5e39ca7c9e6a0f9992c305ad330c32a98c79af4de891b948b9d05"
+    },
+    "contracts/readability/standard.json": {
+      "policy": "replace",
+      "kitSha256": "aefe31d63819d5960d3581f558338ba55f996d6976a49afcebcbb21c324dd0a6"
+    },
+    "contracts/review/review.json": {
+      "policy": "replace",
+      "kitSha256": "8d85a8d577488c6dd649427f897eef2c65bcb7913c9e1f28bcf692a8b9296363"
+    },
+    "contracts/rules.json": {
+      "policy": "replace",
+      "kitSha256": "4185135c9ab0325e4570795046846a2fb2c4f8b381b6221dbd50d45744073d37"
+    },
+    "contracts/security/p0-overrides.json": {
+      "policy": "replace",
+      "kitSha256": "e82f2071a22486c87d510af988bdd7ba459fbe50687be02507f388cc0a094166"
+    },
+    "contracts/security/secrets.json": {
+      "policy": "replace",
+      "kitSha256": "46eebc81597fefbda01d42a00e1294ee4bee509c10d630fec8ce841382cf2039"
+    },
+    "contracts/uiux/states.json": {
+      "policy": "replace",
+      "kitSha256": "a42fb7f45bc5bc67417c3f44bd46d935220612c8152f94f9373545e869ae27e4"
+    },
+    "contracts/workflow/phases.json": {
+      "policy": "replace",
+      "kitSha256": "b98ff4b5c6ba427f3a59869f25dc3dba237ee4d0de62b2be1f599211886ca97e"
+    },
+    "docs/00-governance/.mcp-cache/.gitignore": {
+      "policy": "seed",
+      "kitSha256": "ae69cf4f6d876937dcdaf26aa710cb849e4780d30b5a88261c093b22123c03db"
+    },
+    "docs/00-governance/changes/.gitkeep": {
+      "policy": "seed",
+      "kitSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/00-governance/plans/README.md": {
+      "policy": "seed",
+      "kitSha256": "eb8d58ff471ecbf4ca7326cd11811fb7fc225ec3ce88bc70fb4d18df11ebc80b"
+    },
+    "docs/00-governance/plans/task-plan-template.json": {
+      "policy": "seed",
+      "kitSha256": "a4559691aea5eedd448301327de83c8e459bcd8bc677c79adcac6d98f40bc7ce"
+    },
+    "docs/00-governance/reviews/.gitkeep": {
+      "policy": "seed",
+      "kitSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/00-governance/scripts/sdlc-gate.cjs": {
+      "policy": "replace",
+      "kitSha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a"
+    },
+    "docs/00-governance/seed/intent-template.md": {
+      "policy": "seed",
+      "kitSha256": "4914d635c054095ee7c59cb4138edb995627316b887f677b2e07cf411cbec301"
+    },
+    "docs/00-governance/seed/README.md": {
+      "policy": "seed",
+      "kitSha256": "80f22022cbefea709dac786cef5a8e835bd5f82177b56a8c151b528ca3fe608b"
+    },
+    "docs/00-governance/seed/scan-triage-template.md": {
+      "policy": "seed",
+      "kitSha256": "22861b923d8ef84f0088dc387c32969442f54455c6fcff3464d8e4f954379c3d"
+    },
+    "docs/00-governance/templates/adr-template.md": {
+      "policy": "replace",
+      "kitSha256": "62bb3b0a81a861e6732bb51468ac3f657604a1e67c047d023fe01c196021be20"
+    },
+    "docs/00-governance/templates/api-boundary-schema.template.ts": {
+      "policy": "replace",
+      "kitSha256": "4447643ec7d5ddfc272e1a9a9976bc73ebc4ea558bbf6ab6d78c8b9b5c418e58"
+    },
+    "docs/00-governance/templates/api-doc-template.md": {
+      "policy": "replace",
+      "kitSha256": "58bde52831dd254b384bf9dd7dc70609505e2a2b88549b3e7f5de07503f20ce1"
+    },
+    "docs/00-governance/templates/bug-registry-template.md": {
+      "policy": "replace",
+      "kitSha256": "ae22c2e5cdbd1ef06fb72f26bee0c146e474a6acdbb3bd26dea25f1d6450cb97"
+    },
+    "docs/00-governance/templates/change-request-template.md": {
+      "policy": "replace",
+      "kitSha256": "d5e58323dcc824ad9e36ce4bc861574f9226fda95a5d599b8786c2db64bb1f25"
+    },
+    "docs/00-governance/templates/db-design-template.md": {
+      "policy": "replace",
+      "kitSha256": "d5786293abc49c0368f0f04d8984757979431db04aa95f5b7b3ca537f54bbd91"
+    },
+    "docs/00-governance/templates/delivery-note-template.md": {
+      "policy": "replace",
+      "kitSha256": "d7bf59cd77df9c7121a6fba485e672e8f7161a9e535e58a14af9e887da2708c0"
+    },
+    "docs/00-governance/templates/feature-card-template.md": {
+      "policy": "replace",
+      "kitSha256": "8639e141429c46e0c4e8bea519cdaf306d3567caf9c061ad72751f7c9aa7ead5"
+    },
+    "docs/00-governance/templates/incident-review-template.md": {
+      "policy": "replace",
+      "kitSha256": "fa43b2553dfad6091986735c525be21caf60c424b380e4982b73a4d6a12f1e2e"
+    },
+    "docs/00-governance/templates/iteration-plan-template.md": {
+      "policy": "replace",
+      "kitSha256": "15b112be7527b0145028eba308a24332110c1e4dde95ffae93dbd5e014daf982"
+    },
+    "docs/00-governance/templates/module-requirement-template.md": {
+      "policy": "replace",
+      "kitSha256": "7d38a245b3609fcc2c9e767867e1fa858d8f57aea6444e98ea231530d4d45709"
+    },
+    "docs/00-governance/templates/openapi-skeleton.yaml": {
+      "policy": "replace",
+      "kitSha256": "0d2cb60558cb20fa2ba5a135fa1fce08c4be2c5554096dc25f09b56f6080dd33"
+    },
+    "docs/00-governance/templates/ops-runbook-template.md": {
+      "policy": "replace",
+      "kitSha256": "ff56e228df082c45dcc1e2ce48d863fa79b841f97aefb4491717c6fe728f2a24"
+    },
+    "docs/00-governance/templates/README.md": {
+      "policy": "replace",
+      "kitSha256": "9b031684adda1c93c5d0d88859f8b1e3902c502957b94bbd8b15f4c775cdce3f"
+    },
+    "docs/00-governance/templates/release-plan-template.md": {
+      "policy": "replace",
+      "kitSha256": "c8112d5796fc46aae8110e2595dce5e775fcc1c6547203f0075f21c660f09062"
+    },
+    "docs/00-governance/templates/requirement-outline-template.md": {
+      "policy": "replace",
+      "kitSha256": "c9b6c949ee1e63ba77005195455c399ddbc649d04f6b93a10802339907fde9f6"
+    },
+    "docs/00-governance/templates/review-report-template.md": {
+      "policy": "replace",
+      "kitSha256": "a69a6beca17e66e9770451741a0ff273b84c6c1994b63db8adc8db8cd0411c7b"
+    },
+    "docs/00-governance/templates/security-incident-template.md": {
+      "policy": "replace",
+      "kitSha256": "3c73b83cc4ccb0b68159d4b67877b8b8596f7d9ef81442f1a625dd2796dce505"
+    },
+    "docs/00-governance/templates/task-list-template.md": {
+      "policy": "replace",
+      "kitSha256": "f946b5ea7a4f5f812fc78068a74ce686a65f9dbc058f3eb4bf9bd899e23cce8b"
+    },
+    "docs/00-governance/templates/task-pack-template.md": {
+      "policy": "replace",
+      "kitSha256": "3b91b61fecce02fae41dbbf581787fd8a9b9015f99243545535e5c6d628ac689"
+    },
+    "docs/00-governance/templates/technical-design-template.md": {
+      "policy": "replace",
+      "kitSha256": "d46fbdfdb1068418919cfbb93bbe4e58523beeebb9e5591be4ec64177a77d5be"
+    },
+    "docs/00-governance/templates/test-case-template.md": {
+      "policy": "replace",
+      "kitSha256": "c40192c1736a5f18d8e22ebbf5a2e52437d97061608826c6e6627baa53c728f7"
+    },
+    "docs/00-governance/templates/test-plan-template.md": {
+      "policy": "replace",
+      "kitSha256": "a6a8a6057152de5002d367fdc0b8086a50c72a25ef064fcfcf1562e6fa7527a4"
+    },
+    "docs/00-governance/templates/test-report-template.md": {
+      "policy": "replace",
+      "kitSha256": "a53116ac8c2856f8f252ba9a4416fe0e579a1aff05700b637febc45db5771de8"
+    },
+    "docs/00-governance/templates/uiux-spec-template.md": {
+      "policy": "replace",
+      "kitSha256": "62edeee6b593d3be0d7b79ab2b7ff6d0acf8a80571446d009f751057722f12a5"
+    },
+    "docs/00-governance/traceability-matrix.md": {
+      "policy": "living",
+      "kitSha256": "f2cf3f9126edb45f1c88e3d36ec403428b6ce8240376ad47f072c3a00c412fc1"
+    },
+    "docs/design/.gitkeep": {
+      "policy": "seed",
+      "kitSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/operations/.gitkeep": {
+      "policy": "seed",
+      "kitSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/project/.gitkeep": {
+      "policy": "seed",
+      "kitSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/README.md": {
+      "policy": "seed",
+      "kitSha256": "b41a33d47b73ab6cc9c02a8d8138721f2e3df6ecda906498bcc3525ab05848a3"
+    },
+    "docs/requirements/.gitkeep": {
+      "policy": "seed",
+      "kitSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/standards/agent-collaboration-guideline.md": {
+      "policy": "replace",
+      "kitSha256": "42be42fc96ebcb2ad7fcf9916d6a83c47ee2a1e36ffde5a8d42ca623caac03aa"
+    },
+    "docs/standards/AGENTS.md": {
+      "policy": "replace",
+      "kitSha256": "19a4f0af0a07570ae4f497a7f3eed0b5ecc49a409bbedc0d2e5f015ee1f7d4e9"
+    },
+    "docs/standards/api-design-standard.md": {
+      "policy": "replace",
+      "kitSha256": "6a67270e65503d17e131524be3551f83fe963d5c2bd8cf2989c6e33c008a4ed5"
+    },
+    "docs/standards/code-review-standard.md": {
+      "policy": "replace",
+      "kitSha256": "c178ad22e8b539d6124ef8810aef6367959bdf10956fb14157e7daf2e9ef4c56"
+    },
+    "docs/standards/document-knowledge-management-standard.md": {
+      "policy": "replace",
+      "kitSha256": "8f46368060edad82ffcc50e1c909ab2e28ad4a6344b7b0af94755a1e5fbd8530"
+    },
+    "docs/standards/external-service-integration-standard.md": {
+      "policy": "replace",
+      "kitSha256": "1eb158139e93ef963bad77ea9a4b82cf2ad31eb1d45d2ccc0bc8bff29b6496e3"
+    },
+    "docs/standards/frontend-coding-standard.md": {
+      "policy": "replace",
+      "kitSha256": "045660a3665f740006ba512a96bb9f92cedc3b1807038a23a54f1e36428c49ba"
+    },
+    "docs/standards/iteration-management-standard.md": {
+      "policy": "replace",
+      "kitSha256": "2830820c3956030531f487b783a429f56170cb5e38de3ed901f117467ffa846b"
+    },
+    "docs/standards/java-backend-coding-standard.md": {
+      "policy": "replace",
+      "kitSha256": "856a4f254e35dd09a27445a75cc5899470196bc07f8cb58d885583aa391c6765"
+    },
+    "docs/standards/mysql-database-design-standard.md": {
+      "policy": "replace",
+      "kitSha256": "a53f280517f18a8f1d17d6c56dd7f70b81ad36cf0441e3288a10e2c92d06ec96"
+    },
+    "docs/standards/operations-observability-standard.md": {
+      "policy": "replace",
+      "kitSha256": "4807a5b78c9cc26868c676d63b2c3d43b41f09f72d1bc9809adcb52c04b92b6b"
+    },
+    "docs/standards/release-management-standard.md": {
+      "policy": "replace",
+      "kitSha256": "8925e7d5854f2f1f02f1f7f91951be766c69513e0f1b73a95d2d94eeffe2c7bb"
+    },
+    "docs/standards/requirements-design-standard.md": {
+      "policy": "replace",
+      "kitSha256": "e01e8e7dd0c5b22f64cf8d9498366936b24e7c239c567884baa35343273b0256"
+    },
+    "docs/standards/secure-development-standard.md": {
+      "policy": "replace",
+      "kitSha256": "3933945c1343051883a9afce54f700f4e453322c5eebdddbd69f87e6970b7481"
+    },
+    "docs/standards/technical-design-standard.md": {
+      "policy": "replace",
+      "kitSha256": "a062585abfe9c165bda9ae3aa7bd5296d3c80a2ae6b916c0e8722c379d25e1b1"
+    },
+    "docs/standards/testing-standard.md": {
+      "policy": "replace",
+      "kitSha256": "585b13b888c9ab87539f2d8ea7d69bc0c7a043f138990a90f90340742a8ae560"
+    },
+    "docs/standards/ui-ux-design-standard.md": {
+      "policy": "replace",
+      "kitSha256": "4e9f2dded4e5873707bbab872a9c45c35c3280eb16bc49d9fb951005c94d6b2e"
+    },
+    "docs/standards/version-control-standard.md": {
+      "policy": "replace",
+      "kitSha256": "62ce2b227f7e92abb2690956a12485df5cbfec6b09afd0bf600eaeb15b08f254"
+    },
+    "docs/tasks/.gitkeep": {
+      "policy": "seed",
+      "kitSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/testing/.gitkeep": {
+      "policy": "seed",
+      "kitSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "README.md": {
+      "policy": "seed",
+      "kitSha256": "294cfe01b2d6deebba950669082fe876b949846d53cbe071c9d757c6a37c2bdb"
+    },
+    "REVIEW.md": {
+      "policy": "seed",
+      "kitSha256": "ad6ce295e97452e766891f3b3807184414c90b441ba9a77de1a25404803aca1b"
+    }
+  }
+}
