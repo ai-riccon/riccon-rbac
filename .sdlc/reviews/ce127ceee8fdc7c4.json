@@ -1,0 +1,90 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/config/config-mod.md",
+  "target_hash": "sha256:ae4c22e365d603296658b74f0ed9aabcf9d890fab1967781297974c36f139ac2",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 1,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/requirements/rbac/config/config-mod.md:132（附录「业务侧验收核对要点」）",
+      "summary": "附录中业务规则正反例核对范围仍写为 BR-CONFIG-01-01 至 BR-CONFIG-01-07，未包含本次新增的 BR-CONFIG-01-08；关联 FEAT-CONFIG-01/02 第 5 节的执行规则范围也有同类漏列。",
+      "evidence": "config-mod.md 第 132 行：\"BR-CONFIG-01-01 至 BR-CONFIG-01-07 均含正例与反例\"；而第 58 行已新增 BR-CONFIG-01-08，且该行已含正例（具备字典读取权限项的用户获取成功）与反例（无字典读取权限项的用户被拒绝并提示无权限，不返回字典项）。另 config-feat-01-dictionary.md 第 44 行写\"执行 MOD-CONFIG 第 7 节 BR-CONFIG-01-01 至 BR-CONFIG-01-04、BR-CONFIG-01-07\"、config-feat-02-parameter.md 第 44 行写\"执行 MOD-CONFIG 第 7 节 BR-CONFIG-01-05 至 BR-CONFIG-01-07\"，两者同一句又分别将 FR-CONFIG-01-04/FR-CONFIG-02-04 映射到 BR-CONFIG-01-08，追溯矩阵第 19-20 行亦已登记 BR-CONFIG-01-08。",
+      "suggestion": "将 config-mod.md 附录核对范围更新为 BR-CONFIG-01-01 至 BR-CONFIG-01-08，并同步刷新 FEAT-CONFIG-01/02 第 5 节的执行规则范围表述；不影响规则映射与验收标准追溯的有效性。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:1b8702651ee4d95db0adac59da5122ffec077392119ee3b762aebfd880201ce3",
+      "verdict": "revise",
+      "blocking_count": 1,
+      "finding_count": 1
+    },
+    {
+      "target_hash": "sha256:ae4c22e365d603296658b74f0ed9aabcf9d890fab1967781297974c36f139ac2",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 1
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:31:01.052Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d9493b0ffeJRWMZ3beu6sZt2",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.4 业务规则的描述",
+      "verdict": "compliant",
+      "evidence": "新增 BR-CONFIG-01-08（config-mod.md 第 58 行）按\"条件、结果\"编写：条件为业务项目或用户调用字典项获取/参数值读取，结果为调用方身份来自当前登录用户、须具备字典读取权限项或参数读取权限项、具备权限时按 BR-CONFIG-01-03/01-06 返回、未授权被拒绝并提示无权限且不返回数据、内置超级管理员放行，并写明\"权限判断默认拒绝，时区 UTC+8\"及正例与反例。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "第 13 节 AC 索引覆盖 FEAT-CONFIG-01（AC-CONFIG-01-01 至 01-16）与 FEAT-CONFIG-02（AC-CONFIG-02-01 至 02-12）；对应权限验收标准 AC-CONFIG-01-16（config-feat-01-dictionary.md 第 67 行）与 AC-CONFIG-02-12（config-feat-02-parameter.md 第 63 行）均以\"前提-操作-预期结果\"结构化编写，明确\"无权限项的用户被拒绝并提示无权限，不返回字典项/参数值\"，覆盖权限限制路径。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "BR-CONFIG-01-08（第 58 行）明确\"调用方身份来自当前登录用户\"、\"未授权调用被拒绝并提示无权限且不返回数据\"、\"权限判断默认拒绝\"；§9（第 66 行）要求读取按当前登录用户权限标识校验；§11 权限矩阵（第 83-85 行）定义字典读取/参数读取权限项及普通用户未授权不可读取；§14（第 97 行）声明读取鉴权依赖 MOD-AUTH 提供当前登录用户身份、MOD-ROLE 提供权限校验，符合\"默认拒绝、身份来自认证上下文\"的强制要求。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "文件保持 template_version: v4.0 与 MOD 模板 H2 章节顺序（第 1-18 节及附录），无残留占位符；修复限定在 §7 新增 BR-CONFIG-01-08 及 §9、§11、§12、§14 的鉴权口径同步，结构完整。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "文首第 11 行标注\"本文档由 Agent 生成，依据：PRD-100 第 2、5、6、8 节与 2026-12-29 grilling 澄清记录（.sdlc/grilling/2026-12-29-rbac-requirements.json）\"；第 2 节第 19 行引用 PRD-100 GBR-02、GBR-05 与 grilling 问答 Q-PROD-02、Q-RBAC-03，标注与依据可核对。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:a42d085c280914699a0117c6dc8c56b6251a9d30d07e86b9b796634b9491363f",
+  "record_hash": "sha256:5ebd4bcea7f2fe5a7d77ca92ad31cce87f13d4bad35233dc396c2bce7ff9765f"
+}

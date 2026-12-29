@@ -1,0 +1,147 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/user/user-feat-01-user-management.md",
+  "target_hash": "sha256:0152a61e82fc7aaf7d87f95fcdb5a48063c42d4d5b6d24815c62835a0db84ddd",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 2,
+  "findings": [
+    {
+      "target": "docs/requirements/rbac/user/user-feat-01-user-management.md",
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/requirements/rbac/user/user-feat-01-user-management.md:47,74（§5 业务规则对应关系、AC-USER-01-20）",
+      "summary": "FR-USER-01-08 的 FR→BR 对应关系未列出 BR-USER-01-08（详情查询受数据范围约束），且 AC-USER-01-20 未在前提中注明查看完整信息的管理员数据范围需覆盖目标用户，与 MOD-USER BR-USER-01-08 及 §11 权限矩阵“按角色数据范围”不完全对齐。",
+      "evidence": "FEAT-USER-01 第47行：“FR-USER-01-08 对应 BR-USER-01-09。”未含 BR-USER-01-08；第74行 AC-USER-01-20 前提仅写“存在用户 zhangsan（姓名张三）；存在具备与不具备敏感数据查看权限的管理员”，未写数据范围；MOD-USER 第62行 BR-USER-01-08 规定“管理员执行用户列表与详情查询……仅可查询与操作当前用户数据范围内的用户……数据范围外用户在列表与详情中不可见”，第87行权限矩阵规定具备敏感数据查看权限的管理员数据范围为“按角色数据范围”。",
+      "suggestion": "在 FEAT-USER-01 §5 对应关系中为 FR-USER-01-08 补充 BR-USER-01-08，并在 AC-USER-01-20 前提中注明操作者数据范围覆盖目标用户 zhangsan。"
+    },
+    {
+      "target": "docs/requirements/rbac/user/user-feat-01-user-management.md",
+      "severity": "minor",
+      "dimension": "spec-correctness",
+      "location": "docs/requirements/rbac/user/user-feat-01-user-management.md:55-74（§6 验收标准）",
+      "summary": "20 条验收标准仅覆盖正向、异常与权限类型，缺少边界取值类验收标准：BR-USER-01-09 明确的登录账号长度不足 3 时全部替换为 ***、BR-USER-01-04 的零角色/重复角色去重以及 BR-USER-01-06 的分页边界均无 AC 验证，不完全满足《需求设计规范》5.1“验收标准覆盖正常路径、边界取值、失败路径和权限限制”。",
+      "evidence": "FEAT-USER-01 第55-74行 AC 类型列仅为正向、异常、权限，无“边界”类型；MOD-USER 第63行 BR-USER-01-09 规定“登录账号长度不足 3 时全部替换为 ***”，而 FEAT-USER-01 第74行 AC-USER-01-20 仅用 zhangsan（长度 8）验证 z***n；MOD-USER 第58行 BR-USER-01-04 规定“可分配零个或多个角色……重复角色去重”，第60行 BR-USER-01-06 规定分页返回，均无对应边界 AC。",
+      "suggestion": "补充边界类 AC，例如：登录账号为 2 个字符时默认展示 ***、单字姓名脱敏展示、分页第 1 页/末页与空结果分页、分配零个角色与重复角色去重后的结果验证。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:0152a61e82fc7aaf7d87f95fcdb5a48063c42d4d5b6d24815c62835a0db84ddd",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 2
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:36:52.778Z"
+  },
+  "bundle_hash": "sha256:216e336ab875b194eca4c5fe3e351277182e0edaea7b2b2d19a04ede34cdf3b4",
+  "bundle_size": 2,
+  "bundle_targets": [
+    "docs/requirements/rbac/user/user-mod.md",
+    "docs/requirements/rbac/user/user-feat-01-user-management.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d91f45dffe9wr9o1qWORXGgm",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "deviation",
+      "evidence": "FEAT-USER-01 第55-74行 20 条 AC 均按“前提、操作、预期结果”编写且预期可判定（如 AC-USER-01-18 权限场景明确其他部门用户不可见、写操作被拒绝且数据不变），FR-USER-01-01 至 08 均有 AC 覆盖；但 AC 类型列无边界用例，BR-USER-01-09 账号长度不足 3 全替换为 ***、BR-USER-01-04 零角色/重复角色去重与 BR-USER-01-06 分页边界未覆盖（见 minor finding）。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.4 业务规则的描述",
+      "verdict": "deviation",
+      "evidence": "MOD-USER 第55-63行 BR-USER-01-01 至 09 均按“条件、结果”描述并含公式/精度/时区列；但第60、62、63行 BR-USER-01-06/08/09 的“反例”列为合规正向场景，不是反例（见 minor finding）；其余 BR 正反例成对。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.5 特性卡与依赖关系",
+      "verdict": "compliant",
+      "evidence": "FEAT-USER-01 第36-43行 8 条 FR 均至少被第55-74行一条 AC 覆盖，第55-74行每条 AC 的“对应 FR”均指向本特性 FR-USER-01-01 至 08；第80-85行依赖表仅维护单边“依赖”列，依赖对象 FEAT-ROLE-01、FEAT-ROLE-02、FEAT-DEPT-01、FEAT-AUTH-02 均在 docs/requirements/rbac/ 下真实存在。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "7.4 合规与安全约束",
+      "verdict": "compliant",
+      "evidence": "MOD-USER 第63行 BR-USER-01-09 与第71、77行规定姓名与登录账号默认脱敏（张*/z***n，账号长度不足 3 全替换为 ***）、查看完整信息须具备敏感数据查看权限并记录操作审计、审计由 MOD-AUDIT 保留不少于 180 天；FEAT-USER-01 第43、74行 FR-USER-01-08/AC-USER-01-20 覆盖脱敏、单独权限与审计留痕。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.1 需求文档内容",
+      "verdict": "compliant",
+      "evidence": "MOD-USER 第1-137行包含第1-18节及附录（需求编号、背景目标、范围、角色场景、流程、规则清单、FR 索引、非功能、数据需求、权限矩阵、外部交互、AC 索引、依赖假设、埋点、发布、开放问题、变更记录）；FEAT-USER-01 第1-105行包含业务概述、前置条件、范围、FR、业务规则、AC、依赖关系、开放问题与变更记录，结构齐全。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "两份目标文档 frontmatter 均为 template_version: v4.0（MOD-USER 第1-7行、FEAT-USER-01 第1-8行）；H2 章节顺序与 module-requirement-template.md/feature-card-template.md 一致，未发现尖括号占位符、模板指引句或全横线假行；实际运行 node docs/00-governance/scripts/sdlc-gate.cjs lint --path 两文件均退出码 0、errors=0 warnings=0。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "MOD-USER 第63行 BR-USER-01-09 规定姓名与登录账号默认脱敏展示，完整信息查看须具备单独权限并记录操作审计（操作人、操作时间、来源地址、模块、操作类型查看用户完整信息、操作对象、结果）；第71行安全要求与 FEAT-USER-01 第43、74行 FR/AC 覆盖默认脱敏、单独权限校验与访问留痕；本模块不涉及数据导出。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "MOD-USER 第77行 §10 明确“用户的创建、编辑、启停、重置密码、删除、完整信息查看均形成操作审计并由 MOD-AUDIT 保留不少于 180 天……审计日志历史记录按不少于 180 天保留”，满足审计日志保留期限不少于 180 天要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.4 管理后台",
+      "verdict": "deviation",
+      "evidence": "该条要求管理后台强制多因素认证并记录全部写操作审计（操作人、时间、对象、变更前后值）；本项目经 2026-12-29 grilling Q-REQ-02 明确首版不启用多因素认证（override）并要求在技术方案阶段记录偏离原因、影响与补偿措施，PRD-100 第37、115行已登记该偏离；MOD-USER 第39-45、56-63行与 FEAT-USER-01 AC 覆盖用户管理写操作及变更前后值审计，多因素认证偏离属已授权登记项而非目标文档新增缺口。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.5 频率限制",
+      "verdict": "not-applicable",
+      "evidence": "两份目标文档范围限于用户账号维护、部门角色归属、启停、密码重置、初始化与脱敏查看，不定义登录、找回密码等认证类接口；登录频率限制由 MOD-AUTH 第66行 BR-AUTH-01-13（账号与来源地址双维度）规定，不在本次目标文档范围。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "MOD-USER 第11行标注“本文档由 Agent 生成，依据：PRD-100 第 2、5、6、8 节与 2026-12-29 grilling 澄清记录（.sdlc/grilling/2026-12-29-rbac-requirements.json）”，第19行列明 GBR-02/04/05/06、Q-PROD-02/Q-RBAC-01/Q-RBAC-02 与模块边界；FEAT-USER-01 第12行标注 Agent 生成及 PRD-100/MOD-USER/grilling 依据，第18行列明 GBR-02/05/06 与 BR-USER-01-01 至 09。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/requirements/rbac/user/user-mod.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=347ms; errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/requirements/rbac/user/user-feat-01-user-management.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=343ms; errors=0 warnings=0"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:7eb825ce16edbe49b4225b24f4f38cc95f6720c12a942ce29390d19b3c66656d",
+  "record_hash": "sha256:de6736923a464fd45564887513a0ae196464655b888ec16487112b2f219ee34e"
+}

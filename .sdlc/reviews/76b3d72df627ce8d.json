@@ -1,0 +1,99 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/prd-100-rbac-framework.md",
+  "target_hash": "sha256:62b25a8093862be3a1b25482c2682bee64af363a6f0770746b80a810df1f492b",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:faf987dc1242d7510b533ff26e1f38c4dadf825cca3d8ec77223129d387d3b7e",
+      "verdict": "revise",
+      "blocking_count": 4,
+      "finding_count": 6
+    },
+    {
+      "target_hash": "sha256:62b25a8093862be3a1b25482c2682bee64af363a6f0770746b80a810df1f492b",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:33:55.303Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d91f45effe3RZTfR82QcBdlk",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "7.4 合规与安全约束",
+      "verdict": "compliant",
+      "evidence": "PRD-100 §8 第113行新增“敏感数据脱敏”：姓名保留姓氏其余替换为 *（如 张*），登录账号保留首字符与末字符、中间替换为 ***（账号长度不足 3 时全部替换为 ***），具备敏感数据查看权限的管理员可查看完整信息且查看行为记录操作审计；导出保留完整操作人账号并记录操作审计。同步落到 MOD-USER BR-USER-01-09、MOD-AUDIT BR-AUDIT-01-07 及 FEAT-USER-01 AC-USER-01-20、FEAT-AUDIT-01 AC-AUDIT-01-16/17/18。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "3.2 需求分析",
+      "verdict": "compliant",
+      "evidence": "PRD-100 §8 第114行补充“数据保留与规模口径”：用户主数据启停期间保留、删除用户立即删除账号/姓名/部门/角色关联等个人信息、在线会话失效后保留 7 天清理、角色/菜单/部门/字典/参数主数据长期保留删除后移除、登录日志与操作审计不少于 180 天，并给出单实例用户≤10,000、在线会话≤1,000、权限项≤5,000、每日新增日志≤10 万条的估算；7 份 MOD §10 均逐类声明保留期限与预计数据量（auth-mod.md 第80行、user-mod.md 第77行、role-mod.md 第79行、menu-mod.md 第74行、dept-mod.md 第73行、config-mod.md 第72行、audit-mod.md 第77行）。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "FEAT-AUDIT-01 AC-AUDIT-01-03 同时验证强制下线在登录日志（含被下线账号、操作人、操作时间、来源地址）与操作审计（操作类型强制下线、操作对象被下线用户、结果成功）各新增记录；AC-AUDIT-01-16/17/18 覆盖“查看用户完整信息”成功、无敏感数据查看权限拒绝及失败审计；FEAT-USER-01 AC-USER-01-20 覆盖脱敏展示、有权限查看完整信息并记录审计、无权限被拒绝并生成失败审计，预期结果可观察可判定。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "PRD-100 §8 第113行规定用户姓名与登录账号在管理端界面默认脱敏展示，确需查看完整信息须具备“敏感数据查看权限”并记录操作审计；审计日志导出保留完整操作人账号且导出行为记录操作审计。与 MOD-USER BR-USER-01-09、MOD-AUDIT BR-AUDIT-01-07/BR-AUDIT-01-06、FEAT-AUDIT-01 FR-AUDIT-01-06 一致。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.5 保留与销毁",
+      "verdict": "compliant",
+      "evidence": "PRD-100 §8 第114行及 MOD-USER §10 第77行声明删除用户后立即删除账号、姓名、部门与角色关联等个人信息；MOD-AUTH §10 第80行声明在线会话失效后保留 7 天后清理、登录失败计数与锁定截止时间在清零或到期后清理；登录日志与操作审计保留不少于 180 天，到期归档或清理。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "PRD-100 GBR-02 第83行、§8 第114行及 MOD-AUDIT BR-AUDIT-01-04/01-05、§10 第77行均规定登录日志与操作审计保留不少于 180 天、产生满 180 天（含）仍可查询与导出、不可通过管理界面修改或删除；GBR-02 明确强制下线同时生成一条登录日志与一条操作审计记录。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "PRD-100 保留 H2 章节结构与表头，GBR-02 rule-list 含完整条件/结果/正反例，开放问题表为空且 §11 声明无未闭环开放问题；未残留模板占位符或假行。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "PRD-100 文首标注“本文档由 Agent 生成，依据：用户 2026-12-29 需求诉求、grilling 澄清记录（.sdlc/grilling/2026-12-29-rbac-requirements.json）与《需求设计规范》”，依据可核对。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:22a5f540fcc93c5abe4c88c362013af29326056e945ab9181c8b72ff8c89f779",
+  "record_hash": "sha256:3eeeaefbebd503f19fcae83cf0aa37abd267dd1a5dffd6d9f74bff4c9136f82b"
+}

@@ -1,0 +1,99 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/auth/auth-feat-01-login-session.md",
+  "target_hash": "sha256:a5c4c93af4ead68790f0606936943cd0fccde394ae84e9130f32621be9653100",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:b6a6e64b5a27f0cbbcdec18fbc71e5c63b0463008dc24f92d104155acbe1c813",
+      "verdict": "revise",
+      "blocking_count": 3,
+      "finding_count": 3
+    },
+    {
+      "target_hash": "sha256:a5c4c93af4ead68790f0606936943cd0fccde394ae84e9130f32621be9653100",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:24:50.682Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d9a7a43ffeqohCIicLIs011Y",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "§6 AC-AUTH-01-01 至 AC-AUTH-01-20 均按前提/操作/预期结果编写且预期可判定，覆盖正向、边界、异常与权限（AC-AUTH-01-18 无权限查看与强制下线被拒绝）；7 条 FR 均至少被一条 AC 覆盖（FR-01→AC-01~04、FR-02→AC-05~08、FR-03→AC-09~11、FR-04→AC-12~14、FR-05→AC-15、FR-06→AC-16~18、FR-07→AC-19~20）。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.5 特性卡与依赖关系",
+      "verdict": "compliant",
+      "evidence": "验收标准表设置“对应 FR”列，每条 AC 指向 FR-AUTH-01-01 至 FR-AUTH-01-07 之一；§7 仅以单边“依赖”列声明 FEAT-AUTH-02 与 FEAT-USER-01，未维护“被依赖特性”，且两依赖文档真实存在（docs/requirements/rbac/auth/auth-feat-02-password-policy.md、docs/requirements/rbac/user/user-feat-01-user-management.md）。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.4 业务规则的描述",
+      "verdict": "compliant",
+      "evidence": "§5 明确执行 MOD-AUTH 第 7 节 BR-AUTH-01-01 至 BR-AUTH-01-06 与 BR-AUTH-01-13，不新增规则，并逐条列出 FR 与 BR 对应关系；对照 auth-mod.md 第 52-66 行各 BR 均含条件、结果、公式/精度/时区、正例与反例。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.5 频率限制",
+      "verdict": "compliant",
+      "evidence": "FR-AUTH-01-07 限制同一账号与同一来源地址连续 1 分钟请求次数，超限拒绝并提示请求过于频繁请稍后重试、不校验密码、不生成会话并记录登录日志；AC-AUTH-01-19（账号 10 次后第 11 次拒绝、窗口结束后成功）与 AC-AUTH-01-20（来源地址 20 次后第 21 次拒绝）覆盖账号与来源地址双维度；图形验证码在每次登录均校验（FR-AUTH-01-01），满足超限后启用图形验证码或人机验证的要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.1 认证",
+      "verdict": "compliant",
+      "evidence": "FR-AUTH-01-03 与 AC-AUTH-01-09/10/11 定义连续 5 次密码不匹配后锁定 15 分钟、锁定期内拒绝且不延长、到期或成功清零；FR-AUTH-01-04 与 AC-AUTH-01-12/13 定义空闲 30 分钟与绝对 8 小时过期；FR-AUTH-01-05 与 AC-AUTH-01-15 定义退出后原会话立即失效。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "not-applicable",
+      "evidence": "本 FEAT 只负责定义登录/退出/强制下线事件须记录登录日志与操作审计（§1 成功标准、FR-AUTH-01-05/06、AC-AUTH-01-15/17），具体保留期限不少于 180 天由上游 MOD-AUTH 第 9、10 节及 MOD-AUDIT 声明，本特性文档未与之冲突。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "frontmatter 含 code: FEAT-AUTH-01、template_version: v4.0、version: v1.0、title、所属模块: MOD-AUTH、所属总纲: PRD-100；H2 章节依次为业务概述/前置条件/范围/功能需求/业务规则/验收标准/依赖关系/开放问题/变更记录，表头与模板一致，开放问题为空表且正文说明无未闭环问题，无残留占位符。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "标题下首行标注“> 本文档由 Agent 生成，依据：PRD-100 第 5、6 节、MOD-AUTH 第 7 节与 2026-12-29 grilling 澄清记录。”，依据编号真实存在（PRD-100、MOD-AUTH 第 7 节 BR-AUTH-01-01~06、13）。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:720a0a8db7ad45e8c389329bd2ce00f3f32851228c3764ddd1e89c860c0bb8a0",
+  "record_hash": "sha256:29bc7bffaabb818d38595ba95ff31b034eb600a2acfc610d55930d8e674d0d98"
+}

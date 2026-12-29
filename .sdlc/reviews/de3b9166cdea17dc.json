@@ -1,0 +1,93 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/role/role-feat-01-role-management.md",
+  "target_hash": "sha256:58d1370fcdd9725c1a9ba39470946884147b169d0188031aa52db7913ac9627a",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:3ca96f8b42add127adde463ddc4da09e60b31f3bee0092c2dcbebd7179c3a8cd",
+      "verdict": "revise",
+      "blocking_count": 2,
+      "finding_count": 3
+    },
+    {
+      "target_hash": "sha256:58d1370fcdd9725c1a9ba39470946884147b169d0188031aa52db7913ac9627a",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:24:49.908Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d9a7a28ffdrs8FknelEDKkIF",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "原阻断已关闭：AC-ROLE-01-15（第 67 行）新增重复名称场景，覆盖新增角色使用名称审计管理员与编辑普通角色名称为审计管理员，预期“两次保存均被拒绝并提示角色名称已存在，角色数据不变”；AC-ROLE-01-03（第 55 行）覆盖重复编码 AUDITOR、名称为空、编码为空且预期为具体拒绝结果；全部 6 条 FR 均由至少一条 AC 覆盖（含权限场景 AC-ROLE-01-16），预期结果可判定，无模糊词。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.5 特性卡与依赖关系",
+      "verdict": "compliant",
+      "evidence": "原阻断已关闭：第 45 行对应关系更正为“FR-ROLE-01-01 对应 BR-ROLE-01-12；FR-ROLE-01-02 对应 BR-ROLE-01-01、BR-ROLE-01-03、BR-ROLE-01-06；FR-ROLE-01-03 对应 BR-ROLE-01-01、BR-ROLE-01-02；FR-ROLE-01-04 对应 BR-ROLE-01-02、BR-ROLE-01-06；FR-ROLE-01-05 对应 BR-ROLE-01-07；FR-ROLE-01-06 对应 BR-ROLE-01-02、BR-ROLE-01-04、BR-ROLE-01-05”，与 MOD-ROLE 第 54–65 行 BR 定义逐条一致（BR-ROLE-01-12 即按名称、编码、状态查询角色列表与详情）；§6 表含“对应 FR”列且每条 FR 均被覆盖；§7 第 76–77 行仅维护单边依赖 FEAT-MENU-01、FEAT-DEPT-01，两份依赖特性文档实际存在。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.4 业务规则的描述",
+      "verdict": "compliant",
+      "evidence": "第 45 行声明本特性执行 MOD-ROLE 第 7 节 BR-ROLE-01-01 至 BR-ROLE-01-07 与 BR-ROLE-01-12、不新增其他业务规则，规则条件/结果与正反例集中在 MOD-ROLE 第 54–65 行，特征卡未复制规则定义；对应关系与上游条件语义一致。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "frontmatter 含 code: FEAT-ROLE-01、template_version: v4.0、version: v1.0、所属模块: MOD-ROLE、所属总纲: PRD-100；H2 章节（业务概述/前置条件/范围/功能需求/业务规则/验收标准/依赖关系/开放问题/变更记录）完整；开放问题表为空表且有完成态说明，无尖括号占位符或模板指引句。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "FR-ROLE-01-04（第 39 行）要求权限项分配保存后对关联用户后续权限判断立即生效，FR-ROLE-01-06（第 41 行）要求停用后权限与数据范围立即失效；AC-ROLE-01-06/01-07/01-12 验证无需重新登录即时生效，AC-ROLE-01-16（第 68 行）验证无角色管理权限用户的新增、分配权限项、删除操作全部被拒绝且角色数据不变。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "第 18 行可度量成功标准“全部角色管理写操作 100% 记录操作审计”；AC-ROLE-01-02（第 54 行）校验新增审计、AC-ROLE-01-04（第 56 行）校验编辑审计记录变更前后值（与 PRD-100 GBR-02 一致）、AC-ROLE-01-14（第 66 行）校验删除审计；MOD-ROLE 第 79 行声明操作审计由 MOD-AUDIT 保留不少于 180 天。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "第 12 行文首标注“本文档由 Agent 生成，依据：PRD-100 第 5、6 节、MOD-ROLE 第 7 节与 2026-12-29 grilling 澄清记录”，依据可核对到 PRD-100 第 5 节 GBR 与 MOD-ROLE 第 7 节规则编号。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:7d5880a64c035bc15443427e5882f8cea9240ca2d8da459b358c82e7b54c8df8",
+  "record_hash": "sha256:f22676edf1ebe423456745a778a4ec8d69c87ef8484c2c4266b5c17c2db4e940"
+}

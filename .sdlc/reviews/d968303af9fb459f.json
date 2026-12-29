@@ -1,0 +1,90 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/dept/dept-feat-01-department.md",
+  "target_hash": "sha256:cd74860089f507c4d593f77ae455c4bc0b36c496ef4bf611e543c46d50e5b59d",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 1,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "spec-correctness",
+      "location": "docs/requirements/rbac/dept/dept-feat-01-department.md:62 §6 AC-DEPT-01-12",
+      "summary": "AC-DEPT-01-12 前提仅写“存在根部门、部门 A（上级为根部门）与部门 C”，未说明部门 C 不在部门 A 的子树内；若 C 恰为 A 的下级，则“调整为部门 C 后保存成功”的预期结果与 FR-DEPT-01-03「不可移动到自身或下级部门」冲突，测试前置数据不够确定。",
+      "evidence": "第62行「AC-DEPT-01-12 | FR-DEPT-01-03 | 存在根部门、部门 A（上级为根部门）与部门 C | 将部门 A 的上级从根部门调整为部门 C 后保存 | 保存成功，树中部门 A 位于部门 C 下，审计记录变更前后值 | 正向」；第38行 FR-DEPT-01-03 明确「不可移动到自身或下级部门」。对比第56行 AC-06 已明确「同一上级下存在部门 A 与部门 C」。",
+      "suggestion": "在 AC-DEPT-01-12 前提中补充部门 C 的归属（例如「部门 C 为根部门下另一部门且无下级部门」或「部门 C 不在部门 A 子树内」），以唯一确定该正向场景的预期结果。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:f92e0eb33477b32b630095f3e9b2a1f919a209e467307da398499142a3318722",
+      "verdict": "revise",
+      "blocking_count": 2,
+      "finding_count": 4
+    },
+    {
+      "target_hash": "sha256:cd74860089f507c4d593f77ae455c4bc0b36c496ef4bf611e543c46d50e5b59d",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 1
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:25:13.696Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d9a7a27ffee6lAFLd3JtpxmQ",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "原阻断已关闭：第59-61行将原 AC-09 拆为 AC-DEPT-01-09（FR-DEPT-01-04，删除根部门被拒，异常）、AC-DEPT-01-10（FR-DEPT-01-03，调整根部门上级被拒且仍无上级，异常）、AC-DEPT-01-11（FR-DEPT-01-02、FR-DEPT-01-04，无权限用户新增与删除均被拒且数据不变，权限）；第62-63行新增 AC-DEPT-01-12（合法调整上级保存成功并审计前后值，正向）与 AC-DEPT-01-13（编辑时上级不存在被拒并保持原层级，异常）。AC 覆盖 FR-01-01（AC-01/14）、01-02（AC-02/03/11）、01-03（AC-04/05/06/10/12/13）、01-04（AC-07/08/09/11），预期结果均写明提示或状态变化，无“正常/正确/符合预期”类模糊词。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.5 特性卡与依赖关系",
+      "verdict": "compliant",
+      "evidence": "第49-64行验收标准表设置“对应 FR”列，每条 AC 均指向本特性 FR-DEPT-01-01 至 01-04 中至少一条；第70-73行依赖表为空表，仅在第68行说明被 FEAT-USER-01 与 FEAT-ROLE-01 引用，未手工维护双向依赖行。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "frontmatter 标注 template_version: v4.0、code: FEAT-DEPT-01、所属模块: MOD-DEPT、所属总纲: PRD-100；H2 章节为 1 业务概述至 8 开放问题及变更记录，表头与锚点表齐全；依赖表、开放问题表、change-map 表为空表，无模板指引句、尖括号占位符或全横线假行。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "第18行成功标准要求「全部部门管理写操作 100% 记录操作审计」；第52、54、58、62行 AC-DEPT-01-02/04/08/12 均要求审计记录新增、删除或变更前后值；跨文档 MOD-DEPT 第10节第73行规定操作审计由 MOD-AUDIT 保留不少于 180 天。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "第12行标注「本文档由 Agent 生成，依据：PRD-100 第 5、6 节、MOD-DEPT 第 7 节与 2026-12-29 grilling 澄清记录」，放在文首且依据可核对。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:eede44963191a7e2bd38344797e7618a55822b036b88dcb3e29f77b4b12f3d8e",
+  "record_hash": "sha256:dff4e19a93091dff0a893d1b76529d3f0c96a512b5b6a2933e351aae1e1b1da5"
+}

@@ -1,0 +1,93 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/menu/menu-feat-01-menu-permission.md",
+  "target_hash": "sha256:046c47ade0a93cb32718313f93bb0ab95ddf3f1caa49840c4ae7ef339c518d83",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:e44ac514abba2ee4d27cde68a27e1012baa22cddc72203fe3fa05c6c1109bd23",
+      "verdict": "revise",
+      "blocking_count": 2,
+      "finding_count": 4
+    },
+    {
+      "target_hash": "sha256:046c47ade0a93cb32718313f93bb0ab95ddf3f1caa49840c4ae7ef339c518d83",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:24:49.183Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d9a7a28ffcHktdobL47wVAig",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "§6 新增 AC-MENU-01-12（按钮下新增子节点被拒并提示按钮不可包含子节点）、AC-MENU-01-13（停用节点权限标识 sys:disabled 被拒并提示已存在）、AC-MENU-01-14（编辑同级重名被拒且名称保持不变）、AC-MENU-01-15（菜单 M 从目录 A 移至目录 B 成功并记录审计前后值）、AC-MENU-01-16（新增/停用/启用成功及失败写操作的操作审计，含操作人、时间、来源地址、模块、操作类型、对象、结果、失败原因与变更前后值）、AC-MENU-01-17（同显示顺序按创建时间升序边界），覆盖正常路径、边界、失败路径与权限限制（AC-MENU-01-11），预期结果均为可观察可判定表述。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.5 特性卡与依赖关系",
+      "verdict": "compliant",
+      "evidence": "§6 验收标准表设「对应 FR」列：FR-MENU-01-01 由 AC-01/02/17 覆盖，FR-MENU-01-02 由 AC-03/04/12/13/16 覆盖，FR-MENU-01-03 由 AC-05/06/14/15/16 覆盖，FR-MENU-01-04 由 AC-07/08/16 覆盖，FR-MENU-01-05 由 AC-09/10/11 覆盖；每条 FR 至少一条 AC，每条 AC 均指向本特性内 FR。§7 依赖关系仅单边声明「被 FEAT-ROLE-01 与 FEAT-ROLE-02 引用」，无双向手工维护。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.4 业务规则的描述",
+      "verdict": "compliant",
+      "evidence": "§5 明确「本特性执行 MOD-MENU 第 7 节 BR-MENU-01-01 至 BR-MENU-01-07，不新增其他业务规则」并逐条给出 FR→BR 对应关系，规则条件/结果/正反例由 MOD-MENU §7 rule-list 单点维护（含公式/精度/时区列），未在 FEAT 重复抄写，符合单一事实源与规则描述要求。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "目标文档 frontmatter 声明 template_version: v4.0，正文保持 §1 业务概述 至 §8 开放问题 及变更记录的 H2 顺序，含 table:fr-list、table:acceptance、table:dependency、table:open-questions、table:change-map 锚点表；开放问题表为空并注明「当前无未闭环开放问题」，无残留模板指引句或尖括号占位符。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "文首标注「> 本文档由 Agent 生成，依据：PRD-100 第 5、6 节、MOD-MENU 第 7 节与 2026-12-29 grilling 澄清记录」，§1 进一步给出依据 GBR-01、GBR-02 与 BR-MENU-01-01 至 BR-MENU-01-07，标注与依据可核对。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "§1 可度量成功标准要求「全部菜单管理写操作（含成功与失败）100% 记录操作审计」，§6 AC-MENU-01-16 断言新增/停用/启用成功及失败写操作均生成操作审计记录并校验字段完整性，AC-MENU-01-05/01-10 分别断言编辑与删除审计及受影响角色数；MOD-MENU §10 声明操作审计由 MOD-AUDIT 保留不少于 180 天。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "§4 FR-MENU-01-01 至 05 与 §2 前置条件要求操作者具备菜单管理权限项；§6 AC-MENU-01-11 明确「当前用户无菜单管理权限」时新增菜单节点并删除已有按钮节点被拒绝且菜单数据不变，覆盖默认拒绝的权限校验语义。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:e98665f2e209bb023ff53c6332ece4adff553af339eff7196a986b22388a1ef9",
+  "record_hash": "sha256:4de13ae4d9e9192c26011295cd10d87f1d213879aea69c97a02474e922ad4f1f"
+}

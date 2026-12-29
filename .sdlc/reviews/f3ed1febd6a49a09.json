@@ -1,0 +1,93 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/requirements/rbac/auth/auth-mod.md",
+  "target_hash": "sha256:4c14db25fa70bb556607328d2520b8a8c3fe76960ec8556b10469433d6e8177b",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:3143d3f4fcaf0c76b9406d376280950c99b445b7c3c4e33f278bcafab09cec1f",
+      "verdict": "revise",
+      "blocking_count": 2,
+      "finding_count": 3
+    },
+    {
+      "target_hash": "sha256:4c14db25fa70bb556607328d2520b8a8c3fe76960ec8556b10469433d6e8177b",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "bbf3fa11e77fac797486a78ac097f7a2f43f97b8b6ec6b957b70c4fc4544c87a",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-29T15:24:49.528Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3dbb288effdbm8EEUXhyCg6Dc",
+    "critic_session": "ses_d3d9a7a8bffeCXEDS9vkX7aKpj",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.5 频率限制",
+      "verdict": "compliant",
+      "evidence": "MOD-AUTH §7 BR-AUTH-01-13 规定同一账号任意连续 1 分钟登录请求超过 10 次或同一来源地址超过 20 次时拒绝并提示请求过于频繁请稍后重试、不校验密码不生成会话并记录登录日志；§9 安全项写明“登录频率限制（账号与来源地址双维度）、图形验证码始终校验”；图形验证码按 BR-AUTH-01-02 始终启用校验，满足 2.5“限制维度至少包括账号和来源地址”要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.1 认证",
+      "verdict": "compliant",
+      "evidence": "MOD-AUTH §9 声明密码采用不可逆存储；BR-AUTH-01-03 规定连续失败锁定；BR-AUTH-01-04 规定会话空闲与绝对过期；BR-AUTH-01-05 规定退出登录后当前会话立即失效，符合 2.1 对认证、失败锁定、会话过期与退出失效的必须要求。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.4 业务规则的描述",
+      "verdict": "compliant",
+      "evidence": "新增 BR-AUTH-01-13 按“条件/结果/公式精度时区/正例/反例”完整描述：条件为“同一账号在任意连续 1 分钟内登录请求超过 10 次，或同一来源地址在任意连续 1 分钟内登录请求超过 20 次”，精度为“次数按整数计，窗口按连续 1 分钟计，时区 UTC+8”，正例“前 10 次按规则处理，第 11 次被拒绝”、反例“同一来源地址 20 次按规则处理，第 21 次被拒绝”。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "5.1 验收标准的编写",
+      "verdict": "compliant",
+      "evidence": "MOD-AUTH §8 将 FR-AUTH-01-07（登录频率限制）映射至 FEAT-AUTH-01，§13 索引“FEAT-AUTH-01：AC-AUTH-01-01 至 AC-AUTH-01-20”；对应特性卡中 AC-AUTH-01-19（同账号第 11 次被拒绝、窗口结束后成功）与 AC-AUTH-01-20（同来源地址第 21 次被拒绝）给出前提、操作与可判定预期结果，覆盖边界与异常路径。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "MOD-AUTH §9 与 §10 写明登录日志、操作审计（含安全策略变更、密码修改与重置、登录与退出、强制下线）由 MOD-AUDIT 保留不少于 180 天，符合 7.4“审计日志保留期限不少于 180 天”；BR-AUTH-01-13 同时约定频率限制拒绝写入登录日志（结果失败、失败原因为请求过于频繁）。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "MOD-AUTH 为 template_version v4.0，保留第 1 至 18 节 H2 章节结构（需求编号与名称、背景与目标、范围、用户角色与场景、业务流程、业务规则清单、功能需求清单、非功能需求、数据需求、权限矩阵、外部交互需求、验收标准索引、依赖与假设、统计与埋点需求、发布要求、开放问题清单、变更记录），无残留模板指引句或尖括号占位符。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "MOD-AUTH 文首标注“本文档由 Agent 生成，依据：PRD-100 第 2、5、6、8 节与 2026-12-29 grilling 澄清记录（.sdlc/grilling/2026-12-29-rbac-requirements.json）”，§2 进一步列明来源规则 GBR-01/02/04/05/06 与澄清依据 Q-REQ-01、Q-REQ-02。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:fcc60ad9f215441482b70782b65521e643cabac26c6997c9d54ac20c0a264289",
+  "record_hash": "sha256:78f6c844cf11129ad3945318ff429993e9258fb82b8f0ac46a040d84f38fca1b"
+}
