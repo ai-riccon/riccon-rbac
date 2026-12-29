@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 1,
+  "kind": "review-critic",
+  "version": "4.1.0",
+  "dimensions": [
+    {
+      "id": "spec-correctness",
+      "title": "规格与验收正确性",
+      "criteria": [
+        "检查 FR/BR/GBR/AC 是否完整、无矛盾、可观察可判定；每条 FR 至少被一条 AC 覆盖，AC 不引入上游未定义的角色、阈值或字段。",
+        "检查前提、操作、预期结果是否具体到状态码、字段值、错误码或状态变化；缺失、歧义、与上游冲突或无法验证必须给出证据并判 fail。"
+      ]
+    },
+    {
+      "id": "consistency-traceability",
+      "title": "跨文档一致性与可追溯",
+      "criteria": [
+        "检查编号、引用、术语、字段、状态、错误码与上下游关系是否一致且可追溯（FR→AC→TC→TR→发布范围；API↔OpenAPI↔TD 接口项；DB→TD；TASK→上游切片）。",
+        "检查是否存在孤立/幽灵编号、引用错位、上下游矛盾、切片过期或变更未同步；发现问题必须给出证据。"
+      ]
+    },
+    {
+      "id": "api-db-uiux",
+      "title": "接口、数据与界面契约正确性",
+      "criteria": [
+        "检查 API 路径/方法/统一信封/幂等键与重放/错误码/可空性与 OpenAPI 一致；DB 表名、字段精度、逻辑删除与唯一索引、金额精度正确；UIUX 十种状态与文案/字段映射完整。",
+        "检查边界、并发、重复提交、失败补偿、分页与权限语义是否自洽且可测试。"
+      ]
+    },
+    {
+      "id": "implementation-correctness",
+      "title": "实现与任务一致性",
+      "criteria": [
+        "对照 TASK 与上游规格检查实现是否完成全部 AC、是否超出 write_scope、是否存在占位/TODO/未完成分支或与规格相反的默认值。",
+        "检查交付说明、偏差与遗留是否如实、命令与证据是否可复核；未执行不得写成通过。"
+      ]
+    },
+    {
+      "id": "tests-evidence",
+      "title": "测试与证据真实性",
+      "criteria": [
+        "检查测试是否真实断言行为并绑定 AC（不得只测 mock）、是否覆盖正向/边界/异常/权限场景，是否存在真实通过的 JUnit 证据且无 failure/error/skipped。",
+        "检查 TR 结论、缺陷登记与回归验证是否有可核对证据；测试名或证据不得伪造。"
+      ]
+    },
+    {
+      "id": "security-readability",
+      "title": "安全、凭据与可读性",
+      "criteria": [
+        "检查是否泄漏真实凭据/密钥/个人敏感数据，是否缺少鉴权、租户隔离、输入校验或敏感字段掩码。",
+        "检查文档是否残留模板填充句、占位符、模糊判定词、结构缺失或难以核对的问题。"
+      ]
+    }
+  ],
+  "severities": [
+    "blocker",
+    "major",
+    "minor"
+  ],
+  "blockingSeverities": [
+    "blocker",
+    "major"
+  ],
+  "findingRequiredFields": [
+    "severity",
+    "summary",
+    "evidence",
+    "suggestion"
+  ],
+  "reportSchema": {
+    "schema_version": "critic-report/v1",
+    "required": [
+      "schema_version",
+      "target",
+      "target_hash",
+      "verdict",
+      "findings"
+    ],
+    "verdictEnum": [
+      "pass",
+      "revise"
+    ],
+    "targetHashPattern": "^(sha256:)?[0-9a-f]{64}$",
+    "finding": {
+      "required": [
+        "severity",
+        "summary",
+        "evidence",
+        "suggestion"
+      ],
+      "optional": [
+        "dimension",
+        "location"
+      ],
+      "severityEnum": [
+        "blocker",
+        "major",
+        "minor"
+      ],
+      "dimensionEnum": [
+        "spec-correctness",
+        "consistency-traceability",
+        "api-db-uiux",
+        "implementation-correctness",
+        "tests-evidence",
+        "security-readability"
+      ]
+    },
+    "verdictRule": "存在 blockingSeverities（blocker/major）finding 时 verdict 必须为 revise；无阻断 finding 时为 pass。",
+    "optional": [
+      "evidence_hash",
+      "critic_session",
+      "standards_checked",
+      "verification_runs",
+      "manual_review"
+    ],
+    "integrity": {
+      "description": "证据可信度字段（v4.1 新增）。是否强制由项目策略 .sdlc/review-policy.json 决定（默认 sessionIsolation=enforce、requireStandardsEvidence=true、requireVerificationRuns=true、requireManualReview=false）；策略要求时缺失或非法即 REVIEW-SESSION-MISSING / REVIEW-SESSION-NOT-ISOLATED / REVIEW-STANDARDS-EVIDENCE-INVALID / REVIEW-VERIFICATION-RUNS-MISSING / REVIEW-MANUAL-MISSING，提交被拒绝且不写记录。",
+      "critic_session": {
+        "required": [
+          "session_id",
+          "isolated"
+        ],
+        "rule": "session_id 必须非空且不得等于作者会话标识（review pack/submit 的 --author-session 或环境变量 SDLC_AUTHOR_SESSION）；isolated 必须为 true。"
+      },
+      "standards_checked": {
+        "itemRequired": [
+          "standard",
+          "clause",
+          "verdict",
+          "evidence"
+        ],
+        "verdictEnum": [
+          "compliant",
+          "deviation",
+          "not-applicable"
+        ],
+        "rule": "standard 必须是仓库内真实存在的规范文件相对路径；clause 必须能在该文件内命中（去空白后子串匹配）；evidence 必须非空。未实际打开核对不得填写。"
+      },
+      "verification_runs": {
+        "itemRequired": [
+          "command",
+          "exit_code",
+          "summary"
+        ],
+        "rule": "DELIVERY 审查须至少 1 条；command/summary 非空且 exit_code 必须为 0（抽样复跑未通过不得判 pass）。"
+      },
+      "manual_review": {
+        "itemRequired": [
+          "reviewer",
+          "reviewed_at",
+          "verdict"
+        ],
+        "rule": "仅当策略 requireManualReview=true 时强制；reviewed_at 须为可解析的 ISO 8601 时间，verdict 必须为 pass。"
+      }
+    }
+  },
+  "bundleReportSchema": {
+    "schema_version": "critic-report-bundle/v1",
+    "required": [
+      "schema_version",
+      "bundle_hash",
+      "verdict",
+      "findings"
+    ],
+    "optional": [
+      "targets",
+      "evidence_hashes",
+      "critic_session",
+      "standards_checked",
+      "verification_runs",
+      "manual_review"
+    ],
+    "bundleHashPattern": "^(sha256:)?[0-9a-f]{64}$",
+    "targetHashPattern": "^(sha256:)?[0-9a-f]{64}$",
+    "targets": {
+      "description": "可选但建议由 report_template 原样带回；每项含 target 与 target_hash，target 必须属于 review pack --files 的 targets[]，target_hash 须与当前文档内容一致。",
+      "required": [
+        "target",
+        "target_hash"
+      ]
+    },
+    "evidence_hashes": {
+      "description": "可选；当 targets[] 含 DELIVERY 时，按目标路径记录 review pack 输出的 evidence_hash，提交时须与当前交付证据一致。"
+    },
+    "finding": {
+      "required": [
+        "target",
+        "severity",
+        "summary",
+        "evidence",
+        "suggestion"
+      ],
+      "optional": [
+        "dimension",
+        "location"
+      ],
+      "targetRule": "findings[].target 必须精确匹配 targets[] 中某个目标路径（禁止缺失、猜测或不属于本次批量审查的目标）。",
+      "severityEnum": [
+        "blocker",
+        "major",
+        "minor"
+      ],
+      "dimensionEnum": [
+        "spec-correctness",
+        "consistency-traceability",
+        "api-db-uiux",
+        "implementation-correctness",
+        "tests-evidence",
+        "security-readability"
+      ]
+    },
+    "verdictRule": "存在 blockingSeverities（blocker/major）finding 时整体 verdict 必须为 revise；无阻断 finding 时为 pass；review submit 按目标分别写入 critic-result/v1 记录（各目标 verdict/blocking_count 仅统计归属该目标的 findings）。",
+    "bundleHashRule": "bundle_hash = 规范化 JSON（targets 按 target 排序后的 [{target, target_hash}]）的 sha256；任一目标内容变化都会使 bundle_hash 过期。"
+  },
+  "notReportingBoundaries": [
+    "只报告正确性问题（可验证的规格/实现/测试/证据/安全缺陷与不一致）；不报告纯风格偏好、命名口味、格式化建议、无证据推测或脱离文档与 diff 依据的重构意见。",
+    "每条 finding 必须给出可核对证据（文件:行/章节/命令输出）与可执行修复建议；不得虚构命令输出、测试结果或规范条款依据。",
+    "不得虚构会话隔离、规范条款核对或抽样复跑记录：critic_session / standards_checked / verification_runs / manual_review 只填写本轮实际发生的事实，缺失就留空并如实说明，由门禁按项目策略判定。",
+    "minor 仅用于不影响正确性的小问题；存在 blocker/major 必须判 revise，不得以“整体尚可”给出 pass。",
+    "批量审查 findings 必须归属单个合法 target；跨文档一致性问题归入被审查目标之一并在 evidence 指明两侧位置。",
+    "Critic 只读审查，不得修改被审查文档、证据或代码文件。"
+  ],
+  "instructions": [
+    "独立 Critic 在只读新上下文中读取 review pack 给出的目标内容、哈希与维度要点，只报告正确性问题。",
+    "每条 finding 必须给出 severity、summary、evidence（文件:行/章节/命令输出）、suggestion；可附 dimension 与 location。",
+    "不得修改被审查文档。输出 critic-report/v1 JSON 后运行 review submit --file <文档> --report <critic-report.json> 校验并记录。",
+    "每轮 Critic（初始审查、复检、级联复检）均须派生全新只读子会话，不得复用上一轮 Critic 子会话上下文。",
+    "审查前必须实际读取目标适用的 docs/standards/<名>-standard.md 规范（代码交付至少核对 java-backend-coding、frontend-coding、secure-development，文档按类型核对对应规范），按其中强制条款检查并在 findings.evidence 引用规范/条款；未实际核对规范不得给出 pass。",
+    "首次审查前须先运行适用机器门禁（lint/docpack/trace/stage-check）至零 error；首轮 Critic 必须一次列全全部 blocker/major findings，不得只报首个，也不逐字挑剔。",
+    "复检使用 review pack --recheck 给出的上一轮阻断 findings：逐条核对每个原 finding 是否已关闭并给出证据，同时检查修复改动区与受影响关联项无回归；原阻断未全部关闭不得 pass。",
+    "每个交付物每个审查周期默认 1 轮全量审查 + 至多 1 次阻断复检；复检确认原阻断全关但发现修复引入的新阻断可再级联复检 1 次（单周期 Critic 调用≤3 次）；预算用尽仍阻断须停止并如实报告剩余 findings，不得给出 pass，由人决定追加一轮或走 CR/重做。",
+    "批量审查使用 review pack --files <doc1,doc2,...> 获取 bundle_hash 与 targets[]，按 critic-report-bundle/v1 输出每条带合法 target 归属的 findings，并用 review submit --files <...> --report <bundle-report.json> 提交；结果按目标写入 .sdlc/reviews/<hash16>.json。",
+    "DELIVERY 审查必须绑定 delivery_evidence 与 evidence_hash：review pack 自动附带交付证据哈希，review submit 校验 report.evidence_hash 与当前证据一致；审查后代码/JUnit/计划变化须重新 pack 并审查；G5 由机器校验证据绑定、write_scope/doc_scope 与计划一致性。",
+    "证据可信度字段（critic_session / standards_checked / verification_runs / manual_review）按 review pack 输出的证据策略填写；策略强制时缺失或非法会被 review submit 拒绝（REVIEW-SESSION-MISSING / REVIEW-SESSION-NOT-ISOLATED / REVIEW-STANDARDS-EVIDENCE-INVALID / REVIEW-VERIFICATION-RUNS-MISSING / REVIEW-MANUAL-MISSING），且不写入审查记录。",
+    "作者会话标识由 review pack/submit 的 --author-session <id>（或环境变量 SDLC_AUTHOR_SESSION）提供；Critic 子会话标识必须与之不同。"
+  ],
+  "reviewBudget": {
+    "initialRounds": 1,
+    "blockingRechecks": 1,
+    "cascadeRechecks": 1,
+    "maxCriticCallsPerCycle": 3,
+    "countedSubmissions": "仅通过 schema、当前 target_hash 与证据可信度校验并写入 .sdlc/reviews/<hash16>.json 的有效提交；REVIEW-SCHEMA-INVALID、哈希过期、证据可信度校验失败（REVIEW-SESSION-* / REVIEW-STANDARDS-EVIDENCE-INVALID / REVIEW-VERIFICATION-RUNS-MISSING / REVIEW-MANUAL-MISSING）、报告或目标文件缺失等拒绝提交不计数",
+    "firstRound": "机器门禁零 error 后执行；一次列全全部 blocker/major findings；无阻断直接 pass，不触发复检；minor 不触发复检",
+    "recheck": "原阻断全部修复后以 review pack --recheck 取上一轮阻断 findings，由全新只读 Critic 核对原 findings 全部有证据关闭并检查修复改动区回归；原阻断未关闭直接不通过，不消耗级联例外",
+    "cascadeRecheck": "仅当复检确认原阻断全关但发现修复引入的新阻断时，允许针对新阻断再复检 1 次；单周期 Critic 调用总数不超过 3 次",
+    "cycleReset": "同一交付物每个审查周期计数；同一周期内修复不重置；上次结果 pass 后的新交付版本、CR 变更产生的新版本或新迭代开启新周期",
+    "exhaustedAction": "停止自动循环，保持未通过并如实报告剩余阻断、已尝试修复与所需信息，不得写通过；由人决定追加一轮或走 CR/重做"
+  }
+}

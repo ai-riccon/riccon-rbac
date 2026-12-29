@@ -1,0 +1,118 @@
+---
+code: TASK-AUTH-02-01
+template_version: v4.0
+version: v1.0
+title: 卡片冻结接口实现任务包
+所属特性: FEAT-AUTH-01
+所属模块: MOD-AUTH
+write_scope:
+  - "src/main/java/auth/**"
+  - "src/test/java/auth/**"
+doc_scope:
+  - "docs/tasks/**"
+allowed_commands:
+  - npm test
+  - node --test
+  - mvn -q test
+  - gradle test
+denied_actions:
+  - production-deploy
+  - credential-access
+  - force-push
+  - protected-path
+  - db-destructive
+environment: local-dev-container
+blocked_by: []
+covers_ac:
+  - AC-AUTH-01-01
+slice_focus: focused
+---
+
+# 卡片冻结接口实现任务包
+
+## 1. 任务说明
+
+<!-- section-spec purpose="本节用于记录 TASK 中「任务说明」的事实与结论。" required="本节事实/结论、依据与引用（文档编号+章节）、可核对证据或未验证说明" good="TASK 的该节写明具体编号、条件、可观察结果/约束与证据位置（如 TASK-示例 对应章节）。" bad="只写“已按上游完成”“详见设计文档”或留空，无编号、无判定条件、无证据。" -->
+本任务包交付卡片冻结能力的实现与自测，按第 2 节声明的上游引用、frontmatter 中的 `covers_ac`（本任务覆盖的 FEAT 验收标准）与 write_scope/doc_scope/allowed_commands/denied_actions/environment 执行；一个 TASK 是可独立实现、测试与验证的垂直切片，通常只覆盖一个微服务/部署单元/模块的 write_scope，跨微服务变更拆为每服务一个 TASK 并用 blocked_by 与集成验证任务衔接；超出范围须记录偏差并更新任务包引用。
+
+## 2. 引用区（上游引用与章节声明）
+
+<!-- section-spec purpose="声明任务包引用的上游文档、版本、需读章节与校验值，供 docpack 生成切片快照。" required="引用的文档、来源、定位、版本、需读章节、校验值" good="TASK 的该节写明具体编号、条件、可观察结果/约束与证据位置（如 TASK-示例 对应章节）。" bad="只写“已按上游完成”“详见设计文档”或留空，无编号、无判定条件、无证据。" -->
+引用区声明上游文档与需读章节，用于追溯校验与缺信息时追读；`slice_focus: focused` 时 §3 由 docpack 按任务范围（frontmatter `covers_ac` 与任务正文）做语义投影，仅保留实现必需的 AC/FR/规则/契约/约束并去重去噪，不是逐字复制上游全文；提交实现前须确认上游切片已由 docpack build 刷新且校验值一致。
+
+<!-- table:task-refs -->
+
+| 引用的文档 | 来源 | 定位 | 版本 | 需读章节 | 校验值 |
+| --- | --- | --- | --- | --- | --- |
+| MOD-AUTH | 上游模块需求文档 | docs/requirements/auth/auth-mod.md | v1.0 | §7 | — |
+
+## 3. 生成区（工具写入，禁止手改）
+
+<!-- section-spec purpose="由 docpack 工具写入上游切片快照与校验值，禁止手工修改。" required="切片快照、切片校验值" good="TASK 的该节写明具体编号、条件、可观察结果/约束与证据位置（如 TASK-示例 对应章节）。" bad="只写“已按上游完成”“详见设计文档”或留空，无编号、无判定条件、无证据。" -->
+生成区由 `docpack build` 写入上游上下文投影与校验值，禁止手工修改；`slice_focus: focused` 为任务范围驱动的紧凑语义投影（头部来源清单，覆盖任务相关 AC/FR/规则/接口/表/页面/约束），软预算 64KB，超限须收窄需读范围或拆分任务；上游变更后重新执行 docpack refresh。
+
+### 机器生成切片快照
+
+<!-- SDLC:GENERATED:BEGIN -->
+ctx: 无
+<!-- SDLC:GENERATED:END -->
+
+## 4. 开发任务清单
+
+<!-- section-spec purpose="本节用于记录 TASK 中「开发任务清单」的事实与结论。" required="本节事实/结论、依据与引用（文档编号+章节）、可核对证据或未验证说明" good="TASK 的该节写明具体编号、条件、可观察结果/约束与证据位置（如 TASK-示例 对应章节）。" bad="只写“已按上游完成”“详见设计文档”或留空，无编号、无判定条件、无证据。" -->
+1. 核对 frontmatter `covers_ac`（来自 FEAT AC，与 task-list 映射一致）与任务范围，阅读 §3 紧凑上下文并核对验收标准；缺信息按 §2 引用追读或 docpack refresh，不得臆测。
+2. 编码前按 `docs/00-governance/plans/README.md` 创建/确认 `.sdlc/plans/` 下按任务编号命名的计划文件（task-plan/v1，模板 `docs/00-governance/plans/task-plan-template.json`：文件清单、步骤、风险与回滚、验证命令及期望结果；`verification[].evidence` 声明本任务独立 JUnit 文件，如 `.sdlc/evidence/TASK-AUTH-02-01-junit.xml`，运行 JUnit 前创建 `.sdlc/evidence` 目录），经人类确认并写 `.sdlc/active-task.json`；编码/交付完成或失败后清理。
+3. 在 write_scope 允许路径内实现冻结校验与状态迁移，计划外文件登记 DELIVERY §3 偏差。
+4. 补充正向、越权与重复提交自测用例并保留执行证据。
+
+## 5. 实现约束
+
+<!-- section-spec purpose="本节用于记录 TASK 中「实现约束」的事实与结论。" required="允许写入路径（glob）、说明" good="TASK 的该节写明具体编号、条件、可观察结果/约束与证据位置（如 TASK-示例 对应章节）。" bad="只写“已按上游完成”“详见设计文档”或留空，无编号、无判定条件、无证据。" -->
+write_scope 声明本任务允许写入的路径 glob，并与实现约束表逐项一致；一个任务通常只覆盖一个微服务、部署单元或模块的写入边界，同仓库多模块且同交付边界时在本节写明边界；不得越界修改其他服务、生成区（§3）、门禁脚本或契约；受保护路径（契约/模板/脚本/证据与审查记录）及修复模式既有测试由执行期 guard 保护，不得绕过。
+
+<!-- table:write-scope -->
+
+| 允许写入路径（glob） | 说明 |
+| --- | --- |
+| src/main/java/auth/** | 账户冻结与解冻领域逻辑实现代码 |
+| src/test/java/auth/** | 账户冻结单元测试与集成测试代码 |
+
+## 6. 自测要求
+
+<!-- section-spec purpose="本节用于记录 TASK 中「自测要求」的事实与结论。" required="本节事实/结论、依据与引用（文档编号+章节）、可核对证据或未验证说明" good="TASK 的该节写明具体编号、条件、可观察结果/约束与证据位置（如 TASK-示例 对应章节）。" bad="只写“已按上游完成”“详见设计文档”或留空，无编号、无判定条件、无证据。" -->
+覆盖合法持卡人冻结、无权限冻结、重复冻结三种场景；每条断言给出具体状态值或结果码，禁止仅断言不抛错。
+- 模块依赖规则自动化测试（ArchUnit / Spring Modulith 等）须实际执行并在本节记录执行命令、退出码与报告路径，未执行不得写通过。
+
+## 7. 依赖与风险
+
+<!-- section-spec purpose="本节用于记录 TASK 中「依赖与风险」的事实与结论。" required="风险描述、概率/影响、缓解措施、验证方式" good="TASK 的该节写明具体编号、条件、可观察结果/约束与证据位置（如 TASK-示例 对应章节）。" bad="只写“已按上游完成”“详见设计文档”或留空，无编号、无判定条件、无证据。" -->
+依赖上游规则切片校验值保持一致；上游切片更新后必须先执行 docpack refresh 再继续开发。
+
+## 8. 完成判据（只读）
+
+<!-- section-spec purpose="本节用于记录 TASK 中「完成判据（只读）」的事实与结论。" required="本节事实/结论、依据与引用（文档编号+章节）、可核对证据或未验证说明" good="TASK 的该节写明具体编号、条件、可观察结果/约束与证据位置（如 TASK-示例 对应章节）。" bad="只写“已按上游完成”“详见设计文档”或留空，无编号、无判定条件、无证据。" -->
+写域内编译与自测通过、全部 AC 有用例映射、`TASK-CONTEXT-INCOMPLETE` 清零、sdlc-gate 门禁零 error，由正确性门禁与独立 Critic 判定是否达标（本节不手写通过结论）。
+
+## 9. 开放问题
+
+<!-- section-spec purpose="记录 TASK 中「开放问题」的未决事项、影响、期限与状态。" required="序号、问题、影响、期限、结论、状态" good="TASK 的该节写明具体编号、条件、可观察结果/约束与证据位置（如 TASK-示例 对应章节）。" bad="只写“已按上游完成”“详见设计文档”或留空，无编号、无判定条件、无证据。" -->
+当前无未闭环开放问题；新增问题须登记影响、期限与状态。
+
+<!-- table:open-questions -->
+
+| 序号 | 问题 | 影响 | 期限 | 结论 | 状态 |
+| --- | --- | --- | --- | --- | --- |
+
+## 变更记录
+
+<!-- section-spec purpose="本节用于记录 TASK 中「变更记录」的事实与结论。" required="版本、日期、修改人、变更说明" good="TASK 的该节写明具体编号、条件、可观察结果/约束与证据位置（如 TASK-示例 对应章节）。" bad="只写“已按上游完成”“详见设计文档”或留空，无编号、无判定条件、无证据。" -->
+| 版本 | 日期 | 修改人 | 变更说明 |
+| --- | --- | --- | --- |
+| v0.1 | 2026-12-23 | 李聪 | 初始起草 |
+
+仅替代/修订版本（frontmatter 含 `替代文档`）必填；初始版本保留空表。变更类型取 沿用/新增/修改/废止，每行填写 编号/对象、原归属版本、原编号/对象、说明。
+
+<!-- table:change-map -->
+
+| 编号/对象 | 原归属版本 | 变更类型 | 原编号/对象 | 说明 |
+| --- | --- | --- | --- | --- |

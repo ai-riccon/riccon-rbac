@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "kind": "workflow-phases",
+  "version": "4.1.0",
+  "phases": [
+    {
+      "id": "G0",
+      "name": "初始化与运行基座",
+      "exitSkill": "sdlc-install",
+      "requiredOutputs": [
+        "kit 基座（模板/规范/契约副本）",
+        ".sdlc/constitution.yaml"
+      ],
+      "conditionalOutputs": [],
+      "optionalOutputs": []
+    },
+    {
+      "id": "G1",
+      "name": "需求发现与规格",
+      "exitSkill": "sdlc-to-requirements",
+      "requiredOutputs": [
+        "PRD",
+        "MOD",
+        "FEAT"
+      ],
+      "conditionalOutputs": [],
+      "optionalOutputs": []
+    },
+    {
+      "id": "G2",
+      "name": "架构与契约设计",
+      "exitSkill": "sdlc-to-tech-design",
+      "requiredOutputs": [
+        "TD",
+        "ADR"
+      ],
+      "conditionalOutputs": [
+        "API",
+        "DB",
+        "UIUX"
+      ],
+      "optionalOutputs": []
+    },
+    {
+      "id": "G3",
+      "name": "测试设计与任务拆解",
+      "exitSkill": "sdlc-to-tasks",
+      "requiredOutputs": [
+        "TP",
+        "TC",
+        "TASK",
+        "TASKLIST"
+      ],
+      "conditionalOutputs": [],
+      "optionalOutputs": []
+    },
+    {
+      "id": "G4",
+      "name": "任务就绪与执行边界确认",
+      "exitSkill": "sdlc-implement",
+      "requiredOutputs": [
+        "TASK 就绪核对（引用切片与写域通过检查）"
+      ],
+      "conditionalOutputs": [],
+      "optionalOutputs": []
+    },
+    {
+      "id": "G5",
+      "name": "单任务实现、TDD 与独立审查",
+      "exitSkill": "sdlc-implement",
+      "requiredOutputs": [
+        "代码",
+        "测试",
+        "DELIVERY",
+        "JUnit 证据",
+        "独立 Critic 审查结果"
+      ],
+      "conditionalOutputs": [],
+      "optionalOutputs": [
+        "迁移脚本"
+      ]
+    },
+    {
+      "id": "G6",
+      "name": "集成测试与验收",
+      "exitSkill": "sdlc-test-execution",
+      "requiredOutputs": [
+        "TR",
+        "BUG 登记",
+        "JUnit 全量证据",
+        "缺陷回归验证记录"
+      ],
+      "conditionalOutputs": [],
+      "optionalOutputs": []
+    },
+    {
+      "id": "G7",
+      "name": "发布与运维就绪",
+      "exitSkill": "sdlc-to-release",
+      "requiredOutputs": [
+        "RELEASE",
+        "ITER",
+        "RUNBOOK"
+      ],
+      "conditionalOutputs": [],
+      "optionalOutputs": [
+        "SECURITY"
+      ]
+    },
+    {
+      "id": "G8",
+      "name": "上线后验证与学习闭环",
+      "exitSkill": "sdlc-governance",
+      "requiredOutputs": [
+        "上线验证结果",
+        "质量复盘记录",
+        "改进项"
+      ],
+      "conditionalOutputs": [],
+      "optionalOutputs": [
+        "INCIDENT",
+        "CR"
+      ]
+    }
+  ]
+}
