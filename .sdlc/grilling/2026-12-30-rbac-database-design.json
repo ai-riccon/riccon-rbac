@@ -1,0 +1,62 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-database",
+  "project": "riccon-rbac",
+  "round": 1,
+  "date": "2026-12-30",
+  "source": "用户 2026-12-30 数据库设计 grilling 问答（4 个数据库层决策）+ 2026-12-30 技术方案 grilling 记录（.sdlc/grilling/2026-12-30-rbac-tech-design.json）",
+  "decisions": [
+    {
+      "question_id": "Q-DB-01",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_recommended",
+      "decision": "数据库基础约定采用库名 riccon_rbac，字符集 utf8mb4、排序规则 utf8mb4_0900_as_cs（按第三方评审 M2 与整改 grilling Q-DB-R-01 由 utf8mb4_0900_ai_ci 修订，大小写/重音敏感以匹配文本精确比较；原 ai_ci 选择已废弃），存储引擎 InnoDB，时间字段统一 DATETIME(3) 并统一以 UTC+8 记录，数据库服务器/连接会话/应用时区一致；create_time/update_time 默认 CURRENT_TIMESTAMP(3)。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-grilling-round-1",
+        "conversation:2026-12-30-database-design-remediation-grilling",
+        ".sdlc/grilling/2026-12-30-rbac-database-design-remediation.json",
+        "docs/design/rbac/rbac-td-001-architecture.md#4.4"
+      ]
+    },
+    {
+      "question_id": "Q-DB-02",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_recommended",
+      "decision": "逻辑删除边界按 ADR-0007：user_account、user_role、role_info、role_menu、role_data_scope_dept、menu_node、dept_node、config_dict_type、config_dict_item、config_param 使用 is_deleted + delete_token（未删除为 0，删除时 delete_token 写入本行主键 id），业务唯一索引包含 delete_token；auth_credential、auth_session、auth_security_policy、user_init_marker、audit_operation_log、audit_login_log、platform_idempotency_record 不设逻辑删除字段并按 ADR-0007 例外保留/物理清理。删除用户时 user_account 逻辑删除并覆盖 login_account=''、real_name=''、dept_id=0、enable_status=2、delete_token=id；user_role 逻辑删除；auth_credential 物理删除行；auth_session 标记失效；审计日志保留删除前快照。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-grilling-round-1",
+        "docs/design/rbac/rbac-adr-0007-deletion-retention.md#3"
+      ]
+    },
+    {
+      "question_id": "Q-DB-03",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_recommended",
+      "decision": "user_account.real_name 与 login_account 明文存储以支持包含查询与授权完整查看，依靠独立最小权限数据库账号、界面/查询默认脱敏、完整信息查看单独权限+审计、删除用户清空个人信息保护；密码仅存 BCrypt 散列（VARCHAR(100)），会话令牌仅存 SHA-256 摘要（CHAR(64)），图形验证码仅存 Redis 摘要不落 MySQL；不在数据库层对姓名/账号做额外加密。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-grilling-round-1",
+        "docs/design/rbac/rbac-td-001-architecture.md#6.1",
+        "docs/design/rbac/rbac-td-001-architecture.md#8.2"
+      ]
+    },
+    {
+      "question_id": "Q-DB-04",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_recommended",
+      "decision": "在 TD §6.1 的 17 张表基线内，审计表使用有界 VARCHAR 存储大字段：change_before、change_after、extra_info 各 VARCHAR(4000)，failure_reason VARCHAR(500)，不引入 TEXT/BLOB/JSON 类型与扩展表；应用层写入紧凑 JSON 文本，超长时按字段级摘要+截断标记存储且不记录密码、验证码、令牌等敏感值；导出条件写入 extra_info。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-grilling-round-1",
+        "docs/design/rbac/rbac-td-001-architecture.md#6.1",
+        "docs/standards/mysql-database-design-standard.md#11.2"
+      ]
+    }
+  ]
+}

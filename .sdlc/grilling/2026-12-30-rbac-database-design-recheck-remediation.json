@@ -1,0 +1,39 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-database",
+  "project": "riccon-rbac",
+  "round": 3,
+  "date": "2026-12-30",
+  "source": "用户 2026-12-30 数据库设计复审整改 grilling 问答（响应第三方复审报告 .sdlc/review-packs/rbac-db-independent-review-recheck-report.md 的 M5 与 S12）",
+  "decisions": [
+    {
+      "question_id": "Q-DB-R-05",
+      "skill": "sdlc-to-database",
+      "answer": "user_override",
+      "supersedes": "Q-DB-R-02",
+      "override_reason": "用户明确选择改为 SQL 参数化 LIKE 包含筛选并登记规范偏离，替代 Q-DB-R-02 的应用层包含筛选口径。",
+      "decision": "【已由 L1 评审整改 Q-DB-R-07 废止】原选择的参数化 LIKE 包含筛选因 login_account 为唯一索引列、违反《MySQL 数据库设计规范》8.6 禁止级条款且 grilling 不能豁免禁止级条款，已改为应用层包含匹配 + 有界分页（无包含筛选时数据库侧分页，部门>1,000 用 UNION ALL 派生表外层分页；有包含筛选时 `(create_time, id)` 键集每批 LIMIT 200 分批读取与统计）。详见 Q-DB-R-07 与 .sdlc/grilling/2026-12-30-rbac-database-design-l1-remediation.json。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-recheck-remediation-grilling",
+        "docs/requirements/rbac/user/user-mod.md#7",
+        "docs/standards/mysql-database-design-standard.md#8.5",
+        "docs/standards/mysql-database-design-standard.md#8.6"
+      ]
+    },
+    {
+      "question_id": "Q-DB-R-06",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_option_A",
+      "decision": "逻辑删除行物理清理使用独立账号 `riccon_rbac_cleaner`：默认锁定且无任何权限；仅在清理 CR 经独立评审批准后，由 DBA 在审批窗口内临时解锁并仅授予 CR 指定逻辑删除表的 SELECT/DELETE 权限（无 DDL、无其他业务表、无审计表、无跨库权限），权限有效期至清理窗口结束，完成后立即 REVOKE 并锁定账号，保留审批单、授权/回收记录、执行批次结果与核对记录；应用账号 `riccon_rbac_app` 对 10 张逻辑删除表始终保持无 DELETE；不复用迁移、归档、备份账号。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-recheck-remediation-grilling",
+        "docs/standards/mysql-database-design-standard.md#10.1",
+        "docs/standards/mysql-database-design-standard.md#10.3"
+      ]
+    }
+  ]
+}

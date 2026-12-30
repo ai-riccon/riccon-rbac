@@ -1,0 +1,52 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-database",
+  "project": "riccon-rbac",
+  "round": 4,
+  "date": "2026-12-30",
+  "source": "用户 2026-12-30 数据库设计 L1 评审整改 grilling 问答（响应 docs/00-governance/reviews/DB-RBAC-001-L1-critic-report.json 的 blocker、major 与 minor）",
+  "decisions": [
+    {
+      "question_id": "Q-DB-R-07",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_option_A",
+      "supersedes": "Q-DB-R-05",
+      "decision": "撤销索引列 login_account 的 SQL LIKE 包含筛选（不触碰禁止级 8.6）；用户列表账号/姓名包含筛选改为应用层对 SQL 候选做包含匹配；无包含筛选时使用数据库侧 SQL 分页（部门集合>1,000 使用每块≤1,000 的 UNION ALL 派生表外层 ORDER BY create_time DESC, id DESC LIMIT ? OFFSET ? + COUNT(*)），有包含筛选时使用 `(create_time, id)` 全局键集每批 LIMIT 200 分批读取并由应用层过滤/统计 total（候选≤10,000、单批≤200、不一次性全表读取；G3 压测验证，不达标按 CR/ADR 引入游标或检索服务）。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-l1-remediation-grilling",
+        "docs/00-governance/reviews/DB-RBAC-001-L1-critic-report.json",
+        "docs/standards/mysql-database-design-standard.md#8.6"
+      ]
+    },
+    {
+      "question_id": "Q-DB-R-08",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_option_A",
+      "supersedes": "Q-DB-R-04",
+      "decision": "撤销审计快照写入前不可逆脱敏：audit_operation_log.target_name 与 change_before/change_after/extra_info 记录真实非凭据业务值（密码、密码散列、验证码、令牌等仍严格禁写），满足上游 BR-AUDIT-01-02 与 AC-USER-01-08；姓名/登录账号默认在审计查询/详情展示层按 PRD-100 §8 脱敏，查看完整账号需单独权限并记录审计，导出按权限与导出审计规则执行；审计表内真实姓名/账号快照继续作为高敏感表明文存储偏离对象，强化最小权限、备份加密与 180 天归档控制，不改上游基线。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-l1-remediation-grilling",
+        "docs/requirements/rbac/audit/audit-mod.md#7",
+        "docs/requirements/rbac/user/user-feat-01-user-management.md#6",
+        "docs/requirements/rbac/prd-100-rbac-framework.md#8"
+      ]
+    },
+    {
+      "question_id": "Q-DB-R-09",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_option_A",
+      "decision": "在不删除任何行、保持≥180天全量在线记录与在线分区总数≤10的前提下，补充连续归档失败应急恢复：剩余缓冲分区<2 即 P1 告警；当归档失败导致下一月分区/槽位不足时，运维经审批与全量备份后使用归档账号对两张审计表分别执行 `REORGANIZE PARTITION` 将相邻两个最旧历史月分区合并为一个连续区间分区（分区键/范围类型不变、数据零丢失、不得合并当前月或未来月），释放槽位并立即 ADD 缺失的下一月分区；恢复后按归档流程清理合并分区；启动自检仅在当前月分区缺失时阻断，下一月缺失/缓冲不足触发 P1 告警与应急流程；不修改 ADR-0009/TD 正文，若后续需常态化合并策略另走 CR。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-l1-remediation-grilling",
+        "docs/design/rbac/rbac-adr-0009-audit-partition-archive.md",
+        "docs/standards/mysql-database-design-standard.md#11.1"
+      ]
+    }
+  ]
+}

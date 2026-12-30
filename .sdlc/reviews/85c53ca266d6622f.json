@@ -1,0 +1,334 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-db-001-architecture.md",
+  "target_hash": "sha256:d83e4fc2eaa66609400cf4d023ab7babc831ee910e6d295afb9c61839aa42ffe",
+  "verdict": "revise",
+  "blocking_count": 3,
+  "finding_count": 9,
+  "findings": [
+    {
+      "severity": "major",
+      "dimension": "consistency-traceability",
+      "location": "docs/design/rbac/rbac-db-001-architecture.md:43,73,750,816,875（§1.2 规范偏离记录、§1.4 未验证项、§4.2 DQ-13、§6.2 分页批量与模糊查询、§6.3 待验证项）",
+      "summary": "审计查询（IF-AUDIT-01/02）的 total 统计口径缺失：上游 TD §6.2 与 ADR-0009 要求响应包含 total 并由 MySQL 在命中在线分区集合内完成 total 统计，本文档 DQ-13 与 §6.2 只定义排序、浅翻页与游标，未定义 total 的 SQL 与统计口径；该口径与《MySQL 数据库设计规范》8.8（必须：大表汇总统计必须使用汇总表或离线计算，不得在业务库中实时计算）冲突，文档既未给出合规机制（汇总表/预聚合/离线/限定统计范围），也未在 §1.2 登记对 8.8 的偏离，更未按《Agent 协作与交付规约》4.2 就上游 total 口径发起 CR。",
+      "evidence": "1）本文档第 750 行 DQ-13 的排序/分页列只写「ORDER BY operate_time DESC, id DESC；浅翻页 LIMIT ?, ?；深翻页 (operate_time, id) < (?, ?)」，过滤条件与设计核对列均未出现 total/COUNT 口径；第 816 行 §6.2 分页约束同样只规定审计浅翻页偏移量不超过 10,000 与 (operate_time, id) 复合游标；第 43 行 §1.2 规范偏离记录仅登记《安全开发规范》3.2 与《MySQL 数据库设计规范》10.2 两项偏离。2）上游要求可核对：docs/design/rbac/rbac-td-001-architecture.md 第 269 行「跨月多分区查询由 MySQL 统一完成按操作时间倒序、主键兜底唯一排序与分页及 total 统计」；docs/design/rbac/rbac-adr-0009-audit-partition-archive.md 第 46 行「…分页与 total 统计」、第 61 行「响应包含 total 与下一页游标」。3）判定标准：docs/standards/mysql-database-design-standard.md 8.8 聚合与统计（第 453-460 行，强制级别必须）「大表的汇总统计必须使用汇总表或离线计算，不得在业务库中实时计算」；本文档第 805-809 行自述两张审计表在线窗口峰值约 2,150 万行、在线数据+索引约 32 GB、在线分区 7 至 10 个，属该条款适用的大表。4）文档仅在第 73 行 §1.4 与第 875 行 §6.3 把「多分区 ORDER BY operate_time DESC, id DESC LIMIT 与 total 统计」标为未验证并提示合并排序/filesort 风险，未给出合规机制、偏离登记或上游 CR。5）L1:未覆盖——L1 报告 standards_checked 未包含 8.8，tests-evidence 结论将「多分区默认查询排序/total 未验证」列为如实标注的正面事实，L1 findings 无对应条目。",
+      "suggestion": "二选一或组合：1）在 DQ-13 与 §6.2 明确 total 口径与合规机制（例如仅在调用方指定时间范围且跨度受限时实时 COUNT(*)，未指定时间范围时返回受限或非精确 total，或按 ADR/CR 评估默认时间口径；或引入按日/按月审计汇总表与离线统计），并说明与 ADR-0009 §5「响应包含 total」的对应关系；2）若坚持在线实时 COUNT(*)，按 docs/standards/AGENTS.md 四、4 与《MySQL 数据库设计规范》15.4 在 §1.2 规范偏离记录登记对 8.8 的偏离（条款编号、原因、影响、补偿控制、验证依据与复审条件），并按《Agent 协作与交付规约》4.2 先对 ADR-0009/TD 的 total 口径发起 CR 修订上游后再同步本 DB。"
+    },
+    {
+      "severity": "major",
+      "dimension": "security-readability",
+      "location": "docs/design/rbac/rbac-db-001-architecture.md:43,964-967,999（§1.2 规范偏离记录、§9.1 数据库账号与职责、§9.3 清理临时账号权限）",
+      "summary": "迁移、归档、备份账号为长期常驻授权，未按《MySQL 数据库设计规范》10.3（必须）按有效期授予、到期自动回收并保留授权记录；§9.1 拒绝场景承诺「非维护窗口执行变更被拒绝」缺少可核对的技术机制，§9.3 仅对 riccon_rbac_cleaner 声明满足 10.3，§1.2 未登记对 10.3 的偏离。",
+      "evidence": "1）判定标准：docs/standards/mysql-database-design-standard.md 10.3 数据访问授权（第 554-562 行，强制级别必须）「生产库的访问权限按库名、权限类型和有效期授予，到期自动回收并保留授权记录」。2）本文档第 965 行 riccon_rbac_migrator 权限为「仅 riccon_rbac 库 DDL（CREATE/ALTER/DROP/INDEX 等结构变更）与 flyway_schema_history 的建表及读写」，凭据列只有「独立存放于发布系统受控密钥，按发布窗口使用，至少每 180 天轮换」，拒绝场景列承诺「应用运行连接、跨库 DDL、非维护窗口执行变更被拒绝」；第 966 行 riccon_rbac_archiver 持有审计表 SELECT 与分区维护 ALTER（DROP/ADD/REORGANIZE PARTITION），凭据列「仅归档/应急窗口使用，操作留审批与记录」；第 967 行 riccon_rbac_backup 持有全库备份所需权限；第 964 行应用账号为长期授权。三者均未定义授权有效期、到期自动回收执行器与授权记录留存口径，仅有凭据轮换与过程约束。3）第 999 行 §9.3 只对 riccon_rbac_cleaner 定义「默认 ACCOUNT LOCK 且无权限 + 外部定时任务到期 KILL/REVOKE/ACCOUNT LOCK + 失败 P1 兜底」，并据此声明「满足规范 10.3 到期自动回收要求」，未覆盖 migrator/archiver/backup；第 43 行 §1.2 规范偏离记录未登记 10.3。4）不可逆性可核对：migrator 可执行 DROP TABLE（第 943 行 §8.2 回滚脚本即 DROP TABLE IF EXISTS），archiver 可执行 DROP PARTITION（第 830-831、910 行，§7.2 明确归档清理不可逆）。5）L1:第 9 条 major（cleaner 账号承诺窗口外拒绝但仅靠人工事后 REVOKE，不满足 10.3 到期自动回收）已由 v1.4 §9.3 外部定时回收机制关闭；本条为 L1 未覆盖的同类问题（migrator/archiver/backup 长期授权与未实现承诺），不重复 L1 已关闭项。",
+      "suggestion": "1）对 riccon_rbac_migrator 与 riccon_rbac_archiver 采用与 cleaner 一致的机制：默认 ACCOUNT LOCK 且无权限、窗口内按发布单/归档 CR 临时最小授权、由与操作人解耦的外部定时任务在窗口结束时 KILL 连接并 REVOKE 与 ACCOUNT LOCK、SHOW GRANTS 核对后落盘授权与回收记录、失败触发 P1 告警与人工兜底；备份账号登记定期授权复核与授权记录。2）若短期只能长期授权，按 docs/standards/AGENTS.md 四、4 在 §1.2 规范偏离记录登记对 10.3 的偏离（条款编号 10.3、原因、影响、补偿控制：定期授权复核与授权记录、180 天凭据轮换、连接来源限制、窗口审批与独立评审、审计告警、残余风险与复审条件），并删除或改写 §9.1 中「非维护窗口执行变更被拒绝」等未实现承诺。"
+    },
+    {
+      "severity": "major",
+      "dimension": "tests-evidence",
+      "location": "docs/design/rbac/rbac-db-001-architecture.md:43,73,865-875（§1.2 规范偏离记录、§1.4 未验证项、§6.3 设计期验证记录与待验证项）",
+      "summary": "核心查询执行计划分析（11.3 必须）与评审必备提交物（15.1 必须：核心查询语句及其执行计划分析结果、建表与变更脚本）未在评审前齐备，且该偏离未按 docs/standards/AGENTS.md 四、4 与《MySQL 数据库设计规范》15.4 登记条款编号、原因、影响与验证依据；按 15.3 属「未处理的必须级不符项/缺少必备提交物」，本轮不能判通过。",
+      "evidence": "1）判定标准：docs/standards/mysql-database-design-standard.md 11.3 查询性能验证（第 599-608 行，必须）「提交评审前，必须在接近预期数据量的环境下对核心查询执行执行计划分析…不出现全表扫描；预估扫描行数与实际返回行数处于同一数量级」，边界说明仅豁免行数低于 1 万且增长缓慢的字典表、配置表的全表扫描；6.1 索引的依据（第 280-287 行，必须）「提交评审前须对核心查询执行执行计划分析，确认使用了预期索引」；15.1 评审提交物（第 701-707 行，必须）要求提交「建表与变更脚本；核心查询语句及其执行计划分析结果」，检查要点 2 为「核心查询是否附有执行计划分析结果」；15.3 评审结论（第 717-723 行）「不通过，指存在未处理的必须级不符项、任何禁止级不符项，或缺少必备提交物」；15.4 Agent 的评审输出（第 725-731 行）「Agent 不得擅自豁免偏离项；偏离必须记录理由、影响并纳入评审结论」。2）本文档第 869-873 行只在临时空数据容器执行 17 表 DDL、结构核对、约束抽样与单分区 EXPLAIN（退出码 0），第 73 行 §1.4 与第 875 行 §6.3 自述峰值容量、多分区默认查询与 total、用户列表包含筛选键集分批与部门大于 1,000 的 UNION ALL 外层分页、应急 REORGANIZE PARTITION 合并均「未验证」，第 73 行同时写明「仓库尚无落盘 Flyway 迁移脚本文件」。3）第 43 行 §1.2 规范偏离记录只登记 3.2 与 10.2，未登记 11.3、6.1 与 15.1；docs/standards/AGENTS.md 四、读取时的固定规则第 4 条要求偏离必须级条款须记录条款编号、原因、影响与验证依据并经独立 Critic 与门禁校验。4）上游时序与偏离原因一致：docs/design/rbac/rbac-td-001-architecture.md 第 452 行「MySQL 8.x 实例与账号…G3 前提供开发测试实例…未提供则阻塞数据库设计与实现验证」，但未登记条款编号即无法被门禁与 Critic 核对，G3 回填义务也未进入正式偏离台账。5）L1:未覆盖——L1 standards_checked 未包含 11.3、6.1、15.1、15.3、15.4，tests-evidence 结论把「峰值压测、多分区默认查询执行计划、Flyway 脚本落盘标为未验证」作为正面事实，L1 findings 无对应条目。",
+      "suggestion": "在 §1.2 规范偏离记录补登对《MySQL 数据库设计规范》11.3、6.1 与 15.1 的偏离（条款编号；原因：本阶段无接近预期数据量的实例与规模数据，上游 TD §10.2 约定 G3 前提供；影响：核心查询的索引、分页与分区方案未经数据量验证，评审提交物不齐；验证依据：G3 按测试计划在 MySQL 8.x 实例回填核心查询执行计划与压测并留存命令、退出码与证据；复审条件：G3 验证不达标时按 CR/ADR 调整索引、分页或分区口径），并在 §6.3 待验证项与 §1.4 未验证项同步标注条款编号与 Flyway 迁移脚本落盘责任及时点，使偏离可被门禁与独立 Critic 核对。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/design/rbac/rbac-db-001-architecture.md:731,742,816（§4.2 前言、§4.2 DQ-08、§6.2 分页批量与模糊查询）",
+      "summary": "§6.2 与 §4.2 前言的全量分页约束（所有返回多行的查询必须分页、单页不超过 200 条）与 DQ-08 菜单树/部门树一次性加载全部节点（≤5,000 / ≤2,000 行）自相矛盾，且未对《MySQL 数据库设计规范》8.5 登记树查询的边界说明。",
+      "evidence": "1）本文档第 816 行 §6.2「所有返回多行的查询必须分页，单页不超过 200 条」、第 731 行 §4.2 前言「返回多行查询单页不超过 200 条」；第 742 行 DQ-08「一次加载全部匹配节点（≤5,000 / ≤2,000 行），不递归逐层查询；is_deleted 在扫描时过滤」。2）判定标准：docs/standards/mysql-database-design-standard.md 8.5 分页（第 426-434 行，必须）「返回多行的查询必须分页，单页大小默认不超过 200 条」，检查要点 1 为「是否存在不分页的列表查询」；文档未对树查询登记 8.5 边界说明（对比 11.3 对小表全表扫描的边界说明）。3）上游要求树查询返回完整层级结构：docs/requirements/rbac/menu/menu-feat-01-menu-permission.md 第 36 行 FR-MENU-01-01、docs/requirements/rbac/dept/dept-feat-01-department.md 第 36 行 FR-DEPT-01-01。4）L1:未覆盖——L1 的 8.5 偏离仅涉及用户列表分块键集归并与 (operate_time, id) 游标列泛化（均已由 v1.4 关闭），未涉及 DQ-08 树查询与 §6.2 的矛盾。",
+      "suggestion": "将 §6.2 与 §4.2 前言的分页约束限定为列表与分页接口查询，并对 IF-MENU-01、IF-DEPT-01 树查询显式登记 8.5 边界说明（行数上限 ≤5,000 / ≤2,000、低增长、内存构树、无深翻页需求），避免实现方按 §6.2 对树查询分页导致结构错误。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "implementation-correctness",
+      "location": "docs/design/rbac/rbac-db-001-architecture.md:34,739,816,879（§1.2 筛选与模糊查询策略、§4.2 DQ-05、§6.2 分页批量与模糊查询、§6.4 扩容与复核）",
+      "summary": "用户列表包含筛选路径把候选总量 10,000 行作为硬上限（单请求最多 50 批×200），但未定义候选集超过 10,000 时的行为（静默截断会导致 total 与分页结果不完整），且该不变量未纳入 §6.4 监控与复核阈值。",
+      "evidence": "1）本文档第 739 行 DQ-05「包含筛选路径单请求最多读取 50 批×200=10,000 行（≤10,000 用户上限）」，第 34 行 §1.2「单次候选总量≤10,000 且每批 SQL 返回≤200 行，不一次性读取全表」，第 816 行 §6.2「候选总量≤10,000、每批≤200 行、不一次读取全表」。2）上游依据：docs/design/rbac/rbac-td-001-architecture.md 第 268 行规模基线「单实例用户≤10,000」为规模基线而非硬性约束，文档未定义超出时的行为（继续按键集分批读完并告警、返回可判定错误或静默截断）。3）第 879 行 §6.4 复核阈值只有单表 500 万行或 2 GB，无法在 10,000 用户上限被突破前发现该路径失效。4）L1:未覆盖——L1 第 3 条 major（部门大于 1,000 的分块键集归并无法由无状态 pageNum/pageSize 驱动）已由 v1.4 的 UNION ALL 外层分页与应用层键集分批方案关闭；本条为该方案遗留的候选上限超限行为与监控不变量缺口，不重复 L1 已关闭项。",
+      "suggestion": "在 DQ-05 与 §6.2 明确候选集超过 10,000 时的行为（例如继续按键集分批读取直至读完并告警，或返回可判定错误提示缩小筛选范围，禁止静默截断），并把「未删除用户数 ≤10,000」作为不变量纳入 §6.4 季度复核与监控告警；G3 压测覆盖 10,000 边界与超限场景。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "spec-correctness",
+      "location": "docs/design/rbac/rbac-db-001-architecture.md:739,818（§4.2 DQ-05、§6.2 SQL 与存储程序）",
+      "summary": "DQ-05 声明覆盖「用户列表与数据范围过滤」，但过滤条件只给出 is_deleted、可选状态与 dept_id IN 三种形态，未给出「仅本人」（data_scope_type=4）与「无启用角色空范围」两种数据范围的数据库侧口径。",
+      "evidence": "1）本文档第 739 行 DQ-05 场景列为「用户列表与数据范围过滤（IF-USER-01、IF-USER-02）」，过滤条件仅含 is_deleted=0、可选 enable_status、可选 dept_id IN（≤1,000 或应用层过滤）与键集条件；第 226 行 role_info.data_scope_type 取值含「4 仅本人」。2）上游口径：docs/requirements/rbac/prd-100-rbac-framework.md 第 84 行 GBR-03「无启用角色时数据范围为无」、docs/design/rbac/rbac-td-001-architecture.md 第 317 行 IF-ROLE-10「无启用角色为空范围…供 MOD-USER 列表查询按数据范围过滤」、docs/requirements/rbac/user/user-feat-01-user-management.md 第 36 行 FR-USER-01-01「数据范围外用户不可见」。3）第 818 行 §6.2 虽声明「权限与数据范围合并等业务规则由应用实现」，但 DQ-05 已把数据范围过滤列为本表场景，实现方可能只按文档给出的 dept_id IN 与无过滤两种形态实现。4）L1:未覆盖——L1 findings 未涉及数据范围形态完整性。",
+      "suggestion": "在 DQ-05 补充「仅本人」（AND id = ?，走主键）与「空范围」（不发起查询直接返回空分页）的数据库侧口径，或明确「数据范围合并由应用层按 IF-ROLE-10/IF-ROLE-11 完成，本表仅提供 dept_id IN 与主键两种可索引形态」，避免实现遗漏导致数据范围外用户可见。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "implementation-correctness",
+      "location": "docs/design/rbac/rbac-db-001-architecture.md:36,825-826,836-840,952（§1.2 审计分区、§6.3 分区自检与监控、§6.3 应急合并示例、§8.3 回滚验证点）",
+      "summary": "分区自检、发布核对与每日监控要求判定「当前月分区存在」「下一月分区存在」「剩余缓冲分区数」「在线分区总数」，但未定义计算口径；应急合并生成的 p202606_202607 等非 pYYYYMM 分区会使按分区名解析的判定失效。",
+      "evidence": "1）本文档第 36 行 §1.2 规定「分区名 pYYYYMM、上界为次月 1 日 00:00:00.000」；第 836-837 行应急合并示例生成 PARTITION p202606_202607（非 pYYYYMM 命名且跨两个月区间）；第 825 行要求启动自检校验「当前月分区存在」、发布核对与每日监控校验「下一月分区存在、剩余缓冲分区数≥1、在线分区总数≤10、缓冲<2 触发 P1 告警」，第 826 行与第 952 行同样引用这些判据，但全文未定义按分区名还是按 RANGE 上界（information_schema.PARTITIONS.PARTITION_DESCRIPTION）计算。2）按名解析时，合并后的分区名会使当前月/缓冲分区数判定错误，可能误触发启动失败或漏告警。3）L1:未覆盖——L1 第 7 条 major（归档连续失败耗尽未来分区并与启动自检冲突）已由 v1.4 应急合并、缓冲<2 提前告警与启动仅当前月阻断关闭；本条为该修复引入的新判据口径缺口，不重复 L1 已关闭项。",
+      "suggestion": "在 §6.3 与 §8.3 明确自检、发布核对与监控按 information_schema.PARTITIONS 的 RANGE 上界（PARTITION_DESCRIPTION）与分区范围判定当前月、下一月与剩余缓冲分区数，不依赖分区名格式；并说明合并分区在判定、告警与后续归档中的处理方式。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "implementation-correctness",
+      "location": "docs/design/rbac/rbac-db-001-architecture.md:813,825-826,844,875（§6.2 事务与隔离级别、§6.3 分区自检与监控、§6.3 应急恢复、§6.3 待验证项）",
+      "summary": "跨自然月零点长运行服务缺少当前月分区缺失的运行时防护与处置时限：启动自检只在启动时校验当前月分区，监控为每日一次，一旦缓冲耗尽且未及时补分区，零点后审计 INSERT 因无匹配分区失败并回滚业务事务，文档未给出该失败模式的处置步骤与告警时限。",
+      "evidence": "1）本文档第 825 行把「当前月分区存在」限定为应用启动自检与发布前阻断，第 826 行监控为「每日监控」；第 813 行 §6.2 规定「管理写操作成功与操作审计在同一本地事务提交」，docs/design/rbac/rbac-adr-0006-audit-consistency.md 第 45 行规定登录成功在 MySQL 事务内提交登录日志，因此当月分区缺失时管理写与登录会随审计写入失败而回滚，而长运行服务不会触发启动自检。2）第 844 行应急合并要求审批、全量备份与业务低峰，且生产规模耗时与写阻塞影响在第 844、875 行标注为未验证；文档未给出「缓冲<2 告警必须在下一自然月 1 日前完成补分区或应急合并」的时限与责任，也未给出跨月零点写入失败的告警与处置步骤。3）L1:第 7 条 major（归档连续失败耗尽未来分区最终阻断审计及业务写入）已由 v1.4 应急合并与告警阈值调整关闭；本条为其残留的运行时防护与处置时限缺口，不重复 L1 已关闭结论。",
+      "suggestion": "补充：1）缓冲<2 P1 告警的处置时限与责任（必须在当月最后一日前完成补分区或应急合并，未完成升级告警）；2）跨月零点审计写入失败（无匹配分区）的告警与应急步骤（写入前校验当月分区存在、失败时告警并人工补分区）；3）在 G3 与运维演练中覆盖生产规模 REORGANIZE PARTITION 的耗时、锁与写阻塞评估。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "security-readability",
+      "location": "docs/design/rbac/rbac-db-001-architecture.md:813,936,964-968（§6.2 事务与隔离级别、§8.1 迁移规范、§9.1 数据库账号与职责）",
+      "summary": "文档未承接《MySQL 数据库设计规范》10.4 对生产库登录、结构变更、批量数据变更与授权操作的可审计追溯与不少于 180 天保留要求，也未登记由运维手册承接；现有审计表只覆盖应用层管理写操作与登录事件。",
+      "evidence": "1）判定标准：docs/standards/mysql-database-design-standard.md 10.4 审计（第 563-570 行，必须）「生产库的登录、结构变更、批量数据变更和授权操作必须可以通过审计日志追溯，审计日志的保留期限不少于 180 天」。2）本文档第 990-991 行审计表权限与第 913 行 §7.2 只约束应用层审计表（管理写操作与登录事件，应用账号仅 INSERT/SELECT）；第 936 行 §8.1 只要求生产变更「独立评审并留存执行、核对记录」，第 964-968 行 §9.1 对 migrator/archiver/backup/cleaner 只写「操作留审批与记录」「留存审批与自动回收记录」，未定义数据库层登录、结构变更、批量数据变更与授权操作的审计机制与不少于 180 天保留口径，也未登记由运维手册或隐私运维说明承接。3）上游交付边界：docs/design/rbac/rbac-td-001-architecture.md 第 458 行把隐私与运维说明列为 G3 前交付物，但本 DB 未登记该承接项。4）L1:未覆盖——L1 standards_checked 未包含 10.4。",
+      "suggestion": "在 §9 增加数据库层审计口径（例如依托 MySQL 审计插件或错误与通用日志、binlog 与运维审批执行记录，使生产库登录、结构变更、批量数据变更与授权操作可追溯，保留不少于 180 天），或明确登记由运维手册与隐私运维说明承接并给出验证时点与责任，避免 10.4 在生产验收时缺口。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:d83e4fc2eaa66609400cf4d023ab7babc831ee910e6d295afb9c61839aa42ffe",
+      "verdict": "revise",
+      "blocking_count": 3,
+      "finding_count": 9
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-30T11:36:25.471Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "author-2026-12-30-l2",
+    "critic_session": "critic-2026-12-30-l2-rbac-db-001-a1",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.8 聚合与统计",
+      "verdict": "deviation",
+      "evidence": "第 453-460 行（必须）要求大表汇总统计使用汇总表或离线计算、不得在业务库实时计算；本文档第 750 行 DQ-13 与第 816 行 §6.2 未定义审计查询 total 口径，上游 TD 第 269 行与 ADR-0009 第 46、61 行要求响应含 total 并由 MySQL 完成统计，审计两表在线峰值约 2,150 万行（第 805-809 行），第 43 行未登记 8.8 偏离。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.3 数据访问授权",
+      "verdict": "deviation",
+      "evidence": "第 554-562 行（必须）要求按库名、权限类型和有效期授予并到期自动回收、保留授权记录；本文档第 965-967 行 migrator/archiver/backup 为长期授权且无到期自动回收机制，第 999 行仅对 cleaner 声明满足 10.3，第 43 行未登记偏离。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.4 审计",
+      "verdict": "deviation",
+      "evidence": "第 563-570 行（必须）要求生产库登录、结构变更、批量数据变更与授权操作可审计追溯且保留不少于 180 天；本文档 §7.2 第 913 行与 §9.1 第 964-968 行只覆盖应用层审计表与审批记录，未定义数据库层审计机制与保留口径，也未登记由运维手册承接。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.5 分页",
+      "verdict": "deviation",
+      "evidence": "第 426-434 行（必须）要求返回多行的查询必须分页、单页默认不超过 200 条，检查要点为是否存在不分页的列表查询；本文档第 742 行 DQ-08 一次性加载菜单树 ≤5,000 行与部门树 ≤2,000 行，与第 731、816 行的全量分页约束矛盾且未登记树查询边界说明；其余列表分页与游标口径（用户、角色、字典、参数、审计）已符合。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.3 查询性能验证",
+      "verdict": "deviation",
+      "evidence": "第 599-608 行（必须）要求提交评审前在接近预期数据量环境下对核心查询做执行计划分析；本文档第 869-873 行仅在空数据容器做 DDL/结构/约束与单分区 EXPLAIN 抽样，第 73、875 行把峰值容量、多分区默认查询与 total、包含筛选分批与 UNION ALL 外层分页、应急合并标为未验证，第 43 行未登记 11.3 偏离。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "6.1 索引的依据",
+      "verdict": "deviation",
+      "evidence": "第 280-287 行（必须）要求每个索引对应具体查询并在提交评审前对核心查询执行执行计划分析确认使用预期索引；本文档 §4.1 索引与 §4.2 DQ-01 至 DQ-20 一一对应（已逐行核对），但执行计划仅第 873 行空数据单分区抽样，未在接近预期数据量环境确认。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "15.1 评审提交物",
+      "verdict": "deviation",
+      "evidence": "第 701-707 行（必须）要求评审前提交设计文档、建表与变更脚本、核心查询语句及其执行计划分析结果、容量估算与分表归档方案；本文档已含设计文档、容量估算与分区归档方案，但第 73 行写明仓库尚无落盘 Flyway 迁移脚本，核心查询执行计划仅第 873 行空数据抽样，提交物不齐。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "15.3 评审结论",
+      "verdict": "deviation",
+      "evidence": "第 717-723 行（必须）规定存在未处理的必须级不符项、任何禁止级不符项或缺少必备提交物即不通过；本文档存在未登记的 8.8、10.3、10.4、11.3、6.1、15.1 必须级不符项（第 43 行偏离记录仅含 3.2 与 10.2），本报告据此判 revise。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "1.3 设计前评估",
+      "verdict": "compliant",
+      "evidence": "第 84-93 行要求评估表用途、一年内行数与存储、核心查询与过滤排序字段、保留归档方式与参照关系；本文档 §1.3 第 47-53 行五项逐项落位到 §2/§6.1、§4.2/§6.2、§7、§5，表范围 17 张与 TD §6.1 一致。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.2 唯一性约束",
+      "verdict": "compliant",
+      "evidence": "第 242-250 行要求业务唯一键建唯一索引、逻辑删除表唯一索引包含删除令牌；核对 10 张逻辑删除表（user_account、user_role、role_info、role_menu、role_data_scope_dept、menu_node、dept_node、config_dict_type、config_dict_item、config_param）唯一索引均含 delete_token，删除时写入本行 id，menu_node 目录 permission_code 为 NULL 允许多行共存。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.3 状态与可枚举值",
+      "verdict": "compliant",
+      "evidence": "第 251-259 行禁止 ENUM/SET 与 VARCHAR 存枚举；核对 17 张表 DDL 全部状态/类型/标志字段为 TINYINT UNSIGNED 或 SMALLINT/INT UNSIGNED，注释列出取值（enable_status 1/2、session_status 1-5、menu_type 1-3、data_scope_type 1-5、module_type 1-7、operation_type 1-13、target_type 1-10、event_type 1-4、result_status 1-2）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.4 逻辑删除",
+      "verdict": "compliant",
+      "evidence": "第 260-269 行要求业务数据逻辑删除并制定清理或归档方案；本文档 10 张表使用 is_deleted + delete_token，7 张例外表按保留/物理清理语义在 §1.2 第 31 行与 §7.1 说明，§7.4 第 923-929 行给出量化触发、备份、归档、临时账号清理与可判定核对流程。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "6.2 联合索引的列顺序",
+      "verdict": "compliant",
+      "evidence": "第 288-295 行要求等值列在前、范围与排序列在后且列数不超过 5；核对 §4.1 全部联合索引（如 idx_auth_session_session_status_invalid_time、idx_audit_operation_log_operator_account_operate_time_id、idx_user_account_dept_id_create_time_id）列顺序与列数均符合。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "6.4 索引数量与冗余",
+      "verdict": "compliant",
+      "evidence": "第 305-313 行要求单表索引不超过 5 个（不含主键）且无冗余；核对 §4.1 共 40 个二级索引，auth_session 5 个为最多，audit_operation_log 4 个，无重复索引或联合索引最左列上的重复单列索引。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "6.5 排序与覆盖",
+      "verdict": "compliant",
+      "evidence": "第 314-321 行要求分页排序唯一确定并追加主键；核对 DQ-05/09/11/12 使用 create_time DESC, id DESC，DQ-18/19 使用 display_order ASC, id ASC，DQ-13 使用 operate_time DESC, id DESC，DQ-17 清理按时间列加 id 推进，均具备唯一确定排序。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "7.1 事务范围",
+      "verdict": "compliant",
+      "evidence": "第 334-343 行要求事务内只含数据库操作、单事务默认不超过 1 秒、批量写入单批不超过 500 条；本文档第 813 行 §6.2 明确事务内只含 MySQL 操作、禁止 Redis/远程调用/消息/文件/人工等待、目标耗时不超过 1 秒、批量写入单批不超过 500 条。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "7.3 更新与删除的条件",
+      "verdict": "compliant",
+      "evidence": "第 353-360 行要求 UPDATE/DELETE 必须带 WHERE 且条件为主键或高区分度索引字段；本文档第 815 行 §6.2 要求所有 UPDATE/DELETE 带命中索引条件、禁止无 WHERE 或全表扫描，§6.3 第 849-862 行与 §7.4 第 929 行清理 SQL 均按索引条件加主键推进。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.4 集合条件与批量操作",
+      "verdict": "compliant",
+      "evidence": "第 416-425 行要求 IN 元素不超过 1000、批量插入更新单批不超过 500；本文档第 731 行 §4.2 前言与第 813、816 行 §6.2 统一为 IN 不超过 1,000、批量写入单批不超过 500，DQ-05 部门集合大于 1,000 拆为每批不超过 1,000 的互斥 UNION ALL 分支。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.6 模糊查询",
+      "verdict": "compliant",
+      "evidence": "第 435-443 行禁止在索引字段使用左模糊或全模糊；本文档第 34 行 §1.2、第 731 行 §4.2 前言与第 816 行 §6.2 明确 SQL 不在任何列使用 LIKE 或函数，账号/姓名包含匹配在应用层执行，未登记 8.6 偏离，v1.4 已撤销 v1.3 的参数化 LIKE 方案。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.7 索引失效的写法",
+      "verdict": "compliant",
+      "evidence": "第 444-452 行禁止索引列函数运算、要求 OR 两侧都有索引否则拆分；本文档 DQ-05 已移除 OR 跨无索引列与无依据时间条件（第 739 行），第 731、816 行明确无 OR 跨无索引列、无索引列函数。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.9 存储程序",
+      "verdict": "compliant",
+      "evidence": "第 461-467 行禁止存储过程、触发器、自定义函数与事件定时器；本文档第 818 行 §6.2 明确禁止存储过程、触发器、自定义函数与事件定时器，全文 DDL 无相关对象。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "9.2 变更前准备",
+      "verdict": "compliant",
+      "evidence": "第 487-495 行要求变更前备份或确认可恢复备份、准备回滚方式、评估影响行数与时长、大表在线变更；本文档第 936 行 §8.1 要求执行前完成全量备份或确认可恢复备份、评估受影响行数与锁表时间、预计锁表超过 1 秒或数据超过 500 万行时使用在线变更方式，§8.2 给出回滚步骤。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.1 账号与权限",
+      "verdict": "compliant",
+      "evidence": "第 536-544 行要求独立应用账号、禁止结构变更与授权与超级权限、禁止管理员账号连接业务库；本文档 §9.1 第 964 行 riccon_rbac_app 无 DDL/GRANT/SUPER/跨库权限，§9.2 表级矩阵对审计表仅 INSERT/SELECT、逻辑删除表无 DELETE、flyway_schema_history 仅 SELECT，第 970 行禁止共用账号与管理员账号。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.2 敏感数据存储",
+      "verdict": "deviation",
+      "evidence": "第 545-553 行要求敏感信息加密存储、密码加盐散列；本文档密码仅 BCrypt 散列、令牌仅 SHA-256 摘要、验证码不落库，real_name/login_account 与审计真实快照明文存储已在第 43 行 §1.2 规范偏离记录完整登记原因、影响、补偿控制、验证与复审条件。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.1 分表阈值与方案",
+      "verdict": "compliant",
+      "evidence": "第 581-590 行要求超 500 万行或 2 GB 的表在设计阶段确定分区或归档方案并明确分片键、分片数量、跨分片查询与全局唯一主键；本文档 §6.1 第 809 行仅两张审计表超阈值，§2 分区 DDL 与 §6.3 第 824-844 行给出分区键 operate_time、10 个在线分区与缓冲、跨分区查询与游标、雪花复合主键与归档流程。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.2 大字段拆分与归档",
+      "verdict": "compliant",
+      "evidence": "第 591-598 行要求 TEXT/BLOB/JSON 拆表并为历史数据制定归档策略；本文档第 35 行 §1.2 使用有界 VARCHAR(4000)/VARCHAR(500) 不引入 TEXT/BLOB/JSON，§7.1-§7.2 给出逐表保留与审计分区归档条件、频率、存储位置与查询方式。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "12.3 字符集与排序规则",
+      "verdict": "compliant",
+      "evidence": "第 635-644 行要求库表显式声明 utf8mb4 与统一排序规则；本文档 17 张表 DDL 均显式 CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_cs，第 936 行 §8.1 给出显式建库语句，第 871 行验证记录核对库与表排序规则统一。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "12.5 时区",
+      "verdict": "compliant",
+      "evidence": "第 654-662 行要求服务器、连接会话与应用时区一致且不依赖服务器默认换算；本文档第 28 行 §1.2 规定统一 +08:00、时间列统一 DATETIME(3)，第 845 行清理 cutoff 由应用计算后参数绑定、分区边界用固定 UTC+8 字面量。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "13.2 设计文档内容",
+      "verdict": "compliant",
+      "evidence": "第 674-682 行要求设计文档包含表清单与用途、字段定义、索引与对应查询、参照关系、容量估算、保留与归档策略；本文档 §2 表清单与 DDL、§3.1 字段表、§4.1/§4.2 索引与查询、§5 参照关系、§6.1 容量、§7 保留归档齐备，且 §1.2 记录与 TD §6 基线的细化差异。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.2 存储保护",
+      "verdict": "deviation",
+      "evidence": "第 134-140 行（必须）要求高敏感数据加密存储、密码不可逆存储；本文档密码仅 BCrypt 加盐散列、令牌仅 SHA-256 摘要、验证码不落 MySQL，姓名/账号与审计真实快照明文存储已在第 43 行 §1.2 登记对 3.2 与 10.2 的偏离及补偿控制与复审条件。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "第 148-155 行要求敏感数据默认脱敏、查看完整信息校验单独权限并记录访问日志、导出记录依据与操作日志；本文档第 919 行 §7.3 规定审计查询/详情/列表默认按 PRD-100 §8 脱敏、查看完整账号需单独权限并成功失败均记审计、导出校验导出权限并记录导出审计。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.5 保留与销毁",
+      "verdict": "compliant",
+      "evidence": "第 156-163 行要求声明保留期限、超期归档或清理、可按用户删除个人数据；本文档 §7.1 逐表声明保留期限与清理方式，§7.3 第 917 行给出删除用户在单一事务清空 user_account PII、逻辑删除 user_role、物理删除 auth_credential、标记 auth_session 失效的范围清单。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.1 存储",
+      "verdict": "compliant",
+      "evidence": "第 166-172 行要求凭据存放在密钥管理系统或受控环境变量、禁止写入代码/配置/脚本/文档/日志；本文档第 964 行 §9.1 规定数据库账号密码由受控环境变量/密钥注入并禁止写入仓库、镜像、文档与日志，第 869 行说明测试容器一次性口令不写入仓库与文档，全文核查无真实凭据。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.3 最小权限",
+      "verdict": "compliant",
+      "evidence": "第 181-187 行要求按用途独立发放凭据并只授予最小权限、禁止共用；本文档 §9.1 按应用、迁移、归档、备份、清理五种用途分离账号，§9.2 表级矩阵逐表限定 DML，§9.3 清理账号仅授予 CR 指定表的 SELECT/DELETE 且不授予 DDL 与审计表。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "第 105-112 行要求结论附实际执行命令、退出码与证据等级，未执行不得写成通过；本文档第 867-873 行验证记录含命令摘要与退出码，第 73、875 行把峰值压测、多分区查询、包含筛选分批、应急合并与 Flyway 脚本落盘如实标为未验证，未把未执行项写成通过。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "deviation",
+      "evidence": "第 123-131 行要求发现上游缺口或需调整约束时先发起 CR 修订上游再同步下游；本文档未反向改写上游基线（17 张表、分区基线、保留期限与数据主权与 TD/ADR 一致），但对上游 ADR-0009/TD 的审计 total 实时统计口径与《MySQL 数据库设计规范》8.8 的冲突既未发起 CR 也未登记偏离（第 43、750、816 行）。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:2abbdb192730f5f1763db6cce8c0814b64e267c323dbac21774546bdfbd7ba64",
+  "record_hash": "sha256:dd4dbf7e45f50f9676058cd5acea6f298bc23a49a346b63068e49876b984e8b5"
+}
