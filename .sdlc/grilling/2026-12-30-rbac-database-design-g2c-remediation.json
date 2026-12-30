@@ -1,0 +1,35 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-database",
+  "project": "riccon-rbac",
+  "round": 5,
+  "date": "2026-12-30",
+  "source": "用户 2026-12-30 G2 审查阻断整改 grilling 问答（响应 .sdlc/reviews/85c53ca266d6622f.json 的 3 major 与 6 minor）",
+  "decisions": [
+    {
+      "question_id": "Q-DB-R-10",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_option_A",
+      "decision": "审计查询 total 采用封顶计数口径：DQ-13/§6.2 使用有界计数子查询（如 `SELECT COUNT(*) FROM (SELECT 1 FROM <audit_table> WHERE <同筛选条件> LIMIT 10001) t`，按分区裁剪与索引条件执行）；计数 ≤10,000 返回精确 total（满足 AC-AUDIT-01-11 等测试），超过时返回封顶值 10,001 表示 10000+，不执行无界全量 COUNT(*)、不新增汇总表、不修改上游 TD/ADR-0009，不登记 8.8 偏离；与 ADR-0009 §5“不在在线接口做全量跨分区聚合”一致；G3 验证性能与执行计划。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-g2-critic-remediation-grilling",
+        "docs/design/rbac/rbac-adr-0009-audit-partition-archive.md#5",
+        "docs/standards/mysql-database-design-standard.md#8.8"
+      ]
+    },
+    {
+      "question_id": "Q-DB-R-11",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_option_A",
+      "decision": "`riccon_rbac_migrator`、`riccon_rbac_archiver`、`riccon_rbac_backup` 与 `riccon_rbac_cleaner` 统一采用窗口化临时授权与外部定时自动回收：默认 ACCOUNT LOCK 无权限；仅按发布单/归档 CR/每日备份作业/清理 CR 窗口由与操作人解耦的外部定时任务解锁并授予窗口所需最小权限；窗口到期自动 KILL 活动连接、REVOKE、ACCOUNT LOCK、核对权限为空并落盘授权与回收记录，失败触发 P1 告警与人工兜底；不保留长期常驻授权，不登记 10.3 偏离；G3/G7 演练验证。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-g2-critic-remediation-grilling",
+        "docs/standards/mysql-database-design-standard.md#10.3"
+      ]
+    }
+  ]
+}
