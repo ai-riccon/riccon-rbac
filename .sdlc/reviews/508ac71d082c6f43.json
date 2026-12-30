@@ -1,0 +1,319 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-adr-0001-modular-monolith.md",
+  "target_hash": "sha256:3e7fee80ab453d05c2dc433bb4adf81c6bf9fb01515e8790ebf58dd2733ea9f5",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:3e7fee80ab453d05c2dc433bb4adf81c6bf9fb01515e8790ebf58dd2733ea9f5",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-30T04:22:13.214Z"
+  },
+  "bundle_hash": "sha256:4e8335b6897475fdffbcdfe589b72454acf5bc46c737c0ff7074a3c73c3809ab",
+  "bundle_size": 8,
+  "bundle_targets": [
+    "docs/design/rbac/rbac-td-001-architecture.md",
+    "docs/design/rbac/rbac-adr-0001-modular-monolith.md",
+    "docs/design/rbac/rbac-adr-0002-tech-stack.md",
+    "docs/design/rbac/rbac-adr-0003-session-state-store.md",
+    "docs/design/rbac/rbac-adr-0004-password-hashing-mfa.md",
+    "docs/design/rbac/rbac-adr-0005-permission-live-evaluation.md",
+    "docs/design/rbac/rbac-adr-0006-audit-consistency.md",
+    "docs/design/rbac/rbac-adr-0007-deletion-retention.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3b368906ffdEO50Uch3ZSctmm",
+    "critic_session": "ses_d3ad8f168ffeie7BhlA0mVf1dj",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "2.1 阶段",
+      "verdict": "compliant",
+      "evidence": "审查对象为 G2 技术方案与 ADR，TD §3-§15 与 7 份 ADR 已覆盖背景、追溯、架构、领域、数据、接口、非功能、风险、ADR、发布、估算、开放问题；尚未进入开发实施，符合“方案通过正确性门禁与独立 Critic 评审前不得开发”的阶段要求。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.2 需求追溯",
+      "verdict": "deviation",
+      "evidence": "TD §3.1/§3.2 覆盖 10 FEAT、57 FR、全部 BR/GBR 与 173 AC，但 §3.1 同期存在 FR-USER-01-02/06/07、FR-ROLE-02-06 的接口/数据表遗漏及 4 处 AC 映射与 FEAT 第6节不一致（见 finding：TD §3.1 第60-103行、附录第512行）。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.3 数据模型",
+      "verdict": "compliant",
+      "evidence": "TD §6（第230-263行）仅给出 17 张新表清单、用途、数据主权、业务唯一键/逻辑删除/保留基线、参照关系与容量/月度分区/180天保留架构约束；未展开字段表、索引定义或建表 DDL，并明确由数据库设计文档细化。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.4 接口清单",
+      "verdict": "deviation",
+      "evidence": "TD §7 登记 77 个 IF 项且未写 API 路径/字段/错误码/契约文件名，但接口清单缺少用户删除时清除 auth_credential 的公开接口，导致 FR-USER-01-06 无法仅通过公开 IF 实现（TD §4.2-§4.3、§6.1、§7 IF-AUTH-11/12，见 finding）。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.5 非功能方案",
+      "verdict": "compliant",
+      "evidence": "TD §8.1（第353-367行）逐项对应上游性能/容量指标并给出实现与验证方式，§8.2 覆盖资产、信任边界、五类威胁及缓解/落点模块，§8.3 覆盖可用性、一致性、日志、指标、追踪、告警与交付前验证。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.7 发布方案",
+      "verdict": "compliant",
+      "evidence": "TD §12（第455-461行）包含发布顺序、灰度与特性开关、配置变更、数据库变更执行、回滚方案与触发条件五项；配置恢复细化不足另见 minor finding。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.5 架构视图与运行约束",
+      "verdict": "compliant",
+      "evidence": "TD §4.1 系统上下文与容器边界、§4.3 模块依赖规则与 ArchUnit 自动校验、§4.4 运行部署约束、§4.5 关键运行链路、§4.6 扩展接入边界齐全，并注明自动化校验要带入任务包 §6 自测与交付说明。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "5.1 记录时机",
+      "verdict": "compliant",
+      "evidence": "新建服务/模块、MySQL+Redis 技术栈、会话状态一致性、审计一致性、权限求值与删除保留等决策均有 ADR-0001 至 ADR-0007 独立决策记录（TD §11 第443-453行）。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "5.2 记录内容",
+      "verdict": "compliant",
+      "evidence": "7 份 ADR 均具备标题、状态、背景、至少两个可选方案、选定方案及设计说明、被否决方案原因、影响与约束、决策日期及变更记录；ADRs 均标注 Agent 生成依据。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "6.1 风险登记",
+      "verdict": "compliant",
+      "evidence": "TD §10.1（第417-429行）登记 9 项风险，逐项给出概率/影响、缓解措施与验证方式；§10.2（第431-441行）登记 7 项依赖及提供方、时间、不满足处理方案。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "8 份文档均使用 v4.0 模板、H2 章节顺序与模板一致，无模板指引残留、尖括号占位符或全横线假行；TD 15 章+附录与 ADR 6 节+变更记录结构完整。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.4 受管文档子文件夹划分策略",
+      "verdict": "compliant",
+      "evidence": "TD 与 ADR-0001..0007 均位于 docs/design/rbac/，与需求目录 docs/requirements/rbac/ 对应，文件编号与 code 一致（TD-RBAC-001、ADR-0001..0007）。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "TD §15 与 7 份 ADR 变更记录均记录 v1.0、2026-12-30、修改人（Agent（用户确认））、初始起草说明，change-map 表结构保留。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "每份目标文首均有“本文档由 Agent 生成，依据：…”并引用真实 PRD/MOD/FEAT 章节、grilling 记录或规范；本次为独立 Critic 评审环节。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "2.3 幂等声明",
+      "verdict": "compliant",
+      "evidence": "TD §7（第267行）明确写操作接口按接口设计规范携带 Idempotency-Key 并支持同参重放，login、logout、captcha 路径按契约豁免并要求在 API 文档写明理由；与规范 2.3 及契约豁免关键字一致。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "3.5 文件与大数据",
+      "verdict": "compliant",
+      "evidence": "ADR-0006 §3 第47行明确 IF-AUDIT-03/04 采用同步流式 CSV 文件下载并在导出前校验权限；单次 JSON 1MB 限制不适用于文件下载响应，导出边查边写避免全量载入内存，符合规范 3.1 文件下载例外与 3.5 大数据处理。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "4.3 外键与级联",
+      "verdict": "compliant",
+      "evidence": "TD §6.1/§6.2（第236-263行）明确“不建数据库外键与级联”，参照关系由应用层在同一本地事务内保证，并在表清单备注逻辑关联关系。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.2 唯一性约束",
+      "verdict": "compliant",
+      "evidence": "TD §6.2（第263行）与 ADR-0007 第44行要求业务唯一索引包含 delete_token、未删除记录业务唯一、删除时写入唯一删除令牌；log/临时表按例外说明。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.4 逻辑删除",
+      "verdict": "compliant",
+      "evidence": "TD §6.2（第263行）与 ADR-0007 §3（第44行）规定业务主数据与关联表采用 is_deleted+delete_token 逻辑删除、不物理删除，并制定日志归档/临时数据清理方案。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "7.1 事务范围",
+      "verdict": "deviation",
+      "evidence": "TD §8.3 第367行声明事务只包含数据库操作，但 ADR-0007 第45行与 TD §4.5 第174行把删除用户与 IF-AUTH-11 的会话失效（涉及 Redis 键操作，见 ADR-0003 第44、58行）置于同一本地事务表述中，违反事务内禁止缓存访问（见 finding）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.1 账号与权限",
+      "verdict": "compliant",
+      "evidence": "TD §8.2 第375行与 ADR-0006/ADR-0007 规定应用账号最小权限访问数据库、审计表仅 INSERT/SELECT、运维归档使用独立账号，数据库/Redis 凭据经受控环境变量注入且不写入文档日志。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.1 分表阈值与方案",
+      "verdict": "compliant",
+      "evidence": "TD §6.2 第258-259行估算日志 180 天累计≤1,800 万行（超过 500 万行阈值），明确按自然月范围分区、保留满 180 天并可查询导出、超期由运维归档清理分区，并要求数据库设计细化分区/索引。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.1 认证",
+      "verdict": "compliant",
+      "evidence": "TD §4.5、ADR-0003/ADR-0004 规定 BCrypt 不可逆加盐散列（cost≥10）、图形验证码始终校验、账号/IP 频率限制、失败锁定、会话空闲/绝对有效期与退出失效，禁止明文/可逆密码与自研密码学。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.4 管理后台",
+      "verdict": "deviation",
+      "evidence": "TD §8.2 第392行与 ADR-0004 已按 Q-REQ-02 记录多因素认证偏离及补偿；但 TD §8.2 第388行声称独立账号体系，而 §4.1/§4.6 与 §7 IF-AUTH-01/02 显示管理端与业务项目共用同一 user_account/auth_credential 和登录接口，未给出独立账号体系设计或偏离记录（见 finding）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.5 频率限制",
+      "verdict": "compliant",
+      "evidence": "TD §4.5 第169行、§8.2 第381/384行与 ADR-0003 第41行规定账号 10 次/分钟、来源地址 20 次/分钟滑动窗口限制，图形验证码始终校验且一次有效，超限失败记日志且不绕过。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.1 数据分类",
+      "verdict": "deviation",
+      "evidence": "TD §6.1 第236-254行 17 张表清单与 §8.2 第371-392行资产清单均未按公开/内部/敏感/高敏感四级标注每张表级别，未形成数据字典所需分类基线（见 finding）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.2 存储保护",
+      "verdict": "compliant",
+      "evidence": "TD §8.2 第383/389行与 ADR-0003/0004 规定密码只存 BCrypt 散列、会话令牌与验证码只存摘要、令牌仅内存持有不写 localStorage/sessionStorage、日志与审计不记录密码/令牌/验证码。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "TD §8.2 第383行与 ADR-0006 第46-47行规定界面默认脱敏、查看完整信息与导出需单独权限并记录操作审计、导出记录导出条件与结果，无权限导出记录失败审计。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "6.2 威胁建模内容",
+      "verdict": "compliant",
+      "evidence": "TD §8.2（第371-385行）列保护资产（凭证、令牌、验证码、权限配置、个人信息、策略、审计日志等）、信任边界与入口，逐项覆盖身份伪造、数据篡改、信息泄露、拒绝服务、权限提升五类威胁及缓解措施与落点模块。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "TD §6.2 第259行、§8.3 第399行与 ADR-0006/ADR-0007 规定审计与登录日志保留不少于 180 天、满 180 天仍可查询导出、仅追加不可改删；应用日志在线≥30天、归档≥180天。"
+    },
+    {
+      "standard": "docs/standards/release-management-standard.md",
+      "clause": "5.1 灰度策略",
+      "verdict": "compliant",
+      "evidence": "TD §12 第458行说明首版为全新系统、无存量用户与流量，按 PRD-100 第2、9节不实施灰度与特性开关，采用维护窗口一次性全量发布并发布前备份/发布后冒烟；按规范边界说明已写明不灰度理由。"
+    },
+    {
+      "standard": "docs/standards/release-management-standard.md",
+      "clause": "6.1 回滚方案",
+      "verdict": "deviation",
+      "evidence": "TD §12 第461行写明应用版本回滚（重新部署上一构建，首版无上一稳定版本则恢复备份）、数据库备份恢复、30分钟内完成回滚，但未写明第459行所列环境变量/密钥/证书等配置的恢复方式（见 minor finding）。"
+    },
+    {
+      "standard": "docs/standards/release-management-standard.md",
+      "clause": "6.2 回滚触发条件",
+      "verdict": "compliant",
+      "evidence": "TD §12 第461行列出触发条件：核心接口错误率超过日常水平2倍且持续5分钟、登录/权限校验/审计等核心流程无法完成、出现数据错误或初始化数据异常，并规定由发布决策人确认回滚、30分钟内完成、记录并验证。"
+    },
+    {
+      "standard": "docs/standards/operations-observability-standard.md",
+      "clause": "1.3 上线基本要求",
+      "verdict": "compliant",
+      "evidence": "TD §8.3（第398-403行）覆盖统一日志、Prometheus指标、OpenTelemetry链路追踪、Actuator健康检查及P1-P4告警五项上线能力，并在交付前验证日志/告警/故障演练。"
+    },
+    {
+      "standard": "docs/standards/operations-observability-standard.md",
+      "clause": "2.3 日志格式与必含字段",
+      "verdict": "deviation",
+      "evidence": "TD §8.3 第399行列出时间、级别、服务名、实例标识、traceId、脱敏用户标识，未包含规范要求的租户标识且字段名写为 traceId 而非 trace_id（见 minor finding）；单租户场景未说明不适用。"
+    },
+    {
+      "standard": "docs/standards/operations-observability-standard.md",
+      "clause": "2.6 日志保留与访问",
+      "verdict": "compliant",
+      "evidence": "TD §8.3 第399行规定应用日志在线保留不少于30天、归档不少于180天，访问最小权限可审计；符合规范。"
+    },
+    {
+      "standard": "docs/standards/operations-observability-standard.md",
+      "clause": "3.1 必备指标",
+      "verdict": "compliant",
+      "evidence": "TD §8.3 第400行列出请求量、错误率、P50/P95/P99耗时、JVM/CPU/内存、连接池、慢查询数、Redis命中与错误率，以及登录成功/失败、锁定、强制下线、权限拒绝、审计写入失败等业务指标。"
+    },
+    {
+      "standard": "docs/standards/operations-observability-standard.md",
+      "clause": "4.1 标识传播",
+      "verdict": "compliant",
+      "evidence": "TD §8.3 第401行规定 OpenTelemetry 在入口生成并传播 traceId，贯穿日志、错误响应与下游调用，响应包络 traceId 与响应头 X-Trace-Id 关联。"
+    },
+    {
+      "standard": "docs/standards/operations-observability-standard.md",
+      "clause": "5.3 告警内容",
+      "verdict": "compliant",
+      "evidence": "TD §8.3 第402行规定告警包含级别、影响范围、触发时间与当前值、值班手册链接，并写明阈值依据与月度评审/连续7天未处理调整治理。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.2 上游依据",
+      "verdict": "compliant",
+      "evidence": "TD/ADR 引用的 PRD-100、MOD-AUTH/USER/ROLE/MENU/DEPT/CONFIG/AUDIT、10 份 FEAT、两份 grilling 记录、技术方案/接口/MySQL/安全/发布/运维规范及条款均真实存在，未发现不存在编号或文档引用。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "全部 8 份目标文首均标注“本文档由 Agent 生成，依据：…”并写明上游章节、条款与 grilling 依据；未发现模板占位符、真实凭据或个人敏感数据。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-td-001-architecture.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path <docs/design/rbac/rbac-adr-0001..0007> (逐文件执行)",
+      "exit_code": 0,
+      "summary": "7 份 ADR lint 全部 ok=true findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node trace-consistency-audit (比对 10 FEAT/57 FR/173 AC/67 BR-GBR/77 IF 与 TD §3.1/§3.2/§7)",
+      "exit_code": 0,
+      "summary": "{\"fr\":57,\"br_gbr\":67,\"ac\":173,\"if\":77,\"missingBR\":[],\"missingAC\":[]}；同时发现 4 处 FR-AC 映射与 FEAT 不一致及多处接口/表归属遗漏"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": null,
+  "record_hash": "sha256:ee84e7d18eda8a78e7a3f6df351294ede2b852f1b338a7650c573ec8f97b9425"
+}

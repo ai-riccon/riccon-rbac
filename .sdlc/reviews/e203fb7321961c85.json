@@ -1,0 +1,123 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-adr-0007-deletion-retention.md",
+  "target_hash": "sha256:1da6f606213cb312ae07fad5a5ad322f9796eb7380d2e7c82bb1ee67a64ba019",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:324c73bb42638e7ef55e3a3a76e3e0bd36c6275dacaf462495b8841bda3489b8",
+      "verdict": "revise",
+      "blocking_count": 1,
+      "finding_count": 1
+    },
+    {
+      "target_hash": "sha256:1da6f606213cb312ae07fad5a5ad322f9796eb7380d2e7c82bb1ee67a64ba019",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-30T05:41:35.786Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3b368906ffdEO50Uch3ZSctmm",
+    "critic_session": "ses_d3a89ce7bffev15nhBU3hMMgQw",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "5.2 记录内容",
+      "verdict": "compliant",
+      "evidence": "ADR-0007 包含标题、状态已采纳、背景、方案 A/B/C/D、选定方案、被否决原因、影响与约束、决策日期 2026-12-30 与变更记录，共九项内容齐全。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "5.3 存放与更新",
+      "verdict": "compliant",
+      "evidence": "ADR-0007 frontmatter 第 4 行 version: v1.3，§7 变更记录第 79–82 行连续记录 v1.0、v1.1、v1.2、v1.3，v1.3 说明仅修正 §2 摘要措辞不改决策结论。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "ADR-0007 第 77–82 行变更记录只追加不删除，最新 v1.3 条目与 frontmatter version: v1.3 一致，记录“修正 §2 方案 A 摘要残留表述，与 §3/§5/§6、TD §4.5/§6.2 及 ADR-0003 用户删除事务边界完全一致”。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.5 保留与销毁",
+      "verdict": "compliant",
+      "evidence": "ADR-0007 §1 第 18/20 行与 §3 第 45/47 行规定用户个人信息立即清除、凭证经 IF-AUTH-13 不可逆清除、审计与登录日志保留不少于 180 天、超 180 天且整月均超 180 天后由运维归档清理。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "ADR-0007 §3 第 47 行明确 audit_login_log 与 audit_operation_log 不定义修改/删除接口、应用账号仅 INSERT/SELECT、数据库账号权限限制 UPDATE/DELETE、保留不少于 180 天并超期归档清理。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.2 唯一性约束",
+      "verdict": "compliant",
+      "evidence": "ADR-0007 §3 第 44 行规定业务表使用 is_deleted + delete_token，未删除恒为 0、删除时写入主键或全局唯一删除令牌，业务唯一键唯一索引包含 delete_token，支持删除后重建同业务键。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.4 逻辑删除",
+      "verdict": "compliant",
+      "evidence": "ADR-0007 §3 第 44 行列出 user_account、user_role、role_info、role_menu、role_data_scope_dept、menu_node、dept_node、config_dict_type、config_dict_item、config_param 均逻辑删除，不做物理删除；§3 第 47 行日志只追加并按保留期归档清理。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "7.1 事务范围",
+      "verdict": "compliant",
+      "evidence": "ADR-0007 §3 第 45 行规定用户删除的数据库事务只包含 MySQL 操作、禁止访问 Redis 或其他缓存（引用 MySQL 数据库设计规范 7.1），Redis 活跃索引清理在事务提交后按 ADR-0003 §3 执行；§5 第 62 行再次明确事务边界约束。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.2 大字段拆分与归档",
+      "verdict": "compliant",
+      "evidence": "ADR-0007 §3 第 47 行与 §6 第 70 行明确日志按月分区、超过 180 天且整月均超过后由运维独立账号归档至受控加密文件并清理分区，归档频率、存储位置与查询恢复方式引用 ADR-0009。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "2.5 分页",
+      "verdict": "not-applicable",
+      "evidence": "ADR-0007 为数据删除与保留策略决策，不定义接口分页参数；审计查询与导出分页口径由 ADR-0006、ADR-0009 与 TD-RBAC-001 §7 IF-AUDIT-01/02 承载。"
+    },
+    {
+      "standard": "docs/standards/release-management-standard.md",
+      "clause": "6.1 回滚方案",
+      "verdict": "not-applicable",
+      "evidence": "ADR-0007 不定义发布与回滚方案，发布回滚内容由 TD-RBAC-001 §12 承载；ADR-0007 §6 仅声明改变删除或保留口径需提交新 ADR 并走 CR。"
+    },
+    {
+      "standard": "docs/standards/operations-observability-standard.md",
+      "clause": "2.6 日志保留与访问",
+      "verdict": "compliant",
+      "evidence": "ADR-0007 §3 第 45/47 行规定审计与登录日志只追加保留不少于 180 天、只读访问与独立归档账号执行清理，与日志归档保留不少于 180 天要求一致。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:a6c62e7709b8eb2c21de71dac2e487229048cc0e2fa724704552e897c9bb823a",
+  "record_hash": "sha256:c0d46948c58ab1cc82ccb27e4a20fdda74be143e756ef9295c6f97ed719bf186"
+}

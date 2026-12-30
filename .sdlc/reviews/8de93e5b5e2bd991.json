@@ -1,0 +1,128 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-adr-0004-password-hashing-mfa.md",
+  "target_hash": "sha256:47067b6f00936d4b8d1979313810afe3465dbb699fbd46c782a08b01134f7765",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:323e58f34f4b3940e098551fdea874e2f6c192841c629be7c0e85981903ff31f",
+      "verdict": "revise",
+      "blocking_count": 1,
+      "finding_count": 1
+    },
+    {
+      "target_hash": "sha256:47067b6f00936d4b8d1979313810afe3465dbb699fbd46c782a08b01134f7765",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-30T04:31:19.036Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3b368906ffdEO50Uch3ZSctmm",
+    "critic_session": "ses_d3ace619bffe2TovPkgtmHIhRg",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "5.2 记录内容",
+      "verdict": "compliant",
+      "evidence": "ADR-0004 包含标题、状态（已采纳）、背景（§1）、至少两个可选方案（§2 方案A-D）、选定方案（§3）、被否决方案原因（§4）、影响与约束（§5）及决策日期与变更记录；偏离一/偏离二分别记录原因、影响、补偿控制与复审条件（第48-58行）。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.4 接口清单",
+      "verdict": "compliant",
+      "evidence": "ADR-0004 第47、73行引用的 IF-USER-06、IF-AUTH-08、IF-AUTH-10、IF-AUTH-12 均在 TD §7 if-registry 登记且提供方/调用方一致；仅记录初始超级管理员凭证由部署受控密钥注入，管理员重置密码由 IF-USER-06 提交并经 IF-AUTH-10 校验/IF-AUTH-12 写入，未混同两种凭证来源。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.1 认证",
+      "verdict": "compliant",
+      "evidence": "ADR-0004 第44-47行选定 Spring Security BCrypt（cost≥10）自适应加盐散列、不保存明文或可逆密文、密码校验使用恒定时间语义匹配，且禁止业务层自研散列；符合 2.1 禁止自研密码学与自适应加盐散列要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.4 管理后台",
+      "verdict": "deviation",
+      "evidence": "首版按 Q-REQ-02 不启用多因素认证并接受管理端与业务项目共用账号体系；ADR-0004 第48-58行（及 TD §8.2 第391、395行）完整记录两项偏离的原因、影响、补偿控制与复审条件，管理端独立部署入口、企业内网访问与全部写操作审计均保留；第74行仅声明其余条款 compliant，不再笼统宣称 2.4 全部 compliant。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.2 存储保护",
+      "verdict": "compliant",
+      "evidence": "ADR-0004 第46、52、73行规定密码仅保存 BCrypt 不可逆散列，密码值不落日志、审计、文档与导出，审计仅记录操作类型、对象与结果；符合 3.2 密码不可逆存储要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "ADR-0004 第52、57行补偿控制包含敏感信息脱敏、查看完整信息与审计导出单独权限并审计；密码与验证码不进入导出（第46、73行），符合 3.4 敏感展示与导出审计要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "ADR-0004 第52行明确管理后台全部写操作审计且日志保留不少于 180 天；第73行明确用户删除后审计事实按 180 天保留，符合 7.4 审计日志保留期限要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.5 保留与销毁",
+      "verdict": "compliant",
+      "evidence": "ADR-0004 第73行明确用户删除后个人信息清除、审计事实按 180 天保留，与 TD §4.5/§6.2 的删除与保留口径一致。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "ADR-0004 §变更记录第83-92行记录 v1.0、2026-12-30、修改人及初始起草说明，并保留 change-map 表结构；本次为同周期复检修订，未删除历史条目。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "ADR-0004 第14行标注“本文档由 Agent 生成，依据：…”并列出 PRD/MOD/FEAT、安全规范、Q-REQ-02 与 Q-TD-06/07 依据；本次由独立只读 Critic 复检上一轮阻断 finding 关闭情况。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.3 自动独立 Critic 复核",
+      "verdict": "compliant",
+      "evidence": "本次复检在全新隔离只读 Critic 会话 ses_d3ace619bffe2TovPkgtmHIhRg 中执行，逐条核对 recheck-adr0004.json 的原阻断 finding 并检查关联 TD §7 IF-USER-06/IF-AUTH-10/IF-AUTH-12 与上游 BR-AUTH-01-10/AC-USER-01-13 一致性，无新回归。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node -e \"对比目标文件 sha256 与 recheck-adr0004.json target_hash 及 target_content\"",
+      "exit_code": 0,
+      "summary": "sha256:47067b6f00936d4b8d1979313810afe3465dbb699fbd46c782a08b01134f7765 匹配，磁盘内容与目标包 target_content 完全一致。"
+    },
+    {
+      "command": "node -e \"检索 ADR-0004 受控密钥注入/重置密码/IF-USER-06/共用账号体系偏离段落并核对行号\"",
+      "exit_code": 0,
+      "summary": "第47、73行仅规定初始超级管理员初始凭证由部署受控密钥注入；管理员重置经 IF-USER-06 提交、IF-AUTH-10 校验、IF-AUTH-12 写入；第54-58行完整记录独立账号体系偏离原因/影响/补偿/复审条件；上一轮 major finding 已关闭且未发现新旧矛盾。"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:75302dc7c2e6bb4965c0a000d4a2c88fd82d2fb55b6e23a66e65d6268d10737d",
+  "record_hash": "sha256:4892ef8dca7e8be30e8b6628a2e152570e9912e977a61aa0e2dd9093b566adb1"
+}

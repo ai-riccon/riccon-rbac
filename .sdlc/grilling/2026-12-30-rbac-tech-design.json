@@ -1,0 +1,122 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-tech-design",
+  "project": "riccon-rbac",
+  "round": 1,
+  "date": "2026-12-30",
+  "source": "用户 2026-12-30 技术方案 grilling 问答（9 个问题）+ 2026-12-29 需求 grilling 记录（.sdlc/grilling/2026-12-29-rbac-requirements.json）",
+  "decisions": [
+    {
+      "question_id": "Q-TD-01",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "采用模块化单体：单个后端部署单元 riccon-rbac-server 承载 MOD-AUTH、MOD-USER、MOD-ROLE、MOD-MENU、MOD-DEPT、MOD-CONFIG、MOD-AUDIT 与平台支撑层，配管理端 Web SPA、MySQL 8.x 与 Redis（Redis 由 Q-TD-02 与 Q-TD-03 用户指定纳入）；不拆微服务、不引入消息队列。模块间仅通过公开接口协作并保持数据主权，禁止跨模块直接读写表。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-tech-design-grilling-round-1",
+        "contracts/grilling/questions.json#Q-SCOPE-01",
+        "docs/design/rbac/rbac-adr-0001-modular-monolith.md"
+      ]
+    },
+    {
+      "question_id": "Q-TD-02",
+      "skill": "sdlc-to-tech-design",
+      "answer": "override",
+      "override_reason": "用户明确指定具体技术栈与版本，覆盖“Java 21 + Spring Boot 3 + Vue 3”推荐基线；后端增加 Spring Authorization Server、Redis、Flyway、springdoc、MapStruct/Lombok、OpenTelemetry/Tracing 依赖，前端细化 Element Plus、Pinia、vue-router、Vite、Sass、Axios、Vitest/Playwright 等。",
+      "decision": "后端：Java 21、Spring Boot 4.2.1、Spring Security 7.2.1 + Authorization Server 7.2.1、MyBatis-Plus 3.5.19、MySQL 8.x、Redis、Flyway（BOM 12.11.0）、springdoc 3.3.1、MapStruct 1.7.0 + Lombok 1.18.48 + Jakarta Validation、Maven Wrapper、JUnit 5 + Testcontainers 2.0.5、Actuator + OpenTelemetry + Prometheus/Grafana；前端：Vue 3、Element Plus 2.14.10、Pinia 4.1.1、vue-router 5.7.7（动态 addRoute）、Vite 8.4.6、Sass 1.109.0 + Element Plus 变量覆盖、Axios 1.23.0、v-permission 指令 + 路由守卫、Vitest 5.1.2 + Playwright、TypeScript 6.0.3 严格模式、pnpm 12.31.0；部署：Docker Compose。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-tech-design-grilling-round-1",
+        "docs/design/rbac/rbac-adr-0002-tech-stack.md"
+      ]
+    },
+    {
+      "question_id": "Q-TD-03",
+      "skill": "sdlc-to-tech-design",
+      "answer": "override",
+      "override_reason": "用户在安全状态存储问题中明确选择 MySQL + Redis，覆盖“全部 MySQL 持久化”的推荐答案（与 Q-TD-02 指定 Redis 一致）。",
+      "decision": "会话活跃状态、图形验证码摘要与登录频率限制采用 MySQL + Redis 组合：Redis 存放带 TTL 的活跃会话索引、一次性验证码摘要与账号/来源地址 1 分钟滑动窗口计数；MySQL auth_credential 持久化失败计数与锁定截止时间，auth_session 持久化会话记录用于在线会话查询、强制下线与失效后 7 天保留及 Redis 缺失重建。Redis 不可用时登录相关入口失败关闭并告警，不降级放行。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-tech-design-grilling-round-1",
+        "docs/design/rbac/rbac-adr-0003-session-state-store.md"
+      ]
+    },
+    {
+      "question_id": "Q-TD-04",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "权限校验、权限标识集合计算与数据范围计算/判定采用每次受保护请求实时查询数据库当前状态计算，不缓存授权结果（Redis 不承载授权缓存）；确保角色停用、权限项取消、菜单停用与用户角色变更后续请求立即生效、无需重新登录。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-tech-design-grilling-round-1",
+        "docs/design/rbac/rbac-adr-0005-permission-live-evaluation.md"
+      ]
+    },
+    {
+      "question_id": "Q-TD-05",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "管理写操作成功时业务变更与操作审计在同一本地事务提交；业务失败回滚后使用独立事务写失败审计（不遗漏失败记录）。登录成功日志与凭证清零在 MySQL 本地事务提交并配合 Redis 会话写入补偿；登录失败日志独立事务写入。审计日志导出采用同步流式 CSV 下载（不引入调度任务与文件存储），导出行为与结果写审计。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-tech-design-grilling-round-1",
+        "docs/design/rbac/rbac-adr-0006-audit-consistency.md"
+      ]
+    },
+    {
+      "question_id": "Q-TD-06",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "密码采用 Spring Security BCrypt（自适应加盐，cost≥10）不可逆存储；会话使用高熵随机不透明令牌，数据库/Redis 仅存令牌摘要；令牌仅通过 Authorization: Bearer 请求头传递，管理端仅内存持有，不写入 localStorage/sessionStorage，刷新页面需重新登录；日志与审计不记录密码、密码密文/哈希与图形验证码值。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-tech-design-grilling-round-1",
+        "docs/design/rbac/rbac-adr-0004-password-hashing-mfa.md",
+        "docs/design/rbac/rbac-adr-0003-session-state-store.md"
+      ]
+    },
+    {
+      "question_id": "Q-TD-07",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "底座独立部署，其它业务项目通过 REST 接口接入：业务项目前端使用底座登录获取令牌，业务项目后端携带用户令牌调用底座会话校验/权限校验/数据范围判定/菜单按钮与系统参数读取接口；底座不共享数据库、不内嵌到业务项目；首版交付接入规范与初始化说明文档，不额外交付 SDK 代码。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-tech-design-grilling-round-1",
+        "docs/requirements/rbac/role/role-feat-02-permission-data-scope.md"
+      ]
+    },
+    {
+      "question_id": "Q-TD-08",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "角色、菜单、部门、字典、参数及关联表采用逻辑删除（is_deleted + delete_token，业务唯一键含 delete_token）；删除用户时逻辑删除用户行并在同一事务覆盖/移除登录账号、姓名、归属部门与角色关联等个人信息，同时失效其会话；角色/菜单/部门/字典/参数主数据长期保留、删除后移除；审计与登录日志只追加不可改删、保留不少于 180 天，满 180 天仍可查询与导出，超过 180 天由运维按规范归档或清理；在线会话失效后保留 7 天后清理。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-tech-design-grilling-round-1",
+        "docs/design/rbac/rbac-adr-0007-deletion-retention.md"
+      ]
+    },
+    {
+      "question_id": "Q-TD-09",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "首版单实例部署（可用性目标 99.5%，计划维护窗口除外）；MySQL 每日全量备份 + binlog 归档，RPO≤24 小时、RTO≤4 小时；单实例故障按备份恢复；会话状态落 Redis 与 MySQL，应用重启可从 MySQL 重建活跃会话；Docker Compose 编排底座服务、管理端、MySQL 与 Redis。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-tech-design-grilling-round-1",
+        "docs/design/rbac/rbac-adr-0001-modular-monolith.md"
+      ]
+    }
+  ]
+}
