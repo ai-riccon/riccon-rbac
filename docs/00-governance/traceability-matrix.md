@@ -9,16 +9,16 @@
 
 | 模块 | 特性 | 功能需求 | 业务规则 | 验收标准 | 技术方案/设计（TD/UIUX/ADR） | 接口 | 数据表 | 任务包 | 代码提交 | 用例 | 测试报告 | 缺陷 | 发布版本 | 状态 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| MOD-AUTH | FEAT-AUTH-01 | FR-AUTH-01-01 至 FR-AUTH-01-07 | BR-AUTH-01-01 至 BR-AUTH-01-06、BR-AUTH-01-13 | AC-AUTH-01-01 至 AC-AUTH-01-20 | — | — | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/auth/auth-feat-01-login-session.md |
-| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 至 FR-AUTH-02-05 | BR-AUTH-01-02、BR-AUTH-01-03、BR-AUTH-01-04、BR-AUTH-01-07 至 BR-AUTH-01-12 | AC-AUTH-02-01 至 AC-AUTH-02-19 | — | — | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/auth/auth-feat-02-password-policy.md |
-| MOD-USER | FEAT-USER-01 | FR-USER-01-01 至 FR-USER-01-08 | BR-USER-01-01 至 BR-USER-01-09、BR-AUTH-01-07、BR-AUTH-01-10、BR-AUTH-01-11 | AC-USER-01-01 至 AC-USER-01-20 | — | — | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/user/user-feat-01-user-management.md |
-| MOD-ROLE | FEAT-ROLE-01 | FR-ROLE-01-01 至 FR-ROLE-01-06 | BR-ROLE-01-01 至 BR-ROLE-01-07、BR-ROLE-01-12 | AC-ROLE-01-01 至 AC-ROLE-01-16 | — | — | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/role/role-feat-01-role-management.md |
-| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 至 FR-ROLE-02-06 | BR-ROLE-01-04、BR-ROLE-01-06、BR-ROLE-01-08 至 BR-ROLE-01-11 | AC-ROLE-02-01 至 AC-ROLE-02-21 | — | — | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/role/role-feat-02-permission-data-scope.md |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-01 至 FR-MENU-01-05 | BR-MENU-01-01 至 BR-MENU-01-07 | AC-MENU-01-01 至 AC-MENU-01-17 | — | — | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/menu/menu-feat-01-menu-permission.md |
-| MOD-DEPT | FEAT-DEPT-01 | FR-DEPT-01-01 至 FR-DEPT-01-04 | BR-DEPT-01-01 至 BR-DEPT-01-05 | AC-DEPT-01-01 至 AC-DEPT-01-14 | — | — | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/dept/dept-feat-01-department.md |
-| MOD-CONFIG | FEAT-CONFIG-01 | FR-CONFIG-01-01 至 FR-CONFIG-01-05 | BR-CONFIG-01-01 至 BR-CONFIG-01-04、BR-CONFIG-01-07、BR-CONFIG-01-08 | AC-CONFIG-01-01 至 AC-CONFIG-01-16 | — | — | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/config/config-feat-01-dictionary.md |
-| MOD-CONFIG | FEAT-CONFIG-02 | FR-CONFIG-02-01 至 FR-CONFIG-02-05 | BR-CONFIG-01-05 至 BR-CONFIG-01-08 | AC-CONFIG-02-01 至 AC-CONFIG-02-12 | — | — | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/config/config-feat-02-parameter.md |
-| MOD-AUDIT | FEAT-AUDIT-01 | FR-AUDIT-01-01 至 FR-AUDIT-01-06 | BR-AUDIT-01-01 至 BR-AUDIT-01-07 | AC-AUDIT-01-01 至 AC-AUDIT-01-18 | — | — | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/audit/audit-feat-01-audit-log.md |
+| MOD-AUTH | FEAT-AUTH-01 | FR-AUTH-01-01 至 FR-AUTH-01-07 | BR-AUTH-01-01 至 BR-AUTH-01-06、BR-AUTH-01-13 | AC-AUTH-01-01 至 AC-AUTH-01-20 | TD-RBAC-001、ADR-0001、ADR-0002、ADR-0003、ADR-0004、ADR-0005、ADR-0006、ADR-0007、ADR-0008、ADR-0009 | IF-AUTH-01 至 IF-AUTH-05、IF-AUTH-09、IF-AUTH-11、IF-AUDIT-06、IF-AUDIT-07 | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/auth/auth-feat-01-login-session.md |
+| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 至 FR-AUTH-02-05 | BR-AUTH-01-02、BR-AUTH-01-03、BR-AUTH-01-04、BR-AUTH-01-07 至 BR-AUTH-01-12 | AC-AUTH-02-01 至 AC-AUTH-02-19 | TD-RBAC-001、ADR-0001、ADR-0002、ADR-0003、ADR-0004、ADR-0005、ADR-0006、ADR-0007、ADR-0008、ADR-0009 | IF-AUTH-02、IF-AUTH-06 至 IF-AUTH-08、IF-AUTH-10、IF-AUTH-12、IF-AUDIT-07 | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/auth/auth-feat-02-password-policy.md |
+| MOD-USER | FEAT-USER-01 | FR-USER-01-01 至 FR-USER-01-08 | BR-USER-01-01 至 BR-USER-01-09、BR-AUTH-01-07、BR-AUTH-01-10、BR-AUTH-01-11 | AC-USER-01-01 至 AC-USER-01-20 | TD-RBAC-001、ADR-0001、ADR-0002、ADR-0003、ADR-0004、ADR-0005、ADR-0006、ADR-0007、ADR-0008、ADR-0009 | IF-USER-01 至 IF-USER-12、IF-AUTH-10 至 IF-AUTH-13、IF-ROLE-10、IF-ROLE-11、IF-ROLE-16、IF-ROLE-17、IF-DEPT-05、IF-DEPT-06、IF-AUDIT-07 | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/user/user-feat-01-user-management.md |
+| MOD-ROLE | FEAT-ROLE-01 | FR-ROLE-01-01 至 FR-ROLE-01-06 | BR-ROLE-01-01 至 BR-ROLE-01-07、BR-ROLE-01-12 | AC-ROLE-01-01 至 AC-ROLE-01-16 | TD-RBAC-001、ADR-0001、ADR-0002、ADR-0003、ADR-0004、ADR-0005、ADR-0006、ADR-0007、ADR-0008、ADR-0009 | IF-ROLE-01 至 IF-ROLE-08、IF-ROLE-16、IF-ROLE-17、IF-MENU-06、IF-DEPT-05、IF-USER-10、IF-AUDIT-07 | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/role/role-feat-01-role-management.md |
+| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 至 FR-ROLE-02-06 | BR-ROLE-01-04、BR-ROLE-01-06、BR-ROLE-01-08 至 BR-ROLE-01-11 | AC-ROLE-02-01 至 AC-ROLE-02-21 | TD-RBAC-001、ADR-0001、ADR-0002、ADR-0003、ADR-0004、ADR-0005、ADR-0006、ADR-0007、ADR-0008、ADR-0009 | IF-ROLE-09、IF-ROLE-10、IF-ROLE-11、IF-ROLE-13、IF-USER-12、IF-DEPT-05、IF-MENU-06、IF-CONFIG-10、IF-CONFIG-17 | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/role/role-feat-02-permission-data-scope.md |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-01 至 FR-MENU-01-05 | BR-MENU-01-01 至 BR-MENU-01-07 | AC-MENU-01-01 至 AC-MENU-01-17 | TD-RBAC-001、ADR-0001、ADR-0002、ADR-0003、ADR-0004、ADR-0005、ADR-0006、ADR-0007、ADR-0008、ADR-0009 | IF-MENU-01 至 IF-MENU-06、IF-ROLE-15、IF-AUDIT-07 | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/menu/menu-feat-01-menu-permission.md |
+| MOD-DEPT | FEAT-DEPT-01 | FR-DEPT-01-01 至 FR-DEPT-01-04 | BR-DEPT-01-01 至 BR-DEPT-01-05 | AC-DEPT-01-01 至 AC-DEPT-01-14 | TD-RBAC-001、ADR-0001、ADR-0002、ADR-0003、ADR-0004、ADR-0005、ADR-0006、ADR-0007、ADR-0008、ADR-0009 | IF-DEPT-01 至 IF-DEPT-06、IF-USER-11、IF-ROLE-14、IF-AUDIT-07 | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/dept/dept-feat-01-department.md |
+| MOD-CONFIG | FEAT-CONFIG-01 | FR-CONFIG-01-01 至 FR-CONFIG-01-05 | BR-CONFIG-01-01 至 BR-CONFIG-01-04、BR-CONFIG-01-07、BR-CONFIG-01-08 | AC-CONFIG-01-01 至 AC-CONFIG-01-16 | TD-RBAC-001、ADR-0001、ADR-0002、ADR-0003、ADR-0004、ADR-0005、ADR-0006、ADR-0007、ADR-0008、ADR-0009 | IF-CONFIG-01 至 IF-CONFIG-10、IF-AUDIT-07 | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/config/config-feat-01-dictionary.md |
+| MOD-CONFIG | FEAT-CONFIG-02 | FR-CONFIG-02-01 至 FR-CONFIG-02-05 | BR-CONFIG-01-05 至 BR-CONFIG-01-08 | AC-CONFIG-02-01 至 AC-CONFIG-02-12 | TD-RBAC-001、ADR-0001、ADR-0002、ADR-0003、ADR-0004、ADR-0005、ADR-0006、ADR-0007、ADR-0008、ADR-0009 | IF-CONFIG-11 至 IF-CONFIG-17、IF-AUDIT-07 | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/config/config-feat-02-parameter.md |
+| MOD-AUDIT | FEAT-AUDIT-01 | FR-AUDIT-01-01 至 FR-AUDIT-01-06 | BR-AUDIT-01-01 至 BR-AUDIT-01-07 | AC-AUDIT-01-01 至 AC-AUDIT-01-18 | TD-RBAC-001、ADR-0001、ADR-0002、ADR-0003、ADR-0004、ADR-0005、ADR-0006、ADR-0007、ADR-0008、ADR-0009 | IF-AUDIT-01 至 IF-AUDIT-07 | — | — | — | — | — | — | — | 需求已定稿 | docs/requirements/rbac/audit/audit-feat-01-audit-log.md |
 
 ### 1.1 分片索引（大项目可选）
 
@@ -41,14 +41,14 @@
 | --- | --- | --- |
 | 每个需求总纲模块都在对应模块需求文档头部登记，模块有唯一主归属 | 按 PRD-100 第 6 节模块清单与 7 份 MOD 头部所属总纲核对 | 是 |
 | 每个模块需求文档章节齐全且顺序与模板一致，且无表结构、接口字段、服务划分等技术内容 | 运行 G1 lint 核对 7 份 MOD 文档结构与需求分层规则 | 是 |
-| 每条功能需求有实现归属（模块/接口/数据规则），且有技术方案覆盖 | G1 阶段尚未产出 TD/接口/数据设计，待 G2 补齐覆盖 | 不适用 |
+| 每条功能需求有实现归属（模块/接口/数据规则），且有技术方案覆盖 | G2 TD-RBAC-001 §3 覆盖 10 个 FEAT、57 条 FR 与全部 BR/GBR；§7 登记 78 个接口项，§6 列 17 张表数据主权与数据分类基线 | 是 |
 | 验收标准均在特性卡标注对应 FR，且每条 FR 至少被一条验收标准覆盖 | 运行 G1 lint 核对 10 份 FEAT 的 FR 与 AC 表 | 是 |
-| 每个界面相关功能需求都有 UI/UX 设计覆盖 | G1 阶段尚未产出 UIUX 设计，待 G2 补齐 | 不适用 |
+| 每个界面相关功能需求都有 UI/UX 设计覆盖 | 本次 G2 交付 TD-RBAC-001 与 ADR-0001 至 ADR-0009；UIUX 标注稿按条件由 sdlc-to-uiux 在后续阶段产出 | 不适用 |
 | 每个特性都有任务包，任务包引用有效，无孤立代码 | G3 阶段创建 TASK 与任务清单后核对 | 不适用 |
 | 每条验收标准都有测试用例；每条业务规则都有正例与反例用例 | G3/G6 阶段产出 TP/TC 与测试证据后核对 | 不适用 |
 | 每个特性都有测试报告，测试计划/用例集/报告引用一致 | G6 阶段产出 TR 后核对 | 不适用 |
 | 每个上线特性都关联发布计划与测试报告 | G7 阶段产出 RELEASE 后核对 | 不适用 |
-| 每个接口都有文档与契约文件，每张表都有设计文档与注释 | G2 阶段产出 API/DB 设计后核对 | 不适用 |
+| 每个接口都有文档与契约文件，每张表都有设计文档与注释 | 本次 G2 交付 TD-RBAC-001 §6 表清单基线与 §7 接口项登记；API/OpenAPI 与 DB 文档按条件在后续设计阶段产出后核对 | 不适用 |
 
 ### 2.2 自下而上（提交/缺陷/事件 → 需求）
 
@@ -84,3 +84,6 @@
 | --- | --- | --- | --- |
 | v4.0 | 2026-12-26 | sdlc-kit | 最小 v4 基线：保留追溯主表、17 项覆盖检查与事件追溯，去除流程字段 |
 | v4.1 | 2026-12-29 | Agent（用户确认） | G1 需求基线：填充 10 个 FEAT 主追溯行与 17 项检查阶段结论 |
+| v4.2 | 2026-12-30 | Agent（用户确认） | G2 设计基线：回填 10 个 FEAT 的技术方案列 TD-RBAC-001，更新功能需求实现归属与接口/表基线阶段结论 |
+| v4.3 | 2026-12-30 | Agent（用户确认） | 响应第三方评审 M1–M12：修正技术方案/设计列与接口列口径，补齐 TD-RBAC-001、ADR-0001 至 ADR-0009 与各 FEAT 接口项映射 |
+| v4.4 | 2026-12-30 | Agent（用户确认） | 修复 minor R1：从 ROLE-02/CONFIG-01/CONFIG-02/AUDIT-01 接口列移除平台组件 IF-AUTH-09/IF-ROLE-12，与 TD §3.1/§4.3 口径一致 |

@@ -1,0 +1,185 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-adr-0002-tech-stack.md",
+  "target_hash": "sha256:6a226bf78cd5a80316d53f86254d20c52a9ef6b80a70acccc294eb373a0a9efb",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:6a226bf78cd5a80316d53f86254d20c52a9ef6b80a70acccc294eb373a0a9efb",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-30T06:12:16.784Z"
+  },
+  "bundle_hash": "sha256:35b64c16d820f3262df75a86cbad2f0b21adac809450f04e774b53ad60af3932",
+  "bundle_size": 6,
+  "bundle_targets": [
+    "docs/design/rbac/rbac-td-001-architecture.md",
+    "docs/design/rbac/rbac-adr-0002-tech-stack.md",
+    "docs/design/rbac/rbac-adr-0003-session-state-store.md",
+    "docs/design/rbac/rbac-adr-0006-audit-consistency.md",
+    "docs/design/rbac/rbac-adr-0008-integration-identity.md",
+    "docs/design/rbac/rbac-adr-0009-audit-partition-archive.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3b368906ffdEO50Uch3ZSctmm",
+    "critic_session": "ses_d3a74812fffe2Fj5EyimRB0rec",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.2 需求追溯",
+      "verdict": "compliant",
+      "evidence": "已核对 TD §3.1/§3.2：57 条 FR、全部模块 BR/GBR 与 10 个 FEAT 均有实现归属与验收标准映射，接口编号均为 §7 登记的 IF 项；R1 移除后与追溯矩阵 v4.4 一致，仅 FR-ROLE-02-06 的接口语法表述列为 minor finding。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.5 架构视图与运行约束",
+      "verdict": "compliant",
+      "evidence": "已核对 TD §4.1 容器边界、§4.2 模块数据主权、§4.3 跨模块调用边与 ArchUnit 断言、§4.4 运行约束、§4.5 登录/权限/数据范围/审计/初始化/删除链路、§4.6 扩展接入边界均齐全；§4.3 明确业务模块不直接调用 IF-AUTH-09/IF-ROLE-12。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "5.2 记录内容",
+      "verdict": "compliant",
+      "evidence": "已核对 ADR-0001 至 ADR-0009 均含标题、状态、背景、至少两个可选方案、选定方案、选定理由、否决原因、影响与约束、决策日期；本批 6 份目标文档变更记录连续且与 frontmatter 版本一致。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "5.1 身份传递",
+      "verdict": "deviation",
+      "evidence": "ADR-0008 §3 第 42 行已记录对 5.1“服务之间的调用使用项目约定的服务身份标识”的偏离，含条款编号、原因、影响、补偿控制、O3 补充的验证依据与复审补齐条件；令牌仅经 Authorization 请求头传递（TD §4.6、ADR-0003 §3），不放入 URL、查询参数与请求体。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "2.5 分页",
+      "verdict": "compliant",
+      "evidence": "TD §7 IF-AUDIT-01/02、ADR-0006 §3/§5 与 ADR-0009 §3 均定义浅翻页 pageNum/pageSize（偏移≤10000）与深翻页 cursor/next_cursor，跨分区按操作时间倒序、主键兜底唯一排序并返回 total，符合偏移可能超过 10000 必须提供游标分页的要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.4 管理后台",
+      "verdict": "deviation",
+      "evidence": "ADR-0004 §3 第 48-58 行已记录多因素认证缺失与共用账号体系两项 2.4 偏离（原因、影响、补偿控制、复审条件），TD §8.2 第 400/404 行同步引用；管理后台独立部署入口、仅企业内网访问、全部写操作审计满足其余要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "TD §6.2、ADR-0006 §3 与 ADR-0009 §3 均规定登录日志与操作审计只追加不可改删、保留不少于 180 天，满 180 天（含）仍在线可查询与导出，仅在整月记录均超过 180 天后由独立运维账号归档清理，兼容 AC-AUDIT-01-14。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.1 分表阈值与方案",
+      "verdict": "compliant",
+      "evidence": "ADR-0009 §1/§3 基于 500 万行或 2 GB 阈值（方案 C 已修正为 500 万行/2 GB）确定按操作时间自然月 RANGE 分区，并给出四要素：分区键与查询匹配、6 个完整月+当月+缓冲分区及在线分区总数≤10（分区计数表述列为 minor finding）、跨分区排序分页、BIGINT UNSIGNED 雪花 ID 与含分区列复合主键。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.2 大字段拆分与归档",
+      "verdict": "compliant",
+      "evidence": "ADR-0009 §3 第 48 行定义归档条件（记录超过 180 天且所在自然月分区全部记录超过 180 天）、归档频率（每月一次，日期表述列为 minor finding）、企业内网受控加密归档存储位置、归档查询/恢复方式与独立归档账号最小权限；TD §6.2 引用该基线。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.4 逻辑删除",
+      "verdict": "compliant",
+      "evidence": "TD §6.2 与 ADR-0007 §3 采用 is_deleted+delete_token 且业务唯一索引含 delete_token；日志表与 platform_idempotency_record 作为只追加/临时数据按 5.4 例外说明，auth_session/auth_credential 按安全与保留要求说明。"
+    },
+    {
+      "standard": "docs/standards/operations-observability-standard.md",
+      "clause": "2.6 日志保留与访问",
+      "verdict": "compliant",
+      "evidence": "TD §8.3 规定应用日志在线保留不少于 30 天、归档不少于 180 天，最小权限访问且访问可审计；审计与登录日志保留不少于 180 天见 TD §6.2、ADR-0006 §3、ADR-0009 §3。"
+    },
+    {
+      "standard": "docs/standards/operations-observability-standard.md",
+      "clause": "2.5 禁止记录的内容",
+      "verdict": "compliant",
+      "evidence": "TD §8.3 第 412 行禁止打印密码、令牌、验证码、未脱敏敏感信息与超过 4KB 报文；TD §8.2、ADR-0006 §3/§5 明确密码、验证码、令牌不进入日志、审计与导出。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "已逐份核对 6 个目标：TD v1.0-v1.4、ADR-0002 v1.0-v1.2、ADR-0003 v1.0-v1.3、ADR-0006 v1.0-v1.2、ADR-0008 v1.0-v1.1、ADR-0009 v1.0-v1.2；变更记录连续、只追加、与 frontmatter version 一致。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "本批 6 份目标文档均为编辑性澄清，按次版本递增（ADR-0002 v1.1→v1.2、ADR-0003 v1.2→v1.3、ADR-0006 v1.1→v1.2、ADR-0008 v1.0→v1.1、ADR-0009 v1.1→v1.2、TD v1.3→v1.4），未改变原 ADR 决策结论，版本号无回退。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "6 份目标文档文首均标注“本文档由 Agent 生成”并列明上游需求/规范/grilling 依据；本次由独立 Critic 会话只读复核并输出本报告，未修改被审查文档。"
+    },
+    {
+      "standard": "docs/standards/release-management-standard.md",
+      "clause": "6.1 回滚方案",
+      "verdict": "compliant",
+      "evidence": "TD §12 第 482 行包含首版无上一稳定版本时的停止发布、恢复发布前配置快照/密钥引用/证书、按备份恢复数据库、清理已初始化数据与重新冒烟验证，以及任意上一构建版本回滚路径。"
+    },
+    {
+      "standard": "docs/standards/release-management-standard.md",
+      "clause": "6.2 回滚触发条件",
+      "verdict": "compliant",
+      "evidence": "TD §12 第 482 行写明触发条件至少包括核心接口错误率超过日常水平 2 倍且持续 5 分钟、登录/权限校验/审计核心流程无法完成、出现数据错误或初始化数据异常，并要求 30 分钟内完成回滚与记录。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.3 自动独立 Critic 复核",
+      "verdict": "compliant",
+      "evidence": "本轮 Critic 在全新隔离会话 ses_d3a74812fffe2Fj5EyimRB0rec（与 review pack author_session ses_d3b368906ffdEO50Uch3ZSctmm 不同）中只读审查 6 份目标文档，未修改目标文档、代码或规则文件，仅写入本 critic-report-bundle/v1 报告。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "每条 finding 均给出文件:行号与原文对照；verification_runs 记录本轮实际执行的 6 目标哈希核对、R2/O1 残留扫描与版本连续性检查命令及退出码 0；未执行项未写成通过。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "cd D:\\Development\\riccon-rbac; $p = Get-Content -Raw -Encoding UTF8 .sdlc/review-packs/g2-minor-r1-r4-pack.json | ConvertFrom-Json; $bad = @(); foreach ($t in $p.targets) { $h = 'sha256:' + (Get-FileHash $t.target -Algorithm SHA256).Hash.ToLower(); if ($h -ne $t.target_hash) { $bad += \"$($t.target) expected=$($t.target_hash) actual=$h\" } }; if ($bad.Count -eq 0) { \"OK: 6/6 target hashes match pack; bundle_hash=$($p.bundle_hash)\"; exit 0 } else { $bad; exit 1 }",
+      "exit_code": 0,
+      "summary": "6/6 target hashes match pack; bundle_hash=sha256:35b64c16d820f3262df75a86cbad2f0b21adac809450f04e774b53ad60af3932"
+    },
+    {
+      "command": "cd D:\\Development\\riccon-rbac; Select-String -Path docs/design/rbac/*.md -Pattern '格式校验' -Encoding UTF8 | Where-Object { $_.Line -notmatch '^\\| v1\\.' }; Select-String -Path docs/design/rbac/*.md -Pattern '令牌刷新|刷新令牌' -Encoding UTF8 | Where-Object { $_.Line -notmatch '^\\| v1\\.' }",
+      "exit_code": 0,
+      "summary": "R2 正文残留仅 rbac-td-001-architecture.md:467；O1 令牌刷新正文无命中（仅 ADR-0003 v1.3 变更记录历史条目）；据此记录 TD line 467 minor finding。"
+    },
+    {
+      "command": "cd D:\\Development\\riccon-rbac; Get-ChildItem docs/design/rbac/rbac-adr-0002-tech-stack.md,docs/design/rbac/rbac-adr-0003-session-state-store.md,docs/design/rbac/rbac-adr-0006-audit-consistency.md,docs/design/rbac/rbac-adr-0008-integration-identity.md,docs/design/rbac/rbac-adr-0009-audit-partition-archive.md,docs/design/rbac/rbac-td-001-architecture.md | ForEach-Object { $c = Get-Content $_ -Encoding UTF8; $v = (($c | Select-String '^version:').Line -replace 'version: ','').Trim(); $rows = @($c | Select-String '^\\| v1\\.'); $last = (($rows[-1].Line -split '\\|')[1]).Trim(); \"$($_.Name): frontmatter=$v lastChange=$last rows=$($rows.Count)\" }",
+      "exit_code": 0,
+      "summary": "6 份目标文档 frontmatter version 与最后一条变更记录一致且行连续：ADR-0002 v1.2(3)、ADR-0003 v1.3(4)、ADR-0006 v1.2(3)、ADR-0008 v1.1(2)、ADR-0009 v1.2(3)、TD v1.4(5)。"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:e7ac413083cc9e08fa72e519a3fb12be36f788fd316048b6035a206181571f0e",
+  "record_hash": "sha256:6d59b9a5e0dc70529bd10bc9a5c90d60af23cdb7dd3579785fddd207c98da0e5"
+}
