@@ -1,0 +1,63 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-database",
+  "project": "riccon-rbac",
+  "round": 2,
+  "date": "2026-12-30",
+  "source": "用户 2026-12-30 数据库设计整改 grilling 问答（响应第三方独立评审报告 .sdlc/review-packs/rbac-db-independent-review-report.md 的 M1、M2、M4、S8 待确认项）",
+  "decisions": [
+    {
+      "question_id": "Q-DB-R-01",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_option_A",
+      "supersedes": "Q-DB-01",
+      "decision": "全局排序规则由 utf8mb4_0900_ai_ci 修订为 utf8mb4_0900_as_cs（大小写敏感、重音敏感），库与全部表保持统一 utf8mb4/utf8mb4_0900_as_cs，满足登录账号、角色编码、权限标识、字典/参数编码等按文本精确比较要求；同步修订 DB-RBAC-001 §1.2/§1.4 与 Q-DB-01 记录。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-remediation-grilling",
+        "docs/requirements/rbac/user/user-mod.md#7",
+        "docs/requirements/rbac/role/role-mod.md#7",
+        "docs/standards/mysql-database-design-standard.md#12.3"
+      ]
+    },
+    {
+      "question_id": "Q-DB-R-02",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_option_A",
+      "decision": "【已由复审整改 Q-DB-R-05 修订】原选择的应用层包含匹配方案在复审 M5 中因候选读取缺少分页被指出与规范 8.5 冲突；用户最终改为数据库参数化 LIKE 包含筛选并登记对《MySQL 数据库设计规范》8.6 的显式偏离（含原因、影响、补偿控制与 G3 验证），详见 Q-DB-R-05 与 .sdlc/grilling/2026-12-30-rbac-database-design-recheck-remediation.json。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-remediation-grilling",
+        "docs/standards/mysql-database-design-standard.md#8.6",
+        "docs/requirements/rbac/user/user-mod.md#7"
+      ]
+    },
+    {
+      "question_id": "Q-DB-R-03",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_option_A",
+      "decision": "筛选语义统一：仅用户列表 login_account 与 real_name 按包含关系筛选（应用层实现）；角色、菜单、部门、字典、参数列表的 name/code/status 等字段按精确等值筛选；审计日志操作人按 operator_account 精确匹配（使用索引，不按 operator_id 筛选），登录日志账号按 login_account 精确匹配，来源地址精确匹配，模块类型/操作类型/结果状态/事件类型按编码等值匹配，时间范围为 operate_time 区间筛选。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-remediation-grilling",
+        "docs/requirements/rbac/audit/audit-mod.md#7"
+      ]
+    },
+    {
+      "question_id": "Q-DB-R-04",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_option_B",
+      "decision": "【已由 L1 评审整改 Q-DB-R-08 修订】原选择的审计快照写入前不可逆脱敏与上游 BR-AUDIT-01-02/AC-USER-01-08“记录变更前后值”冲突，已改为快照记录真实非凭据业务值（密码、密码散列、验证码、令牌等仍严格禁写），姓名/登录账号在查询与详情展示层按 PRD-100 §8 脱敏，查看完整账号与导出按权限和审计控制；审计表真实快照继续纳入 §1.2 高敏感明文存储偏离对象。详见 Q-DB-R-08 与 .sdlc/grilling/2026-12-30-rbac-database-design-l1-remediation.json。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-database-design-remediation-grilling",
+        "docs/requirements/rbac/prd-100-rbac-framework.md#8",
+        "docs/standards/secure-development-standard.md#3.2"
+      ]
+    }
+  ]
+}
