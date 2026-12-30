@@ -1,0 +1,319 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-db-001-architecture-revised.md",
+  "target_hash": "sha256:e1dea740553b77aed8d6a15df4e0a4d476e179aff6591ade2dbf8ad5463ebd68",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:e1dea740553b77aed8d6a15df4e0a4d476e179aff6591ade2dbf8ad5463ebd68",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-30T14:10:29.617Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3a5fd887ffdrUs0dQR1EP671k",
+    "critic_session": "ses_d38b899f4ffeu72rPDJH8z94ud",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "6.1 索引的依据",
+      "verdict": "deviation",
+      "evidence": "第 280-287 行要求每个索引对应具体查询并在提交评审前对核心查询做执行计划分析确认使用预期索引；§4.1/§4.2 的 40 个二级索引均对应 DQ-01 至 DQ-20 场景，但规模环境执行计划尚未完成（§6.3 第 875-883 行仅空数据容器 DDL/结构/约束与单分区 EXPLAIN 抽样，退出码 0）；§1.2 第 39 行已登记对 6.1、11.3、15.1、15.3/15.4 的偏离及原因（G2 无接近预期数据量实例，TD §10.2 约定 G3 前提供）、影响、G3 回填验证依据与复审条件；§1.4 第 81 行与 §6.3 第 885 行同步标为未验证。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "6.2 联合索引的列顺序",
+      "verdict": "compliant",
+      "evidence": "第 288-295 行要求等值列在前、范围与排序列在后且列数不超过 5；核对 §4.1 索引清单与 §2 DDL（如 `idx_auth_session_session_status_absolute_expire_time (session_status, absolute_expire_time)`、`idx_audit_operation_log_operator_account_operate_time_id (operator_account, operate_time, id)`、`idx_user_account_dept_id_create_time_id (dept_id, create_time, id)`）均满足列顺序与列数限制。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "6.3 区分度与前缀长度",
+      "verdict": "compliant",
+      "evidence": "第 296-304 行禁止在低区分度字段单独建索引、对超过 100 字符字符串字段建索引须使用前缀索引；§4 第 688 行说明所有被索引字符串列长度≤100（`permission_code`、`item_value`、`param_code`、`interface_code`、`idempotency_key` 为 VARCHAR(100)），§4.2 第 764 行说明低区分度枚举仅作为联合索引等值过滤列，§4.1 无状态/类型单列索引。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "6.4 索引数量与冗余",
+      "verdict": "compliant",
+      "evidence": "第 305-312 行要求单表索引不超过 5 个（不含主键）且无冗余/重复索引；核对 §4.1 共 40 个二级索引，逐表最多为 `auth_session` 5 个、`audit_operation_log` 4 个、`audit_login_log` 3 个，其余≤3 个，无列完全相同的重复索引，§6.3 第 880 行结构核对结果为二级索引合计 40 个且每表不超过 5 个。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "6.5 排序与覆盖",
+      "verdict": "compliant",
+      "evidence": "第 314-321 行要求高频查询排序字段入索引、分页排序列不唯一时追加主键；§4.2 DQ-05/09/11/12 按 `create_time DESC, id DESC` 分页，DQ-18/19 按 `display_order ASC, id ASC`，DQ-13 按 `operate_time DESC, id DESC`，DQ-17 清理按时间列+id 推进，排序均唯一确定。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "7.1 事务范围",
+      "verdict": "compliant",
+      "evidence": "第 334-342 行要求事务内只含数据库操作、禁止远程调用/消息/缓存/文件/人工等待、单事务默认不超过 1 秒、批量写入单批不超过 500 条；§6.2 第 821 行明确上述约束，§7.3 第 927 行与 §6.3 第 855 行将 Redis 清理放在事务提交后。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "7.3 更新与删除的条件",
+      "verdict": "compliant",
+      "evidence": "第 353-360 行要求 UPDATE/DELETE 必带 WHERE 且条件为主键或高区分度索引字段（无条件为禁止级）；§6.2 第 823 行要求带命中索引条件、禁止无 WHERE/全表扫描，物理删除仅限 auth_credential/auth_session/platform_idempotency_record 且按索引分批（单批≤500）；§6.3 第 855-873 行与 §7.4 第 939 行清理 SQL 均带索引条件与主键/时间推进。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.4 集合条件与批量操作",
+      "verdict": "compliant",
+      "evidence": "第 416-424 行要求 IN 条件不超过 1000 个、批量插入/更新单批不超过 500；§4.2 第 739 行与 §6.2 第 821、824 行统一 `IN`≤1,000、批量写入单批≤500，DQ-05 第 747 行部门集合>1,000 拆为互斥分支 `UNION ALL` 派生表。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.5 分页",
+      "verdict": "compliant",
+      "evidence": "第 426-433 行要求返回多行查询分页、单页默认不超过 200、偏移超过 10000 改游标、导出分批；§4.2 第 739 行与 §6.2 第 824 行限定列表与分页接口单页≤200、偏移≤10,000，审计查询浅翻页≤10,000 且超过或提供 cursor 时用 `(operate_time, id)` 复合游标，导出按游标分批；菜单/部门树查询按 §1.2 第 38 行 8.5 边界说明登记（≤5,000/≤2,000、低增长、内存构树）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.6 模糊查询",
+      "verdict": "compliant",
+      "evidence": "第 435-442 行禁止在索引字段使用左/全模糊；§1.2 第 37 行、§4.2 第 739 行与 §6.2 第 824 行明确 SQL 不在任何列使用 LIKE 或函数，账号/姓名包含匹配由应用层执行（同时传入按 AND 组合），未登记 8.6 偏离；全文无检索式模糊 SQL。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.7 索引失效的写法",
+      "verdict": "compliant",
+      "evidence": "第 444-451 行禁止索引列函数/运算、要求 OR 两侧列都有索引否则拆分、禁止负向条件作大表主过滤；§4.2 第 739 行与 §6.2 第 824 行明确无索引列函数、SQL 不使用 OR，DQ-05 第 747 行无 OR/无未定义时间下界，DQ-13 使用精确等值与时间范围。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.8 聚合与统计",
+      "verdict": "compliant",
+      "evidence": "第 453-459 行要求大表汇总统计使用汇总表或离线计算、不得在业务库实时计算；§1.2 第 42 行、DQ-13 第 758 行与 §6.2 第 825 行按 Q-DB-R-10 使用有界封顶计数 `SELECT COUNT(*) FROM (SELECT 1 ... LIMIT 10001) t`，≤10,000 返回精确 total、超过返回 10,001 表示 10000+，不做无界全量 COUNT(*) 与全量在线跨分区聚合，与 ADR-0009 §5 一致，AC-AUDIT-01-11 小数据集可精确满足，偏差闭合且无回归。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.9 存储程序",
+      "verdict": "compliant",
+      "evidence": "第 461-466 行禁止存储过程、触发器、自定义函数与事件定时器；§6.2 第 827 行明确禁止，全文 DDL 无相关对象，清理与分区维护由应用/运维外部执行（§6.3、§7.4）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.1 账号与权限",
+      "verdict": "compliant",
+      "evidence": "第 536-543 行要求每个应用独立账号、应用账号只有业务库 DML、禁止 DDL/GRANT/SUPER/系统库权限、禁止共用与管理员账号连业务库；§9.1 第 975 行 `riccon_rbac_app` 仅 `riccon_rbac` 表级授权与 `flyway_schema_history` SELECT、无 DDL/GRANT/SUPER/跨库，§9.2 矩阵对审计表仅 INSERT/SELECT、逻辑删除表无 DELETE，第 981 行禁止共用账号与管理员账号。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.2 敏感数据存储",
+      "verdict": "deviation",
+      "evidence": "第 545-552 行要求敏感信息加密存储、密码加盐散列、禁止连接地址/账号/密码写入代码脚本文档日志；本文档密码仅 BCrypt 散列（`auth_credential.password_hash`）、令牌仅 SHA-256 摘要（`auth_session.token_digest`）、验证码不落 MySQL，但姓名/登录账号与审计真实快照明文存储，已在 §1.2 第 49 行完整登记偏离对象、原因、影响、补偿控制、验证与复审条件；§9.1 第 975-981 行凭据经受控环境变量/密钥注入且不写入仓库文档日志，§6.3 第 879 行说明测试容器一次性口令不写入仓库/文档。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.3 数据访问授权",
+      "verdict": "compliant",
+      "evidence": "第 554-561 行要求按库名、权限类型和有效期授予、到期自动回收并保留授权记录，开发测试禁止连接生产库，导出记录依据并脱敏；§9.1 第 975-979 行与 §9.4 第 1012-1020 行按 Q-DB-R-11 对 migrator/archiver/backup/cleaner 全部默认 `ACCOUNT LOCK` 无权限、按窗口临时最小授权、外部定时任务到期自动 `KILL`/`REVOKE`/`ACCOUNT LOCK` 并核对落盘记录、失败 P1 人工兜底，授权/回收记录留存≥180 天且季度复核；应用账号 24×7 常驻按最小权限季度复核并 180 天轮换且支持新旧并存；§9.1 第 981 行明确环境凭据隔离，导出与展示脱敏见 §7.3 第 929 行。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.4 审计",
+      "verdict": "compliant",
+      "evidence": "第 563-569 行要求生产库登录、结构变更、批量数据变更与授权操作可审计追溯且保留不少于 180 天；§9.5 第 1022-1024 行规定生产 MySQL 启用数据库审计采集（企业审计插件或部署层审计代理/受控审计日志），记录登录/连接、DDL、批量 DML/归档与清理批次、GRANT/REVOKE/账号解锁锁定等，独立安全存储≥180 天并与 binlog、Flyway、审批及 §9.4 授权回收记录关联，由运维手册与隐私运维说明承接（G3 前交付文档、G7 前演练）；§8.3 第 965 行纳入验证点且未演练前标注未验证。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.1 分表阈值与方案",
+      "verdict": "compliant",
+      "evidence": "第 581-589 行要求预计超 500 万行或 2GB 的表确定分表/归档方案及分片键、数量与预留、跨分片查询、全局唯一主键；§6.1 第 813-817 行仅两张审计表超阈值，§1.2 第 41 行、§2 第 394-463 行与 §6.3 第 831-854 行给出按 `operate_time` 月度 RANGE COLUMNS 分区、每表 10 个在线分区（每表≤10、两表合计≤20）、跨分区查询/游标、雪花 ID 与 `(id, operate_time)` 复合主键；前轮 minor 已核实关闭：§6.3 第 834 行按 `information_schema.PARTITIONS` 分别统计 `audit_operation_log`/`audit_login_log` 单表在线分区数并明确单表≤10、两表合计≤20，第 835 行明确单表>10 或两表合计>20 立即 P1 告警并阻断继续补分区，§2 第 485 行、§6.4 第 889 行、§7.2 第 919/921 行、§8.1 第 946/947 行、§8.3 第 962 行已同步单表口径。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.2 大字段拆分与归档",
+      "verdict": "compliant",
+      "evidence": "第 591-597 行要求 TEXT/BLOB/JSON 大字段拆分独立表并为历史/流水数据制定归档策略（条件、频率、存储位置、查询方式）；§1.2 第 40 行采用有界 VARCHAR(4000)/VARCHAR(500) 不引入 TEXT/BLOB/JSON 与扩展表，§7.1-§7.2 第 895-923 行给出逐表保留、审计超 180 天且整月超期归档条件、每月 1 日频率、企业内网受控加密归档存储与运维受理检索/恢复方式。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.3 查询性能验证",
+      "verdict": "deviation",
+      "evidence": "第 599-607 行要求提交评审前在接近预期数据量环境对核心查询做执行计划分析且不出现全表扫描、扫描行数与返回行数同数量级；§6.3 第 875-883 行仅于临时 MySQL 8.0.40 空数据容器执行 17 表 DDL、结构/约束抽样与单分区 EXPLAIN 抽样（退出码 0），§1.4 第 81 行与 §6.3 第 885 行如实列明峰值容量 2,150 万条/50 并发压测、多分区默认查询与封顶 total、用户列表包含筛选分批与部门>1,000 UNION ALL 外层分页、应急合并演练、跨月缺失校验与 1526 告警处置均未验证；§1.2 第 39 行已登记 11.3 偏离（原因、影响、G3 回填依据与复审条件）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "12.3 字符集与排序规则",
+      "verdict": "compliant",
+      "evidence": "第 635-643 行要求库表字符集统一 utf8mb4、显式声明字符集与排序规则、同库不混用；§1.2 第 31 行声明全库与全部表 `utf8mb4` + `utf8mb4_0900_as_cs`，§2 全部 17 张表 DDL 均显式声明，§8.1 第 946 行建库语句带相同字符集/排序规则，§6.3 第 881 行实测排序规则统一且大小写敏感退出码 0。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "12.4 存储引擎与 SQL 模式",
+      "verdict": "compliant",
+      "evidence": "第 645-652 行要求全部表 InnoDB 并显式声明、SQL 模式统一严格模式并禁止零值日期、应用不得改会话 SQL 模式；§1.2 第 31 行列出 SQL 模式 `STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,ONLY_FULL_GROUP_BY,NO_ENGINE_SUBSTITUTION`，§2 全部 17 张表 DDL 均 `ENGINE=InnoDB`，§6.3 第 880 行实测全部 InnoDB。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "12.5 时区",
+      "verdict": "compliant",
+      "evidence": "第 654-661 行要求数据库/连接会话/应用三处时区一致、写入明确时区、不依赖服务器默认换算；§1.2 第 31 行声明三处时区统一 `+08:00`、时间字段统一 DATETIME(3)，§6.2 第 827 行规定不依赖服务器默认时区换算，§6.3 第 855 行会话清理 cutoff 由应用计算后参数绑定，分区边界用固定字面量 `VALUES LESS THAN`。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "13.2 设计文档内容",
+      "verdict": "compliant",
+      "evidence": "第 674-681 行要求数据库设计文档包含表清单与用途、字段定义、索引与对应查询、参照关系、容量估算、保留期限与归档策略并记录与 TD §6 的差异；本文档 §2 表清单与 17 张表 DDL、§3.1 字段定义表、§4.1 索引清单与 §4.2 DQ-01 至 DQ-20、§5 参照关系、§6.1 容量、§7 保留归档齐备，§1.2 记录与 TD §6 基线差异；本轮再次比对归档 v1.5 与当前文档的 CREATE TABLE 块共 18 段逐字符一致（`tables 18 18 equal true`），且行数未变。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "15.1 评审提交物",
+      "verdict": "deviation",
+      "evidence": "第 701-707 行要求评审前提交设计文档、建表与变更脚本、核心查询语句及执行计划分析结果、容量估算与分表归档方案；本文档具备设计文档（§1-§10）、容量估算（§6.1）、分区归档方案（§6.3、§7.2）与核心查询（§4.2），但 §1.4 第 81 行明确仓库尚无落盘 Flyway 迁移脚本文件，§6.3 第 883 行执行计划仅空数据单分区 EXPLAIN 抽样；§1.2 第 39 行已登记对 15.1 及 6.1/11.3 的偏离（原因、影响、G3 前回填依据与复审条件）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "15.3 评审结论",
+      "verdict": "deviation",
+      "evidence": "第 717-723 行规定存在未处理必须级不符项、禁止级不符项或缺少必备提交物时不通过，有条件通过要求必须级不符项已记录修复计划与完成时间；本文档仍存在 6.1/11.3/15.1 必须级偏离（规模执行计划与落盘 Flyway 脚本在 G2 未齐备），但已在 §1.2 第 39 行登记条款编号、原因、影响、G3 时点与验证依据，并在 §1.4/§6.3 如实标注未验证；未发现禁止级不符项或新增未登记偏离，本轮不据此判阻断。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "15.4 Agent 的评审输出",
+      "verdict": "compliant",
+      "evidence": "第 725-731 行要求输出条款编号、所在对象、问题描述与修改方向，不得擅自豁免偏离，偏离必须记录理由、影响并纳入评审结论；本文档 §1.2 第 39 行按条款编号 6.1/11.3/15.1/15.3/15.4 登记偏离、§1.2 第 49 行登记 3.2/10.2 偏离并载明补偿控制与复审条件，§1.4 第 81 行与 §6.3 第 885 行标注未验证，无无记录依据的豁免；本轮未发现 blocking finding。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.1 数据分类",
+      "verdict": "compliant",
+      "evidence": "第 119-132 行要求按公开/内部/敏感/高敏感四级在数据字典标注每张表级别；§6.1 第 797-815 行逐表标注所属模块/数据级别，§2 表清单与 17 张表 DDL 注释逐表落位级别，与 TD §6.1 一致（§1.2 第 30 行无级别变更）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.2 存储保护",
+      "verdict": "deviation",
+      "evidence": "第 134-139 行（必须）要求高敏感数据加密存储、密码不可逆存储；本文档密码仅 BCrypt 加盐散列、令牌仅 SHA-256 摘要、验证码不落 MySQL，但姓名/登录账号与审计真实快照明文存储；§1.2 第 49 行已登记对《安全开发规范》3.2 与《MySQL 数据库设计规范》10.2 的偏离对象清单、原因、影响、补偿控制、验证与复审条件（Q-DB-R-08）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "第 148-154 行要求敏感数据默认脱敏、查看完整信息校验单独权限并记录访问日志、导出记录依据与操作日志；§7.3 第 929 行规定姓名保留姓氏其余 `*`、登录账号保留首末字符中间 `***`、长度不足 3 全部 `***`，默认脱敏，查看完整账号需单独权限且成功失败均记审计，导出须导出权限并记录导出审计与条件；DQ-13 保留导出完整账号口径（BR-AUDIT-01-06/07）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.5 保留与销毁",
+      "verdict": "compliant",
+      "evidence": "第 156-162 行要求声明保留期限、超期归档或清理、可按用户删除个人数据；§7.1 第 895-913 行逐表声明保留期限与归档/清理方式，§7.3 第 927 行列出删除用户单一事务清除范围（user_account 覆盖清空/逻辑删除、user_role 清空关联、auth_credential 物理删除、auth_session 失效、审计脱敏保留 180 天、幂等快照无敏感值）及备份滚动覆盖。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.1 存储",
+      "verdict": "compliant",
+      "evidence": "第 166-171 行要求凭据存放密钥管理系统或受控环境变量并按引用使用，禁止写入代码/配置/脚本/文档/日志；§1.2 第 49 行、§6.3 第 879 行（测试容器一次性口令不写入仓库/文档）、§9.1 第 975-979 行均明确受控密钥或临时凭据注入且禁止写入仓库/镜像/文档/日志；本次核查目标文档未发现真实密码/密钥/连接串。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.2 轮换",
+      "verdict": "compliant",
+      "evidence": "第 173-179 行要求服务间凭据至少每 180 天轮换、轮换不中断并支持新旧凭据并存；§9.1 第 975 行 `riccon_rbac_app` 至少每 180 天轮换且支持新旧凭据并存，第 976-979 行临时账号凭据有效期与窗口一致（§9.4 第 1016 行），每次窗口留审批与自动回收记录，季度复核（§9.4 第 1020 行）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.3 最小权限",
+      "verdict": "compliant",
+      "evidence": "第 181-186 行要求按用途独立发放凭据、只授最小权限、禁止共用；§9.1 第 975-979 行按应用、迁移、归档、备份、清理分离五个独立账号，§9.2 表级矩阵逐表限定应用账号 DML（审计表仅 INSERT/SELECT、逻辑删除表无 DELETE、flyway 元数据仅 SELECT），§9.4 临时账号按窗口/CR 白名单最小授权、禁止 `*.*` 与跨库权限、不共享/转借（第 1017-1020 行）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.4 Agent 与凭据",
+      "verdict": "compliant",
+      "evidence": "第 188-192 行要求 Agent 不得接触生产环境凭据、本地测试用测试凭据、输入输出不得含凭据；§9.1 第 981 行明确禁止 Agent 接触生产凭据，§6.3 第 879 行说明临时测试容器使用一次性口令且不写入仓库/文档，§1.2 第 49 行与 §7.3 第 929 行规定快照/审计禁写密码/验证码/令牌等凭据；目标文档中未发现凭据回显。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "3.1 文件命名",
+      "verdict": "compliant",
+      "evidence": "第 90-97 行要求替代版本使用新文件名并保留原编号段、不覆盖原路径（示例 `-revised`）并将原文件归档 `docs/.archive/YYYYMMDD/原相对路径`；目标文件名为 `docs/design/rbac/rbac-db-001-architecture-revised.md`，frontmatter 保留 `code: DB-RBAC-001`，原 v1.5 位于 `docs/.archive/20261230/docs/design/rbac/rbac-db-001-architecture.md`，活动目录中已无旧路径文件。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "第 117-123 行要求每份文档含变更记录并逐次写明版本、日期、修改者标识与变更说明，只追加不删除历史；目标文档「变更记录」第 1030-1040 行包含 v1.0 至 v1.6 共 7 条连续条目，v1.6 与 frontmatter `version: v1.6` 一致，第 1040 行已同步记录分区单表/两表口径修订。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "第 125-132 行要求每次修改递增版本（替代/修订必须更高新版本）并在 frontmatter 记录原文档版本、变更来源（活动 CR 编号）与替代文档（归档路径）；目标文档 frontmatter 第 4-9 行含 `version: v1.6`、`原文档版本: v1.5`、`变更来源: CR-20261230-001`、`替代文档: docs/.archive/20261230/docs/design/rbac/rbac-db-001-architecture.md`，高于 v1.5 且与变更记录 v1.6 对应。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "第 134-141 行要求下游不得反向改写上游、定稿文档按 CR 替代版本新建/归档、change-map 标注旧条目去向、CR change-impact 评估全部关联文档；目标文档通过 CR-20261230-001 替代，change-map 第 1042-1063 行逐项列出 17 张表 + flyway 元数据表沿用 v1.5，上游 TD/ADR 未修改；实际运行 `node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20261230-001-db-rbac-001-g2-critic-remediation.md --json` 返回 `complete: true`、`missing: []`、`findings: []`（退出码 0）。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "第 163-170 行要求定稿文档被替代时不删除/不原地改写，原文档原样移动至 `docs/.archive/YYYYMMDD/原相对路径`，新文档保留原编号段与 code、frontmatter 写替代文档，change-map 逐项说明旧定义去向；核对归档路径存在且 frontmatter 为 `version: v1.5`，原活动路径已移除，change-map 覆盖全部 17 张表与 `flyway_schema_history`；本轮比对归档与替代文档 CREATE TABLE 块结果为 `tables 18 18 equal true`，表结构定义未漂移。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "第 199-205 行要求 Agent 生成文档标注“由 Agent 生成”并写明依据、经独立 Critic 与正确性门禁通过后作为交付依据、不得伪造评审结论；目标文档第 14 行首句为「本文档由 Agent 生成，依据：TD-RBAC-001（v1.5）…」并列出 PRD/MOD/FEAT/ADR/规范/grilling/评审/CR 依据；本轮独立只读 Critic 复核前 lint 实测退出码 0、errors=0、warnings=0，旧哈希审查记录 dd3e44a6087083fd.json 与当前哈希不一致属版本更新后待重新提交，非文档缺陷。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "第 105-111 行要求任何“通过/完成”结论附实际执行命令/检查项、退出码或结果、文件/章节与证据等级，未执行不得写成通过；§6.3 第 875-883 行设计期验证记录列出 DDL/结构/约束/单分区 EXPLAIN 命令摘要与退出码 0，§1.4 第 81 行与 §6.3 第 885 行将峰值容量压测、多分区默认查询、封顶 total、包含筛选分批、UNION ALL、应急合并演练与跨月 1526 告警处置标为未验证，并说明临时容器数据不保留、不构成性能结论。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "第 123-130 行要求下游不得反向改写上游，发现上游缺口/调整约束须先发 CR 修订上游再同步下游，定稿基线不得原地改写，CR 须评估全部关联文档；本次变更通过 CR-20261230-001 以替代版本 v1.6 落地并归档 v1.5（frontmatter 第 4-9 行、CR change-impact 返回 complete=true、missing=[]、退出码 0），未修改上游 TD/ADR（§1.1 第 21 行）；分区块单表/两表口径修订与 ADR-0009 §3/§5、TD §6.2 基线逐项一致，不需要修订上游；审计 total 封顶计数与临时账号窗口化按 Q-DB-R-10/Q-DB-R-11 记录，规范偏离在 §1.2 第 39/49 行登记。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-db-001-architecture-revised.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "Get-FileHash docs/design/rbac/rbac-db-001-architecture-revised.md -Algorithm SHA256 | Select-Object -ExpandProperty Hash",
+      "exit_code": 0,
+      "summary": "E1DEA740553B77AED8D6A15DF4E0A4D476E179AFF6591ADE2DBF8AD5463EBD68，与 review pack2 target_hash sha256:e1dea740553b77aed8d6a15df4e0a4d476e179aff6591ade2dbf8ad5463ebd68 一致"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20261230-001-db-rbac-001-g2-critic-remediation.md --json",
+      "exit_code": 0,
+      "summary": "ok=true complete=true targets=1 changed=1(DB-RBAC-001 已同步) related=[] missing=[] findings=[]"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:a6317c4815f7d5f87a3bbdfeac6c0d3a8e55a9817a690151ca220857e0ac9ce3",
+  "record_hash": "sha256:1d173da279acbf14cffdb9716fcc03397bf8483ee9e520b01b3a877898dfceb3"
+}

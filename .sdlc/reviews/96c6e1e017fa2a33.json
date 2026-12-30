@@ -1,0 +1,132 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/00-governance/changes/cr-20261230-001-db-rbac-001-g2-critic-remediation.md",
+  "target_hash": "sha256:6e3b332d98655570ce60e732aed375c54259805ca8c068ebcf43656ccd366eb8",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:ef747003894648112378a431c6fa75fd7b5f1c994fd885cb29322058bc719d3b",
+      "verdict": "revise",
+      "blocking_count": 1,
+      "finding_count": 2
+    },
+    {
+      "target_hash": "sha256:6e3b332d98655570ce60e732aed375c54259805ca8c068ebcf43656ccd366eb8",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-30T14:11:52.292Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3a5fd887ffdrUs0dQR1EP671k",
+    "critic_session": "ses_d38b5e09dffej5ZCFqqcYC2bG8",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "原阻断已关闭：docs/00-governance/traceability-matrix.md:51 现写“G2 已交付 DB-RBAC-001 v1.6（替代 v1.5，CR-20261230-001，原 v1.5 归档 docs/.archive/20261230/；……lint 通过；独立 Critic 审查通过记录 .sdlc/reviews/dd3e44a6087083fd.json）”；实测 .sdlc/reviews/dd3e44a6087083fd.json verdict=pass、target=docs/design/rbac/rbac-db-001-architecture-revised.md、target_hash=sha256:e1dea740553b77aed8d6a15df4e0a4d476e179aff6591ade2dbf8ad5463ebd68，与 Get-FileHash 当前 DB 替代版本所得 E1DEA740553B77AED8D6A15DF4E0A4D476E179AFF6591ADE2DBF8AD5463EBD68 一致；CR §4 第 52 行仅写“机器门禁与独立 Critic 审查记录以 .sdlc/reviews/ 实际记录为准，未通过前不得宣称通过”，未提前宣称本 CR 自身通过；lint exit 0、stage-check --phase G2 exit 0，无伪造评审结论或审查证据。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "CR 使用 docs/00-governance/templates/change-request-template.md（template_version: v4.0），frontmatter 含 code/template_version/version/title/目标文档/目标章节/提出时间/优先级，H2 章节为 1.问题、2.影响（含 <!-- table:change-impact --> 与单行 change-impact 表）、3.建议、4.处置、变更记录；`node docs/00-governance/scripts/sdlc-gate.cjs lint --repo-root .` exitCode=0、checked=30、errors=0、warnings=0，无模板占位符。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "替代版本 docs/design/rbac/rbac-db-001-architecture-revised.md frontmatter 为 version: v1.6、原文档版本: v1.5、变更来源: CR-20261230-001、替代文档: docs/.archive/20261230/docs/design/rbac/rbac-db-001-architecture.md，较原 v1.5 递增且四字段齐全。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "原 v1.5 位于镜像归档路径 docs/.archive/20261230/docs/design/rbac/rbac-db-001-architecture.md，SHA-256 为 D83E4FC2EAA66609400CF4D023AB7BABC831EE910E6D295AFB9C61839AA42FFE，与旧 Critic 记录 .sdlc/reviews/85c53ca266d6622f.json 的 target_hash=sha256:d83e4fc2eaa66609400cf4d023ab7babc831ee910e6d295afb9c61839aa42ffe 一致，原文完整保留；活动路径 docs/design/rbac/rbac-db-001-architecture.md 已不存在（Test-Path=False）；新文档保留原编号段并指向归档路径。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "CR §2 change-impact 表证据栏现逐项记录实际命令与退出码并与复检实测一致：`change impact --file 本CR --json` exitCode=0、complete=true、changed=1（DB-RBAC-001 处置 已同步）、related=0、missing=0；`lint --repo-root .` exitCode=0、errors=0、warnings=0；`trace --repo-root .` exitCode=1、findings=173、全为 G2 允许的 TRACE-COVERAGE-JUNIT（173）、warnings=0、无其他规则；`stage-check --phase G2` exitCode=0、findings=0；DB 替代版本独立 Critic 通过记录 .sdlc/reviews/dd3e44a6087083fd.json 存在且哈希匹配当前文档；原 minor 证据缺口一并修正，无未执行写成通过。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "`change impact --file docs/00-governance/changes/cr-20261230-001-db-rbac-001-g2-critic-remediation.md --json` exitCode=0、complete=true：唯一 changed 为 docs/design/rbac/rbac-db-001-architecture-revised.md（DB-RBAC-001，expected=已同步，disposition=已同步），related=[]、missing=[]、findings=[]；未修改上游 TD/ADR/需求文档，原基线通过替代版本+归档链路处置。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.8 聚合与统计",
+      "verdict": "compliant",
+      "evidence": "CR §3 第 44 行采用有界封顶计数 `SELECT COUNT(*) FROM (SELECT 1 FROM audit_operation_log 或 audit_login_log WHERE 与列表相同的筛选条件且按分区裁剪 LIMIT 10001) t`，≤10,000 返回精确 total、超过返回 10,001，不做无界全量在线 COUNT(*)/跨分区聚合并与 ADR-0009 §5 一致；DB v1.6 已获 pass 记录 dd3e44a6087083fd.json（哈希匹配），该条款按合规实现评价。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.3 数据访问授权",
+      "verdict": "compliant",
+      "evidence": "CR §3 第 45 行对 riccon_rbac_migrator、riccon_rbac_archiver、riccon_rbac_backup 与 riccon_rbac_cleaner 统一窗口化临时授权+外部定时 KILL/REVOKE/ACCOUNT LOCK 自动回收与审批/回收记录，失败 P1 告警人工兜底，无长期常驻授权、不留 10.3 偏离；DB v1.6 pass 记录 target_hash 与当前文档一致，复审未发现新增回归。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.4 审计",
+      "verdict": "compliant",
+      "evidence": "CR §3 第 47 行与 DB v1.6（pass 记录 .sdlc/reviews/dd3e44a6087083fd.json，target_hash 匹配当前文档）一致：生产库登录、结构变更、批量数据变更与授权操作纳入数据库审计追溯，独立安全存储保留不少于 180 天，§9 增加数据库层 10.4 审计口径并由运维手册承接。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.3 查询性能验证",
+      "verdict": "deviation",
+      "evidence": "CR §3 第 46 行明确登记对《MySQL 数据库设计规范》6.1、11.3、15.1（及 15.3/15.4 评审记录要求）的偏离：原因 G2 无接近预期数据量实例/规模数据、上游 TD §10.2 约定 G3 前提供，影响为核心查询执行计划与评审提交物尚未齐备，验证依据为 G3 按测试计划回填 MySQL 8.x 执行计划/压测与落盘 Flyway 脚本对象核对，复审条件为 G3 不达标按 CR/ADR 调整；DB v1.6 已获 pass 记录 dd3e44a6087083fd.json（哈希匹配），偏离已如实登记且未宣称已验证通过。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "Get-FileHash -Algorithm SHA256 -Path docs/design/rbac/rbac-db-001-architecture-revised.md,docs/00-governance/changes/cr-20261230-001-db-rbac-001-g2-critic-remediation.md",
+      "exit_code": 0,
+      "summary": "DB 替代版本 SHA-256=E1DEA740553B77AED8D6A15DF4E0A4D476E179AFF6591ADE2DBF8AD5463EBD68，与 .sdlc/reviews/dd3e44a6087083fd.json target_hash 一致；CR 当前 SHA-256=6E3B332D98655570CE60E732AED375C54259805CA8C068EBCF43656CCD366EB8，与复检包 target_hash 一致。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G2",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0；证据列出 DB-RBAC-001 通过记录 .sdlc/reviews/dd3e44a6087083fd.json。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --repo-root .",
+      "exit_code": 0,
+      "summary": "ok=true checked=30 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20261230-001-db-rbac-001-g2-critic-remediation.md --json",
+      "exit_code": 0,
+      "summary": "ok=true complete=true changed=1（DB-RBAC-001 已同步）related=0 missing=0 findings=0。"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:99eaf5ffbce063f720568c3850c91277dee0e55003db4a6cf42fc689bc0989d6",
+  "record_hash": "sha256:f56c43d7d3b2c3367c7a174d382a8de9bf8af0a24cc8ac5f1203633d8f1a8ee9"
+}
