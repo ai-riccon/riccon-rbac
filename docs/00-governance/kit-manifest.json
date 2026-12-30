@@ -3,7 +3,7 @@
   "packVersion": "4.1.0",
   "templateVersion": "v4.0",
   "installedAt": "2026-12-29T22:31:30+08:00",
-  "updatedAt": "2026-12-30T00:53:13+08:00",
+  "updatedAt": "2026-12-30T09:28:39+08:00",
   "replacePrefixes": [
     "contracts/",
     "docs/00-governance/templates/",
@@ -18,6 +18,10 @@
     "AGENTS.md"
   ],
   "files": {
+    ".gitattributes": {
+      "policy": "seed",
+      "kitSha256": "058f267504cb416243d3b837037ca94b5a11c9987e149c365e36d7525be54d21"
+    },
     ".github/workflows/sdlc-gate.yml": {
       "policy": "seed",
       "kitSha256": "2d41e693ad71bd9a3712483b8250598fbd943c36415fbc8d5bd40641e9de3651"
@@ -141,7 +145,7 @@
     },
     "docs/00-governance/scripts/sdlc-gate.cjs": {
       "policy": "replace",
-      "kitSha256": "9328cef8245f97ce26dcd77e36c3f3642cb16053b4ed5b7f171c7c2fd2891b75"
+      "kitSha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578"
     },
     "docs/00-governance/seed/intent-template.md": {
       "policy": "seed",
@@ -361,7 +365,7 @@
     },
     "README.md": {
       "policy": "seed",
-      "kitSha256": "bece13bd80059138e0c9add28f937f690991ff9662407c15747d1646e9335f31"
+      "kitSha256": "9c060a767dd9cb52e562239c874381000dea6849a4db3cebc5252856a1357e57"
     },
     "REVIEW.md": {
       "policy": "seed",
