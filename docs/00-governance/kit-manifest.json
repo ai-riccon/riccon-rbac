@@ -3,7 +3,7 @@
   "packVersion": "4.1.0",
   "templateVersion": "v4.0",
   "installedAt": "2026-12-29T22:31:30+08:00",
-  "updatedAt": "2026-12-30T09:28:39+08:00",
+  "updatedAt": "2026-12-31T15:23:43+08:00",
   "replacePrefixes": [
     "contracts/",
     "docs/00-governance/templates/",
@@ -44,8 +44,8 @@
     },
     "AGENTS.md": {
       "policy": "managed",
-      "kitSha256": "412e980a396f5593cf0f8f7a1450b2dcecff49d31d0d608321b604be682d568f",
-      "managedBlockSha256": "c37aafbb9b2fd31d376d461a51981f00bfc095d3b1afa68fcc9d79e402ba381d"
+      "kitSha256": "bdbe2fe5cb3a2a0869bf017513541d7a14c5328b251a6ef3ad4e8346e8cd6f6e",
+      "managedBlockSha256": "405146aea2f96a6b43fae0aa08bc03ea4cf798dded09e10ec94105a4274fbd0e"
     },
     "CLAUDE.md": {
       "policy": "seed",
@@ -145,7 +145,7 @@
     },
     "docs/00-governance/scripts/sdlc-gate.cjs": {
       "policy": "replace",
-      "kitSha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578"
+      "kitSha256": "6a1f5535eca72e56010620c7d542e594abf27f828284706547313e2945f501fb"
     },
     "docs/00-governance/seed/intent-template.md": {
       "policy": "seed",
@@ -237,7 +237,7 @@
     },
     "docs/00-governance/templates/task-pack-template.md": {
       "policy": "replace",
-      "kitSha256": "d30cbee7eba2afdf43f1ab395f3106e4a1dfe494cc9fc4a28255593ebb411d2f"
+      "kitSha256": "a2fecbfd29c6dfa5ca70ea780cec36eee58abc7a631989dbf957f950d3c6a3dd"
     },
     "docs/00-governance/templates/technical-design-template.md": {
       "policy": "replace",
@@ -277,7 +277,7 @@
     },
     "docs/README.md": {
       "policy": "seed",
-      "kitSha256": "190b4c8183e336d9a1052395e5805842f31cb96a4aff958c886ca3674b6b3b75"
+      "kitSha256": "62185ef6c998c2ce1f4ca103256113c5f742c27e41882809a2ef4df5cf9be981"
     },
     "docs/requirements/.gitkeep": {
       "policy": "seed",
@@ -333,7 +333,7 @@
     },
     "docs/standards/requirements-design-standard.md": {
       "policy": "replace",
-      "kitSha256": "e01e8e7dd0c5b22f64cf8d9498366936b24e7c239c567884baa35343273b0256"
+      "kitSha256": "4d9981b57ece6b07cb60fb98ea83ea6a745d14f0dfaf0dd851fe2fa268a3a9f1"
     },
     "docs/standards/secure-development-standard.md": {
       "policy": "replace",
@@ -341,7 +341,7 @@
     },
     "docs/standards/technical-design-standard.md": {
       "policy": "replace",
-      "kitSha256": "a062585abfe9c165bda9ae3aa7bd5296d3c80a2ae6b916c0e8722c379d25e1b1"
+      "kitSha256": "835f3813360b40281b0ff76f24e27e47406f5a4b8a8b9257614d460a7891dca2"
     },
     "docs/standards/testing-standard.md": {
       "policy": "replace",
