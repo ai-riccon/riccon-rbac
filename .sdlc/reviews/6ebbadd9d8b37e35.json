@@ -1,0 +1,128 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/testing/rbac/rbac-tp-001-test-plan.md",
+  "target_hash": "sha256:0edd0b47c20c92cfbf2a9d2bac2ac9c3080a6caacf6f7b5d634b2f9c7fcea7a9",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:0edd0b47c20c92cfbf2a9d2bac2ac9c3080a6caacf6f7b5d634b2f9c7fcea7a9",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "6a1f5535eca72e56010620c7d542e594abf27f828284706547313e2945f501fb",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-31T09:50:03.364Z"
+  },
+  "bundle_hash": "sha256:d3d9c66f6944466b7edf8850054ae9c8258827dd7fce6a3442d442fb29247fc4",
+  "bundle_size": 2,
+  "bundle_targets": [
+    "docs/testing/rbac/rbac-tp-001-test-plan.md",
+    "docs/testing/rbac/audit-feat-01-test-cases.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d34fb4ce8ffd8yOhfLNsIZ8Zas",
+    "critic_session": "ses_d348133fcffeMD0aR2ErtcRNIi",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.4 接口测试",
+      "verdict": "compliant",
+      "evidence": "复检 TC-AUDIT-01-022：已移除无依据的 HTTP 405 与“不含 code=0”弱判据。步骤 1 改为静态核对 API-RBAC-007 §1 接口总览（5 个接口仅 GET×2、POST×3）与 rbac-api-007-audit.openapi.yaml paths（仅 /v1/audit/operation-logs GET、/v1/audit/login-logs GET、/v1/audit/operation-logs/export POST、/v1/audit/login-logs/export POST、/v1/audit/full-accounts POST，全文 0 处 405），预期 1 明确无修改/删除 HTTP 接口；步骤 2-6 以 MySQL 应用账号 riccon_rbac_app 验证 UPDATE/DELETE 被拒绝（错误码 1142，受影响行数=0）、行内容与总行数不变，superadmin 重新查询返回 HTTP 200、code=0 且仍含 OP 与 LG。失败路径断言在无 HTTP 修改接口前提下落在数据库权限拒绝错误码 1142，不再虚构业务码/HTTP 状态码。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.5 集成测试",
+      "verdict": "compliant",
+      "evidence": "复检 4 条集成用例（TC-AUDIT-01-022、033、034、035）：TC-022 使用真实 MySQL 应用账号验证表级权限拒绝且日志不变，和 DB-RBAC-001 v1.9 §9.1（riccon_rbac_app 尝试 UPDATE/DELETE 审计日志被拒绝）、§9.2（audit_operation_log / audit_login_log 仅 SELECT/INSERT、UPDATE/DELETE 否）、ADR-0006 §3（应用账号仅 INSERT/SELECT、不提供修改删除接口含超级管理员）、AC-AUDIT-01-14（修改与删除被拒绝、日志内容不变且仍可查询）完全一致；表名 audit_operation_log/audit_login_log、字段 result_status 与 id、枚举 2=失败均与 DB-RBAC-001 §4 DDL/字典一致，MySQL 表级权限拒绝错误码 1142 正确。TC-AUDIT-01-035 预期 3 已明确为正常追加失败导出审计写入路径：“该追加失败审计写入在不超过 4 次尝试内成功，不新增追加审计写入失败的 ERROR 日志或 P1 告警”，无残缺句；与 API-RBAC-007 §1 IF-AUDIT-07 ③ 及 §2.3 API-RBAC-007-03 的“流异常、超时或客户端中断追加一条 FAILURE 导出审计；追加失败才记录 ERROR 日志与 P1 告警、不改变已开始的流式响应”、TD-RBAC-001 v1.7 §7 IF-AUDIT-03/04/07、ADR-0006 §3 口径一致。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.1 用例要素",
+      "verdict": "compliant",
+      "evidence": "脚本逐条解析 audit-feat-01-test-cases.md 37 条索引与 37 条详情：编号、名称、类型与层级、优先级、关联验收标准、前置条件、操作步骤、预期结果、依据均存在且索引/详情名称、类型前缀、优先级、AC 完全一致（errors=[]）；TC-AUDIT-01-022 索引/详情类型均为“集成-异常”、P0、AC-AUDIT-01-14、名称一致，TC-AUDIT-01-035 预期 1-3 均可观察可判定（流中止与连接归还、新增 1 条 EXPORT FAILURE 审计、追加写入成功且无 ERROR/P1）。步骤数均不超过 15。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.2 设计方法",
+      "verdict": "compliant",
+      "evidence": "audit-feat-01-test-cases.md §3 记录等价类划分（正向 16、异常 11、权限 6、边界 3，覆盖全部 36 条非契约功能用例，契约用例 TC-AUDIT-01-037 单列契约测试，与其余 9 份 TC 口径一致）、边界值分析、状态迁移分析、条件组合分析、异常注入与失败路径；异常注入清单包含 TC-AUDIT-01-022（数据库权限拒绝与日志不变）与 TC-AUDIT-01-033/034/035（导出/留痕/流中断失败路径），测试层级与目的记录“37 条：接口 32、契约 1、集成 4”与实际索引统计一致。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.3 需求追溯",
+      "verdict": "compliant",
+      "evidence": "脚本解析 10 份 TC 索引：291 条用例引用 AC 集合 173 个，与 10 份 FEAT 中 AC 编号集合双向差集均为空（无遗漏 AC、无幽灵 AC）；audit-feat-01-test-cases.md 18/18 覆盖，§4 统计 37 条、P0 19、P1 18、正向 17、边界 3、异常 11、权限 6 与索引逐项统计一致；TP §2/§3 总计 291 条、P0 143、P1 148、正向 124、边界 34、异常 109、权限 24、层级接口 261/契约 7/集成 19/端到端 3/文档核验 1 与全库脚本统计完全一致，TP §2 集成测试清单含 TC-AUDIT-01-022 与其他 18 条集成用例共 19 条。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.2 禁止的操作",
+      "verdict": "compliant",
+      "evidence": "复检目标文档：audit-feat-01-test-cases.md 全部 37 条索引“结果”列均为“未执行”、“证据”列均为“—”，无伪造 JUnit/执行证据；TP 多处明确当前未执行测试、无 TR/BUG；TC-022 未弱化断言（以契约静态核验+MySQL 1142+行内容/总行数/可查询三重可判定断言替代原 405 弱判据），未删除失败用例或迁就实现。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.3 生成测试的要求",
+      "verdict": "compliant",
+      "evidence": "第三方原 2 条 finding 均已关闭：1) TC-AUDIT-01-022 预期结果不再含 HTTP 405 与“不含 code=0”，预期 1-5 均可追溯至 AC-AUDIT-01-14、API-RBAC-007 v1.0 §1/§2.3/§4、OpenAPI 3.1（0 处 405）、DB-RBAC-001 v1.9 §9.1/§9.2、ADR-0006 §3；2) TC-AUDIT-01-035 预期 3 已改为完整可判定句，明确正常追加失败审计成功路径不产生追加写失败 ERROR/P1，与 TD v1.7 IF-AUDIT-07 ③ 与 API-RBAC-007 §2.3 一致。两份目标文首仍保留“本文档由 Agent 生成，依据：...”标注，TC-022 依据行已补充 OpenAPI 与 DB §9.1/§9.2。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "4.1 状态码与错误码的分工",
+      "verdict": "compliant",
+      "evidence": "contracts/api/contract.json httpStatus 仅登记 200/201/204/400/401/403/404/409/500，standardCodes 无 405；rbac-api-007-audit.openapi.yaml 全文 0 处 405；API-RBAC-007 §1 错误码登记表亦无 405。修复后的 TC-AUDIT-01-022 不再断言任何未登记 HTTP 状态码/业务码，改为 OpenAPI/API 文档路径方法静态核对与 MySQL 表级权限拒绝（1142），不偏离标准状态码分工。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "两份目标文档文首均有“本文档由 Agent 生成，依据：...”标注；TC-AUDIT-01-022 依据更新为 FEAT-AUDIT-01 §6 AC-AUDIT-01-14、API-RBAC-007 v1.0 §1/§2.3/§4、rbac-api-007-audit.openapi.yaml、DB-RBAC-001 v1.9 §9.1/§9.2、TD-RBAC-001 v1.7 §4.5/§6.2、ADR-0006/ADR-0009，与实际核对内容一致；TP §1/§2/§6/§7/§9 如实区分未执行设计约定与事实。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.3 自动独立 Critic 复核",
+      "verdict": "compliant",
+      "evidence": "本轮为全新只读 Critic 子会话（session_id=ses_d348133fcffeMD0aR2ErtcRNIi，与 review pack 中 author_session=ses_d34fb4ce8ffd8yOhfLNsIZ8Zas 不同，isolated=true）；先用脚本核对两份文档实际内容 SHA-256 与 pack 的 target_hash 完全一致（且 pack.content 与磁盘内容一致）；实际运行 lint（exit 0，2 份 0 error）与 trace（exit 0，findings=0）；本轮仅写入本报告文件，未修改目标文档或上游/脚本/契约/模板。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "本报告 verification_runs 记录本轮实际执行的 lint 与 trace 命令、退出码与摘要；standards_checked 与复检证据给出具体文件行号/章节与脚本静态核对结果，并明确 291 条 TC 均为设计态“未执行”，运行时行为与 JUnit 证据尚未验证，未将未执行写成通过。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/testing/rbac/rbac-tp-001-test-plan.md --path docs/testing/rbac/audit-feat-01-test-cases.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=2 findings=0; errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true exitCode=0 checked=52 findings=0; errors=0 warnings=0"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:25fc8b80caffbbbb7d779435d2c3f7deb5c88a4791e6e41064a3459be26aad2b",
+  "record_hash": "sha256:d0b571948812644267fd45629d71863fa8ea607d919847a193b23772f3485773"
+}
