@@ -1,0 +1,517 @@
+schema_version: 1
+project: riccon-rbac
+contract_ref: contracts/api/contract.json
+conventions:
+  format: "六位正整数 MMNNNN：MM 为两位模块号（10 通用平台，11 AUTH，12 USER，13 ROLE，14 MENU，15 DEPT，16 CONFIG，17 AUDIT），NNNN 为四位序号"
+  envelope: "code/message/data/traceId；成功 code=0 且 HTTP 200；业务失败 data=null，HTTP 状态与错误类别一致"
+codes:
+  - code: 0
+    symbol: OK
+    http_status: 200
+    message: success
+    meaning: 成功
+    module: COMMON
+  - code: 100001
+    symbol: COMMON_INVALID_PARAM
+    http_status: 400
+    message: 请求参数不合法
+    meaning: 通用参数校验失败
+    module: COMMON
+  - code: 100002
+    symbol: COMMON_UNAUTHORIZED
+    http_status: 401
+    message: 未认证或凭证已过期
+    meaning: 未登录、会话过期、已退出或被强制下线
+    module: COMMON
+  - code: 100003
+    symbol: COMMON_FORBIDDEN
+    http_status: 403
+    message: 无操作权限
+    meaning: 已认证但缺少权限标识、敏感数据查看权限、导出权限或目标数据超出数据范围
+    module: COMMON
+  - code: 100004
+    symbol: COMMON_NOT_FOUND
+    http_status: 404
+    message: 资源不存在
+    meaning: 目标资源不存在或已删除
+    module: COMMON
+  - code: 100005
+    symbol: COMMON_CONFLICT
+    http_status: 409
+    message: 资源状态冲突
+    meaning: 并发修改版本冲突、状态不允许该操作或并发幂等处理冲突
+    module: COMMON
+  - code: 100006
+    symbol: COMMON_IDEMPOTENCY_KEY_MISMATCH
+    http_status: 409
+    message: 幂等键对应的请求参数不一致
+    meaning: 同一接口同一 Idempotency-Key 对应的请求指纹不一致（含同键不同请求参数或不同认证用户复用同键）；跨用户复用同键按冲突拒绝且不重放他人响应
+    module: COMMON
+  - code: 100007
+    symbol: COMMON_SERVICE_BUSY
+    http_status: 500
+    message: 系统繁忙，请稍后重试
+    meaning: Redis 等认证依赖不可用时认证入口失败关闭
+    module: COMMON
+  - code: 100008
+    symbol: COMMON_AUDIT_WRITE_FAILED
+    http_status: 500
+    message: 审计记录写入失败，操作未完成
+    meaning: 独立审计留痕写入经有限重试后仍失败时按失败关闭处理，不返回敏感数据、不写入幂等快照，并记录 ERROR 日志与 P1 告警
+    module: COMMON
+  - code: 100500
+    symbol: COMMON_INTERNAL_ERROR
+    http_status: 500
+    message: 系统内部错误
+    meaning: 未预期服务端异常
+    module: COMMON
+  - code: 110001
+    symbol: AUTH_CAPTCHA_INVALID
+    http_status: 400
+    message: 验证码无效或已过期
+    meaning: 图形验证码缺失、不匹配、过期或重复使用
+    module: AUTH
+  - code: 110002
+    symbol: AUTH_BAD_CREDENTIALS
+    http_status: 401
+    message: 账号或密码错误
+    meaning: 登录账号不存在或密码不匹配（不区分两者）
+    module: AUTH
+  - code: 110003
+    symbol: AUTH_ACCOUNT_DISABLED
+    http_status: 401
+    message: 账号已停用
+    meaning: 登录账号处于停用状态
+    module: AUTH
+  - code: 110004
+    symbol: AUTH_ACCOUNT_LOCKED
+    http_status: 401
+    message: "账号已锁定，剩余 {remainingMinutes} 分钟"
+    meaning: 连续密码失败达到阈值，锁定期内拒绝登录且不延长锁定，message 返回剩余分钟数
+    module: AUTH
+  - code: 110005
+    symbol: AUTH_RATE_LIMITED
+    http_status: 429
+    message: 请求过于频繁，请稍后重试
+    meaning: 登录账号或来源地址 1 分钟频率超限，或图形验证码生成频率/并发超限
+    module: AUTH
+  - code: 110006
+    symbol: AUTH_PASSWORD_EXPIRED
+    http_status: 403
+    message: 密码已过期，请先修改密码
+    meaning: 密码达到有效期，仅允许修改本人密码、退出登录与会话上下文查询
+    module: AUTH
+  - code: 110007
+    symbol: AUTH_PASSWORD_CHANGE_REQUIRED
+    http_status: 403
+    message: 须先修改密码
+    meaning: 首次登录或管理员重置密码后尚未完成强制改密
+    module: AUTH
+  - code: 110008
+    symbol: AUTH_PASSWORD_TOO_SHORT
+    http_status: 400
+    message: 密码长度不满足要求
+    meaning: 密码长度小于当前安全策略的最小长度
+    module: AUTH
+  - code: 110009
+    symbol: AUTH_PASSWORD_TOO_LONG
+    http_status: 400
+    message: 密码长度超出上限
+    meaning: 密码长度大于当前安全策略的最大长度
+    module: AUTH
+  - code: 110010
+    symbol: AUTH_PASSWORD_CATEGORY_INSUFFICIENT
+    http_status: 400
+    message: 密码字符类别数量不足
+    meaning: 密码包含的大写字母、小写字母、数字、特殊字符类别数不足
+    module: AUTH
+  - code: 110011
+    symbol: AUTH_OLD_PASSWORD_INCORRECT
+    http_status: 400
+    message: 原密码不正确
+    meaning: 修改本人密码时提交的原密码不匹配
+    module: AUTH
+  - code: 110012
+    symbol: AUTH_PASSWORD_CONFIRM_MISMATCH
+    http_status: 400
+    message: 两次输入的新密码不一致
+    meaning: 新密码与确认密码不一致
+    module: AUTH
+  - code: 110013
+    symbol: AUTH_SECURITY_POLICY_INVALID
+    http_status: 400
+    message: 安全策略参数不合法
+    meaning: 安全策略取值越界、非整数或最小长度大于最大长度；message 指明具体非法参数
+    module: AUTH
+  - code: 120001
+    symbol: USER_LOGIN_ACCOUNT_EXISTS
+    http_status: 409
+    message: 登录账号已存在
+    meaning: 新增用户登录账号与未删除用户重复
+    module: USER
+  - code: 120002
+    symbol: USER_LOGIN_ACCOUNT_IMMUTABLE
+    http_status: 400
+    message: 登录账号不可修改
+    meaning: 编辑用户请求尝试变更登录账号
+    module: USER
+  - code: 120003
+    symbol: USER_INITIAL_ADMIN_CANNOT_DISABLE
+    http_status: 409
+    message: 初始超级管理员账号不可停用
+    meaning: 停用初始超级管理员账号被保护规则拒绝
+    module: USER
+  - code: 120004
+    symbol: USER_INITIAL_ADMIN_CANNOT_DELETE
+    http_status: 409
+    message: 初始超级管理员账号不可删除
+    meaning: 删除初始超级管理员账号被保护规则拒绝
+    module: USER
+  - code: 120005
+    symbol: USER_CURRENT_USER_CANNOT_DELETE
+    http_status: 409
+    message: 不可删除当前登录用户
+    meaning: 删除目标为当前认证用户
+    module: USER
+  - code: 120006
+    symbol: USER_DEPT_REQUIRED
+    http_status: 400
+    message: 归属部门必填
+    meaning: 新增或编辑用户缺少归属部门
+    module: USER
+  - code: 120007
+    symbol: USER_DEPT_NOT_FOUND
+    http_status: 400
+    message: 归属部门不存在
+    meaning: 提交的归属部门标识不存在或已删除
+    module: USER
+  - code: 120008
+    symbol: USER_ROLE_DISABLED
+    http_status: 400
+    message: 角色已停用
+    meaning: 分配的角色处于停用状态
+    module: USER
+  - code: 120009
+    symbol: USER_ROLE_NOT_FOUND
+    http_status: 400
+    message: 角色不存在
+    meaning: 分配的角色标识不存在或已删除
+    module: USER
+  - code: 130001
+    symbol: ROLE_NAME_EXISTS
+    http_status: 409
+    message: 角色名称已存在
+    meaning: 角色名称与未删除角色重复
+    module: ROLE
+  - code: 130002
+    symbol: ROLE_CODE_EXISTS
+    http_status: 409
+    message: 角色编码已存在
+    meaning: 角色编码与未删除角色重复
+    module: ROLE
+  - code: 130003
+    symbol: ROLE_CODE_IMMUTABLE
+    http_status: 400
+    message: 角色编码不可修改
+    meaning: 编辑角色请求尝试变更角色编码
+    module: ROLE
+  - code: 130004
+    symbol: ROLE_BUILTIN_CANNOT_EDIT
+    http_status: 409
+    message: 内置角色不可修改
+    meaning: 编辑内置超级管理员角色被拒
+    module: ROLE
+  - code: 130005
+    symbol: ROLE_BUILTIN_CANNOT_DISABLE
+    http_status: 409
+    message: 内置角色不可停用
+    meaning: 停用内置超级管理员角色被拒
+    module: ROLE
+  - code: 130006
+    symbol: ROLE_BUILTIN_CANNOT_DELETE
+    http_status: 409
+    message: 内置角色不可删除
+    meaning: 删除内置超级管理员角色被拒
+    module: ROLE
+  - code: 130007
+    symbol: ROLE_BUILTIN_CANNOT_MODIFY_MENUS
+    http_status: 409
+    message: 内置角色不可修改其权限项
+    meaning: 修改内置超级管理员角色权限项被拒
+    module: ROLE
+  - code: 130008
+    symbol: ROLE_HAS_USERS
+    http_status: 409
+    message: 角色存在关联用户，不可删除
+    meaning: 删除仍有用户关联的角色被拒
+    module: ROLE
+  - code: 130009
+    symbol: ROLE_MENU_NOT_EFFECTIVE
+    http_status: 400
+    message: 仅可分配生效状态的权限项
+    meaning: 分配了停用、非生效、不存在或目录（DIRECTORY）类型的节点；角色权限项仅接受菜单（MENU）或按钮（BUTTON）
+    module: ROLE
+  - code: 130010
+    symbol: ROLE_DATA_SCOPE_DEPT_REQUIRED
+    http_status: 400
+    message: 自定义数据范围至少选择一个部门
+    meaning: 数据范围类型为 CUSTOM 但部门集合为空
+    module: ROLE
+  - code: 130011
+    symbol: ROLE_DATA_SCOPE_DEPT_NOT_FOUND
+    http_status: 400
+    message: 自定义数据范围部门不存在
+    meaning: 自定义数据范围选择部门不存在或已删除
+    module: ROLE
+  - code: 130012
+    symbol: ROLE_DATA_SCOPE_TYPE_INVALID
+    http_status: 400
+    message: 数据范围类型不合法
+    meaning: 数据范围类型不在 ALL/DEPT_AND_CHILDREN/DEPT/SELF/CUSTOM 内
+    module: ROLE
+  - code: 130013
+    symbol: ROLE_NAME_REQUIRED
+    http_status: 400
+    message: 角色名称必填
+    meaning: 角色名称为空
+    module: ROLE
+  - code: 130014
+    symbol: ROLE_CODE_REQUIRED
+    http_status: 400
+    message: 角色编码必填
+    meaning: 角色编码为空
+    module: ROLE
+  - code: 140001
+    symbol: MENU_PERMISSION_CODE_REQUIRED
+    http_status: 400
+    message: 权限标识必填
+    meaning: 菜单或按钮节点未填写权限标识
+    module: MENU
+  - code: 140002
+    symbol: MENU_PERMISSION_CODE_EXISTS
+    http_status: 409
+    message: 权限标识已存在
+    meaning: 权限标识与未删除菜单/按钮节点重复（含停用节点）
+    module: MENU
+  - code: 140003
+    symbol: MENU_SIBLING_NAME_EXISTS
+    http_status: 409
+    message: 同级名称已存在
+    meaning: 同一上级下节点名称重复
+    module: MENU
+  - code: 140004
+    symbol: MENU_DISPLAY_ORDER_INVALID
+    http_status: 400
+    message: 显示顺序必须为正整数
+    meaning: 显示顺序不是正整数
+    module: MENU
+  - code: 140005
+    symbol: MENU_PARENT_NOT_FOUND
+    http_status: 400
+    message: 上级节点不存在
+    meaning: 指定的上级菜单节点不存在或已删除
+    module: MENU
+  - code: 140006
+    symbol: MENU_BUTTON_PARENT_MUST_BE_MENU
+    http_status: 400
+    message: 按钮上级必须为菜单
+    meaning: 按钮节点的上级不是菜单类型
+    module: MENU
+  - code: 140007
+    symbol: MENU_TYPE_HIERARCHY_INVALID
+    http_status: 400
+    message: 节点类型与上级层级不匹配
+    meaning: 目录或菜单的上级类型不符合层级约束
+    module: MENU
+  - code: 140008
+    symbol: MENU_TYPE_IMMUTABLE
+    http_status: 400
+    message: 节点类型不可修改
+    meaning: 编辑菜单节点尝试修改节点类型
+    module: MENU
+  - code: 140009
+    symbol: MENU_MOVE_INVALID
+    http_status: 400
+    message: 不可移动到自身或下级节点
+    meaning: 调整上级导致移动到自身或下级节点
+    module: MENU
+  - code: 140010
+    symbol: MENU_HAS_CHILDREN
+    http_status: 409
+    message: 存在子节点，不可删除
+    meaning: 删除仍有子节点的菜单节点被拒
+    module: MENU
+  - code: 140011
+    symbol: MENU_BUTTON_CANNOT_HAVE_CHILDREN
+    http_status: 400
+    message: 按钮不可包含子节点
+    meaning: 在按钮节点下新增或移动子节点
+    module: MENU
+  - code: 140012
+    symbol: MENU_DIRECTORY_PERMISSION_CODE_FORBIDDEN
+    http_status: 400
+    message: 目录不得设置权限标识
+    meaning: 目录节点传入了非空权限标识
+    module: MENU
+  - code: 150001
+    symbol: DEPT_SIBLING_NAME_EXISTS
+    http_status: 409
+    message: 同级部门名称已存在
+    meaning: 同一上级部门下名称重复
+    module: DEPT
+  - code: 150002
+    symbol: DEPT_PARENT_NOT_FOUND
+    http_status: 400
+    message: 上级部门不存在
+    meaning: 指定的上级部门不存在或已删除；新增部门 parentId=0 亦按上级部门不存在处理
+    module: DEPT
+  - code: 150003
+    symbol: DEPT_DISPLAY_ORDER_INVALID
+    http_status: 400
+    message: 显示顺序必须为正整数
+    meaning: 部门显示顺序不是正整数
+    module: DEPT
+  - code: 150004
+    symbol: DEPT_ROOT_CANNOT_DELETE
+    http_status: 409
+    message: 根部门不可删除
+    meaning: 删除根部门被拒
+    module: DEPT
+  - code: 150005
+    symbol: DEPT_ROOT_CANNOT_MOVE
+    http_status: 409
+    message: 根部门不可调整上级
+    meaning: 调整根部门上级被拒
+    module: DEPT
+  - code: 150006
+    symbol: DEPT_HAS_CHILDREN
+    http_status: 409
+    message: 存在下级部门，不可删除
+    meaning: 删除仍有下级部门的部门被拒
+    module: DEPT
+  - code: 150007
+    symbol: DEPT_HAS_USERS
+    http_status: 409
+    message: 存在关联用户，不可删除
+    meaning: 删除仍有归属用户的部门被拒
+    module: DEPT
+  - code: 150008
+    symbol: DEPT_USED_BY_DATA_SCOPE
+    http_status: 409
+    message: 被角色数据范围引用，不可删除
+    meaning: 部门被角色自定义数据范围引用，不可删除
+    module: DEPT
+  - code: 150009
+    symbol: DEPT_MOVE_INVALID
+    http_status: 400
+    message: 不可移动到自身或下级部门
+    meaning: 调整上级导致移动到自身或下级部门
+    module: DEPT
+  - code: 160001
+    symbol: DICT_TYPE_CODE_EXISTS
+    http_status: 409
+    message: 字典类型编码已存在
+    meaning: 字典类型编码与未删除类型重复
+    module: CONFIG
+  - code: 160002
+    symbol: DICT_TYPE_CODE_IMMUTABLE
+    http_status: 400
+    message: 字典类型编码不可修改
+    meaning: 编辑字典类型请求尝试变更编码
+    module: CONFIG
+  - code: 160003
+    symbol: DICT_ITEM_VALUE_EXISTS
+    http_status: 409
+    message: 字典项值已存在
+    meaning: 同一字典类型下字典项值重复
+    module: CONFIG
+  - code: 160004
+    symbol: DICT_ITEM_VALUE_REQUIRED
+    http_status: 400
+    message: 字典项值必填
+    meaning: 字典项值为空
+    module: CONFIG
+  - code: 160005
+    symbol: DICT_ITEM_LABEL_REQUIRED
+    http_status: 400
+    message: 标签必填
+    meaning: 字典项标签为空
+    module: CONFIG
+  - code: 160006
+    symbol: DICT_ITEM_DISPLAY_ORDER_INVALID
+    http_status: 400
+    message: 显示顺序必须为正整数
+    meaning: 字典项显示顺序不是正整数
+    module: CONFIG
+  - code: 160007
+    symbol: DICT_TYPE_HAS_ITEMS
+    http_status: 409
+    message: 存在字典项，不可删除
+    meaning: 删除仍有字典项的字典类型被拒
+    module: CONFIG
+  - code: 160008
+    symbol: CONFIG_STATUS_INVALID
+    http_status: 400
+    message: 状态取值非法
+    meaning: 状态取值不在 ENABLED/DISABLED 内
+    module: CONFIG
+  - code: 160009
+    symbol: PARAM_CODE_EXISTS
+    http_status: 409
+    message: 参数编码已存在
+    meaning: 参数编码与未删除参数重复
+    module: CONFIG
+  - code: 160010
+    symbol: PARAM_CODE_IMMUTABLE
+    http_status: 400
+    message: 参数编码不可修改
+    meaning: 编辑参数请求尝试变更编码
+    module: CONFIG
+  - code: 160011
+    symbol: PARAM_NAME_REQUIRED
+    http_status: 400
+    message: 参数名称必填
+    meaning: 参数名称为空
+    module: CONFIG
+  - code: 160012
+    symbol: PARAM_VALUE_REQUIRED
+    http_status: 400
+    message: 参数值必填
+    meaning: 参数值为空
+    module: CONFIG
+  - code: 160013
+    symbol: PARAM_DISABLED
+    http_status: 409
+    message: 参数已停用
+    meaning: 按编码读取停用参数，不返回参数值
+    module: CONFIG
+  - code: 160014
+    symbol: DICT_TYPE_NAME_REQUIRED
+    http_status: 400
+    message: 名称必填
+    meaning: 字典类型名称为空
+    module: CONFIG
+  - code: 170001
+    symbol: AUDIT_TIME_RANGE_INVALID
+    http_status: 400
+    message: 时间范围不合法
+    meaning: 审计查询 startTime 晚于或等于 endTime，或审计导出仅提供 startTime/endTime 之一，或导出时间跨度超过 366 天
+    module: AUDIT
+  - code: 170002
+    symbol: AUDIT_CURSOR_INVALID
+    http_status: 400
+    message: 分页参数不合法
+    meaning: 审计查询分页参数不合法：cursor 无法解析或与排序键不匹配、未提供 cursor 时 (pageNum-1)*pageSize 超过 10000、或 cursor 与 pageNum 大于 1 同时传入；服务端不自动切换为游标查询，深翻页须从浅页响应 nextCursor 获取 cursor
+    module: AUDIT
+  - code: 170003
+    symbol: AUDIT_EXPORT_FAILED
+    http_status: 500
+    message: 导出失败
+    meaning: 审计导出预检或开始流式输出前的导出审计留痕写入经有限重试后仍失败，按失败关闭不输出文件并记录 ERROR 日志与 P1 告警
+    module: AUDIT
+  - code: 170004
+    symbol: AUDIT_EXPORT_CONCURRENCY_LIMIT
+    http_status: 429
+    message: 导出并发超限，请稍后重试
+    meaning: 同一用户同一时刻进行中的审计导出达到 1 个，或单实例全局进行中的审计导出达到 10 个
+    module: AUDIT

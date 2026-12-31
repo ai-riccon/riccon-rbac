@@ -1,0 +1,115 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-api",
+  "project": "riccon-rbac",
+  "round": 1,
+  "date": "2026-12-30",
+  "source": "用户 2026-12-30 API 与 OpenAPI 设计 grilling 问答（Q-API-01 至 Q-API-08）",
+  "decisions": [
+    {
+      "question_id": "Q-API-01",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "API 文档与 OpenAPI 按 7 个业务模块拆分：docs/design/rbac/rbac-api-001-auth.md 至 rbac-api-007-audit.md（code 分别为 API-RBAC-001 至 API-RBAC-007），每份文档同目录绑定同名 .openapi.yaml（rbac-api-001-auth.openapi.yaml 至 rbac-api-007-audit.openapi.yaml）。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-rbac-api-design-grilling",
+        "docs/design/rbac/rbac-td-001-architecture.md#4.2",
+        "docs/standards/document-knowledge-management-standard.md#2.4"
+      ]
+    },
+    {
+      "question_id": "Q-API-02",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "61 个公开/接入 HTTP 接口项全部落入对应 OpenAPI 契约；17 个内部能力/非公开接口项（IF-AUTH-10 至 IF-AUTH-13、IF-USER-09 至 IF-USER-12、IF-ROLE-14 至 IF-ROLE-17、IF-MENU-06、IF-DEPT-05、IF-DEPT-06、IF-AUDIT-06、IF-AUDIT-07）在 API 文档 §1 以“内部应用接口（不暴露 HTTP 与 OpenAPI 路径）”登记提供方、调用方、能力边界与数据语义，文档头部“关联接口项”覆盖本模块全部 IF，不为其创建 HTTP 路径。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-rbac-api-design-grilling",
+        "docs/design/rbac/rbac-td-001-architecture.md#4.3",
+        "docs/design/rbac/rbac-td-001-architecture.md#7"
+      ]
+    },
+    {
+      "question_id": "Q-API-03",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "保留契约标准码 0、100001 至 100006、100500；新增平台码 100007（系统繁忙，HTTP 500，依赖不可用失败关闭）；业务码按模块段分配：11 AUTH、12 USER、13 ROLE、14 MENU、15 DEPT、16 CONFIG、17 AUDIT（110001 至 17xxxx），全部登记到 docs/00-governance/error-codes.yaml，并与 API 文档错误码登记表及 OpenAPI x-error-codes/响应 code 枚举保持一致。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-rbac-api-design-grilling",
+        "contracts/api/contract.json",
+        "docs/standards/api-design-standard.md#4.2"
+      ]
+    },
+    {
+      "question_id": "Q-API-04",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "管理类接口权限标识统一采用 sys:<resource>:<action>（沿用上游示例 sys:user:list）；登录用户自身能力（退出、改密、会话上下文、当前用户权限集合、数据范围计算、数据范围判定、权限校验、可见菜单按钮树）与业务接入判定仅要求有效登录会话并在 API 文档标注“仅登录（无固定权限标识）”；验证码与登录标注“公开”；完整权限码表在 API 文档 §1 登记。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-rbac-api-design-grilling",
+        "docs/standards/api-design-standard.md#5.2",
+        "docs/requirements/rbac/menu/menu-mod.md#7"
+      ]
+    },
+    {
+      "question_id": "Q-API-05",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "资源路径采用 /v1/<复数资源>/{id}；编辑统一 PUT（请求体携带 version 乐观锁，版本不一致返回 409 100005）；状态与配置类动作使用 PUT 子资源（如 /v1/users/{userId}/status、/v1/roles/{roleId}/menus、/v1/roles/{roleId}/data-scope、/v1/roles/{roleId}/status、/v1/menus/{menuId}/status、/v1/params/{paramId}/status）；不可替换的业务动作使用 POST 子资源（captcha、login、logout、password/change、password-reset、auth/force-logout、审计导出、完整信息查看、初始化等）；非豁免写接口声明 Idempotency-Key 与 2xx Idempotent-Replay；DELETE 通过必填查询参数 version 携带乐观锁版本。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-rbac-api-design-grilling",
+        "docs/standards/api-design-standard.md#2.1",
+        "docs/standards/api-design-standard.md#2.2",
+        "docs/standards/api-design-standard.md#2.3"
+      ]
+    },
+    {
+      "question_id": "Q-API-06",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "普通列表与审计列表统一 pageNum/pageSize（默认 1/20，最大 200）；普通分页响应 data 含 total 与 list；审计查询偏移量 >10000 或传 cursor 时改用 (operateTime,id) 复合游标，请求 cursor+pageSize，响应 list、total（≤10000 精确，超过返回 10001）、totalCapped（超过 10000 为 true）、nextCursor（字符串或 null）；响应字段采用 camelCase 的 nextCursor，并在 API 文档登记与接口设计规范 2.5 字面 next_cursor 的差异及依据（P0 camelCase 契约优先）。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-rbac-api-design-grilling",
+        "contracts/api/contract.json",
+        "docs/design/rbac/rbac-db-001-architecture-revised.md#6.2"
+      ]
+    },
+    {
+      "question_id": "Q-API-07",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "查看用户完整姓名与账号（IF-USER-08）与查看完整审计账号（IF-AUDIT-05）使用 POST 子资源；操作审计导出与登录日志导出（IF-AUDIT-03、IF-AUDIT-04）使用 POST /export 并返回 text/csv 流；上述接口在 OpenAPI 显式声明 x-idempotent:false 并在文档写明理由（每次请求独立写审计且敏感响应/文件不得写入幂等快照）；会话校验 IF-AUTH-09 使用 GET /v1/auth/session；captcha、login、logout 路径使用契约豁免关键字并写明理由。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-rbac-api-design-grilling",
+        "docs/design/rbac/rbac-adr-0006-audit-consistency.md#3",
+        "docs/design/rbac/rbac-db-001-architecture-revised.md#1.4"
+      ]
+    },
+    {
+      "question_id": "Q-API-08",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "请求与响应中的资源标识符（userId、roleId、menuId、deptId、dictTypeId、dictItemId、paramId、审计日志 logId 等）统一为十进制数字字符串（正向标识 pattern ^[1-9][0-9]*$，哨兵值 0 用 ^(0|[1-9][0-9]*)$），避免雪花 ID 超过 JavaScript 安全整数；可变主数据更新/状态/分配/删除请求携带 version（integer，乐观锁），版本不一致返回 409 100005；审计日志查看完整账号使用 logType+logId+operateTime 复合标识。",
+      "decider": "用户",
+      "decided_at": "2026-12-30",
+      "evidence_refs": [
+        "conversation:2026-12-30-rbac-api-design-grilling",
+        "docs/design/rbac/rbac-db-001-architecture-revised.md#6.2",
+        "docs/standards/api-design-standard.md#3.2"
+      ]
+    }
+  ]
+}

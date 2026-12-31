@@ -1,0 +1,63 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-tech-design",
+  "project": "riccon-rbac",
+  "round": 6,
+  "date": "2026-12-31",
+  "source": "用户 2026-12-31 7 份 API L1 第三方评审报告整改指令触发上游口径同步（CR-20261231-002）",
+  "decisions": [
+    {
+      "question_id": "Q-TD-L1-01",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_option_1_cross_user_conflict",
+      "decision": "保持 platform_idempotency_record 现唯一键 (interface_code, idempotency_key) 与现有字段，不新增 user_id；幂等键空间按接口维度全局共享（不按用户隔离）；请求指纹以认证用户标识与接口白名单业务字段共同计算服务端受控密钥 HMAC-SHA-256（认证用户标识仅进入摘要，不单独落列/不保存明文）；同一接口同一幂等键跨用户复用必异指纹，返回冲突 409/100006 且不重放他人响应；同一用户同键同参重放首次响应。同步修订 TD §6.1/§7 引言/§8 与 DB §1.4/§2 DDL/§3.1 数据字典/DQ-14/§6.2。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-API-L1-remediation",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-001-L1-critic-report.json",
+        ".sdlc/grilling/2026-12-31-rbac-api-contract-l1-remediation.json"
+      ]
+    },
+    {
+      "question_id": "Q-TD-L1-02",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_user_account_version_aggregate",
+      "decision": "明确 user_account.version 为用户模块对外乐观锁版本，用户新增初始为 0，编辑、启停、删除、重置密码等成功写操作递增 1；重置密码（IF-USER-06）请求 version 必须等于当前 user_account.version，同一 MySQL 本地事务内校验并更新 user_account.version = version + 1，同时经 IF-AUTH-12 更新 auth_credential（BCrypt 散列、强制改密标记、失败计数清零）并将 auth_credential.version 加 1，失效全部会话并写审计；成功响应返回 userId 与更新后的 user_account.version。同步修订 TD §5.2/§7 IF-AUTH-12/IF-USER-06 与 DB DQ-02/§5/§6.2。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-API-L1-remediation",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-002-L1-critic-report.json",
+        ".sdlc/grilling/2026-12-31-rbac-api-contract-l1-remediation.json"
+      ]
+    },
+    {
+      "question_id": "Q-TD-L1-03",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_reject_deep_offset_with_cr",
+      "decision": "修订 TD §6.2/§7 IF-AUDIT-01/02/§8.1 与 DB §6.2：审计查询浅翻页偏移量不超过 10000；未传 cursor 且 (pageNum-1)*pageSize 超过 10000 时返回分页参数错误（具体错误码由 API 文档登记）、服务端不自动切换游标；深翻页须从浅页响应读取 nextCursor 作为 cursor 配合 pageSize 使用 (operateTime,id)/(operate_time,id) 复合游标；覆盖 Q-API-06 原“偏移>10000 自动改用游标”的表述，由 CR-20261231-002 与 API grilling 记录留痕。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-API-L1-remediation",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-007-L1-critic-report.json",
+        ".sdlc/grilling/2026-12-31-rbac-api-contract-l1-remediation.json",
+        ".sdlc/grilling/2026-12-30-rbac-api-design.json"
+      ]
+    },
+    {
+      "question_id": "Q-TD-L1-04",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "菜单节点删除经 IF-ROLE-15 清理 role_menu 时，在同一事务内将受影响角色（去重）的 role_info.version 各加 1，返回受影响角色数；同步 TD IF-MENU-05/IF-ROLE-15、DB DQ-10/§5/§6.2 与 API-RBAC-003/004。另明确 IF-USER-05 启停在写操作前经 IF-ROLE-11 判定目标用户数据范围；该口径与 TD §5.2 及 API-RBAC-002-05 一致。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-API-L1-remediation",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-004-L1-critic-report.json",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-002-L1-critic-report.json"
+      ]
+    }
+  ]
+}
