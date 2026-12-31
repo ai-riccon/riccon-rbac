@@ -1,0 +1,51 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-api",
+  "project": "riccon-rbac",
+  "round": 1,
+  "date": "2026-12-31",
+  "source": "由 UIUX 设计 Q-UIUX-04 触发的上游接口缺口整改（CR-20261231-003）：用户确认先为 IF-AUTH-04 与 IF-CONFIG-06 增加筛选参数后再定稿 UIUX",
+  "decisions": [
+    {
+      "question_id": "Q-API-UIUX-01",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "IF-AUTH-04（API-RBAC-001-04 GET /v1/auth/online-sessions）新增可选查询参数 loginAccount（登录账号包含筛选）与 sourceIp（来源地址精确筛选）；参数可组合按 AND；均未传保持现有全量分页；total 返回命中筛选条件总数；排序（登录时间倒序、userId 升序）与 pageNum/pageSize（默认 1/20、最大 200、偏移≤10000）规则不变；参数非法按 100001；响应结构与权限/脱敏规则不变。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        ".sdlc/grilling/2026-12-31-rbac-uiux-design.json",
+        "docs/design/rbac/rbac-api-001-auth.md#2.3",
+        "docs/standards/ui-ux-design-standard.md#4.4"
+      ]
+    },
+    {
+      "question_id": "Q-API-UIUX-02",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "IF-CONFIG-06（API-RBAC-006-06 GET /v1/dict-types/{dictTypeId}/items）新增可选查询参数 itemLabel（字典项标签包含筛选）与 itemValue（字典项值精确筛选）；参数可组合按 AND；均未传保持现有全量分页；total 返回命中筛选条件总数；排序（displayOrder 升序、dictItemId 升序）与 pageNum/pageSize（默认 1/20、最大 200、偏移≤10000）规则不变；参数非法按 100001；响应结构与权限规则不变。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        ".sdlc/grilling/2026-12-31-rbac-uiux-design.json",
+        "docs/design/rbac/rbac-api-006-config.md#2.3",
+        "docs/standards/ui-ux-design-standard.md#4.4"
+      ]
+    },
+    {
+      "question_id": "Q-API-UIUX-03",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "按 CR-20261231-003 仅替代修订 API-RBAC-001 与 API-RBAC-006（新文件与同名 .openapi.yaml，v1.1；原文档与旧 OpenAPI 原样归档 docs/.archive/20261231/docs/design/rbac/）；TD-RBAC-001 v1.7 与 DB-RBAC-001 v1.8 核对无需修改；不新增错误码、不改变既有字段语义。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        ".sdlc/grilling/2026-12-31-rbac-uiux-design.json",
+        "docs/00-governance/changes/cr-20261231-002-api-contract-l1-upstream-sync.md"
+      ]
+    }
+  ]
+}

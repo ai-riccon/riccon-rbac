@@ -1,0 +1,273 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-uiux-001-admin-console.md",
+  "target_hash": "sha256:819ca9410daf9c8d29eba0c4815000983ce4779bab8a682566017290d5b7830a",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:819ca9410daf9c8d29eba0c4815000983ce4779bab8a682566017290d5b7830a",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-31T04:48:07.379Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d364cc01dffdULVzQ8jMRZGVNi",
+    "critic_session": "ses_d3596d793ffebevmkyZoLawcX9",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/version-control-standard.md",
+      "clause": "3.4 提交内容限制",
+      "verdict": "compliant",
+      "evidence": "v1.4 已移除文首 L12 与 §9.4 L822 中第三方参考设计的盘符绝对路径，并改为不含路径的说明；对目标文档与 .sdlc/grilling/2026-12-31-rbac-uiux-design.json 的扫描未发现盘符路径、UNC、本地绝对路径、文件 URL 协议或用户主目录路径（仅保留 docs/、.sdlc/ 等仓库相对路径）；变更记录 L832 注明按版本控制规范 3.4 整改。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "页面/组件 10 状态覆盖硬约束",
+      "verdict": "compliant",
+      "evidence": "§4.2 L400 表头为「页面」+10 个状态列共 11 列，列名与顺序与 contracts/uiux/states.json 完全一致；P01–P12、P11A/P11B 共 13 行均为 11 列，不适用单元格均写明业务原因；与 v1.3（L2-fix2 pack）对比该表未被本轮修改。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "1.3 设计依据",
+      "verdict": "compliant",
+      "evidence": "对 v1.3（.sdlc/review-packs/2026-12-31-uiux-rbac-001-L2-fix2-pack.json target_content）与 v1.4 pack target_content 做行级 diff：仅 L4 版本号、L12 与 L822 第三方参考表述、L832 新增 v1.4 变更记录 4 处内容变化；PRD/MOD/FEAT/TD/ADR/API/DB/CR 依据、业务规则、流程与权限范围未变；L12/L822 明确第三方参考不纳入仓库与受管交付物、不作为受管事实源与通过证据。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "2.1 一致性",
+      "verdict": "compliant",
+      "evidence": "v1.4 仅改动 4 处合规文本/版本记录，未触及交互模式、组件、术语或错误码文案；全篇筛选→chips→查询→清除、抽屉/弹窗/确认框、10 状态表与 §5 文案保持与 v1.3 一致。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "4.4 列表的查找与筛选",
+      "verdict": "compliant",
+      "evidence": "P07/P09 全量服务端筛选引用 CR-20261231-003 修订后的 API-RBAC-001 v1.1 与 API-RBAC-006 v1.1 未变（L56/L58/L223/L236 等）；P03/P04/P07/P11 等筛选、已选 chips、清除全部与排序说明均保持 v1.3 口径。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "6.4 页面状态",
+      "verdict": "compliant",
+      "evidence": "§4.2 13 行状态表完整保留；P03 部分数据区分角色选项缺少 sys:role:list（无重试）与加载失败（可重试）（L65/L188/L404/L518），P07 100007 失败文案（L400 后 L408/L596）、P12 返回规则（L261/L505/L506/L730）均未回归。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "10.5 Agent 辅助设计的约束",
+      "verdict": "compliant",
+      "evidence": "L12 保留「本文档由 Agent 生成」及依据标注；v1.4 未变更业务流程、业务规则、权限范围或需求优先级，未引入未授权字体/图片/图标；§9.3/§9.4 仍如实标注评审与浏览器实测未执行；由独立只读 Critic 会话复核。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "11.2 需求一致性检查",
+      "verdict": "compliant",
+      "evidence": "§1.1 页面清单与 §1.3 权限映射仍覆盖全部 10 个 FEAT；v1.4 与 v1.3 的差异仅为版本号、第三方参考表述与变更记录，未改变需求映射、流程、规则或权限范围；lint exit 0。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "11.3 内容合规检查",
+      "verdict": "compliant",
+      "evidence": "P01 个人信息处理告知复选框未默认勾选且未勾选禁登（L171–L174/L402/L686 区域）、§5.7 告知摘要与 §5.6 默认脱敏均未被本轮修改；空路径化后的说明未新增夸大或绝对化文案。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "§2.1/§5.6 默认脱敏、查看完整信息需 sys:sensitive-data:view 并记录审计、导出 CSV 需 sys:audit:export 且先写审计（L103/L254/L255/L679 等）均保持 v1.3 原文；本轮改动未触及敏感展示或导出规则。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.1 个人信息的收集",
+      "verdict": "compliant",
+      "evidence": "P01 L171–L174 保留未默认勾选「我已阅读并同意《个人信息处理告知》」、未勾选禁用登录并显示原因；§5.7 告知目的/范围/180 天审计留存/不采集手机号与证件号等与 v1.3 一致，未受 v1.4 改动影响。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "3.6 交互与视觉评审",
+      "verdict": "compliant",
+      "evidence": "文档继续提供交互稿（§2）、视觉规范与低保真（§3）、全部页面与 10 状态（§4.2）及表单/确认文案（§5）；交互与视觉评审尚未执行，§9.1/§9.2 第 6 项/§9.4 继续如实标注待执行。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "4.3 原型与交互稿",
+      "verdict": "compliant",
+      "evidence": "UIUX 阶段交付物结构（§2–§8）与需求编号标注保持；第三方参考原型/可交互原型明确不纳入受管交付物（L89/L303/L822），本次仅移除其本地路径，未改变原型与交互稿交付范围。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "1.2 仓库内单一事实源",
+      "verdict": "compliant",
+      "evidence": "受管规范位于 docs/design/rbac/rbac-uiux-001-admin-console.md；L12 明确第三方参考设计不作为受管事实源，L822 明确不纳入受管交付物且不作为通过证据，全文仅引用仓库相对路径与上游编号。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "frontmatter 含 code: UIUX-RBAC-001、template_version: v4.0、version: v1.4 及对应需求/对应特性；H2 章节与顺序匹配 contracts/docs/types.json 的 UIUX 契约（含变更记录）；lint exit 0（0 error/0 warning），无模板指引句或占位符。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "3.1 文件命名",
+      "verdict": "compliant",
+      "evidence": "路径 docs/design/rbac/rbac-uiux-001-admin-console.md 符合 UIUX filePattern，文件名推导编号 UIUX-RBAC-001 与 code 一致；版本写入 frontmatter L4 与变更记录 L832，不在文件名中；本轮非替代版本，无需 revised 后缀。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "3.2 编号规则",
+      "verdict": "compliant",
+      "evidence": "code、页面 P01–P12/P11A/P11B、C-* 文案编号及上游 FR/AC/API/错误码引用在 v1.4 中未新增、删除或改号；lint 编号与契约校验 exit 0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "3.3 文档头部",
+      "verdict": "compliant",
+      "evidence": "frontmatter 保持 code、template_version、version、title、对应需求、对应特性字段，version 更新为 v1.4；未添加模板未定义的流程性字段。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "L828–L832 连续保留 v1.0、v1.1、v1.2、v1.3 并追加 v1.4，未删除历史条目；v1.4 含日期 2026-12-31、修改者「Agent（用户确认）」与变更说明（移除本地路径、设计口径与行为不变），与 frontmatter version 一致。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "version 由 v1.0 连续递增至 v1.4，无回退；v1.4 增量仅对应本地路径合规整改，修订粒度与变更记录一致；当前为未定稿审查迭代且非替代版本，不要求原文档版本/变更来源/替代文档字段。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "git status 显示该 UIUX 文档仍为未跟踪新文件（尚未进入定稿基线），本轮未改写任何上游文档；上游依据仍指向 CR-20261231-003 修订后的 API-RBAC-001 v1.1、API-RBAC-006 v1.1 与 DB-RBAC-001 v1.9；v1.4 仅清理本文档与 grilling 来源的本地路径。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "not-applicable",
+      "evidence": "当前 UIUX 文档为活动版本且尚未定稿提交，本次为提交前文字合规修订，不是被替代/废弃版本，不触发替代版本新建与归档流程；上游 API/DB 的替代归档属于既有 CR-20261231-003，不属本文档本轮改动。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.2 临时文档",
+      "verdict": "not-applicable",
+      "evidence": "本轮审查未发现滞留的临时草稿或会议记录；审查过程未残留临时文件，仅写入本报告文件。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "L12 保留 Agent 生成标注与依据；v1.4 变更记录登记整改原因；本次由与作者 ses_d364cc01dffdULVzQ8jMRZGVNi 不同的只读 Critic 会话 ses_d3596d793ffebevmkyZoLawcX9 复核，未伪造评审结论。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.2 生成物保护",
+      "verdict": "compliant",
+      "evidence": "本次只读审查未修改被审文档、上游文档、归档、门禁、模板或契约；git status 未见 contracts/、docs/00-governance/scripts/ 与模板改动；唯一写入为本报告文件 .sdlc/review-packs/2026-12-31-uiux-rbac-001-v14-critic-report.json。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.2 上游依据",
+      "verdict": "compliant",
+      "evidence": "L12 与 §1.5 L90 仍引用真实存在的 PRD-100、MOD/FEAT、TD-RBAC-001 v1.7、ADR、API-RBAC-001~007（含 v1.1）、DB-RBAC-001 v1.9、CR-20261231-003 与 grilling 记录；grilling JSON source 仅改为「第三方参考设计（仅作参考，不记录本地路径）」，未改变上游依据。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "文首 L12 保留「由 Agent 生成」与可核对依据；L832 记录 v1.4 整改依据为版本控制规范 3.4；审查结论引用 pack 哈希、行级 diff 与实跑门禁输出，事实与建议区分清晰。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.3 自动独立 Critic 复核",
+      "verdict": "compliant",
+      "evidence": "本报告由全新只读子会话 ses_d3596d793ffebevmkyZoLawcX9（isolated=true，异于作者 ses_d364cc01dffdULVzQ8jMRZGVNi）产出；先实跑 lint/trace/stage-check，再独立比对 v1.3/v1.4 全文、状态表与本地路径扫描；仅写入报告，未修改被审文档。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "verification_runs 记录实跑命令与退出码：lint exit 0；trace exit 1 仅 173 条 TRACE-COVERAGE-JUNIT（G1–G4 阶段态）；stage-check G2 exit 1 仅 REVIEW-RESULT-STALE（旧 pass 哈希 594a80fd…，当前 819ca941…，新版本尚未提交 pass 记录）；未将评审、真实浏览器实测写成已执行；文档哈希与 pack target_hash 一致。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "本轮未修改任何上游文档，CR-20261231-003 修订后的 API-RBAC-001 v1.1、API-RBAC-006 v1.1、DB-RBAC-001 v1.9 引用保持不变；UIUX 文档尚未进入 Git 定稿基线，v1.4 仅做提交前路径合规清理，未反向改写上游。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "6.4 响应式与适配",
+      "verdict": "compliant",
+      "evidence": "§3.2 断点（≥1280/768–1279/<768，最小 360px）与 §7.3 200% 缩放重排规则保持 v1.3 原文；v1.4 未触及布局规则；真实浏览器 200% 实测未执行仍在 §9.4 如实标注。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.1 语义化结构",
+      "verdict": "compliant",
+      "evidence": "§7.1/§7.2 规定每页唯一 H1、标题不跳级、nav/header/main/dialog/tablist/tabpanel 地标、表格语义与 button/a 操作控件，未被本轮修改。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.2 键盘操作与焦点",
+      "verdict": "compliant",
+      "evidence": "§7.2 全局/筛选/表格/抽屉模态/下拉/标签页/树键盘路径与焦点返回规则保持 v1.3 原文；§7.1 P03/P04 焦点顺序未变。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.3 替代文本与表单标签",
+      "verdict": "compliant",
+      "evidence": "§7.1/§7.3 验证码 alt「图形验证码，点击刷新」、控件 label/required/aria-invalid/aria-describedby 与错误文字说明保持原文，未被 v1.4 改动。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.4 对比度与缩放",
+      "verdict": "compliant",
+      "evidence": "§3.3 对比度设计值（正文 17.85:1、主按钮 5.93:1、危险 4.83:1、焦点 5.48:1、控件边界 3.52:1）及 §3.2/§7.3 200% 重排说明保持；真实测量未执行仍在 §9.4 如实标注。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.5 动态内容通知",
+      "verdict": "compliant",
+      "evidence": "§7.1/§7.2 的 role=status/role=alert、aria-live、aria-busy、sr-only 加载文案及全页 lang=zh-CN 保持 v1.3 原文。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.6 可访问性验证",
+      "verdict": "not-applicable",
+      "evidence": "该条款要求前端交付前执行键盘全流程与自动可访问性检查；当前为 G2 设计规范阶段，无前端实现与检查结果，§9.3/§9.4 已列为待执行，未写成通过。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-uiux-001-admin-console.md",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0；文档结构/编号/契约/安全/可读性 lint 通过。"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:6c5bae68e3377f27fe21d622bfa9004dc01068c2c3d91e6eb3a098563d44a0f9",
+  "record_hash": "sha256:b9d24c731e118d2993182abe0cb34bd08bd9c6c347d0cbe5d1491e7acbce5ac3"
+}

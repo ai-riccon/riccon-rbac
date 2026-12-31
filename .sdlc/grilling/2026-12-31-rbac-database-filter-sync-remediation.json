@@ -1,0 +1,39 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-database",
+  "project": "riccon-rbac",
+  "round": 1,
+  "date": "2026-12-31",
+  "source": "用户 2026-12-31 UIUX 筛选缺口整改 grilling 跟进（独立 Critic 首轮 major finding 指出 DB-RBAC-001 v1.8 筛选策略与 DQ-18 与新增筛选参数冲突）",
+  "decisions": [
+    {
+      "question_id": "Q-DB-UIUX-01",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_recommended",
+      "decision": "按 CR-20261231-003 修订 DB-RBAC-001 为 v1.9 替代版本（docs/design/rbac/rbac-db-001-architecture-revised-v4.md，原 v1.8 归档 docs/.archive/20261231/docs/design/rbac/rbac-db-001-architecture-revised-v3.md）；不新增/删除表、字段或索引，仅更新 §1.2 筛选策略、§1.4 Q-DB-R-13、§4.2 DQ-18、§6.2、§6.3/§6.4 与 change-map（config_dict_item 修改，其余 16 表沿用）。IF-CONFIG-06 字典项列表新增可选筛选：itemLabel 应用层包含匹配（SQL 不在索引列使用 LIKE/函数，按 (display_order, id) 键集每批 LIMIT 200 读取并按字典类型范围扫描，扫描后统计 total 与截取请求页）、itemValue 精确等值谓词，两参数按 AND 组合，未传保持现有全量分页；字典项总量容量上限 20,000，超限继续分批并 WARN/告警，不静默截断；单页≤200、偏移≤10,000 不变。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        ".sdlc/grilling/2026-12-31-rbac-uiux-design.json",
+        ".sdlc/review-packs/2026-12-31-uiux-cr003-api-critic-report.json",
+        "docs/design/rbac/rbac-db-001-architecture-revised-v3.md#1.2",
+        "docs/design/rbac/rbac-db-001-architecture-revised-v3.md#4.2"
+      ]
+    },
+    {
+      "question_id": "Q-DB-UIUX-02",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_recommended",
+      "decision": "新增筛选参数边界口径与列定义一致：loginAccount、sourceIp 最大长度 64，itemLabel 最大长度 128，itemValue 最大长度 100；空串或纯空白视同未传（不筛选），超过最大长度返回 HTTP 400 与 100001；sourceIp 不做 IPv4/IPv6 格式校验（按字符串精确匹配）；以上口径同步到 API-RBAC-001/006 文档与 OpenAPI，并在 DB §1.4/§4.2 说明 item_label/item_value 列长度支撑。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        ".sdlc/grilling/2026-12-31-rbac-uiux-design.json",
+        "docs/design/rbac/rbac-db-001-architecture-revised-v3.md#2",
+        "docs/standards/api-design-standard.md#3.4"
+      ]
+    }
+  ]
+}

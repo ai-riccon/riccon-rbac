@@ -1,0 +1,229 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-db-001-architecture-revised-v4.md",
+  "target_hash": "sha256:fc4beb86600654713578a953200a0a524a170192984354256ffc28db0be0a7fe",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:fc4beb86600654713578a953200a0a524a170192984354256ffc28db0be0a7fe",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-31T01:58:32.493Z"
+  },
+  "bundle_hash": "sha256:a31ad669cf62020a06e651ebc93a7df0810b98d29e5959c253543c584f479fdb",
+  "bundle_size": 4,
+  "bundle_targets": [
+    "docs/00-governance/changes/cr-20261231-003-online-session-dict-item-filter-params.md",
+    "docs/design/rbac/rbac-api-001-auth-revised.md",
+    "docs/design/rbac/rbac-api-006-config-revised.md",
+    "docs/design/rbac/rbac-db-001-architecture-revised-v4.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d364cc01dffdULVzQ8jMRZGVNi",
+    "critic_session": "ses_d363370b5ffeVCs9DOoKUtNVHS",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 2.5 分页",
+      "verdict": "compliant",
+      "evidence": "API-RBAC-001-04 与 API-RBAC-006-06 的 Markdown 与 OpenAPI 仍固定使用 pageNum/pageSize（默认 1/20、最大 200），响应 data 含 total/list，偏移量 (pageNum-1)*pageSize 超 10000 返回 HTTP 400 与 100001（非审计列表按 Q-API-06 既有口径拒绝而不自动切游标）；字典项列表内部键集分批不是对外 cursor 参数，单页≤200 不变，新增筛选参数未改变分页契约。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 3.2 字段命名与类型",
+      "verdict": "compliant",
+      "evidence": "新增查询参数 loginAccount、sourceIp（API-RBAC-001）与 itemLabel、itemValue（API-RBAC-006）在 Markdown 参数表、OpenAPI parameters 与 CR 中均为小驼峰 camelCase，类型均为 string；无下划线命名，无新增布尔或枚举字段；pageNum/pageSize 保持 integer。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 3.4 空值与缺省",
+      "verdict": "compliant",
+      "evidence": "4 个新增可选参数在 Markdown 参数表、行为说明与 OpenAPI description 均明确“未传、空串或纯空白视同未传（不筛选）”，并给出超长（64/128/100）返回 HTTP 400 与 100001、sourceIp 不校验 IPv4/IPv6 格式；两个 Page.total 的缺省语义“未传筛选参数时为全部总数”同步写明；列表无数据返回空数组。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 4.3 错误码登记",
+      "verdict": "compliant",
+      "evidence": "本次未新增错误码；API-RBAC-001-04 与 API-RBAC-006-06 的 Markdown 错误码列表与 OpenAPI x-error-codes 保持原集合（含 100001/100004 等），docs/00-governance/error-codes.yaml 已登记 100001、100004；超长与非法参数复用 100001。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 6.2 兼容性规则",
+      "verdict": "compliant",
+      "evidence": "仅新增可选 query 参数 loginAccount/sourceIp 与 itemLabel/itemValue，路径、方法、权限标识、响应结构、错误码均未变化；未传时行为与 v1.0 等价，属同版本向后兼容扩展；API 文档 v1.0→v1.1、OpenAPI info.version 1.0.0→1.1.0，OpenAPI 差异仅版本/描述/x-api-doc/目标端点参数与 total 描述。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 8.1 接口文档",
+      "verdict": "compliant",
+      "evidence": "两份 API 文档包含用途、方法/路径、权限、请求参数必填/可空与说明、响应结构及字段类型、错误码、幂等声明、版本与变更记录；§1 接口总览提供 API 编号/IF 编号/operationId 映射，覆盖 9/17 个公开接口项；TD-RBAC-001 v1.7 IF-AUTH-04/IF-CONFIG-06 能力边界与新增可选筛选参数不冲突。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 8.2 契约文件",
+      "verdict": "compliant",
+      "evidence": "两份 Markdown 绑定的同目录 OpenAPI 3.1 契约在同一改动中同步更新（rbac-api-001-auth-revised.openapi.yaml、rbac-api-006-config-revised.openapi.yaml），x-api-doc 指向 revised 文档，参数 schema maxLength 与 Markdown 一致；实际执行 lint --path <文档> --openapi <契约> 两份均 exit 0、errors=0、warnings=0。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 1.3 设计前评估",
+      "verdict": "compliant",
+      "evidence": "DB-RBAC-001 v1.9 §1.3 逐项覆盖表用途/功能域、一年容量估算、核心查询与索引、保留归档、参照关系五项，并引用 TD-RBAC-001 §6 基线与 §1.2 差异；本版不新增/删除表、字段或索引，§4.2 DQ-18 过滤/排序字段对应既有索引。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 6.5 排序与覆盖",
+      "verdict": "compliant",
+      "evidence": "DQ-18 字典项列表排序固定为 display_order ASC, id ASC（主键兜底唯一确定），对应既有索引 idx_config_dict_item_dict_type_id_display_order_id 覆盖类型过滤、排序与键集 (display_order, id) > (?, ?)；itemValue 精确谓词对应 uk_config_dict_item_dict_type_id_item_value_delete_token；未新增索引。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 8.5 分页",
+      "verdict": "compliant",
+      "evidence": "DB v1.9 §1.2/§4.2 DQ-18/§6.2 与 API 一致：单页≤200，外部偏移 (pageNum-1)*pageSize≤10,000 超限由 API 返回参数错误（400/100001）；有 itemLabel 包含筛选时内部按 (display_order,id) 键集每批 LIMIT 200 分批，不一次性读全表；字典项总量上限 20,000（约 100 批），超限继续分批至耗尽并 WARN/容量告警，禁止静默截断。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 8.6 模糊查询",
+      "verdict": "compliant",
+      "evidence": "DB v1.9 §1.2/§4.2 DQ-18/§6.2 明确 SQL 不在 item_label 或其他任何列使用左/全模糊 LIKE 或函数，itemLabel 由应用层包含匹配；未登记对 8.6 的偏离；itemValue 为精确等值。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 8.7 索引失效的写法",
+      "verdict": "compliant",
+      "evidence": "DQ-18 查询条件仅使用 is_deleted、dict_type_id、可选 item_value = ?、键集 (display_order, id) > (?, ?) 与参数绑定，无索引列函数/运算、无无索引 OR、无字符串与数值比较；键集前缀与 idx_config_dict_item_dict_type_id_display_order_id 列顺序匹配，item_value 等值命中唯一键前缀。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 8.8 聚合与统计",
+      "verdict": "compliant",
+      "evidence": "字典项表容量上限 20,000（§6.1 低增长配置表），无 itemLabel 时 total 用同条件 COUNT(*)，有 itemLabel 时应用层统计命中 total；不属于大表实时汇总；审计日志仍按既有封顶计数口径，DB §6.2 声明不登记 8.8 偏离。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 11.3 查询性能验证",
+      "verdict": "deviation",
+      "evidence": "DB v1.9 §1.2 规范偏离记录、§1.4 未验证项与 §6.3 待验证项如实登记：G2 阶段无接近预期数据量的 MySQL 8.x 实例，字典项 itemLabel 应用层包含筛选（20,000 上限、约 100 批×200，含 itemValue 组合）与 50 并发执行计划/P95/失败率尚未实测，约定 G3 前按测试计划回填 EXPLAIN/压测证据且未验证前不写通过；属已显式登记并带补偿的既有偏离，非本次新增未声明偏离。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 13.2 设计文档内容",
+      "verdict": "compliant",
+      "evidence": "DB v1.9 完整保留表清单用途、字段定义、索引与查询对应、参照关系、容量、保留归档；本版同步更新 §1.2 筛选策略、§1.4 Q-DB-UIUX-01/02、§4.2 DQ-18、§6.2/§6.3/§6.4、变更记录与 change-map（17 表 + flyway 元数据表，config_dict_item 标修改其余沿用），表结构/字段/DDL 未变；实际执行 lint --path 该 DB 文档 exit 0、errors=0、warnings=0。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 13.4 变更记录",
+      "verdict": "not-applicable",
+      "evidence": "本版仅细化字典项列表查询筛选路径，不新增/删除表、字段或索引，无表结构与数据变更及对应迁移脚本；DB 变更记录仍追加 v1.9 条目并注明 CR-20261231-003 与原 v1.8 归档路径，change-map 覆盖完整。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "4 份目标经 lint --path 校验均 exit 0、errors=0、warnings=0；CR 保持 §1 问题/§2 影响/§3 建议/§4 处置/变更记录，API 文档保持 §1-§4/变更记录/change-map，DB 保持原章节结构；检索目标文档无 TODO/TBD/待补充/占位符/全横线假行，CR §4 遗留项已如实写明。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 3.1 文件命名",
+      "verdict": "compliant",
+      "evidence": "替代文件命名为 rbac-api-001-auth-revised.md、rbac-api-006-config-revised.md 及同名 .openapi.yaml、rbac-db-001-architecture-revised-v4.md，保留原编号段且 code 仍为 API-RBAC-001/API-RBAC-006/DB-RBAC-001；git status 显示 5 项旧文件（2 组 API 文档+OpenAPI 与 DB v1.8）以 100% rename 原样移到 docs/.archive/20261231/docs/design/rbac/，未覆盖原路径。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "API-001/006 变更记录保留 v1.0 历史并追加 v1.1（2026-12-31），DB 保留 v1.0-v1.8 历史并追加 v1.9，CR 保留 v1.0 并追加 v1.1；历史条目未删除，变更说明与实际 diff 一致。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "API-RBAC-001/006 由 v1.0 递增为 v1.1，OpenAPI 由 1.0.0 递增为 1.1.0，DB 由 v1.8 递增为 v1.9；三份替代文档 frontmatter 均填写 version、原文档版本、变更来源 CR-20261231-003、替代文档归档路径；change-map 分别覆盖 API-RBAC-001-01 至 09、API-RBAC-006-01 至 17、17 张表+flyway 元数据表，仅目标接口/对象标“修改”。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "本批由 CR-20261231-003 发起，先按替代版本修订 DB-RBAC-001 v1.9 再同步 API-RBAC-001/006 v1.1 引用 DB v1.9，TD-RBAC-001 v1.7 与 FEAT-AUTH-01/FEAT-CONFIG-01 经核对未就地改写；change impact --file CR --json 实际复跑 exit 0、complete=true、targets=3、changed=3 均“已同步”、related=[]、missing=[]；旧版原样归档、新文档 change-map 完整、追溯矩阵 v4.10 已更新新路径/版本。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 6.1 废弃与归档",
+      "verdict": "deviation",
+      "evidence": "归档动作与目标替代引用合规：原 v1.0 两份 API 文档/OpenAPI 与原 v1.8 DB 文档原样移至 docs/.archive/20261231/docs/design/rbac/（git rename 100%），新文档 frontmatter 替代文档均指向归档路径，docs/00-governance/traceability-matrix.md v4.10 :51/:95 已更新新路径、OpenAPI 名与版本；但 5 份活动兄弟 API 文档及其 OpenAPI 仍引用已归档 DB-RBAC-001（v1.8）（见 minor finding，非阻断）。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.3 自动独立 Critic 复核",
+      "verdict": "compliant",
+      "evidence": "本审查在独立只读子会话（session_id=ses_d363370b5ffeVCs9DOoKUtNVHS，isolated=true，区别于作者会话 ses_d364cc01dffdULVzQ8jMRZGVNi）完成；实际复跑 lint（CR/API-001/API-006/DB 四份均 exit 0、findings=0）、change impact（exit 0、complete=true）、trace（exit 1，仅 173 条允许的 TRACE-COVERAGE-JUNIT，无 TRACE-GRAPH-FIELDS-ONLY 等其余项）、stage-check --phase G2（exit 1，仅 3 条 STAGE-CHECK-GATE 为三份新文档尚无 Critic 结果，符合本批待提交预期）；仅写入本报告文件，未修改被审文档、归档、门禁或契约。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "本报告所有结论附文件行号与实际命令结果；复核上一轮 4 条 findings 均有具体关闭证据（DB v1.9 §1.2/§1.4/§4.2 DQ-18/§6.2/§6.3/§6.4 与 change-map；矩阵 v4.10 :51/:95；CR :47 遗留项已如实且无未定义编号；4 参数在 MD/OpenAPI 均含 maxLength 64/64/128/100 与空串/纯空白/超长 100001/源地址不校验格式）；target_hash 与 pack 一致、bundle_hash 重算一致；DB/CR 未宣称未实际发生的通过记录（均写以 .sdlc/reviews/ 实际提交为准）。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "CR-20261231-003 先修订 DB-RBAC-001 v1.9（归档 v1.8）再同步 API-RBAC-001/006 v1.1（归档 v1.0 API 与 OpenAPI），未反向改写 TD/FEAT；CR §2 登记 3 份实际变更文档与 TD/FEAT 核对结论，change impact 实际复跑 exit 0、missing=[]；仅 5 份非目标兄弟 API 文档的 DB 版本引用作为非阻断 minor finding 登记。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20261231-003-online-session-dict-item-filter-params.md",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-api-001-auth-revised.md --openapi docs/design/rbac/rbac-api-001-auth-revised.openapi.yaml",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-api-006-config-revised.md --openapi docs/design/rbac/rbac-api-006-config-revised.openapi.yaml",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-db-001-architecture-revised-v4.md",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20261231-003-online-session-dict-item-filter-params.md --json",
+      "exit_code": 0,
+      "summary": "complete=true targets=3 changed=3(均已同步) related=[] missing=[] findings=[]"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": null,
+  "record_hash": "sha256:5f830ced013c3958b426a845582c034bc93b441da35b5307f65bfa0ade51b9c0"
+}
