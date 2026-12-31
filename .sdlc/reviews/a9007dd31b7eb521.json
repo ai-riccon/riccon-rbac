@@ -1,0 +1,205 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-adr-0006-audit-consistency-revised.md",
+  "target_hash": "sha256:18a7e1a70f33be918fbe8f6534140e30340b6d16818a79c4175e0fb8b8b34b4a",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:18a7e1a70f33be918fbe8f6534140e30340b6d16818a79c4175e0fb8b8b34b4a",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-30T16:59:24.009Z"
+  },
+  "bundle_hash": "sha256:de45be586bd79c77a7eee60e0444723fc8dc6f6a68ffd0180297b86b264eeb30",
+  "bundle_size": 4,
+  "bundle_targets": [
+    "docs/00-governance/changes/cr-20261231-001-audit-fail-closed-and-api-contract-sync.md",
+    "docs/design/rbac/rbac-adr-0006-audit-consistency-revised.md",
+    "docs/design/rbac/rbac-td-001-architecture-revised.md",
+    "docs/design/rbac/rbac-db-001-architecture-revised-v2.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d38adc08bffdwColy6gndtX4ru",
+    "critic_session": "ses_d381ff381ffe9nIz6gIkDmZsLg",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.3 自动独立 Critic 复核",
+      "verdict": "compliant",
+      "evidence": "本轮由全新只读子会话 ses_d381ff381ffe9nIz6gIkDmZsLg 执行（与 pack 作者会话 ses_d38adc08bffdwColy6gndtX4ru 不同，isolated=true），仅读取 review pack、规范、目标/关联文档并运行只读 lint/change impact，仅写入本报告；未修改任何被审文档、归档、契约或门禁。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "deviation",
+      "evidence": "上轮 major 1 已关闭：CR §2 ADR-0006/TD/DB 三行不再宣称“独立 Critic 通过”，改为“以 .sdlc/reviews/ 中本版本 target_hash 对应的实际记录为准（未通过前不得宣称通过）”，实测 .sdlc/reviews 确无匹配当前四个 target_hash 的记录，表述如实；lint 4 目标与 change impact 实测 exit 0（见 verification_runs）。残余 minor 偏差：CR 第 41 行把 §1.4 残余风险段落引用为 §1.2 且目标章节未列 §1.4，见 finding 1（minor）。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "change impact --file CR --json 实测 complete=true、targets=3、changed=3（ADR-0006/TD-RBAC-001/DB-RBAC-001 均“已同步”）、related=8（ADR-0001 至 ADR-0005、ADR-0007 至 ADR-0009 均“核对无需修改”）、missing=0；DB v1.7 通过 CR 替代版本同步 TD v1.6，未反向改写上游；原 v1.2/v1.5/v1.6 归档文件经 node 与 git show HEAD 原文件逐字比对一致（hash 分别 cd068c735a005149、fd951cb3f4e03326、e1dea740553b77ae）。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.4 接口清单",
+      "verdict": "compliant",
+      "evidence": "TD v1.6 §7 引言仍声明“不写路径、方法、字段、错误码明细与契约文件名”；IF-AUDIT-07（第 363 行）已移除具体错误码与 HTTP 状态，仅保留“返回对应独立留痕失败/导出失败错误语义（具体 HTTP 状态与错误码由 API 文档登记）”；grep 全文无 100008/170001/170003/170004/HTTP 500 等具体契约明细；if-registry 78 项完整（change-map 8 修改、70 沿用）。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.5 非功能方案",
+      "verdict": "compliant",
+      "evidence": "TD §8.1 第 380 行导出行补充 366 天跨度、startTime/endTime 同时提供或省略、单用户 1 个/单实例 10 并发、300 秒超时及中止查询/关闭游标/归还连接池/追加失败审计的实现与验证方式；§8.2 第 399 行拒绝服务缓解与 §8.3 第 419 行交付前故障演练同步上述约束；ADR-0006 §6 第 75 行验收测试覆盖同步导出 366 天、并发 1/10、300 秒超时、客户端中断连接释放与追加失败审计。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "5.3 存放与更新",
+      "verdict": "compliant",
+      "evidence": "ADR-0006 v1.3（原 v1.2）、TD-RBAC-001 v1.6（原 v1.5）、DB-RBAC-001 v1.7（原 v1.6）均以新文件名替代版本落盘，frontmatter 含原文档版本/变更来源 CR-20261231-001/替代文档归档路径，变更记录连续追加；原 v1.2/v1.5/v1.6 原样归档 docs/.archive/20261231/ 并保留原相对路径；change-map 分别为 ADR 1 行（§3/§5 修改）、TD 78 项（8 修改/70 沿用）、DB 18 项（platform_idempotency_record 修改、其余含 flyway_schema_history 沿用），旧定义均有去向说明。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "3.1 统一响应结构",
+      "verdict": "compliant",
+      "evidence": "ADR-0006 v1.3 §3 导出实现明确 IF-AUDIT-03/04 采用同步流式 CSV 下载（非 JSON 包络，符合 3.1 文件下载例外）且单次响应 JSON 1 MB 限制不适用；TD IF-AUDIT-03/04 与 ADR 一致。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "3.5 文件与大数据",
+      "verdict": "compliant",
+      "evidence": "ADR-0006 v1.3 §3 第 51 行保留“同步流式 CSV 文件下载、边查边写、不一次性载入内存”例外，并新增 366 天跨度、startTime/endTime 单边拒绝、单用户 1/单实例 10 并发与 300 秒总时长/中断归还连接；TD IF-AUDIT-03/04 与 §8.1/§8.2 同步。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "5.4 幂等键的处理",
+      "verdict": "deviation",
+      "evidence": "TD v1.6 §7 引言/IF-AUTH-08 仍将密码字段排除出幂等指纹（同键不同密码按同参重放返回首次响应而非 100006），与 5.4 字面存在已登记的已知偏离；本轮新增客户端每次改密提交生成新 Idempotency-Key、仅网络失败重试同请求体复用原键、同键重放不再次改密并不得视为新密码已生效的约束降低残余风险（Q-API-L2-03），未在本轮引入新问题、不另立 finding。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "ADR-0006 v1.3 > 原 v1.2、TD-RBAC-001 v1.6 > 原 v1.5、DB-RBAC-001 v1.7 > 原 v1.6；三份替代文档 frontmatter 的 version、原文档版本、变更来源（CR-20261231-001）、替代文档路径齐全，变更记录与当前版本一致且连续无回退。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TD v1.6 §6.1/§7/§8.3 明确 loginAccount/realName 以服务端受控密钥 HMAC-SHA-256 摘要参与异参判定、不保存明文及密钥注入/轮换约束；DB-RBAC-001 v1.7 经 CR-20261231-001 替代版本将 §1.1 基线更新为 TD-RBAC-001（v1.6），§1.4 残余风险、§2 DDL 注释与 §3.1 数据字典的 request_hash 同步为 HMAC-SHA-256 口径，不新增/删除表与字段；原 v1.6 归档 docs/.archive/20261231/docs/design/rbac/rbac-db-001-architecture-revised.md 与 HEAD 原文件逐字一致。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "5.1 同步更新",
+      "verdict": "compliant",
+      "evidence": "上游 ADR-0006 v1.3/TD-RBAC-001 v1.6 变更后下游 DB-RBAC-001 v1.7 已同步刷新（上游版本引用、request_hash 口径、change-map 18 项）；API-RBAC-001 至 API-RBAC-007 头部均引用 DB-RBAC-001（v1.7），docs/00-governance/error-codes.yaml 包含 100008/170001/170003/170004；未发现仍以旧口径引用 DB v1.6 或旧 request_hash 定义的活动文档（§15 change-map 仅作为历史说明引用旧口径）。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "docs/.archive/20261231/docs/design/rbac/ 下 rbac-adr-0006-audit-consistency.md、rbac-td-001-architecture.md、rbac-db-001-architecture-revised.md 镜像保留原相对路径，node 比对 git HEAD 原文件与归档内容逐字相等（true/true/true）；活动原路径已移除；新文档保留原 code/编号段并写替代文档与 change-map。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "四个目标均标注“本文档由 Agent 生成”并写明上游依据；CR §2 三行与 §4 明确独立 Critic 审查记录以 .sdlc/reviews/ 实际记录为准、未通过前不得宣称通过，实测 .sdlc/reviews 无当前 target_hash 记录，未伪造评审结论或提前宣称通过（上轮 major 1 已关闭）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "ADR-0006 v1.3 §3 规定敏感读取（IF-USER-08/IF-AUDIT-05）与导出开始即留痕须先写审计成功再返回敏感数据/开始流式输出，独立事务最多重试 3 次仍失败按失败关闭并记录 ERROR 与 P1；拒绝类失败审计写入失败不改变原 4xx/429 响应且不返回敏感数据；查询默认脱敏、完整账号查看单独权限并审计、导出需导出权限且记录导出条件与结果；TD §4.5/§5.3/IF-USER-08/IF-AUDIT-05/IF-AUDIT-07/IF-AUDIT-03/04 与之一致。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "ADR-0006 v1.3 §3 第 52 行与 §5 第 66 行规定登录日志/操作审计只追加、不可修改删除、应用账号仅 INSERT/SELECT、保留不少于 180 天且满 180 天可查可导出、超期由独立归档账号按 ADR-0009 归档清理；TD §6.2 与 DB §7.2 一致。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.1 存储",
+      "verdict": "compliant",
+      "evidence": "TD v1.6 §6.1 第 265 行明确 HMAC 密钥“由部署密钥配置注入，不写入数据库、日志、文档或代码仓库”；DB v1.7 仅保存摘要不保存明文密钥，未引发明文凭据入库。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.2 轮换",
+      "verdict": "compliant",
+      "evidence": "TD v1.6 §6.1 第 265 行规定“密钥轮换须保证幂等记录 24 小时存续期内的旧记录可校验，采用新旧密钥并存校验窗口或在无存续记录时轮换”，支持新旧密钥并存校验；CR §3 第 46 行同步该约束。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.4 逻辑删除",
+      "verdict": "compliant",
+      "evidence": "DB v1.7 沿用 10 张逻辑删除表（is_deleted + delete_token，业务唯一索引含 delete_token）与 7 张例外表并在 §1.2 登记；v1.6→v1.7 diff 仅涉及 frontmatter/依据、§1.1 上游版本、§1.4 残余风险文字、platform_idempotency_record.request_hash DDL 注释与数据字典、变更记录与 change-map，未新增/删除表或字段，索引/分区/权限基线沿用。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "10.2 敏感数据存储",
+      "verdict": "deviation",
+      "evidence": "DB v1.7 §1.2 第 49 行仍登记对 10.2/《安全开发规范》3.2 的明示偏离：user_account.real_name/login_account 与审计真实账号/快照明文存储（Q-DB-R-08，属存量已评审偏离，本轮未变更，含补偿控制与复审条件）；本轮 request_hash 已由“非敏感业务请求参数 SHA-256 指纹”改为业务请求参数 HMAC-SHA-256 摘要口径，覆盖 loginAccount/realName 且不保存明文；另 §1.4 第 83 行“本 DB 不保存姓名、登录账号……明文”的宽泛表述与本偏离记录矛盾，见 finding 2（minor）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "13.1 数据字典",
+      "verdict": "compliant",
+      "evidence": "DB v1.7 §2 platform_idempotency_record DDL 第 473 行与 §3.1 数据字典第 663 行对 request_hash CHAR(64) 的字段说明完全一致（业务请求指纹，HMAC-SHA-256 64 位十六进制，覆盖接口白名单业务字段，loginAccount/realName 经服务端受控密钥摘要参与比较且不保存明文，密码/验证码/令牌/密钥始终排除，密钥配置与轮换见 TD-RBAC-001 §6.1/§7），并在同一 v1.7 变更中同步更新；全文旧口径“非敏感业务请求参数 SHA-256 指纹”仅保留在 §15 change-map 历史说明中。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20261231-001-audit-fail-closed-and-api-contract-sync.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-adr-0006-audit-consistency-revised.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-td-001-architecture-revised.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-db-001-architecture-revised-v2.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20261231-001-audit-fail-closed-and-api-contract-sync.md --json",
+      "exit_code": 0,
+      "summary": "ok=true complete=true targets=3 changed=3(ADR-0006/TD-RBAC-001/DB-RBAC-001 已同步) related=8 missing=0 findings=0"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:6542dc9761892d3f9cb10612de07449a8c285058ce24dcd471383bbe6e32eea5",
+  "record_hash": "sha256:fb2b939d44b1033354b938310267d6963cef1d911820019af54f5ffdef6ffed2"
+}

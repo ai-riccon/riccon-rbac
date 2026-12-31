@@ -1,0 +1,82 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-api",
+  "project": "riccon-rbac",
+  "round": 4,
+  "date": "2026-12-31",
+  "source": "用户 2026-12-31 7 份 API L1 第三方评审报告整改指令（先确认再整改），响应 .sdlc/review-packs/2026-12-31-API-RBAC-001-L1-critic-report.json 至 007 共 17 项 findings",
+  "decisions": [
+    {
+      "question_id": "Q-API-L1-01",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_option_1_cross_user_conflict",
+      "decision": "确认 001 至 006 的幂等键空间与 TD §6.1/DB platform_idempotency_record 唯一键 (interface_code, idempotency_key) 及 DQ-14 查询条件冲突：保持 DB 唯一键与现表结构（不新增 user_id 列），API 契约改为幂等键空间按接口维度全局共享（interface_code + Idempotency-Key，不按用户隔离）；请求指纹以认证用户标识与 §2.3 白名单业务字段共同计算 HMAC-SHA-256（认证用户标识仅进入摘要，不单独落列/不保存明文）；同一接口同键跨用户复用必异指纹，返回 409/100006 冲突拒绝且不重放他人响应；同一用户同键同参重放首次响应。同步修订 TD-RBAC-001 v1.7 §6.1/§7 引言/§8、DB-RBAC-001 v1.8 §1.4/§2/§3.1/DQ-14/§6.2（CR-20261231-002）与 error-codes 100006。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-API-L1-remediation",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-001-L1-critic-report.json",
+        "docs/design/rbac/rbac-td-001-architecture-revised.md#6.1",
+        "docs/design/rbac/rbac-db-001-architecture-revised-v2.md#4.2"
+      ]
+    },
+    {
+      "question_id": "Q-API-L1-02",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_user_account_version_aggregate",
+      "decision": "确认 API-RBAC-002-06 重置密码 version 语义与 TD/DB 冲突：采用 user_account.version 作为用户模块对外乐观锁版本（001/002-04/05/06/07 统一）；重置密码请求 version 必须等于当前 user_account.version，同一 MySQL 本地事务内校验并更新 user_account.version = user_account.version + 1，同时更新 auth_credential（BCrypt 散列、强制改密标记等）并递增 auth_credential.version、失效全部会话、写审计；成功响应 data 改为 UserIdVersion（userId 与更新后的 version），首次响应快照白名单同步为 userId、version。同步修订 TD-RBAC-001 v1.7 §5.2/§7 IF-AUTH-12/IF-USER-06 与 DB-RBAC-001 v1.8 DQ-02/§5（CR-20261231-002）及 API-RBAC-002 MD/OpenAPI。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-API-L1-remediation",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-002-L1-critic-report.json",
+        "docs/design/rbac/rbac-td-001-architecture-revised.md#5.2",
+        "docs/design/rbac/rbac-db-001-architecture-revised-v2.md#4.2"
+      ]
+    },
+    {
+      "question_id": "Q-API-L1-03",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_reject_deep_offset_with_cr",
+      "decision": "确认 API-RBAC-007 深翻页“自动切游标”与“返回 170002 不自动切游标”矛盾：坚持精确拒绝口径并通过 CR-20261231-002 修订 TD-RBAC-001 v1.7 §6.2/§7 IF-AUDIT-01/02/§8.1 与 DB-RBAC-001 v1.8 §6.2，覆盖/修订 Q-API-06 原“偏移量 >10000 自动改用游标”的表述：浅翻页偏移量 ≤10000；未传 cursor 且 (pageNum-1)*pageSize >10000 返回 HTTP 400 与 170002，服务端不自动切换游标；深翻页须从浅页响应读取 nextCursor 作为 cursor 配合 pageSize 继续查询；cursor 与 pageNum>1 同传或 cursor 无法解析/不匹配仍返回 400/170002。同步 API-RBAC-007 §1/§2.3/OpenAPI 与 error-codes 170002。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-API-L1-remediation",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-007-L1-critic-report.json",
+        ".sdlc/grilling/2026-12-30-rbac-api-design.json",
+        "docs/design/rbac/rbac-td-001-architecture-revised.md#6.2",
+        "docs/design/rbac/rbac-db-001-architecture-revised-v2.md#6.2"
+      ]
+    },
+    {
+      "question_id": "Q-API-L1-04",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "确认 004-05 删除菜单清理角色授权时角色权限集合版本单调性未闭环：明确经 IF-ROLE-15 清理 role_menu 的同一事务内，将受影响角色（去重）的 role_info.version 各加 1；同步 API-RBAC-004 004-05 行为说明/OpenAPI、API-RBAC-003 §1 IF-ROLE-15 能力边界，以及 TD-RBAC-001 v1.7 IF-ROLE-15 与 DB-RBAC-001 v1.8 DQ-10/§5/§6.2（CR-20261231-002）。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-API-L1-remediation",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-004-L1-critic-report.json",
+        "docs/design/rbac/rbac-db-001-architecture-revised-v2.md#4.2"
+      ]
+    },
+    {
+      "question_id": "Q-API-L1-05",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "其余 L1 findings 确认并整改：①API-RBAC-002-05 在行为说明与 OpenAPI 补齐先经 IF-ROLE-11 判定数据范围（范围外 403/100003），并写明权限/目标存在 100004/数据范围 100003/版本 100005/初始超管保护 120003 的固定判定顺序（002-04 同序）；②CreateUserRequest/UpdateUserRequest.roleIds 增加 maxItems=1000（含重复元素计数，超限 100001）；③非审计列表 pageNum 偏移量 (pageNum-1)*pageSize ≤10000，超限 400/100001（全局 pageNum 参数与 §1 同步）；④API-RBAC-003 menuIds 仅接受 MENU/BUTTON 生效节点，传入 DIRECTORY 节点返回 130009 且不改变授权（130009 含义同步）；非 CUSTOM 数据范围忽略并清空 customDeptIds，响应固定空数组；⑤API-RBAC-004 parentId='0' 为虚拟根级，跳过上级存在性 140005 与 140011，根级允许 DIRECTORY/MENU、BUTTON 返回 140006；⑥API-RBAC-005 CreateDeptRequest.parentId 允许哨兵 0 并由业务返回 400/150002（根部门仅初始化创建，禁止新增第二根）；⑦API-RBAC-007 导出请求体对象必填，无筛选时传空对象 {}。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-API-L1-remediation",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-002-L1-critic-report.json",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-003-L1-critic-report.json",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-004-L1-critic-report.json",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-005-L1-critic-report.json",
+        ".sdlc/review-packs/2026-12-31-API-RBAC-007-L1-critic-report.json"
+      ]
+    }
+  ]
+}

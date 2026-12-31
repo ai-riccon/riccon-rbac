@@ -1,0 +1,234 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-api-001-auth.md",
+  "target_hash": "sha256:72e070bca9f193906ef7311e1f1cff52f3efd80799ab5d577394c5bc7f0fbec1",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:72e070bca9f193906ef7311e1f1cff52f3efd80799ab5d577394c5bc7f0fbec1",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-30T17:47:58.648Z"
+  },
+  "bundle_hash": "sha256:ec90329674ca530a706956af4a0bf4e0d60abf0a625ab3f2bf133ccf06a62f0c",
+  "bundle_size": 3,
+  "bundle_targets": [
+    "docs/design/rbac/rbac-api-001-auth.md",
+    "docs/design/rbac/rbac-api-002-user.md",
+    "docs/design/rbac/rbac-api-007-audit.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d38adc08bffdwColy6gndtX4ru",
+    "critic_session": "ses_d37f226c4ffeqi01v1e2I7CBK4",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.3 自动独立 Critic 复核",
+      "verdict": "compliant",
+      "evidence": "本会话为全新只读隔离子会话（session_id=ses_d37f226c4ffeqi01v1e2I7CBK4，与作者会话 ses_d38adc08bffdwColy6gndtX4ru 不同，isolated=true），仅读取 review pack、契约、3 份目标 MD/OpenAPI、上游 TD v1.7/DB v1.8/ADR-0006 v1.4/ADR-0009 v1.4/CR-001/CR-002/error-codes/规范与历史报告；未修改被审文档、上游、契约、门禁或代码，唯一写入为本报告。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 1.2 结果正确性优先",
+      "verdict": "compliant",
+      "evidence": "逐行核对三份目标 §1 差异登记与历史版本引用：CR-20261231-001 历史段在 001:91、002:93、007:74 已全部更正为 TD-RBAC-001 v1.6（共 5 处 v1.7→v1.6），CR-20261231-002 段仍正确引用/说明 TD v1.7/DB v1.8；与 L1b-api-pack 旧内容逐行 diff 仅该 3 行变化，其余内容零变化，此前 17 项 L1 findings 整改无回退，3 组 MD+OpenAPI lint 均 exit 0/findings=0。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 2.2 上游依据",
+      "verdict": "compliant",
+      "evidence": "核对引用真实存在：TD v1.7 §15:532-533 明确 v1.6=CR-20261231-001、v1.7=CR-20261231-002；归档 TD v1.6 含 §7 IF-AUTH-01/IF-AUTH-05、IF-USER-08、IF-AUDIT-03/04/05/07 与 §6.1/§7/§8 幂等摘要，归档 ADR-0006 v1.3 设 §3 选定方案与 §5 影响约束涵盖强制下线原子提交与独立留痕失败关闭；当前 TD v1.7 §7:286 IF-AUTH-01 与 §6.1/§7 HMAC 密钥配置/轮换、§7:357-358 IF-AUDIT-01/02 与 §6.2/§8.1 深翻页口径均支持文档正文引用；DB v1.8 §6.2:825、ADR-0006/0009 v1.4、CR-20261231-002 §4:54 与 error-codes 口径一致。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "重算 3 个目标 sha256 与 pack 的 target_hash 逐一相等，规范化 targets 重算 bundle_hash=sha256:ec90329674ca530a706956af4a0bf4e0d60abf0a625ab3f2bf133ccf06a62f0c 与 pack 一致；与 2026-12-31-L1b-api-pack.json 的旧目标内容逐行 diff 确认仅 001:91、002:93、007:74 单行变化且为指定历史版本更正；逐份执行 lint --path <md> --openapi <yaml> 均 exit 0；未把未执行的运行态测试写成通过。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "CR-20261231-001 上游落点 TD v1.6/ADR-0006 v1.3 与 CR-20261231-002 上游落点 TD v1.7/DB v1.8/ADR-0006 v1.4/ADR-0009 v1.4 已按替代版本与归档链路落盘，CR-20261231-002 §4:54 登记三份 API 历史引用更正为 TD v1.6；traceability-matrix.md:3 已为 v4.9 并登记 CR-20261231-002；三份 API 文档作为下游同步上游口径，未反向改写上游。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "TD-RBAC-001 frontmatter version v1.7、原文档版本 v1.6、变更来源 CR-20261231-002、替代文档 docs/.archive/20261231/docs/design/rbac/rbac-td-001-architecture-revised.md；DB-RBAC-001 v1.8（原 v1.7，CR-20261231-002，替代 rbac-db-001-architecture-revised-v2.md）；ADR-0006 v1.4（原 v1.3）与 ADR-0009 v1.4（原 v1.3）均记录变更来源 CR-20261231-002 及归档替代路径，归档文件实际存在。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "三份目标 §1 将 CR-20261231-001 历史差异登记统一为 TD-RBAC-001 v1.6（与归档 TD v1.6 §7/§4.5/§6.1/§8 对应），CR-20261231-002 当前同步段保留 TD v1.7/DB v1.8 引用；001:262 对当前 TD v1.7 §7 IF-AUTH-01 的引用与现行原文一致；未发现残留把 CR-001 写成 v1.7 或把 CR-002 写成 v1.6 的错位，也无下游反向改写上游。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "原 TD v1.6 归档于 docs/.archive/20261231/docs/design/rbac/rbac-td-001-architecture-revised.md，原 ADR-0006 v1.3 归档于 docs/.archive/20261231/docs/design/rbac/rbac-adr-0006-audit-consistency-revised.md（均镜像原相对路径且可读）；新文件保留原编号段与 code，change-map 与 change-record 完整。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 5.4 幂等键的处理",
+      "verdict": "compliant",
+      "evidence": "核对 001/002 §1 第 89/91 行、§2.3 各写接口白名单及 OpenAPI Idempotency-Key 描述：幂等键空间 interface_code+Idempotency-Key 全局共享不按用户隔离；指纹纳入认证用户标识摘要且不单独落列/不保存明文；同键跨用户复用 409/100006 拒绝且不重放他人响应；同用户同键同参重放首次 HTTP 状态码+响应体并返回 Idempotent-Replay: true；同键异参 409/100006、并发冲突 409/100005；与 TD v1.7 §6.1:265/§7/§8、DB v1.8 §1.4/DQ-14/§6.2、error-codes 100006:44-48 一致。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 2.5 分页",
+      "verdict": "compliant",
+      "evidence": "非审计列表：001-04:295、002-01:237/243 及对应 OpenAPI 均 pageNum 默认 1、pageSize 默认 20 最大 200、(pageNum-1)*pageSize≤10000、超限 400/100001；审计列表：007 §1:47/73/74、007-01/02:220-222/244-246 及 OpenAPI 统一为未传 cursor 且偏移>10000 返回 400/170002、不自动切换游标、深翻页从浅页 nextCursor 读取 cursor、cursor 与 pageNum>1 同传 400/170002、nextCursor camelCase 差异已登记；与 TD v1.7 §6.2/§7:357-358/§8.1、DB v1.8 §6.2:825、ADR-0006 v1.4:52 与 ADR-0009 v1.4:49/64 一致。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 2.3 幂等声明",
+      "verdict": "compliant",
+      "evidence": "逐接口核对 OpenAPI：001-05/07/08 x-idempotent=true 且均有 Idempotency-Key（header required，8-64 字符）；002-03/04/05/06/07 x-idempotent=true 且均声明 Idempotency-Key；001-01/02/03 为路径豁免关键字 captcha/login/logout 并显式 x-idempotent=false 且 MD 写明理由；002-08 与 007-03/04/05 显式 x-idempotent=false 且 MD/OpenAPI description 写明理由；007 GET 查询不要求幂等键。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 4.3 错误码登记",
+      "verdict": "compliant",
+      "evidence": "核对 error-codes.yaml：100006（:44-48）含义含跨用户复用同键拒绝不重放、100008（审计写入失败 500）、170002（:500-504 偏移超限拒绝不自动切换游标/深翻页用 nextCursor）、170003（500）、170004（429）均与 001/002/007 §1 错误码表、§2.3 接口错误码列表及 OpenAPI x-error-codes/响应 code 枚举一致；3 组 lint 零 error。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 8.1 接口文档",
+      "verdict": "compliant",
+      "evidence": "三份目标 frontmatter 关联接口项分别为 13/12/7 个且与 TD v1.7 §7 IF 项一致；§1 总览含接口编号/接口项/方法/路径/operationId/用途/状态七列并提供 IF→文档+operationId 映射；§2.3 明列权限、幂等、请求参数/体、响应 data、错误码、行为说明；§4 绑定同目录 OpenAPI 3.1.0 并注内部应用接口仅登记；逐份 lint --openapi 3/3 exit 0/findings=0。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 5.3 数据归属",
+      "verdict": "compliant",
+      "evidence": "002-04:288、002-05:305、002-06:322、002-08 与 OpenAPI updateUserStatus:1381/updateUser:765/resetUserPassword:1681 均明确按 TD §5.2 经 IF-ROLE-11 传入目标归属部门与归属用户判定数据范围（归属为空或失败拒绝，范围外 403/100003）及固定判定顺序（权限→目标存在 404→数据范围 403→version 409/100005→120003/密码校验）；002-07 声明校验数据范围与版本；操作者身份来自认证上下文令牌。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 3.2 字段命名与类型",
+      "verdict": "compliant",
+      "evidence": "核对三份 MD/OpenAPI 字段与查询参数均为 camelCase（userId/pageNum/nextCursor/changeBefore 等），无下划线字段名；布尔为 JSON boolean、状态/类型枚举为大写字符串（ENABLED/DISABLED、SUCCESS/FAILURE、LOGIN_SUCCESS 等）；资源标识为十进制数字字符串；nextCursor camelCase 与规范 2.5 字面 next_cursor 的差异已在 007:74 按 1.1 登记。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 3.4 空值与缺省",
+      "verdict": "compliant",
+      "evidence": "列表字段无数据为空数组（OnlineSessionPage/UserPage/OperationLogPage/LoginLogPage 等）；可空字段显式 null（nextCursor、FullAccountResult 字段等）；007 OperationLogExportRequest/LoginLogExportRequest:155/168 与 OpenAPI:574/600-605/823-828 明确请求体对象 required=true、全部筛选字段可选、无筛选须传 {} 不得省略请求体；错误响应 data 固定 null；各可选查询参数默认值/缺省语义写明。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 8.2 契约文件",
+      "verdict": "compliant",
+      "evidence": "三份目标 §4 分别绑定同目录 rbac-api-001-auth.openapi.yaml、rbac-api-002-user.openapi.yaml、rbac-api-007-audit.openapi.yaml（openapi 3.1.0）；核对 paths/方法/operationId/权限/幂等/错误码/响应结构与 MD 一致并经 lint --openapi 校验通过；OpenAPI 已纳入同目录随文档交付。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 2.2 授权",
+      "verdict": "compliant",
+      "evidence": "三份目标 §1 权限登记表与各接口权限声明及 OpenAPI x-required-permission/security 一致：001 公开/仅登录/4 个权限标识；002 7 类权限标识含 002-04 状态变化叠加 sys:user:status；007 查询/导出/敏感查看权限分离；无权限统一 403/100003；002-08/007-05 需 sys:sensitive-data:view；写操作默认拒绝且身份仅来自认证上下文。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 2.3 数据归属",
+      "verdict": "compliant",
+      "evidence": "按标识操作接口均声明归属/数据范围校验：002-02 详情受数据范围约束、范围外 100003；002-04/05/06 经 IF-ROLE-11 判定目标归属部门与归属用户；002-07/08 校验数据范围；001-05 按 userId 强制下线需权限校验；007 按 logType/logId/operateTime 定位日志不改写数据；未发现以请求参数替代认证身份。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "002 与 007 登录账号/姓名及审计快照字段默认按规则脱敏；002-08 查看完整信息需敏感数据查看权限且先独立事务写审计成功再返回，失败返回 500/100008 不返回数据；007-05 完整账号查看同样先审计后返回，失败 500/100008；007-03/04 导出需 sys:audit:export 且权限与查询预检通过后流式输出前写 EXPORT 审计（extraInfo 含导出条件），失败 500/170003，导出并发/时长约束明确。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 4.1 存储",
+      "verdict": "compliant",
+      "evidence": "三份目标与 OpenAPI 未含真实凭据、密钥或敏感数据；密码字段 writeOnly 且不进入日志/审计/幂等指纹与快照；令牌仅经 Authorization 头且不写 URL/日志/持久存储；002:93 与 TD v1.7 §6.1:265 明确 HMAC 密钥由部署密钥配置注入，不写入数据库、日志、文档或代码仓库。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 4.2 轮换",
+      "verdict": "compliant",
+      "evidence": "002:93 明确 HMAC 密钥轮换须保证 24 小时幂等记录存续期内旧记录可校验（新旧密钥并存校验窗口或轮换规则），与 TD v1.7 §6.1:265/§7:280/§8:413 及 DB v1.8 §1.4/DQ-14/§6.2 逐字口径一致；未发现轮换导致幂等重放/异参判定中断的矛盾。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "### 2.4 方案变更",
+      "verdict": "compliant",
+      "evidence": "CR-20261231-002 记录幂等键共享与指纹含用户摘要、重置密码双版本递增与响应、审计偏移超限拒绝不自动切换、菜单删除递增角色版本、002-05 数据范围等接口语义变更；上游 TD v1.7、DB v1.8、ADR-0006 v1.4、ADR-0009 v1.4 均以替代版本落盘并归档原版本；三份 API 文档依据行统一引用 DB-RBAC-001（v1.8）并同步差异登记。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "### 4.3 聚合设计",
+      "verdict": "compliant",
+      "evidence": "002-06:322 与 OpenAPI:1681 明确重置密码同一 MySQL 本地事务写 auth_credential 散列/强制改密标记并递增 auth_credential.version、同时将 user_account.version 加 1、失效全部会话并写审计，响应返回 userId 与更新后 user_account.version，幂等指纹/快照仅 userId+version；与 TD v1.7 §5.2/§7 IF-USER-06/IF-AUTH-12 及 DB v1.8 DQ-02/§5/§6.2 的跨聚合一致性取舍一致；002-05 停用同事务递增 user_account.version 并失效会话。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "### 7.1 允许的操作",
+      "verdict": "compliant",
+      "evidence": "三份目标第 12 行均标注由 Agent 生成并写明依据（TD-RBAC-001 §7/相关章节、FEAT、MOD、ADR、DB v1.8、grilling 记录）；文档仅定义 HTTP 接口契约、字段、错误码与幂等口径，未改写上游需求或 DB 表结构，变更可追溯至 CR-20261231-001/002。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 8.5 分页",
+      "verdict": "compliant",
+      "evidence": "三份 API 列表接口满足单页≤200；非审计列表偏移 (pageNum-1)*pageSize≤10000 超限 400/100001；007 审计查询浅翻页偏移≤10000，未传 cursor 且偏移>10000 返回 400/170002 且不自动切换游标，深翻页使用基于 (operateTime,logId) 唯一排序的复合游标从浅页 nextCursor 继续；与 DB v1.8 §6.2:825 及 TD v1.7/ADR v1.4 一致；导出采用分批同步流式不一次载入全量。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-api-001-auth.md --openapi docs/design/rbac/rbac-api-001-auth.openapi.yaml --json",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checkedCount=1 findings=[] errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-api-002-user.md --openapi docs/design/rbac/rbac-api-002-user.openapi.yaml --json",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checkedCount=1 findings=[] errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-api-007-audit.md --openapi docs/design/rbac/rbac-api-007-audit.openapi.yaml --json",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checkedCount=1 findings=[] errors=0 warnings=0"
+    },
+    {
+      "command": "node 只读脚本重算 3 份目标 sha256 及规范化 targets bundle_hash 并与 2026-12-31-L1b-api-r2-pack.json 比对",
+      "exit_code": 0,
+      "summary": "3/3 target_hash 与 pack 一致；重算 bundle_hash=sha256:ec90329674ca530a706956af4a0bf4e0d60abf0a625ab3f2bf133ccf06a62f0c 与 pack 一致"
+    },
+    {
+      "command": "node 只读脚本将 3 份当前目标内容与 .sdlc/review-packs/2026-12-31-L1b-api-pack.json 内旧目标内容逐行 diff",
+      "exit_code": 0,
+      "summary": "仅 001:91、002:93、007:74 各一行发生变化：CR-20261231-001 历史段 5 处 TD-RBAC-001 v1.7 更正为 v1.6；CR-20261231-002 段与其余全部正文/OpenAPI 语义未变化"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:74453bcacb326a94090a00a20376d8b4b23bf18fe4aecee56865d886b83718b4",
+  "record_hash": "sha256:eb93127b6068658e8ac577da7f287b06a96dba5bdfc0f18f391eb45b8933e351"
+}

@@ -1,0 +1,127 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-td-001-architecture-revised-v2.md",
+  "target_hash": "sha256:d0ef9cf1d63565e2edbc78db200b60cc0093dfe918635ed1c7db243723034114",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:d0ef9cf1d63565e2edbc78db200b60cc0093dfe918635ed1c7db243723034114",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "987e1c30c2b36a44295df329b1a8f0086898bb78832f641c8265a69871e55578",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-30T17:48:31.339Z"
+  },
+  "bundle_hash": "sha256:d3286786ec9d5fa751eb7cc6baf4400b3ac9c0f98fe48cb64232e76e6f148f47",
+  "bundle_size": 4,
+  "bundle_targets": [
+    "docs/00-governance/changes/cr-20261231-002-api-contract-l1-upstream-sync.md",
+    "docs/design/rbac/rbac-td-001-architecture-revised-v2.md",
+    "docs/design/rbac/rbac-adr-0006-audit-consistency-revised-v2.md",
+    "docs/design/rbac/rbac-adr-0009-audit-partition-archive-revised.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d38adc08bffdwColy6gndtX4ru",
+    "critic_session": "ses_d37f226c6ffebN8oEY9pinjbKO",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.3 变更流自上而下",
+      "verdict": "deviation",
+      "evidence": "CR §2 影响表与 change impact 已覆盖 4 个目标文档及 7 个关联 ADR，TD §11:474/477 已更新为 ADR-0006/0009 v1.4；但 ADR-0009:49 仍残留“深翻页（偏移超过 10000 或调用方提供 cursor）”旧触发口径，与 TD v1.7/DB v1.8/ADR-0006 v1.4 的拒绝且不自动切换口径不一致（见 finding 1）。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "TD v1.7 frontmatter 记录 version v1.7、原文档版本 v1.6、变更来源 CR-20261231-002、替代文档 docs/.archive/20261231/docs/design/rbac/rbac-td-001-architecture-revised.md；ADR-0006 v1.4 与 ADR-0009 v1.4 均记录原文档版本 v1.3、变更来源 CR-20261231-002 与各自归档路径，版本递增且非原地改写。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "原 TD v1.6、DB v1.7、ADR-0006 v1.3、ADR-0009 v1.3 均按 docs/.archive/20261231/原相对路径 镜像归档；git show HEAD:docs/design/rbac/rbac-adr-0009-audit-partition-archive.md 与归档文件字节一致（12359 bytes），归档 ADR-0006 头部 version v1.3 且保留旧口径；ADR-0006/0009 均已追加 change-map 修改行。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "### 5.3 存放与更新",
+      "verdict": "compliant",
+      "evidence": "ADR-0006/ADR-0009 分页口径修订采用替代版本 v1.4 新建文件、保留原 v1.3 归档并追加变更记录与 change-map，未删除或覆盖原记录；变更记录明确原 v1.3 归档路径。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.4 证据分级与可核对",
+      "verdict": "deviation",
+      "evidence": "CR §4 保留“以 .sdlc/reviews/ 实际记录为准，未通过前不得宣称通过”，但 traceability-matrix.md:51 实际写入的 `.sdlc/reviews/3e08eca41f4b53c2.json`、`.sdlc/reviews/055e2dc56a80602b.json` 不存在，`.sdlc/reviews/74a3d48556e882f5.json` 及三份 API 通过记录哈希与当前文档不一致；stage-check G2 exitCode=1 报 ADR-0006/0009 尚无结果及 TD/API-001/002/007 REVIEW-RESULT-STALE（见 finding 2）。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "CR §2 change-impact 表包含 TD-RBAC-001、DB-RBAC-001、ADR-0006、ADR-0009 四份已同步目标与 ADR-0001/0002/0003/0004/0005/0007/0008 七份关联文档，与 `sdlc-gate change impact --json` 输出的 targets=4、related=7、missing=[]、complete=true 一致；ADR-0006 已补列且 ADR-0009 处置为“本CR修订/已同步”。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 8.5 分页",
+      "verdict": "compliant",
+      "evidence": "DB v1.8 §6.2:825 明确单页≤200、审计浅翻页偏移≤10,000，未提供 cursor 且偏移将超过 10,000 返回分页参数错误且不自动切换游标，深翻页从 nextCursor 读取 cursor 使用 (operate_time,id) 复合游标；TD v1.7 §6.2:272、§8.1:379 与 ADR-0006 v1.4:52 同口径。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 2.5 分页",
+      "verdict": "compliant",
+      "evidence": "API-RBAC-007:220,222,227 与 §1:74 及 OpenAPI 均定义 pageNum/pageSize 与 cursor/nextCursor，浅翻页偏移≤10000、未传 cursor 且偏移>10000 返回 HTTP 400/170002 且不自动切换，深翻页从浅页响应 nextCursor 读取 cursor；CR-002 与 TD v1.7/DB v1.8 口径一致（ADR-0009 残留见 finding 1）。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20261231-002-api-contract-l1-upstream-sync.md",
+      "exit_code": 0,
+      "summary": "lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-td-001-architecture-revised-v2.md",
+      "exit_code": 0,
+      "summary": "lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-adr-0006-audit-consistency-revised-v2.md",
+      "exit_code": 0,
+      "summary": "lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-adr-0009-audit-partition-archive-revised.md",
+      "exit_code": 0,
+      "summary": "lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20261231-002-api-contract-l1-upstream-sync.md --json",
+      "exit_code": 0,
+      "summary": "ok=true complete=true targets=4（TD-RBAC-001、DB-RBAC-001、ADR-0006、ADR-0009 均处置已同步）related=7 missing=[] findings=[]"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:d86cbbece6a1077b96f4b743e821b949b3b0417f2bee420bbfd74bb266d4f63d",
+  "record_hash": "sha256:612804b0997212e37c53cb62672841e8500316528697dc9b023e804448caffdc"
+}

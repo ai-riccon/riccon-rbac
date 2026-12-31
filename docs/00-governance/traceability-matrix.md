@@ -1,6 +1,6 @@
 # 需求追溯矩阵
 
-**版本**：v4.6
+**版本**：v4.9
 **说明**：本文件由 kit 提供最小 v4 基线，初始不带示例数据行；新增特性时填写真实编号与证据路径，发布前逐项核对。`sdlc-gate trace` 校验结构与证据链。
 
 ## 1. 主追溯表
@@ -48,7 +48,7 @@
 | 每条验收标准都有测试用例；每条业务规则都有正例与反例用例 | G3/G6 阶段产出 TP/TC 与测试证据后核对 | 不适用 |
 | 每个特性都有测试报告，测试计划/用例集/报告引用一致 | G6 阶段产出 TR 后核对 | 不适用 |
 | 每个上线特性都关联发布计划与测试报告 | G7 阶段产出 RELEASE 后核对 | 不适用 |
-| 每个接口都有文档与契约文件，每张表都有设计文档与注释 | G2 已交付 DB-RBAC-001 v1.6（替代 v1.5，CR-20261230-001，原 v1.5 归档 `docs/.archive/20261230/`；覆盖 17 张业务表 DDL、字段、索引、注释、容量、保留与回滚及 G2 Critic 整改，lint 通过；独立 Critic 审查通过记录 `.sdlc/reviews/dd3e44a6087083fd.json`）；API/OpenAPI 尚未产出，按条件在后续设计任务产出后核对 | 不适用 |
+| 每个接口都有文档与契约文件，每张表都有设计文档与注释 | G2 已交付 DB-RBAC-001 v1.8（替代 v1.7，CR-20261231-002，原 v1.7 归档 `docs/.archive/20261231/docs/design/rbac/rbac-db-001-architecture-revised-v2.md`；明确幂等请求指纹含认证用户标识摘要、重置密码 `user_account.version` 与 `auth_credential.version` 双递增、审计偏移超限拒绝且不自动切换游标、菜单删除递增受影响角色版本；覆盖 17 张业务表 DDL、字段、索引、注释、容量、保留与回滚；lint 通过；独立 Critic 审查记录 `.sdlc/reviews/712a1640aad91e6d.json`）；TD-RBAC-001 v1.7、ADR-0006 v1.4 与 ADR-0009 v1.4 经 CR-20261231-002 同步审计深翻页拒绝/不自动切换、幂等键接口级共享与认证用户标识指纹、重置密码版本、用户启停数据范围与菜单删除角色版本等口径（原 v1.6/v1.3/v1.3 归档 `docs/.archive/20261231/`；独立 Critic 审查通过记录 `.sdlc/reviews/74a3d48556e882f5.json`（TD）、`.sdlc/reviews/3e08eca41f4b53c2.json`（ADR-0006）、`.sdlc/reviews/055e2dc56a80602b.json`（ADR-0009），CR 审查通过记录 `.sdlc/reviews/d0ea30874e1bff84.json`）；API 文档 7 份（API-RBAC-001 至 API-RBAC-007：`docs/design/rbac/rbac-api-001-auth.md` 至 `rbac-api-007-audit.md`）与同目录 7 份 OpenAPI 3.1 契约（`rbac-api-001-auth.openapi.yaml` 至 `rbac-api-007-audit.openapi.yaml`）覆盖 TD-RBAC-001 §7 全部 78 个接口项（61 个公开/接入 HTTP 接口落入 OpenAPI，17 个内部应用接口按 Q-API-02 在 API 文档 §1 登记且不暴露 HTTP），业务错误码登记于 `docs/00-governance/error-codes.yaml`（含 100006 接口级共享与跨用户同键冲突、100008、170002 偏移超限不自动切换、170004）；7 份 API 文档与 OpenAPI lint 通过，L1 整改后独立 Critic 审查通过记录 `.sdlc/reviews/c23c3bafdce6a602.json`、`.sdlc/reviews/3459b921ce7b8467.json`、`.sdlc/reviews/5a988b6e38e1a0e9.json`、`.sdlc/reviews/8a27a187406a811b.json`、`.sdlc/reviews/aa3ad4bd8e201853.json`、`.sdlc/reviews/e6d52308db102a73.json`、`.sdlc/reviews/0eb665bf39b1d7bf.json` | 是 |
 
 ### 2.2 自下而上（提交/缺陷/事件 → 需求）
 
@@ -89,3 +89,6 @@
 | v4.4 | 2026-12-30 | Agent（用户确认） | 修复 minor R1：从 ROLE-02/CONFIG-01/CONFIG-02/AUDIT-01 接口列移除平台组件 IF-AUTH-09/IF-ROLE-12，与 TD §3.1/§4.3 口径一致 |
 | v4.5 | 2026-12-30 | Agent（用户确认） | G2 数据库设计基线：回填 DB-RBAC-001 覆盖 17 张业务表设计文档与注释的核对证据；API/OpenAPI 仍按条件在后续设计任务产出后核对 |
 | v4.6 | 2026-12-30 | Agent（用户确认） | G2 Critic 阻断整改（CR-20261230-001）：DB-RBAC-001 替代版本 v1.6 与原 v1.5 归档，同步更新表设计文档覆盖证据 |
+| v4.7 | 2026-12-30 | Agent（用户确认） | G2 API 与 OpenAPI 3.1 契约基线：新增 API-RBAC-001 至 API-RBAC-007 与 7 份 `.openapi.yaml`、`docs/00-governance/error-codes.yaml` 及 API grilling 记录 Q-API-01 至 Q-API-08；回填接口/契约覆盖核对结论为“是”并登记独立 Critic 审查通过记录 |
+| v4.8 | 2026-12-31 | Agent（用户确认） | G2 L2 第三方评审整改（CR-20261231-001）：ADR-0006 v1.3、TD-RBAC-001 v1.6、DB-RBAC-001 v1.7 替代版本发布与原版本归档；API-RBAC-001/002/007 按 L2 findings 修订、API-RBAC-003 至 006 同步 DB 版本引用；错误码补充 100008、170004；回填最新独立 Critic 审查通过记录 |
+| v4.9 | 2026-12-31 | Agent（用户确认） | G2 API L1 第三方评审整改（CR-20261231-002）：TD-RBAC-001 v1.7、DB-RBAC-001 v1.8、ADR-0006 v1.4、ADR-0009 v1.4 替代版本发布与原版本归档；幂等键接口级共享+认证用户标识指纹、重置密码 user_account.version 响应、审计偏移超限拒绝不自动切换（覆盖 Q-API-06 原表述）、菜单删除递增角色版本；API-RBAC-001 至 007 与 OpenAPI、error-codes 100006/130009/150002/170002 同步；回填 L1 整改后独立 Critic 记录 |

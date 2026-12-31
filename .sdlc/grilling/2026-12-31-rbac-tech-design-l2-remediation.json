@@ -1,0 +1,38 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-tech-design",
+  "project": "riccon-rbac",
+  "round": 5,
+  "date": "2026-12-31",
+  "source": "用户 2026-12-31 L2 第三方评审整改指令（先确认问题真实存在再整改），由 sdlc-to-api 整改发现上游 ADR-0006/TD-RBAC-001 语义缺口后按 CR-20261231-001 发起的上游同步澄清",
+  "decisions": [
+    {
+      "question_id": "Q-TD-L2-01",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "ADR-0006 v1.3：补充无业务事务独立审计留痕（查看完整信息、查看完整审计账号、导出开始即留痕等）必须先写审计成功再返回敏感数据/开始流式输出；独立 MySQL 事务写入最多重试 3 次，仍失败按失败关闭处理（不返回敏感数据、不开始流式导出）并记录 ERROR 日志与 P1 告警；拒绝类请求的失败审计写入失败不改变原拒绝响应；强制下线 auth_session 状态、登录日志与操作审计同一 MySQL 本地事务原子提交，任一失败整体回滚，删除与 ADR-0003 §3 不一致的“分别落库、单方失败补偿”口径；导出增加 366 天跨度/单用户 1 个/单实例 10 个并发/300 秒超时与中断释放连接约束；错误码由 API 文档登记（100008、170001、170003、170004）。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-tech-design-l2-remediation",
+        ".sdlc/review-packs/API-RBAC-007-L2-critic-report.json",
+        ".sdlc/review-packs/API-RBAC-002-L2-critic-report.json",
+        ".sdlc/grilling/2026-12-31-rbac-api-l2-remediation.json"
+      ]
+    },
+    {
+      "question_id": "Q-TD-L2-02",
+      "skill": "sdlc-to-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "TD-RBAC-001 v1.6：同步 §4.5 审计链路与失败处理、§6.1/§7/§8 幂等指纹口径（loginAccount、realName 以加盐摘要参与异参判定不落明文，排除密码/验证码/令牌/密钥）、§7 IF-AUTH-01 验证码生成与复用主体、IF-AUTH-05 强制下线同事务原子提交、IF-AUTH-08 客户端新幂等键约束、IF-USER-08/IF-AUDIT-05 先留痕后返回与独立留痕失败关闭、IF-AUDIT-03/04 导出规模/并发/超时与中断资源释放、IF-AUDIT-07 独立留痕语义，以及 §10 风险与 §11 ADR-0006 路径；通过 CR-20261231-001 替代版本发布，原 v1.5 归档 docs/.archive/20261231/。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-tech-design-l2-remediation",
+        ".sdlc/review-packs/API-RBAC-001-L2-critic-report.json",
+        ".sdlc/review-packs/API-RBAC-002-L2-critic-report.json",
+        ".sdlc/review-packs/API-RBAC-007-L2-critic-report.json"
+      ]
+    }
+  ]
+}

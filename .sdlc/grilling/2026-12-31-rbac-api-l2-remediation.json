@@ -1,0 +1,108 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-api",
+  "project": "riccon-rbac",
+  "round": 3,
+  "date": "2026-12-31",
+  "source": "用户 2026-12-31 L2 第三方评审整改指令（先确认问题真实存在再整改），响应 .sdlc/review-packs/API-RBAC-001-L2-critic-report.json、API-RBAC-002-L2-critic-report.json、API-RBAC-007-L2-critic-report.json",
+  "decisions": [
+    {
+      "question_id": "Q-API-L2-01",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "确认 API-RBAC-001-01 图形验证码复用主体不清：服务端每次请求生成新 captchaId 与图片，不按来源地址去重；同一 captchaId 仅可提交一次登录（无论成功或失败立即失效并删除）；客户端可在有效期内持有同一 captchaId 用于一次登录提交，同来源并发登录者各自获得独立 captchaId 互不消费。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-api-l2-remediation",
+        ".sdlc/review-packs/API-RBAC-001-L2-critic-report.json",
+        "docs/design/rbac/rbac-adr-0003-session-state-store.md#3",
+        "docs/design/rbac/rbac-adr-0006-audit-consistency-revised.md#3"
+      ]
+    },
+    {
+      "question_id": "Q-API-L2-02",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "确认 API-RBAC-001-05 强制下线原口径（登录日志与操作审计同一事务）与 ADR-0006 §5 分别落库不一致：通过 CR-20261231-001 修订 ADR-0006 v1.3 §3/§5 与 TD-RBAC-001 v1.6 §7 IF-AUTH-05，统一为 auth_session 状态、登录日志与操作审计同一 MySQL 本地事务原子提交，任一失败整体回滚并返回 500/100500，Redis 活跃索引提交后清理仍按 ADR-0003 §3 重试、告警与待补偿；API-RBAC-001 §1 差异登记同步写明已对齐上游。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-api-l2-remediation",
+        ".sdlc/review-packs/API-RBAC-001-L2-critic-report.json",
+        "docs/design/rbac/rbac-adr-0003-session-state-store.md#3"
+      ]
+    },
+    {
+      "question_id": "Q-API-L2-03",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "确认密码字段因安全约束不得进入幂等指纹白名单：含密码字段的写接口（API-RBAC-001-08 修改本人密码、API-RBAC-002-06 管理员重置密码等）由客户端每次用户提交生成新的 Idempotency-Key，仅在网络失败重试相同请求体时复用原键；同键重放不再次执行改密/重置，返回带 Idempotent-Replay: true 的首次响应，客户端必须识别该响应头且不得将重放视为新密码已生效。该约束同步至 API-RBAC-001、API-RBAC-002 §1/§2.3、OpenAPI description 与 TD-RBAC-001 v1.6 §7 IF-AUTH-08。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-api-l2-remediation",
+        ".sdlc/review-packs/API-RBAC-001-L2-critic-report.json",
+        ".sdlc/review-packs/API-RBAC-002-L2-critic-report.json",
+        "docs/standards/api-design-standard.md#5.4"
+      ]
+    },
+    {
+      "question_id": "Q-API-L2-04",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "确认 API-RBAC-002-03/04 将 loginAccount、realName 排除出幂等指纹导致业务主字段异参不可判定、且超出上游口径：将 loginAccount、realName 纳入 API-RBAC-002-03 与 API-RBAC-002-04 幂等请求指纹白名单，但只以加盐摘要参与异参比较、不保存明文，首次响应快照仍仅保存 userId/version；密码字段继续排除；API-RBAC-002-06 的 newPassword 排除并按 Q-API-L2-03 客户端新键约束与重放语义处置。TD-RBAC-001 v1.6 §6.1/§7/§8 与 OpenAPI x-idempotency-fingerprint/description 同步。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-api-l2-remediation",
+        ".sdlc/review-packs/API-RBAC-002-L2-critic-report.json",
+        "docs/standards/api-design-standard.md#5.4",
+        "docs/standards/secure-development-standard.md#3.4"
+      ]
+    },
+    {
+      "question_id": "Q-API-L2-05",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "确认 API-RBAC-002-08、API-RBAC-007-03/04/05 及无业务事务独立留痕缺少审计写入失败处置：统一为“先留痕成功再返回敏感数据/开始流式导出”；独立 MySQL 事务写审计最多重试 3 次，仍失败按失败关闭——查看完整信息/完整账号不返回敏感数据并返回 HTTP 500 与 100008（COMMON_AUDIT_WRITE_FAILED），导出不开始流式输出并返回 HTTP 500 与 170003（AUDIT_EXPORT_FAILED）；拒绝类请求的失败审计写入失败不返回敏感数据且不改变原 4xx/429 响应；所有失败记录 ERROR 日志并触发 P1 告警。上游 ADR-0006 v1.3 §3/§5 与 TD-RBAC-001 v1.6 §4.5/§7 IF-USER-08/IF-AUDIT-03/04/05/07 通过 CR-20261231-001 同步，错误码登记于 docs/00-governance/error-codes.yaml。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-api-l2-remediation",
+        ".sdlc/review-packs/API-RBAC-002-L2-critic-report.json",
+        ".sdlc/review-packs/API-RBAC-007-L2-critic-report.json",
+        "docs/design/rbac/rbac-adr-0006-audit-consistency-revised.md#3",
+        "docs/design/rbac/rbac-td-001-architecture-revised.md#7"
+      ]
+    },
+    {
+      "question_id": "Q-API-L2-06",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "确认 API-RBAC-007-03/04 同步流式导出缺少规模、并发与超时资源约束：单次导出时间跨度不超过 366 天，startTime 与 endTime 须同时提供或同时省略（仅提供其一或 startTime≥endTime 或跨度超 366 天返回 HTTP 400 与 170001）；单用户同一时刻进行中的导出最多 1 个（操作审计导出与登录日志导出合并计数），单实例全局同时进行中的导出最多 10 个，超限返回 HTTP 429 与 170004（AUDIT_EXPORT_CONCURRENCY_LIMIT）；单次导出总时长上限 300 秒，超时或客户端中断时中止查询、关闭游标/连接并立即归还连接池，随后追加一条 FAILURE 导出审计（追加写入失败重试后仍失败记录 ERROR 与 P1 告警）；导出继续边查边写不一次性载入内存。同步 API-RBAC-007、OpenAPI 与 TD-RBAC-001 v1.6 §7 IF-AUDIT-03/04。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-api-l2-remediation",
+        ".sdlc/review-packs/API-RBAC-007-L2-critic-report.json",
+        "docs/design/rbac/rbac-adr-0006-audit-consistency-revised.md#3",
+        "docs/design/rbac/rbac-td-001-architecture-revised.md#7"
+      ]
+    },
+    {
+      "question_id": "Q-API-L2-07",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "L2 评审 7 项 finding（001：1 major+2 minor；002：2 major；007：1 major+1 minor）经核对文档、ADR/TD 与 DB/grilling 基线后确认真实存在，全部按报告建议方向整改；API-RBAC-003 至 API-RBAC-006 无变更，保持既有通过记录与哈希不变；本轮仅修改契约设计文档/错误码/上游 ADR 与 TD（通过 CR-20261231-001），不产出代码与运行期测试证据。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-api-l2-remediation",
+        ".sdlc/review-packs/API-RBAC-001-L2-critic-report.json",
+        ".sdlc/review-packs/API-RBAC-002-L2-critic-report.json",
+        ".sdlc/review-packs/API-RBAC-007-L2-critic-report.json"
+      ]
+    }
+  ]
+}
