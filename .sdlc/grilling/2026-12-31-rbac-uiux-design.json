@@ -1,0 +1,146 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-to-uiux",
+  "project": "riccon-rbac",
+  "round": 1,
+  "date": "2026-12-31",
+  "source": "用户 2026-12-31 管理端 UI/UX 交互规格 grilling 问答（Q-UIUX-01 至 Q-UIUX-10），基于 PRD-100、7 份 MOD、10 份 FEAT、TD-RBAC-001 v1.7、DB-RBAC-001 v1.8、API-RBAC-001 至 API-RBAC-007 与第三方参考设计（仅作参考，不记录本地路径）",
+  "decisions": [
+    {
+      "question_id": "Q-UIUX-01",
+      "skill": "sdlc-to-uiux",
+      "answer": "adopt_recommended",
+      "decision": "单份 UIUX-RBAC-001 文档全覆盖：新建 docs/design/rbac/rbac-uiux-001-admin-console.md（code UIUX-RBAC-001，对应需求 PRD-100，对应特性列出全部 10 个 FEAT），覆盖 P01–P12 共 12 类页面，统一维护设计令牌、文案、字段映射与可访问性标注。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        "docs/requirements/rbac/prd-100-rbac-framework.md",
+        "docs/00-governance/templates/uiux-spec-template.md"
+      ]
+    },
+    {
+      "question_id": "Q-UIUX-02",
+      "skill": "sdlc-to-uiux",
+      "answer": "adopt_recommended",
+      "decision": "登录页按 UI/UX 设计规范 11.3 与安全开发规范 7.1 增加未默认勾选的『我已阅读并同意《个人信息处理告知》』复选框与告知摘要弹窗；未勾选时登录按钮禁用并在下方显示可见原因；摘要覆盖账号/姓名/部门/角色/状态处理目的与范围、审计保留不少于 180 天、不采集手机号/证件号、密码与验证码不落日志；不改变后端接口与字段，文案经本次确认后定稿。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        "docs/standards/ui-ux-design-standard.md#11.3",
+        "docs/standards/secure-development-standard.md#7.1",
+        "docs/requirements/rbac/prd-100-rbac-framework.md#8"
+      ]
+    },
+    {
+      "question_id": "Q-UIUX-03",
+      "skill": "sdlc-to-uiux",
+      "answer": "adopt_recommended",
+      "decision": "无权限菜单/按钮隐藏，直达无权限路由显示 403 页面；仅有查看权限无写权限时为只读模式（顶部说明+写入口隐藏+字段只读可复制）；有权限但受业务保护的操作为禁用并附可见原因（初始超级管理员不可停用/删除、内置角色不可编辑/停用/删除/改权、根部门不可删除/改上级、有子节点/有字典项/有关联用户不可删除、当前登录用户不可删除等）。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        "docs/requirements/rbac/role/role-feat-02-permission-data-scope.md#6",
+        "docs/requirements/rbac/role/role-mod.md#7"
+      ]
+    },
+    {
+      "question_id": "Q-UIUX-04",
+      "skill": "sdlc-to-uiux",
+      "answer": "override",
+      "override_reason": "用户要求不绕过接口分页边界，先发起 CR 为 IF-AUTH-04 与 IF-CONFIG-06 增加筛选参数后再定稿 UIUX，以满足 UI/UX 设计规范 4.4；拒绝采用『仅筛选当前页』的降级偏差，也拒绝前端拉取全部页。",
+      "decision": "暂停 UIUX 定稿，先按 sdlc-change-request 发起 CR-20261231-003 并加载 sdlc-to-api 修订 API-RBAC-001（IF-AUTH-04 在线会话列表）与 API-RBAC-006（IF-CONFIG-06 字典项列表）增加筛选查询参数；经上游门禁与独立 Critic 通过后，再同步 UIUX 并实现全量条件筛选。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        "docs/standards/ui-ux-design-standard.md#4.4",
+        "docs/design/rbac/rbac-api-001-auth.md#2.3",
+        "docs/design/rbac/rbac-api-006-config.md#2.3"
+      ]
+    },
+    {
+      "question_id": "Q-UIUX-05",
+      "skill": "sdlc-to-uiux",
+      "answer": "adopt_recommended",
+      "decision": "审计日志默认每页 20 条（与 API 默认一致），可选 10/20/50/100；totalCapped=true 显示『共 10,000+ 条（封顶）』；浅页偏移量未达上限用页码翻页；当下一页偏移将超过 10,000 或已封顶时提供『下一页（游标）』按钮，仅传 cursor+pageSize（不同时传 pageNum>1），游标模式显示提示并可『回到第 1 页』；nextCursor 为 null 时禁用下一页。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        "docs/design/rbac/rbac-api-007-audit.md#2.3",
+        "docs/design/rbac/rbac-td-001-architecture-revised-v2.md#8.1"
+      ]
+    },
+    {
+      "question_id": "Q-UIUX-06",
+      "skill": "sdlc-to-uiux",
+      "answer": "adopt_recommended",
+      "decision": "一级导航 7 项：用户管理、角色管理、菜单管理、部门管理、认证与会话（在线会话、安全策略）、系统配置（字典管理、参数管理）、审计日志（页内『操作审计/登录日志』双标签，共用 sys:audit:query）；不设仪表盘，登录后进入第一个可见叶子菜单；无任何可见菜单显示 403；顶栏提供当前位置面包屑、修改密码与退出登录。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        "docs/requirements/rbac/role/role-feat-02-permission-data-scope.md#4",
+        "docs/design/rbac/rbac-api-007-audit.md#1"
+      ]
+    },
+    {
+      "question_id": "Q-UIUX-07",
+      "skill": "sdlc-to-uiux",
+      "answer": "adopt_recommended",
+      "decision": "首版仅亮色主题，UIUX 明确注明『不支持主题切换』；桌面端 ≥1280px 为主，平板 768–1279px 与移动端 <768px 提供可用降级布局（侧栏抽屉、表格转卡片）；200% 缩放以 640px 等效视口核对；沿用第三方参考亮色令牌并按需精简，不新增主题切换入口。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        "docs/standards/ui-ux-design-standard.md#5.2",
+        "docs/standards/ui-ux-design-standard.md#7.5"
+      ]
+    },
+    {
+      "question_id": "Q-UIUX-08",
+      "skill": "sdlc-to-uiux",
+      "answer": "adopt_recommended",
+      "decision": "新增表单可设初始状态（默认启用）；编辑抽屉不提供状态修改（登录账号/编码等不可变字段只读并说明），状态变更统一走列表『启用/停用』二次确认；删除、停用、重置密码、强制下线、导出 CSV、退出登录、放弃未保存内容均使用确认对话框，默认焦点在取消（放弃未保存为继续编辑），确认按钮为动词，不可逆/危险操作使用危险色；表单校验失败保留输入；离开未保存内容前提示。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        "docs/requirements/rbac/prd-100-rbac-framework.md#8",
+        "docs/standards/ui-ux-design-standard.md#6.2",
+        "docs/standards/ui-ux-design-standard.md#6.3"
+      ]
+    },
+    {
+      "question_id": "Q-UIUX-09",
+      "skill": "sdlc-to-uiux",
+      "answer": "adopt_recommended",
+      "decision": "IF-AUTH-04 新增可选查询参数 loginAccount（登录账号包含筛选）与 sourceIp（来源地址精确筛选）；IF-CONFIG-06 新增可选查询参数 itemLabel（字典项标签包含筛选）与 itemValue（字典项值精确筛选）；参数可组合按 AND；均未传保持现有全量分页；total 返回命中筛选条件总数；排序与 pageNum/pageSize（默认 1/20、最大 200、偏移≤10000）规则不变；不新增错误码，参数非法按 100001。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        "docs/design/rbac/rbac-api-001-auth.md#2.3",
+        "docs/design/rbac/rbac-api-006-config.md#2.3",
+        "docs/standards/api-design-standard.md#3"
+      ]
+    },
+    {
+      "question_id": "Q-UIUX-10",
+      "skill": "sdlc-to-uiux",
+      "answer": "adopt_recommended",
+      "decision": "CR-20261231-003 仅替代修订 API-RBAC-001 与 API-RBAC-006：新建 rbac-api-001-auth-revised.md 与 rbac-api-006-config-revised.md 及同名 .openapi.yaml（v1.1），原文档原样归档 docs/.archive/20261231/docs/design/rbac/；TD-RBAC-001 v1.7 与 DB-RBAC-001 v1.8 在 CR change-impact 中登记核对无需修改（仅新增可选查询参数，不改变接口项能力边界、领域模型与表结构）；UIUX-RBAC-001 引用修订后的 API 文档并同步追溯矩阵。",
+      "decider": "用户",
+      "decided_at": "2026-12-31",
+      "evidence_refs": [
+        "conversation:2026-12-31-rbac-uiux-grilling",
+        "docs/design/rbac/rbac-api-001-auth.md",
+        "docs/design/rbac/rbac-api-006-config.md",
+        "docs/README.md#文档约定"
+      ]
+    }
+  ]
+}
