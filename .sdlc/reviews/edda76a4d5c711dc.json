@@ -1,0 +1,161 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/testing/rbac/user-feat-01-test-cases.md",
+  "target_hash": "sha256:6596794259628ac7a3d8925be1d243b3191af9c3e80de12b47c5a420e32771fb",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:6596794259628ac7a3d8925be1d243b3191af9c3e80de12b47c5a420e32771fb",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "6a1f5535eca72e56010620c7d542e594abf27f828284706547313e2945f501fb",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-31T09:18:49.406Z"
+  },
+  "bundle_hash": "sha256:3d50f263ebfffc103ba8217b2962af7b9e596f3d238284cb1a87d291316c4715",
+  "bundle_size": 4,
+  "bundle_targets": [
+    "docs/testing/rbac/rbac-tp-001-test-plan.md",
+    "docs/testing/rbac/auth-feat-01-test-cases.md",
+    "docs/testing/rbac/auth-feat-02-test-cases.md",
+    "docs/testing/rbac/user-feat-01-test-cases.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "author-2026-12-31-a1",
+    "critic_session": "critic-l1-2026-12-31-r1",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.3 契约测试",
+      "verdict": "compliant",
+      "evidence": "已核对 7 份契约测试（TC-AUTH-01-021、TC-USER-01-027、TC-ROLE-01-021、TC-MENU-01-023、TC-DEPT-01-020、TC-CONFIG-01-024、TC-AUDIT-01-037）：均比对 OpenAPI 3.1 与 API 文档的 path/method/operationId、统一信封、错误码枚举、x-idempotent 与 bearerAuth 声明，并对 OpenAPI 参数约束生成负向用例及验证无 token 401/100002、无权限 403/100003。脚本复核 7 份 OpenAPI 的 x-error-codes 并集与 API 文档 §1 错误码登记表集合双向差集均为空，全部非豁免写接口 x-idempotent=true 且 Idempotency-Key required=true，豁免接口 x-idempotent=false。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.4 接口测试",
+      "verdict": "compliant",
+      "evidence": "接口测试 262 条结合 7 条契约测试：61 个公开 HTTP 接口均有成功断言、参数规则负向用例（契约测试统一按 required/type/enum/长度生成并断言 400/100001，接口用例补充业务参数校验码）、无 token（401/100002）与无权限（403/100003）断言；含数据范围越权的接口均使用他人标识（如 TC-USER-01-020/021/022 使用 U_D2）；全部非豁免写接口均有缺失幂等键 100001、同键同参重放 Idempotent-Replay=true、同键异参 409/100006 与跨用户复用同键冲突用例，编辑/启停/删除等带版本接口有 100005 乐观锁冲突用例。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.5 集成测试",
+      "verdict": "compliant",
+      "evidence": "18 条集成测试覆盖 Flyway 迁移（TC-USER-01-036）、事务回滚与无部分写入（TC-AUTH-01-027、TC-USER-01-035）、Redis 失败关闭（TC-AUTH-01-026）、独立审计留痕失败失败关闭（TC-USER-01-034、TC-AUDIT-01-033、TC-AUDIT-01-034，重试上限断言≤4 次并断言 ERROR/P1 告警）、导出流超时/中断（TC-AUDIT-01-035）及写接口幂等协作矩阵（AUTH-02-026、USER-01-038、ROLE-01-030、ROLE-02-025、MENU-01-029、DEPT-01-026、CONFIG-01-031、CONFIG-02-022），与 TP §2 列出的 18 条完全一致。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.1 用例要素",
+      "verdict": "compliant",
+      "evidence": "脚本解析全部 291 条用例详情：唯一编号、名称、类型与层级、优先级（P0/P1 对应契约/模板约定，遵循规范 1.1 与模板）、关联验收标准、前置条件、操作步骤、预期结果与依据八项齐全；索引表与详情的名称、类型、优先级、关联 AC 完全一致；预期结果均给出具体 HTTP 状态码/业务码、字段值、DB 状态或界面元素断言（审计模块 TC-AUDIT-01-022 的 405 预期来源问题在单独报告中按 11.3 处理）。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.2 设计方法",
+      "verdict": "compliant",
+      "evidence": "10 份 TC §3 均按实际用例编号记录等价类划分、边界值分析、状态迁移分析、条件组合分析与异常注入清单；脚本核对每条 AC 均有与其同类型（正向/边界/异常/权限）的用例覆盖（10 个特性同名类型匹配缺失均为 0）；模块间交互依 TD §5.3 为同进程同步调用，上游未定义下游超时语义处不臆造预期，失败路径聚焦 AC/契约明确的 Redis 不可用、审计写入失败、事务回滚、幂等冲突与导出超时/中断。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.3 需求追溯",
+      "verdict": "compliant",
+      "evidence": "173 条 AC（FEAT §6 验收标准表）全部至少被一份 TC 的“关联验收标准”列引用（脚本核对无遗漏 AC）；291 条用例每条均关联至少 1 条真实 AC，无幽灵 AC 或孤立无来源用例；用例预期中的阈值/字段/权限标识与 AC 文本核对未发现数值替换或弱化。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.4 命名",
+      "verdict": "compliant",
+      "evidence": "全部 291 个 TC 编号匹配 TC-[A-Z][A-Z0-9]{1,15}-\\d{2}-\\d{3} 正则（门禁 lint 0 error），索引类型列按“接口/契约/集成/系统/文档核验-场景类”填写；用例名称均明确验证对象与预期结果（如“连续 5 次密码不匹配失败后第 6 次匹配密码仍被锁定拒绝”），无“测试登录”“验证正常”类空泛名称。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.5 用例粒度",
+      "verdict": "compliant",
+      "evidence": "脚本逐条解析操作步骤编号计数：291 条用例步骤数均不超过 15 步且编号连续（按顶层步骤序号核对）；前置条件由本用例夹具创建或准备，未发现依赖其他用例执行结果的描述（正则检索“执行...TC-”“沿用上一用例”均为 0）。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "5.3 敏感数据",
+      "verdict": "compliant",
+      "evidence": "10 份 TC 与 TP 扫描未发现真实手机号、证件号、银行卡号或真实密钥；测试密码统一引用 PWD_VALID_8/PWD_NEW_VALID 等环境变量夹具名（字面命中均为“lisi 当前密码”等中文指代而非明文），日志与审计断言明确要求不含密码明文、BCrypt 散列（$2a$/$2b$）与 captchaCode 值。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "8.1 准入标准",
+      "verdict": "compliant",
+      "evidence": "TP §6 准入覆盖规范 8.1 六项且如实标明当前不满足项，不启动系统测试。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "8.2 准出标准",
+      "verdict": "compliant",
+      "evidence": "TP §7 与 §2 准出阈值量化（P0 100%、总体≥95%、致命/严重 0、一般≥90%、契约/接口/回归通过、非功能引用 TD §8/MOD §9 指标、报告与风险闭环），符合 8.2。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "6.1 环境划分",
+      "verdict": "compliant",
+      "evidence": "TP §4 本地/集成/系统测试环境用途分离，集成与系统环境依赖 MySQL/Redis 配置基线明确，本地不产集成结论。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "7.1 自动化范围",
+      "verdict": "compliant",
+      "evidence": "TP §9 及 10 份 TC 标识列：契约/接口/集成全自动化，核心 E2E 3 条自动化；291 条均填自动化测试标识，无未标人工用例。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.2 禁止的操作",
+      "verdict": "compliant",
+      "evidence": "全部 291 条用例“结果”列均为“未执行”、“证据”列均为“—”；TP §1/§2/§3/§5/§6/§7/§9 多处如实声明当前未执行测试、无 JUnit 与执行记录，未将未执行写成通过，未发现弱化断言以迁就实现或删除失败用例。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.3 生成测试的要求",
+      "verdict": "compliant",
+      "evidence": "抽查并全量对照 173 条 AC 预期结果与覆盖 TC 的预期结果，业务阈值（5 次锁定/15 分钟、30 分钟空闲/8 小时绝对、密码默认 8~20 位与 90 天、90 天第 91 天拒绝、180 天日志保留、25 条分页 10/10/5、366 天跨度、并发 1/10 上限等）与错误码/HTTP 状态码均来自 FEAT AC、API 错误码表与 OpenAPI；除单审 audit 报告中已判 deviation 的 TC-AUDIT-01-022 外，未发现自造预期结果。本批 4 份文档均未发现上游契约外的自造预期。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "1 份 TP 与 10 份 TC 文首均有“本文档由 Agent 生成，依据：...”标注并列出 FEAT/AC 与 API/TD/DB/ADR 依据编号；TP 与各 TC 各节末附“依据与引用”“可核对证据或未验证说明”，区分设计约定与事实（未执行即写明未执行）。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.3 自动独立 Critic 复核",
+      "verdict": "compliant",
+      "evidence": "本轮为全新只读会话独立复核：lint 11 份 0 error，trace 全仓 exit=0、findings=0，使用 review pack 原始 target/target_hash/bundle_hash 提交；critic_session.session_id=critic-l1-2026-12-31-r1 与 --author-session author-2026-12-31-a1 不同且 isolated=true；本轮不修改被审文档，发现的问题仅写入报告。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "报告 standards_checked 与 coverage.machine_evidence 记录本轮实际执行的 lint/trace 命令与退出码、脚本静态核对结果与具体文件行号，明确区分静态核验与未验证（运行时/JUnit）范围。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": "sha256:d5c8f5d2d1e36e0f82fd9d666665abe90728b1fce45f75e91a0dc49c4e5bd58b",
+  "record_hash": "sha256:1a7c0ec0adb943c6327916e73d042fb622ba04e02a578404bffc46cff108daa3"
+}
