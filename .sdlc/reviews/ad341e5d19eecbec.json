@@ -1,0 +1,102 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md",
+  "target_hash": "sha256:a0ca2a43b8d32a40d72ea5902412423ccc0bbfbfb1f700b1f6e6e62680056205",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:a0ca2a43b8d32a40d72ea5902412423ccc0bbfbfb1f700b1f6e6e62680056205",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "6a1f5535eca72e56010620c7d542e594abf27f828284706547313e2945f501fb",
+    "node_version": "v26.12.1",
+    "timestamp": "2026-12-31T13:34:44.243Z"
+  },
+  "bundle_hash": "sha256:74b9d214914281c926bdfd086f052ffedd6de15296ee9d0f2d9932b719f1bd5a",
+  "bundle_size": 2,
+  "bundle_targets": [
+    "docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md",
+    "docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "author-2026-12-31-a1",
+    "critic_session": "critic-l1-2026-12-31-tasks-r2",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.3 自动独立 Critic 复核",
+      "verdict": "compliant",
+      "evidence": "由独立只读会话 critic-l1-2026-12-31-tasks-r2（isolated=true）复核；lint exit 0、2 份 docpack verify exit 0、trace exit 0；与前轮修订记录及作者会话隔离。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "两份任务包保持未执行声明与命令/证据路径约束；本轮实际运行 lint、docpack verify、trace 均 exitCode=0；§5 中 Flyway 迁移矛盾已在 v1.2 移除。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.2 限界上下文划分",
+      "verdict": "compliant",
+      "evidence": "DEPT-01-02 §5 仍限定跨模块仅调用 IF-USER-11/IF-ROLE-14；MENU-01-02 §5 限定仅调用 IF-ROLE-15 且不直接读写 role_menu/role_info；整改未改变数据主权边界。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.5 架构视图与运行约束",
+      "verdict": "compliant",
+      "evidence": "两份任务 §6 均保留 ArchUnit 模块依赖测试要求及实际执行命令、退出码、报告路径的记录要求；未因 v1.2 整改移除。"
+    },
+    {
+      "standard": "docs/standards/iteration-management-standard.md",
+      "clause": "5.6 状态变更规则",
+      "verdict": "compliant",
+      "evidence": "task-list v1.4 中 DEPT-01-02、MENU-01-02 对应 AC 仍为开发未开始、测试未测试，无证据虚填；两份任务未声称完成。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md,docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=2 findings=0; errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --path docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0; 生成区 111.5KB / 总计 121.7KB，仅 64KB 软告警（最大来源 UIUX-RBAC-001 53.7KB）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --path docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0; 生成区 115.2KB / 总计 125.6KB，仅 64KB 软告警（最大来源 UIUX-RBAC-001 56.6KB）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --json",
+      "exit_code": 0,
+      "summary": "ok=true checkedCount=70 findings=0; 无 TRACE 规则报错"
+    }
+  ],
+  "manual_review": null,
+  "prev_record_hash": "sha256:a7cd8f3c7c1ad3d4acfeb17c456a962e3ad97b28925e293b914712a37af11fae",
+  "record_hash": "sha256:551f7d9a72fd1846dcef7d1299ecfc0aac854a996f38feb6373d284d50ab7a4c"
+}
