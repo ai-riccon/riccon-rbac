@@ -1,0 +1,146 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-ROLE-02-01",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-role-02-01-authorization-revised.md",
+    "covers_ac": [
+      "AC-ROLE-02-02",
+      "AC-ROLE-02-06",
+      "AC-ROLE-02-07",
+      "AC-ROLE-02-08",
+      "AC-ROLE-02-09",
+      "AC-ROLE-02-10",
+      "AC-ROLE-02-11",
+      "AC-ROLE-02-12",
+      "AC-ROLE-02-13",
+      "AC-ROLE-02-14",
+      "AC-ROLE-02-15",
+      "AC-ROLE-02-18",
+      "AC-ROLE-02-19",
+      "AC-ROLE-02-21"
+    ],
+    "note": "前置 CR-20270101-004 通过门禁与独立 Critic 后按 TASK-ROLE-02-01 v1.2 执行：在写域内补齐 MOD-MENU IF-MENU-06 全量节点查询公开接口（MenuNodeDetails、MenuQueryApi.findAllNodes 与 EffectiveMenuQueryService 实现）供 IF-ROLE-09 内置超级管理员全量权限标识与 IF-ROLE-13 可见菜单树使用；角色模块仅依赖 menu/api 公开接口，不读写 menu_node。实现 IF-ROLE-09 至 IF-ROLE-13、平台授权拦截联动的权限拒绝 Micrometer 计数指标、权限集合/数据范围/判定/可见菜单接口、P12 无权限页与路由模块、接入规范与初始化说明文档及契约测试；不修改 router/index.ts、layout、platform、pom.xml、模板/契约/门禁脚本与历史证据。按 TDD 红→绿→重构执行，JUnit 证据由真实 Surefire 报告等价聚合为 .sdlc/evidence/TASK-ROLE-02-01-junit.xml 并恢复被打包插件覆盖的 .sdlc/evidence/TASK-AUTH-01-01-junit.xml 历史基线；未执行项（性能压测、Playwright 端到端、渗透测试、真实浏览器/axe/读屏人工走查）保持未验证并在 DELIVERY 标注。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/menu/api/MenuNodeDetails.java",
+    "backend/src/main/java/com/riccon/rbac/menu/api/MenuQueryApi.java",
+    "backend/src/main/java/com/riccon/rbac/menu/application/EffectiveMenuQueryService.java",
+    "backend/src/main/java/com/riccon/rbac/role/domain/EffectiveDataScope.java",
+    "backend/src/main/java/com/riccon/rbac/role/domain/DataScopeEvaluator.java",
+    "backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java",
+    "backend/src/main/java/com/riccon/rbac/role/infra/RoleMapper.java",
+    "backend/src/main/java/com/riccon/rbac/role/infra/RolePermissionMapper.java",
+    "backend/src/main/java/com/riccon/rbac/role/infra/RoleRepositoryImpl.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionDeniedMetrics.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionSnapshot.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionEvaluationService.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImpl.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionQueryMapper.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationRequestParser.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/MenuTreeAssembler.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationQueryService.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/CurrentPermissionsView.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/CurrentDataScopeView.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/DataScopeCheckView.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/PermissionCheckView.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/CurrentMenusView.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationMenuNodeView.java",
+    "backend/src/main/java/com/riccon/rbac/role/interfaces/AuthorizationController.java",
+    "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentPermissionsResponse.java",
+    "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentDataScopeResponse.java",
+    "backend/src/main/java/com/riccon/rbac/role/interfaces/DataScopeCheckResponse.java",
+    "backend/src/main/java/com/riccon/rbac/role/interfaces/PermissionCheckResponse.java",
+    "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentMenusResponse.java",
+    "backend/src/main/java/com/riccon/rbac/role/interfaces/AuthorizationMenuNodeResponse.java",
+    "backend/src/test/java/com/riccon/rbac/menu/application/EffectiveMenuQueryServiceNodeCatalogTest.java",
+    "backend/src/test/java/com/riccon/rbac/role/AuthorizationApiIT.java",
+    "backend/src/test/java/com/riccon/rbac/role/domain/DataScopeEvaluatorTest.java",
+    "backend/src/test/java/com/riccon/rbac/role/application/PermissionDeniedMetricsTest.java",
+    "backend/src/test/java/com/riccon/rbac/docs/IntegrationGuideContractTest.java",
+    "frontend/src/views/forbidden/forbiddenFormat.ts",
+    "frontend/src/views/forbidden/ForbiddenPage.vue",
+    "frontend/src/views/forbidden/ForbiddenLogoutDialog.vue",
+    "frontend/src/views/forbidden/styles/ForbiddenPage.scss",
+    "frontend/src/views/forbidden/styles/ForbiddenLogoutDialog.scss",
+    "frontend/src/router/modules/forbidden.ts",
+    "frontend/tests/unit/forbidden/forbiddenFormat.spec.ts",
+    "frontend/tests/unit/forbidden/forbiddenRouter.spec.ts",
+    "frontend/tests/unit/forbidden/ForbiddenPage.spec.ts",
+    "docs/operations/rbac-integration-guide.md",
+    "docs/tasks/rbac/rbac-task-role-02-01-delivery.md",
+    "docs/tasks/rbac/task-list.md"
+  ],
+  "steps": [
+    "前置核对：确认 CR-20270101-004 与 TASK-ROLE-02-01 v1.2 已通过 lint/docpack verify/trace 与独立 Critic 并提交基线；docpack verify 退出码 0；计划经用户确认后写入 .sdlc/active-task.json（task=TASK-ROLE-02-01，plan=.sdlc/plans/TASK-ROLE-02-01.json）。",
+    "红阶段（后端测试）：先编写 EffectiveMenuQueryServiceNodeCatalogTest、DataScopeEvaluatorTest、PermissionDeniedMetricsTest、AuthorizationApiIT 与 IntegrationGuideContractTest，按 docs/testing/rbac/role-feat-02-test-cases.md 精确方法名覆盖 TC-ROLE-02-002/007/008/009/010/011/012/013/014/015/016/019/020/023/024/025，覆盖未登录 100002、无权限 100003 不返回数据、菜单停用免重登即时拒绝、权限集合过滤/去重/内置超管全量生效、数据范围并集与判定各边界、可见菜单树过滤/祖先保留/排序、权限拒绝计数指标与接入规范五类场景/初始化/ADR-0008 核对；执行 ./backend/mvnw -q test 确认红灯（缺少新增类/接口导致编译或测试失败）并保留退出码。",
+    "红阶段（前端测试）：先编写 forbiddenFormat.spec.ts、forbiddenRouter.spec.ts、ForbiddenPage.spec.ts 覆盖路由元数据（/forbidden、requiresAuth、title）、返回目标优先级、加载态文案「正在校验访问权限…」、默认/带缺失权限说明、无可见菜单全屏说明与禁用主按钮原因、修改密码/退出登录事件、退出确认框标题/正文/按钮、默认焦点取消、Esc/Tab 焦点陷阱与关闭焦点返回、确认发出 logout 事件；执行 pnpm --dir frontend test 确认红灯并保留退出码。",
+    "绿阶段（MOD-MENU IF-MENU-06）：新增 menu.api.MenuNodeDetails（menuId/parentId/menuName/menuType/permissionCode/displayOrder/enableStatus/version/createTime/effective），在 MenuQueryApi 增加 findAllNodes()，EffectiveMenuQueryService 复用 findAllActive 一次加载并在内存实时计算自身及全部祖先启用状态，保持既有 isEffective/findEffectiveMenuIdsByPermissionCodes/findPermissionNodesByIds 行为兼容并保证排序稳定。",
+    "绿阶段（MOD-ROLE 权限与数据范围）：在 role/domain 增加 EffectiveDataScope 与 DataScopeEvaluator（启用角色并集、ALL/内置短路、DEPT/DEPT_AND_CHILDREN/CUSTOM 去重、SELF 收敛、owner 双 0 最高优先级判定）；RoleRepository/RoleMapper/RolePermissionMapper/RoleRepositoryImpl 增加按用户角色批量查询角色与角色菜单关联（IN ≤1000、参数化 SQL、显式列）；实现 PermissionSnapshot/PermissionEvaluationService（实时读取用户启用状态、启用角色、role_menu 与 IF-MENU-06 全量节点，不缓存，权限集合与单权限校验共用口径）与 PermissionDeniedMetrics（Micrometer Counter riccon_rbac_permission_denied_total）并重构 PermissionCheckServiceImpl 复用之且异常/拒绝计数。",
+    "绿阶段（IF-ROLE-09 至 13 接口）：实现 AuthorizationRequestParser、MenuTreeAssembler、AuthorizationQueryService 与各 View，新增 AuthorizationController（GET /v1/authz/permissions、/data-scope、/data-scope/check、/permission-check、/menus，均为 @RequiresPermission(AUTHENTICATED)，统一信封，参数不合法 100001，permission-check 拒绝 403/100003 不返回数据）；可见菜单树按权限集合过滤生效 MENU/BUTTON、保留全部生效祖先目录/菜单、无可见后代空目录不返回、同级 displayOrder/createTime/menuId 升序、内置超管返回全部生效节点；接口层响应 record 与控制器字段映射。",
+    "绿阶段（前端 P12）：实现 forbiddenFormat.ts（确定返回目标优先级）、ForbiddenPage.vue（loading 启动态、无权限卡片/无可见菜单全屏态、缺失权限示例、返回主按钮及禁用原因、修改密码链接、退出登录文字按钮、不展示堆栈/内部信息、长文本换行、aria/焦点管理）、ForbiddenLogoutDialog.vue（模态确认框、默认焦点取消、Tab 陷阱、Esc 非提交可关、关闭恢复焦点）、styles/ 令牌样式与 router/modules/forbidden.ts（/forbidden 路由，requiresAuth=true/title=无权限访问，不修改 router/index.ts 与 layout）。",
+    "绿阶段（接入规范文档）：编写 docs/operations/rbac-integration-guide.md，覆盖登录认证（IF-AUTH-01/02/03/09）、权限校验（IF-ROLE-12）、菜单与按钮控制（IF-ROLE-09/13）、数据范围判定（IF-ROLE-10/11）、系统参数读取（IF-CONFIG-10/17）五类场景接入步骤与失败处理，根部门/内置超级管理员角色/初始超级管理员账号幂等初始化说明（IF-USER-09、初始密码经部署密钥注入且首次登录强制改密），接入方清单、来源地址白名单、可调用接口范围按 IF 编号与 API 文档映射、CORS 来源白名单、令牌仅 Authorization 头与内存持有不写浏览器持久存储/URL/日志、异常与越权上报渠道；同步实现 IntegrationGuideContractTest#integrationGuideCoversFiveScenarios（AC-ROLE-02-18）。",
+    "重构与边界复核：核对 Java 文件 ≤500 行、Vue 组件 ≤300 行、前端源文件 ≤500 行、单函数 ≤80 行；分层依赖（domain 不依赖框架/外层，application 不依赖 infra/interfaces，interfaces 不依赖 domain/infra）；模块边界（role 仅依赖 menu.api/dept.api/user.api/audit.api/platform，角色模块不出现 menu_node 访问与 menu 内部包导入；menu 不引入 role 内部依赖）；SQL 参数化/显式列/IN≤1000/无 SELECT */无 LIKE；不缓存授权结果；执行 ./backend/mvnw -q test 与 ./backend/mvnw -q verify、pnpm --dir frontend test、pnpm --dir frontend build 保留真实退出码。",
+    "证据与交付：由真实 backend/target/surefire-reports/TEST-*.xml 以等价聚合逻辑生成 .sdlc/evidence/TASK-ROLE-02-01-junit.xml（不修改 backend/pom.xml，不虚构/改写 testcase），恢复被 mvn test 插件硬编码覆盖的 .sdlc/evidence/TASK-AUTH-01-01-junit.xml 历史基线；按模板编写 docs/tasks/rbac/rbac-task-role-02-01-delivery.md（改动摘要、逐章自检含真实命令与退出码、偏差与处理含 JUnit 聚合/IF-MENU-06 扩展/路由未挂载交接/P12 偏差等、遗留清单、验证记录含 JUnit 与 evidence_hash 与独立 Critic 记录、Agent 参与）；更新 docs/tasks/rbac/task-list.md（14 条 AC 行开发状态=开发完成、FEAT-ROLE-02 进度 14/21、任务索引交付说明与证据、差异与变更记录），不得伪造。",
+    "门禁与独立 Critic：依次运行 docpack verify --task TASK-ROLE-02-01、lint delivery --junit、lint task-list --junit、trace --path docs/testing/rbac/role-feat-02-test-cases.md --junit（按本任务覆盖 TC 核查，未实现 TC 归属 TASK-ROLE-02-02 如实记录）、stage-check --phase G5 --task TASK-ROLE-02-01；零 error 后 review pack --file delivery --author-session 当前会话 --json，派生全新只读 Critic 子会话按 contracts/review/review.json 六维度输出 critic-report/v1（含真实 critic_session.isolated、standards_checked、verification_runs exit_code=0、evidence_hash），review submit 写入 .sdlc/reviews/；按预算（1 全量 + ≤1 复检 + ≤1 级联）整改复检，通过后执行 stage-check G5 exit 0，最后清理 .sdlc/active-task.json。"
+  ],
+  "risks": [
+    {
+      "risk": "IF-MENU-06 全量节点查询与既有元数据/生效查询口径不一致导致权限集合、可见菜单树或既有角色测试回归",
+      "mitigation": "MenuNodeDetails 与 findAllNodes 仅新增不修改既有方法；EffectiveMenuQueryService 复用同一 loadNodes 与 isEffective 计算，保留目录/排序/版本/创建时间字段与既有方法兼容；角色侧权限集合、单权限校验与可见菜单树统一经 PermissionEvaluationService 的同一快照口径计算，不缓存。",
+      "rollback": "回退 MenuQueryApi/EffectiveMenuQueryService/MenuNodeDetails 与角色新服务到 CR 前基线，停止实现并走 CR；不引入跨模块直读 menu_node 兜底。"
+    },
+    {
+      "risk": "数据范围并集/判定在 SELF、CUSTOM、DEPT_AND_CHILDREN、ALL、内置超管与 owner 双 0 边界出错",
+      "mitigation": "领域 DataScopeEvaluator 统一合并去重与判定公式：ALL/内置短路、CUSTOM 仅所选部门、DEPT_AND_CHILDREN 经 IF-DEPT-05 子树、SELF 仅最终 deptIds 不含本人部门时置 true、ownerDeptId 与 ownerUserId 同时为 0 最高优先级拒绝；单元与集成测试覆盖 AC-ROLE-02-09 至 15、19、21。",
+      "rollback": "回退 DataScopeEvaluator 与相关接口到未实现状态并重新按规格修复；不影响既有角色写操作。"
+    },
+    {
+      "risk": "Platform AuthorizationInterceptor 与权限校验集成不一致或权限拒绝指标无法验证",
+      "mitigation": "PermissionCheckServiceImpl 保持 PermissionCheckService 公开契约并接入统一实时求值服务，拒绝/异常均递增 Micrometer Counter riccon_rbac_permission_denied_total；集成测试经受保护接口 GET /v1/roles 验证菜单停用后同会话 403/100003 且指标递增。",
+      "rollback": "回退 PermissionCheckServiceImpl 重构与指标 bean，保留既有最小权限校验实现并记录缺口。"
+    },
+    {
+      "risk": "前端 P12 路由与布局未挂载、交互/可访问性不足或构建失败",
+      "mitigation": "仅交付独立路由模块 forbidden.ts 与页面，不越界改 router/index.ts 与 layout；组件保持语义化按钮/标题、确认框默认焦点取消与 Tab 陷阱/关闭恢复焦点、加载态与无可见菜单态文案精确、样式仅用设计令牌；Vitest 覆盖交互与 aria，vue-tsc 构建验证。",
+      "rollback": "移除 views/forbidden 与 router/modules/forbidden.ts 及测试，不影响既有路由与构建。"
+    },
+    {
+      "risk": "接入规范文档遗漏五类场景/初始化/ADR-0008 补偿控制或契约测试过弱",
+      "mitigation": "按 TC-ROLE-02-019 与 AC-ROLE-02-18 编写文档并实现 IntegrationGuideContractTest#integrationGuideCoversFiveScenarios 断言五类场景、接口编号与 API 映射、根部门/内置角色/初始账号幂等初始化、令牌内存与 Authorization 头传递、接入方清单/来源白名单/CORS 白名单/异常上报渠道及无明文密码密钥。",
+      "rollback": "按契约测试失败项修订文档或测试断言（不得弱化验收要求），重新运行后端测试。"
+    },
+    {
+      "risk": "backend/pom.xml 不在写域，mvn test 覆盖历史 TASK-AUTH-01-01-junit.xml；JUnit 证据聚合与 G5 哈希绑定风险",
+      "mitigation": "不修改 pom.xml；每次测试后基于真实 Surefire 报告以等价聚合逻辑生成任务独立 .sdlc/evidence/TASK-ROLE-02-01-junit.xml 并 git 恢复历史证据；不虚构用例/结果；最终代码/计划/JUnit 稳定后再 review pack/独立 Critic，遵守 Critic 预算。",
+      "rollback": "删除本任务 XML 后重新运行测试与聚合；历史证据以 git 基线为准；预算耗尽时停止上报，不写通过。"
+    },
+    {
+      "risk": "生成区超 64KB 软预算与多模块测试/环境（Docker Testcontainers）不可用",
+      "mitigation": "保留全部必需上下文不删引用/降覆盖，在 DELIVERY 记录 contextBytesBySource 与既有 DIFF-TASKLIST-001；运行前确认 Docker/Testcontainers 可用，不可用则停止并如实报告不伪造；所有验证以真实退出码与报告为准。",
+      "rollback": "环境不可用或预算阻断时保留计划与失败证据，停止编码/审查并上报剩余事项；不写通过结论。"
+    }
+  ],
+  "verification": [
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "后端全部单元/接口/集成/架构测试通过，覆盖本任务 14 条 AC 与 TC 标识、IF-MENU-06 全量节点查询及权限拒绝指标；红阶段保留真实失败退出码",
+      "evidence": ".sdlc/evidence/TASK-ROLE-02-01-junit.xml"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "完整构建、测试与打包通过，Surefire 报告全部通过；基于真实报告聚合任务独立 JUnit 证据并恢复历史 TASK-AUTH-01-01-junit.xml",
+      "evidence": ".sdlc/evidence/TASK-ROLE-02-01-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "前端全部 Vitest 用例通过，新增 forbidden 相关用例覆盖 P12 各状态、返回规则、退出确认框与路由元数据；红阶段保留真实失败退出码",
+      "evidence": ".sdlc/evidence/TASK-ROLE-02-01-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc 严格类型检查与 Vite 生产构建通过",
+      "evidence": ".sdlc/evidence/TASK-ROLE-02-01-junit.xml"
+    }
+  ]
+}

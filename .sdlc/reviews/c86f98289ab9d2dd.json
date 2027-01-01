@@ -1,0 +1,593 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-role-02-01-delivery.md",
+  "target_hash": "sha256:6b67b6938ca4dbb15677491072021f6f42e0df856780a2e983b22051e64a54cf",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 5,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "implementation-correctness",
+      "location": "backend/src/main/java/com/riccon/rbac/role/application/（24 个直接文件）、backend/src/main/java/com/riccon/rbac/role/interfaces/（21 个直接文件）；docs/tasks/rbac/rbac-task-role-02-01-delivery.md:27",
+      "summary": "本任务新增类使 role/application 与 role/interfaces 直接文件数超过《Java 后端编码规范》4.1 必须级上限 20，DELIVERY §2 仍将 Java 规范第 2、4、7、9、11、12 章自检标为“符合”且 §3 未登记偏离；同处将 AuthorizationApiIT 行数写为 496，实测 492 行。",
+      "evidence": "实测 role/application 直接文件 24 个（本任务新增 9 个：AuthorizationMenuNodeView、AuthorizationQueryService、AuthorizationRequestParser、CurrentDataScopeView、CurrentMenusView、CurrentPermissionsView、DataScopeCheckView、MenuTreeAssembler、PermissionCheckView），role/interfaces 直接文件 21 个（本任务新增 7 个：AuthorizationController 与 6 个 Response record）；docs/standards/java-backend-coding-standard.md:237-243 规定“每一层目录的直接文件数不超过 20 个，超过时按功能域或职责拆分子包”，强制级别为必须；DELIVERY:27 写“Java 后端编码规范 2、4、7、9、11、12 章…符合”及“新增 Java 文件均 ≤500 行（AuthorizationApiIT 496 行，其余更小）”，但 AuthorizationApiIT.java 实测 492 行；role/application 与 role/interfaces 的现有直接文件数均超过 20 且未在 §3 偏差中登记。",
+      "suggestion": "将授权查询视图/解析/构树类或 interfaces 响应 record 按职责拆入子包（例如 role/application/authorization、role/interfaces/authorization），或在 §3 以条款编号 4.1 登记偏离（原因、影响、验证依据）；同时将 §2 自检改为如实说明并修正 AuthorizationApiIT 行数为 492。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "implementation-correctness",
+      "location": ".sdlc/plans/TASK-ROLE-02-01.json:100；backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImpl.java:24-35；backend/src/main/java/com/riccon/rbac/platform/interfaces/AuthorizationInterceptor.java:56-67",
+      "summary": "计划风险缓解声明“拒绝/异常均递增”权限拒绝指标，但实现只在正常拒绝路径调用 recordDenied()，权限求值抛异常时由平台拦截器捕获默认拒绝且不递增指标；计划与实现不一致，DELIVERY 未登记或说明该差异。",
+      "evidence": ".sdlc/plans/TASK-ROLE-02-01.json:100 写“PermissionCheckServiceImpl 保持 PermissionCheckService 公开契约并接入统一实时求值服务，拒绝/异常均递增 Micrometer Counter riccon_rbac_permission_denied_total”；PermissionCheckServiceImpl.java:29-34 仅当 snapshot.allows(permissionCode) 为 false 时调用 permissionDeniedMetrics.recordDenied()，permissionEvaluationService.evaluate 抛出 RuntimeException 时未捕获直接向上传播；AuthorizationInterceptor.java:56-67 捕获 RuntimeException 后仅记录 ERROR 日志并返回 403/100003，未调用指标；PermissionDeniedMetrics.java:9 类注释亦写“权限求值拒绝或依赖异常默认拒绝时递增”，与调用链不一致；现有测试仅覆盖正常拒绝计数（AuthorizationApiIT:402-416、PermissionDeniedMetricsTest:18-35）。",
+      "suggestion": "在 PermissionCheckServiceImpl.hasPermission 中捕获求值 RuntimeException，先 recordDenied() 再原样重抛（保留原始异常，由边界按 Java 9.x 记录日志并默认拒绝），或同步修订计划/DELIVERY 明确异常不计入指标并补充对应测试。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/operations/rbac-integration-guide.md:30-31,57；backend/src/test/java/com/riccon/rbac/docs/IntegrationGuideContractTest.java:34-69",
+      "summary": "接入规范存在未登记错误码“104/100002”，且系统参数读取两接口的权限要求仅写“按接口权限校验”未给出 API-RBAC-006 登记的 sys:param:read/sys:dict:read；现有契约测试仅做关键词包含检查，未能拦截这些文本错误。",
+      "evidence": "docs/operations/rbac-integration-guide.md:57 原文“接口异常时按默认拒绝仅展示无权限状态或隐藏入口，不提供基于旧缓存的全量放行；104/100002 按会话失效处理。”其中 104 不是已登记 HTTP 状态码或六位错误码（API-RBAC-001/003/006 中未登录/凭证过期语义为 401/100002）；guide:30-31 对 IF-CONFIG-17/API-RBAC-006-17 与 IF-CONFIG-10/API-RBAC-006-10 的权限要求均写“按接口权限校验”，而 docs/design/rbac/rbac-api-006-config-revised-v2.md:84,89 登记 IF-CONFIG-10 需 sys:dict:read、IF-CONFIG-17 需 sys:param:read；IntegrationGuideContractTest.java:34-69 仅断言关键词、IF/API 编号、路径与若干错误码存在，未校验错误码合法性、场景小节结构或接口权限映射，故上述错误仍通过。",
+      "suggestion": "将“104/100002”改为“401/100002”（或“100002”），在 §2 表格补齐 sys:dict:read 与 sys:param:read；增强 IntegrationGuideContractTest，断言五类场景标题与步骤、初始化条目、权限映射及错误码均属于登记集合，防止出现未登记错误码。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "tests-evidence",
+      "location": "backend/src/test/java/com/riccon/rbac/role/AuthorizationApiIT.java:374-400",
+      "summary": "可见菜单树排序测试只覆盖 displayOrder 不同的场景，未覆盖 displayOrder 相同时的 createTime 与 menuId 稳定排序两个契约键，TASK §6 要求的菜单树排序验证不完整。",
+      "evidence": "API-RBAC-003-13 与同目录 OpenAPI 要求同级按 displayOrder 升序、createTime 升序、menuId 升序；AuthorizationApiIT.java:379-380 仅以 displayOrder=1/2 区分 menuFirst 与 menuSecond，且 AbstractRoleIntegrationTest.seedMenuRow 使用固定 nowLocal() 使同批节点 createTime 相同；AuthorizationApiIT.java:396-397 仅断言两个菜单按 displayOrder 排序，未构造 displayOrder 相同节点，也未分别验证 createTime 与 menuId 平局分支；MenuTreeAssembler.java:21-24 的完整比较器后两个键未被测试命中。",
+      "suggestion": "在 AuthorizationApiIT 增加同级 displayOrder 相同的节点（分别构造不同 createTime 与相同 createTime 不同 menuId 的场景），断言返回顺序覆盖 createTime 与 menuId 两个排序键。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "frontend/src/views/forbidden/ForbiddenPage.vue:71-75；docs/tasks/rbac/rbac-task-role-02-01-delivery.md:33,50",
+      "summary": "《前端编码规范》11.6（必须）要求的键盘完整操作验证与项目指定的自动可访问性检查未执行，DELIVERY 仅在 §2 标“部分偏离”和 §4 列未验证，§3 未按条款编号登记偏离；此外 P12 loading 分支未渲染 H1，与 11.1“每个页面有且仅有一个一级标题”不符。",
+      "evidence": "docs/standards/frontend-coding-standard.md:666-674（11.6）要求交付前完成两项验证：“使用键盘完整操作一遍全部功能；运行项目指定的可访问性自动检查，结果中没有严重和明显级别的问题”，强制级别为必须；DELIVERY:50 写“真实浏览器键盘走查与 axe/读屏可访问性人工验证…均未执行”，DELIVERY:33 UI/UX 行写“部分偏离（真实浏览器人工走查见 §4…）”，但 §3 的 5 条偏差未包含条款 11.6 的偏离记录；ForbiddenPage.vue:71-75 loading 分支仅输出 main 与 role=status 的 section 及段落文本，无任何 h1 标题，而 docs/standards/frontend-coding-standard.md:616-624（11.1）要求“每个页面有且仅有一个一级标题”（默认态与无菜单态存在 h1）。",
+      "suggestion": "在 §3 以条款编号 11.6 正式登记偏离（原因、影响、G6/上线前关闭条件与验证依据），或交付前补做键盘走查与项目可访问性自动检查并留存记录；loading 分支保留一个 H1（可视觉隐藏或明确启动态标题）以满足 11.1。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:6b67b6938ca4dbb15677491072021f6f42e0df856780a2e983b22051e64a54cf",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 5
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "9cd683d8fe0d61e2d73f12b47441acb3a239f370f7cbe174b50c3a1dd3c13dd3",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T16:35:54.064Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2e4a2b9affeaZxbBlVDO244nQ",
+    "critic_session": "ses_d2df218d7ffeoLvpxCMWsXxZLz",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "2.2 依赖方向",
+      "verdict": "compliant",
+      "evidence": "role 主代码仅依赖 menu.api、user.api、dept.api、role.domain 与 platform.domain，未 import 其他模块内部包；RoleModuleBoundaryArchTest 与 ModuleBoundaryArchTest 在 JUnit 证据中通过（RoleModuleBoundaryArchTest 3 用例、ModuleBoundaryArchTest 4 用例）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "4.1 包结构",
+      "verdict": "deviation",
+      "evidence": "role/application 直接文件 24 个、role/interfaces 直接文件 21 个，超过“每一层目录的直接文件数不超过 20 个”的必须级上限；DELIVERY:27 仍标符合且未登记偏离，详见 findings 第 1 条。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "7.1 事务边界的位置",
+      "verdict": "compliant",
+      "evidence": "事务注解仅位于 application 服务（EffectiveMenuQueryService、PermissionEvaluationService、AuthorizationQueryService，均为 @Transactional(readOnly = true)）；domain 与 interfaces 无事务注解，未见私有方法事务注解。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "9.5 错误响应",
+      "verdict": "compliant",
+      "evidence": "AuthorizationController/AuthorizationQueryService 经平台统一信封与 BusinessException 返回 100001/100003，失败 data=null、message 不含内部路径/SQL/堆栈；AuthorizationApiIT assertApiError 断言 HTTP 状态、业务码、message 与 data=null。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.4 覆盖目标",
+      "verdict": "deviation",
+      "evidence": "14 条 AC 与主要成功/异常分支均有测试（37 个新增 JUnit 用例），但菜单树排序 createTime/menuId 平局分支与权限求值异常计数分支未覆盖，详见 findings 第 2、4 条。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.5 断言要求",
+      "verdict": "compliant",
+      "evidence": "AuthorizationApiIT 断言具体 HTTP 状态、业务码、message、data=null、权限码集合内容与数量、deptIds 集合/长度与 allowed 布尔；DataScopeEvaluatorTest 断言具体 deptIds 列表、includeSelf/all 值与 allowed；未发现仅验证非空/数量的弱断言。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "12.1 适用对象",
+      "verdict": "compliant",
+      "evidence": "新增 interfaces/application/domain 类均有中文类级 Javadoc（如 MenuNodeDetails、AuthorizationController、PermissionEvaluationService、DataScopeEvaluator），公开用例方法与接口方法均有方法注释；持久化字段由既有 record/约定覆盖。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "2.2 文件规模",
+      "verdict": "compliant",
+      "evidence": "frontend/src/views/forbidden 直接文件 3 个（≤20）；ForbiddenPage.vue 133 行、ForbiddenLogoutDialog.vue 119 行（≤300），forbiddenFormat.ts 31 行（≤500），单函数均较短。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "6.2 行内样式",
+      "verdict": "compliant",
+      "evidence": "ForbiddenPage.vue 与 ForbiddenLogoutDialog.vue 模板无静态 style 行内样式，条件样式通过 class 绑定实现。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "6.3 样式值",
+      "verdict": "compliant",
+      "evidence": "ForbiddenPage.scss 与 ForbiddenLogoutDialog.scss 的颜色、间距、圆角、字号、阴影、断点均引用 --ric-* 令牌或 tokens 变量，无硬编码颜色/间距与 !important。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.1 语义化结构",
+      "verdict": "deviation",
+      "evidence": "默认态/无菜单态具有 main、唯一 h1、h2 对话框标题与 button；但 loading 分支 ForbiddenPage.vue:71-75 无 h1，违反“每个页面有且仅有一个一级标题”，详见 findings 第 5 条。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.2 键盘操作与焦点",
+      "verdict": "compliant",
+      "evidence": "ForbiddenLogoutDialog.vue:39-79 实现打开聚焦取消按钮、Tab/Shift+Tab 陷阱、Esc 非提交关闭、卸载时恢复触发元素焦点；ForbiddenPage.vue:81-85 在弹窗打开时对卡片设置 inert 与 aria-hidden；ForbiddenPage.spec.ts:87-124 覆盖默认焦点、Esc 恢复焦点、Tab 循环与确认/取消。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.6 可访问性验证",
+      "verdict": "deviation",
+      "evidence": "DELIVERY:50 明确真实浏览器键盘走查与 axe/读屏自动检查未执行，仅以 Vitest 组件级交互验证替代；DELIVERY §3 未按条款 11.6 登记偏离，详见 findings 第 5 条。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "12.1 测试范围",
+      "verdict": "compliant",
+      "evidence": "forbiddenFormat.spec.ts 含 2 个用例覆盖 resolveReturnTarget 与 buildForbiddenDescription 各分支；forbiddenRouter.spec.ts 校验 /forbidden 路由元数据与懒加载；ForbiddenPage.spec.ts 含 5 个用例覆盖 loading、默认说明、优先返回目标、禁用原因、无菜单全屏态与确认框交互，共 8 个 Vitest 用例。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "AuthorizationController 5 个接口均声明 @RequiresPermission(AUTHENTICATED)，身份仅取 AuthContext.userId；平台 AuthorizationInterceptor 经 PermissionCheckService 实时校验默认拒绝；/v1/authz/permission-check 拒绝返回 403/100003 且 data=null（AuthorizationApiIT 验证）；接入规范要求令牌仅内存/Authorization 头。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.3 数据归属",
+      "verdict": "compliant",
+      "evidence": "DataScopeEvaluator.allows 对 ownerDeptId/ownerUserId 同时为 0 最高优先级拒绝，其余按当前认证用户数据范围判定；AuthorizationQueryService 不信任请求参数用户身份；AuthorizationApiIT 覆盖双 0 哨兵（allScopeAllowsAnyValidDepartmentAndUser、anyAllScopeRoleYieldsAllScope、builtinRoleAlwaysResolvesAllDataScopeAndValidCheckAllows）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.1 存储",
+      "verdict": "compliant",
+      "evidence": "接入规范明确部署密钥注入初始密码、不得写入日志/文档/仓库/审计快照；IntegrationGuideContractTest:71-75 断言无明文密码/私钥模式；测试密码由 UUID 随机生成，JUnit 证据与交付物未发现凭据明文。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "9.2 禁止的操作",
+      "verdict": "compliant",
+      "evidence": "未发现绕过或关闭安全控制的实现；权限求值异常按默认拒绝、无授权结果缓存；DELIVERY §3/§4 如实记录非受管路径 lint 偏差、JUnit 聚合与未执行验证项。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.4 接口测试",
+      "verdict": "compliant",
+      "evidence": "AuthorizationApiIT 19 个集成用例在 Testcontainers MySQL/Redis 上覆盖未登录 100002、无权限 100003、参数非法 100001、AC-ROLE-02-02/06/07/08/09/10/11/12/13/14/15/19/21 及菜单树/指标；成功与失败断言 HTTP 状态、业务码、message 与 data。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "5.2 数据隔离",
+      "verdict": "compliant",
+      "evidence": "AbstractIntegrationTest @BeforeEach cleanDatabase() 清空业务表并 flushRedis()，每用例自建根部门/用户/角色/菜单夹具并使用唯一登录名与随机密码；集成测试之间不共享可变数据。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "实测 .sdlc/evidence/TASK-ROLE-02-01-junit.xml 为 65 testsuite/376 testcase、0 failure/error/skipped，suite 名与 testcase 总数和 backend/target/surefire-reports 的 65 个 XML/376 tests 一致；本任务 6 个测试类 36+1=37 个 testcase 均在 JUnit 中；TASK-AUTH-01-01-junit.xml 在 git status 中未被改动。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.2 禁止的操作",
+      "verdict": "compliant",
+      "evidence": "git status 未显示任何既有测试被修改/删除；新增 6 个测试文件与 3 个前端测试文件保留；JUnit 聚合未改写 testcase 状态；抽样复跑 docpack verify 与 lint delivery/task-list 均 exit 0；trace exit 1 仅因 TASK-ROLE-02-02 的 9 条 TC 未实现。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.2 上游依据",
+      "verdict": "compliant",
+      "evidence": "DELIVERY 依据 TASK-ROLE-02-01 v1.2（CR-20270101-004）、FEAT-ROLE-02 v1.0、MOD-ROLE v1.0、TD-RBAC-001 v1.7、ADR-0005/0008、API-RBAC-001/003/006、DB-RBAC-001 v1.10、UIUX-RBAC-001 v1.4；docpack verify exit 0（ok=true tasks=1）；未修改上游基线文档。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "DELIVERY:11 与 docs/operations/rbac-integration-guide.md:3 均标注“本文档由 Agent 生成，依据：…”并列出上游版本；DELIVERY §6 记录 Agent 参与与人工输入。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §5 记录 1–9 项实际命令与真实退出码（含 trace exit 1 与 guide lint exit 2），§4 标注未执行验证；第 10 项 G5 明确“待独立 Critic 通过后校验”未预填通过；证据哈希与 review pack 的 evidence_hash 一致。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.3 生成物与契约保护",
+      "verdict": "compliant",
+      "evidence": "git status 未显示 templates、contracts、sdlc-gate.cjs、TASK §3 生成区、pom.xml、router/index.ts、layout 被修改；docpack verify --task TASK-ROLE-02-01 exit 0；TASK v1.2 §3 生成区校验通过。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "lint --path docs/tasks/rbac/rbac-task-role-02-01-delivery.md --junit .sdlc/evidence/TASK-ROLE-02-01-junit.xml exit 0、findings=0；DELIVERY frontmatter template_version/version/标题/任务包/提交范围、§1–§6 与变更记录齐全，无模板占位句。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.3 存放目录",
+      "verdict": "deviation",
+      "evidence": "TASK 指定交付物 docs/operations/rbac-integration-guide.md 不属于 22 类受管文档类型，lint --path 该文件 exit 2 GATE-ENV-UNRECOGNIZED，整仓 lint 仅此 1 条 LINT-TYPE-UNRECOGNIZED；DELIVERY §3 偏差 4 与 task-list §6 已如实登记该路径契约冲突及后续治理关闭条件。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "DELIVERY 变更记录含 v1.0 2027-01-02 初始交付条目；docs/tasks/rbac/task-list.md version 为 v2.6 且变更记录追加 v2.6 交付条目；lint --path task-list --junit .sdlc/evidence/TASK-ROLE-02-01-junit.xml exit 0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "DELIVERY 与接入规范均标注 Agent 生成与依据；DELIVERY §2 记录门禁/自检，§5 记录真实命令；独立 Critic 正在以全新只读子会话复核，未伪造评审结论。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-ROLE-02-01",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1；TASK v1.2 §3 生成区上下文校验通过，仅保留 143.4KB 超 64KB 软预算告警（DIFF-TASKLIST-001 已登记）。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-role-02-01-delivery.md --junit .sdlc/evidence/TASK-ROLE-02-01-junit.xml",
+      "exit_code": 0,
+      "summary": "command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0；DELIVERY 结构、引用与 JUnit 证据校验通过。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-ROLE-02-01-junit.xml",
+      "exit_code": 0,
+      "summary": "command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0；task-list 结构、齐套与一致性校验通过。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-ROLE-02-01",
+    "base_commit": "a4345c465d82d4e6850d517fe7985860e085a3e3",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/menu/api/MenuNodeDetails.java",
+      "backend/src/main/java/com/riccon/rbac/menu/api/MenuQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/EffectiveMenuQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationMenuNodeView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationRequestParser.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/CurrentDataScopeView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/CurrentMenusView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/CurrentPermissionsView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/DataScopeCheckView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/MenuTreeAssembler.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/PermissionCheckView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImpl.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionDeniedMetrics.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionEvaluationService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionQueryMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionSnapshot.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/DataScopeEvaluator.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/EffectiveDataScope.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RolePermissionMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/AuthorizationController.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/AuthorizationMenuNodeResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentDataScopeResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentMenusResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentPermissionsResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/DataScopeCheckResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/PermissionCheckResponse.java",
+      "backend/src/test/java/com/riccon/rbac/docs/IntegrationGuideContractTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/application/EffectiveMenuQueryServiceNodeCatalogTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/AuthorizationApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/PermissionDeniedMetricsTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/PermissionSnapshotTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/domain/DataScopeEvaluatorTest.java",
+      "docs/operations/rbac-integration-guide.md",
+      "docs/tasks/rbac/rbac-task-role-02-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/router/modules/forbidden.ts",
+      "frontend/src/views/forbidden/ForbiddenLogoutDialog.vue",
+      "frontend/src/views/forbidden/ForbiddenPage.vue",
+      "frontend/src/views/forbidden/forbiddenFormat.ts",
+      "frontend/src/views/forbidden/styles/ForbiddenLogoutDialog.scss",
+      "frontend/src/views/forbidden/styles/ForbiddenPage.scss",
+      "frontend/tests/unit/forbidden/ForbiddenPage.spec.ts",
+      "frontend/tests/unit/forbidden/forbiddenFormat.spec.ts",
+      "frontend/tests/unit/forbidden/forbiddenRouter.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/api/MenuNodeDetails.java",
+        "sha256": "sha256:0ed213562e009d394003216c0319fd1c3fe96bd7095e6e2ef9894ea2656d73c7"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/api/MenuQueryApi.java",
+        "sha256": "sha256:e7d2a97494c1b0e58870916858482efdfb4f0461a17543db5fe53f4fcb6928a5"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/EffectiveMenuQueryService.java",
+        "sha256": "sha256:2f6890fc71b6781a025038d9dcbf91d18fa3fc36a8d1f04be5f5abf2e6489580"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationMenuNodeView.java",
+        "sha256": "sha256:5b9591a36e05f0a15d41866e16a9d49d248b986df0bd98f7ebc954e3a02f02f6"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationQueryService.java",
+        "sha256": "sha256:1a233d817d88a87f284751560500d49d2d056dc34f2c80848b5e97c9d47fb5b7"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationRequestParser.java",
+        "sha256": "sha256:587dd287e490231d84ae9f1d0e7c544d56a7b03070283bfa02299086863d82b9"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/CurrentDataScopeView.java",
+        "sha256": "sha256:d226c452c7ac86278e3674bb080fa340db94b30f5822535fd3f5d43c73be3bcd"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/CurrentMenusView.java",
+        "sha256": "sha256:72fcd08a769483f1f78764088e83661a4d773d5536a36298da0cbc5edbee68c3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/CurrentPermissionsView.java",
+        "sha256": "sha256:50906a03027fb4bef23f74cdd7c010ddd1557d8f64bb4e729abd926fe7a85459"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/DataScopeCheckView.java",
+        "sha256": "sha256:2b91dd8957eec2d383f6a099472eb38802826424a2607e812f22c9a7b2e95187"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/MenuTreeAssembler.java",
+        "sha256": "sha256:f621a34930cc14e4334c32c74d4f92cf1f306c08deb85b3a1b20b646e5f2da1b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/PermissionCheckView.java",
+        "sha256": "sha256:df7e7b3f2dd075ae109baa2851df914983c7d675b3d3167aee75676c41f9739d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImpl.java",
+        "sha256": "sha256:6e204e4149b1372266b35f0db2446082e8ebb9bd55e5a5b53ceabe197b3d09ba"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionDeniedMetrics.java",
+        "sha256": "sha256:33161604778c7358eac5646ce342bde252ba39a78685176d811b3d6ca8247bc2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionEvaluationService.java",
+        "sha256": "sha256:e2b56bd556939f9297363797a08aff5d82511c0c0d516d943a65c39317940f6a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionSnapshot.java",
+        "sha256": "sha256:7be9654b76ec86a0d9f0414d882a0d1bf76bf166f3f0b3e6c96f10dad573e42d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/DataScopeEvaluator.java",
+        "sha256": "sha256:92b784f6bd79cb540e07263f39f4d9e36a02052ca8387a298955836929ee2bd5"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/EffectiveDataScope.java",
+        "sha256": "sha256:e75df7474838cebc4d8db53a17e26559e2c26bac9d22a42f7eb05862ce688c39"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java",
+        "sha256": "sha256:0b7dee049e1ce3395c910b62fb01ee3dc86079666a4cd9e8f3dae31111f6ed46"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/RoleMapper.java",
+        "sha256": "sha256:215fe433fee3ab74f8de531cde4478495375e3ee1cc80a792732d9a1d0b8d0c4"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/RolePermissionMapper.java",
+        "sha256": "sha256:85e044017d70d43c4c716f2108ff8b05a662df3c9dd9673bce23dc8a6e04c2bf"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/RoleRepositoryImpl.java",
+        "sha256": "sha256:68347f29bf8c94a8a956f46deff55314f8fd03ec54e0b1b1016cb62e8d484a8a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/AuthorizationController.java",
+        "sha256": "sha256:a92d0ece735883adb593530b00e3badd09c7d338cf729a4404a9f85e1544eb13"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/AuthorizationMenuNodeResponse.java",
+        "sha256": "sha256:8ba27d3dd9401b563880eb4573afd30ad706328be8b25ad0c46b539115911967"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentDataScopeResponse.java",
+        "sha256": "sha256:4f0507212cb3c670c0d72df6949ea4007967e771847cb11d9a90d9708ebc225e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentMenusResponse.java",
+        "sha256": "sha256:8eb4c2d57434730782479bc9bbaf83164aa5e6e946685170fc1e7b933ab12756"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentPermissionsResponse.java",
+        "sha256": "sha256:03675a97dcf4f525829f82e4b72476fa43374b760ba1d23e8da3d8e9a286d8b6"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/DataScopeCheckResponse.java",
+        "sha256": "sha256:dba83b084096ae6c87bbcf8f4121ba907ed8c3936cbb54b659ad6508b1bb82c5"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/PermissionCheckResponse.java",
+        "sha256": "sha256:b1669a267d27aaf902c772d0cdbadfaa1770a1f2b38722e16b480823f8fd0c30"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/docs/IntegrationGuideContractTest.java",
+        "sha256": "sha256:779f1e2e4b93b09923f8dbd2e20a4c3eea6bb0a94eea37e13a1e90b6a2c24f93"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/application/EffectiveMenuQueryServiceNodeCatalogTest.java",
+        "sha256": "sha256:c058961a00fb391321785f8be883a29a8b3c066eb821323940643a11715cc946"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/AuthorizationApiIT.java",
+        "sha256": "sha256:26df5024c2c41f610e263b2088405bb62e024bddabf1fe03671d195d518d5733"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/application/PermissionDeniedMetricsTest.java",
+        "sha256": "sha256:bb454d51f887977e4f251e6252ef6fd41cc3cdf53b65301706f2a795c582e386"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/application/PermissionSnapshotTest.java",
+        "sha256": "sha256:6dc106989dbce368686405e79844132ddfee755392b63892344c3a14b7d87fd2"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/domain/DataScopeEvaluatorTest.java",
+        "sha256": "sha256:928ca6f300f7fec868a565b7c081410cafbc17e17815883120a01aad1d7ac92d"
+      },
+      {
+        "path": "frontend/src/router/modules/forbidden.ts",
+        "sha256": "sha256:8d7ccf240dadf2d01303dc6ae633ac484ce6f5ccbc31ff3ca3830faf331e7adf"
+      },
+      {
+        "path": "frontend/src/views/forbidden/ForbiddenLogoutDialog.vue",
+        "sha256": "sha256:3395a1e70a689a3fdf9ec7ab7ee7eabde1b177fcaaba5f586d72fb4fc6d4fabf"
+      },
+      {
+        "path": "frontend/src/views/forbidden/ForbiddenPage.vue",
+        "sha256": "sha256:65ca70ad17707d014bd50b3b4a9fea96450bc3c41b918389d57fc739dfda4a6f"
+      },
+      {
+        "path": "frontend/src/views/forbidden/forbiddenFormat.ts",
+        "sha256": "sha256:54ea025a0b4869b93c655baa4aab48e3443ba786f2b17bda0c86fc2693c2b2ad"
+      },
+      {
+        "path": "frontend/src/views/forbidden/styles/ForbiddenLogoutDialog.scss",
+        "sha256": "sha256:c5b77960d66cbb21f309d9144d6ee60dbada65ec49fdb00ae3b98412dc58b43e"
+      },
+      {
+        "path": "frontend/src/views/forbidden/styles/ForbiddenPage.scss",
+        "sha256": "sha256:9d4a4ccc4dffcf45b2ed60cfc05ed1c0a119d79d6f486b422396f03364737aaf"
+      },
+      {
+        "path": "frontend/tests/unit/forbidden/ForbiddenPage.spec.ts",
+        "sha256": "sha256:7e6217cc879d9bf25b06142771738aabce5ce1bf8196b4b2c6346ba119298c34"
+      },
+      {
+        "path": "frontend/tests/unit/forbidden/forbiddenFormat.spec.ts",
+        "sha256": "sha256:5171e16d21ee8db8cc824fac5b606f71dccbec1bc3b4f9f57da033dbee7e0106"
+      },
+      {
+        "path": "frontend/tests/unit/forbidden/forbiddenRouter.spec.ts",
+        "sha256": "sha256:5b69689b2559e92b84505260ed3ff0f3734df82fb518199bb20c8af14cfa955d"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-ROLE-02-01-junit.xml",
+        "sha256": "sha256:ddd02f0ad7f35454c767354ab74d6bd6c0d821ff2d8c6c1fe4aabf04ea03af38"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-ROLE-02-01.json",
+    "plan_hash": "sha256:c90d5a78e9027b9f6e3146cae65cfe1564390c30db1da86729eab72124f6a292",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/menu/api/MenuNodeDetails.java",
+      "backend/src/main/java/com/riccon/rbac/menu/api/MenuQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/EffectiveMenuQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationMenuNodeView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/AuthorizationRequestParser.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/CurrentDataScopeView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/CurrentMenusView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/CurrentPermissionsView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/DataScopeCheckView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/MenuTreeAssembler.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/PermissionCheckView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImpl.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionDeniedMetrics.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionEvaluationService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionQueryMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionSnapshot.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/DataScopeEvaluator.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/EffectiveDataScope.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RolePermissionMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/AuthorizationController.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/AuthorizationMenuNodeResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentDataScopeResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentMenusResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/CurrentPermissionsResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/DataScopeCheckResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/PermissionCheckResponse.java",
+      "backend/src/test/java/com/riccon/rbac/docs/IntegrationGuideContractTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/application/EffectiveMenuQueryServiceNodeCatalogTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/AuthorizationApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/PermissionDeniedMetricsTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/domain/DataScopeEvaluatorTest.java",
+      "docs/operations/rbac-integration-guide.md",
+      "docs/tasks/rbac/rbac-task-role-02-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/router/modules/forbidden.ts",
+      "frontend/src/views/forbidden/ForbiddenLogoutDialog.vue",
+      "frontend/src/views/forbidden/ForbiddenPage.vue",
+      "frontend/src/views/forbidden/forbiddenFormat.ts",
+      "frontend/src/views/forbidden/styles/ForbiddenLogoutDialog.scss",
+      "frontend/src/views/forbidden/styles/ForbiddenPage.scss",
+      "frontend/tests/unit/forbidden/ForbiddenPage.spec.ts",
+      "frontend/tests/unit/forbidden/forbiddenFormat.spec.ts",
+      "frontend/tests/unit/forbidden/forbiddenRouter.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:30ec5a58d00b93d4827d44d3052c88a2fbf4277112232a2f21a0d9250efd44ea",
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "已核对 TASK v1.2 covers_ac 14 条 AC、FEAT-ROLE-02 v1.0、API-RBAC-003-09 至 13、UIUX P12 与接入规范；AC 覆盖与验收口径一致，无阻断。",
+      "consistency-traceability": "已核对 TASK/task-list/DELIVERY/plan/JUnit/代码/接入规范编号与版本；发现接入规范 104/100002 与配置接口权限映射两处轻微不一致（minor）。",
+      "api-db-uiux": "已核对 5 个接口路径/方法/信封/参数/响应字段/错误码与 OpenAPI、数据范围并集与双 0 哨兵、P12 文案与确认框可访问性；发现 P12 加载态无 H1 与 11.6 未执行验证（minor）。",
+      "implementation-correctness": "已核对 write_scope 内全部变更、无越界/占位/缓存、实时权限与数据范围逻辑、权限拒绝指标；发现目录文件数超限与计划异常计数口径不一致（minor）。",
+      "tests-evidence": "已核对 JUnit XML 65 suites/376 testcases 无 failure/error/skipped、与 Surefire 报告一致、6 个新增测试类 37 用例、前端日志 45 文件 274 用例；发现菜单树 createTime/menuId 平局排序未测（minor）。",
+      "security-readability": "未发现真实凭据/密钥/个人信息泄漏、绕过鉴权或直读跨模块表；权限默认拒绝与身份取认证上下文；文档无模板占位，接入规范存在轻微文本错误（minor）。"
+    },
+    "not_covered": [
+      "未复跑 ./backend/mvnw -q test/verify 与 pnpm --dir frontend test/build：避免 maven-antrun 改写历史证据 .sdlc/evidence/TASK-AUTH-01-01-junit.xml 或产生仓库外写入；改为只读核对 backend/target/surefire-reports 65 个 XML/376 tests 与 .sdlc/evidence/TASK-ROLE-02-01-junit.xml 一致，并核对作者保留的 frontend test/build 日志（45 文件/274 用例通过、build 通过）。",
+      "真实浏览器键盘走查、axe/读屏可访问性自动检查、Playwright E2E、性能压测与渗透测试未执行（DELIVERY §4 已声明未验证）。",
+      "未执行 review submit 与 stage-check G5（属于审查提交/后续门禁步骤，本子会话仅只读审查）。"
+    ],
+    "machine_gate_notes": [
+      "trace --path docs/testing/rbac/role-feat-02-test-cases.md --junit .sdlc/evidence/TASK-ROLE-02-01-junit.xml 实测 exit 1、findings=15；全部为后续 TASK-ROLE-02-02 的 9 条 TC（001/003-006/017/018/021/022，其中 e2e 标识被拆为 3 个 token 致 15 findings），本任务 16 条映射 TC 均在 JUnit 中存在且通过。",
+      "lint --path docs/operations/rbac-integration-guide.md 实测 exit 2 GATE-ENV-UNRECOGNIZED；整仓 lint 仅该非受管路径 1 条 LINT-TYPE-UNRECOGNIZED，DELIVERY §3 偏差 4 已如实登记。"
+    ]
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:251ae45a256de8df9b1ebcb4026ecb3f5dcbfba8c8367a5836b2ed825bd26d1c"
+}

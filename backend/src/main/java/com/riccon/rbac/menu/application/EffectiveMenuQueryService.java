@@ -1,5 +1,9 @@
 package com.riccon.rbac.menu.application;
 
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -12,6 +16,7 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.riccon.rbac.menu.api.MenuNodeDetails;
 import com.riccon.rbac.menu.api.MenuPermissionNode;
 import com.riccon.rbac.menu.api.MenuQueryApi;
 import com.riccon.rbac.menu.domain.MenuEnableStatus;
@@ -27,11 +32,47 @@ public class EffectiveMenuQueryService implements MenuQueryApi {
 
     private static final long ROOT_PARENT_ID = 0L;
     private static final int MAX_DEPTH = 128;
+    private static final ZoneOffset BUSINESS_ZONE_OFFSET = ZoneOffset.ofHours(8);
+    private static final DateTimeFormatter CREATE_TIME_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
     private final MenuNodeRepository menuNodeRepository;
 
     public EffectiveMenuQueryService(MenuNodeRepository menuNodeRepository) {
         this.menuNodeRepository = menuNodeRepository;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<MenuNodeDetails> findAllNodes() {
+        List<MenuNode> rows = menuNodeRepository.findAllActive();
+        if (rows == null || rows.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, NodeData> nodes = new HashMap<>();
+        for (MenuNode node : rows) {
+            nodes.put(
+                    node.id(),
+                    new NodeData(
+                            node.id(),
+                            node.parentId(),
+                            node.permissionCode(),
+                            node.enableStatus() == MenuEnableStatus.ENABLED));
+        }
+        List<MenuNodeDetails> result = new ArrayList<>(rows.size());
+        for (MenuNode node : rows) {
+            result.add(new MenuNodeDetails(
+                    node.id(),
+                    node.parentId(),
+                    node.menuName(),
+                    node.menuType().label(),
+                    node.permissionCode(),
+                    node.displayOrder(),
+                    node.enableStatus().label(),
+                    node.version(),
+                    formatCreateTime(node.createTime()),
+                    isEffective(node.id(), nodes)));
+        }
+        return result;
     }
 
     @Override
@@ -116,6 +157,13 @@ public class EffectiveMenuQueryService implements MenuQueryApi {
                             node.enableStatus() == MenuEnableStatus.ENABLED));
         }
         return nodes;
+    }
+
+    private String formatCreateTime(LocalDateTime createTime) {
+        if (createTime == null) {
+            return "";
+        }
+        return OffsetDateTime.of(createTime, BUSINESS_ZONE_OFFSET).format(CREATE_TIME_FORMATTER);
     }
 
     private boolean isEffective(long menuId, Map<Long, NodeData> nodes) {

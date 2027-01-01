@@ -10,6 +10,15 @@ import java.util.Set;
 public interface MenuQueryApi {
 
     /**
+     * 查询全部未删除菜单节点（目录/菜单/按钮）的完整元数据与实时生效状态。
+     * 调用方仅可将 effective=true 且类型为 MENU/BUTTON、权限标识非空的节点作为生效权限项；
+     * 目录与停用/非生效节点仅用于祖先层级保留与生效状态计算，不缓存授权结果。
+     *
+     * @return 全部未删除菜单节点明细列表；无节点返回空列表
+     */
+    List<MenuNodeDetails> findAllNodes();
+
+    /**
      * 判断菜单/按钮节点自身及其全部祖先是否均存在且启用。
      *
      * @param menuId 节点标识

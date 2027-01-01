@@ -44,6 +44,11 @@ public interface RoleMapper {
     @Select("SELECT " + COLUMNS + " FROM role_info WHERE id = #{roleId} AND is_deleted = 0 LIMIT 1")
     RoleRecord selectActiveById(@Param("roleId") long roleId);
 
+    @Select("<script>SELECT " + COLUMNS + " FROM role_info WHERE is_deleted = 0 AND id IN "
+            + "<foreach collection='roleIds' item='roleId' open='(' separator=',' close=')'>#{roleId}</foreach>"
+            + " ORDER BY id</script>")
+    List<RoleRecord> selectActiveByIds(@Param("roleIds") List<Long> roleIds);
+
     @Select("<script>SELECT COUNT(*) FROM role_info WHERE is_deleted = 0 AND role_name = #{roleName}"
             + "<if test='excludeRoleId != null'> AND id != #{excludeRoleId}</if></script>")
     int countActiveByName(@Param("roleName") String roleName, @Param("excludeRoleId") Long excludeRoleId);

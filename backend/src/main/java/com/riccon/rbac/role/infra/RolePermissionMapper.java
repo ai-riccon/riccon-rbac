@@ -31,6 +31,14 @@ public interface RolePermissionMapper {
     @Select("SELECT menu_id FROM role_menu WHERE role_id = #{roleId} AND is_deleted = 0 ORDER BY menu_id")
     List<Long> selectActiveMenuIdsByRoleId(@Param("roleId") long roleId);
 
+    @Select("<script>"
+            + "SELECT role_id AS roleId, menu_id AS menuId FROM role_menu "
+            + "WHERE is_deleted = 0 AND role_id IN "
+            + "<foreach collection='roleIds' item='id' open='(' separator=',' close=')'>#{id}</foreach> "
+            + "ORDER BY role_id, menu_id"
+            + "</script>")
+    List<Map<String, Object>> selectActiveMenuLinksByRoleIds(@Param("roleIds") List<Long> roleIds);
+
     @Update("UPDATE role_menu SET is_deleted = 1, delete_token = id, version = version + 1, "
             + "update_time = #{updateTime} WHERE role_id = #{roleId} AND is_deleted = 0")
     int logicalDeleteRoleMenusByRoleId(@Param("roleId") long roleId, @Param("updateTime") LocalDateTime updateTime);

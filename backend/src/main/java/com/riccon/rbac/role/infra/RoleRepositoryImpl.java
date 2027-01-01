@@ -58,6 +58,26 @@ public class RoleRepositoryImpl implements RoleRepository {
     }
 
     @Override
+    public List<Role> findActiveByIds(Collection<Long> roleIds) {
+        if (roleIds == null || roleIds.isEmpty()) {
+            return List.of();
+        }
+        List<Long> distinct = new ArrayList<>(new java.util.LinkedHashSet<>(roleIds));
+        List<Role> roles = new ArrayList<>();
+        for (int start = 0; start < distinct.size(); start += BATCH_SIZE) {
+            List<Long> batch = distinct.subList(start, Math.min(start + BATCH_SIZE, distinct.size()));
+            List<RoleRecord> records = roleMapper.selectActiveByIds(batch);
+            if (records == null) {
+                continue;
+            }
+            for (RoleRecord record : records) {
+                roles.add(toDomain(record));
+            }
+        }
+        return roles;
+    }
+
+    @Override
     public boolean existsActiveByName(String roleName, Long excludeRoleId) {
         return roleMapper.countActiveByName(roleName, excludeRoleId) > 0;
     }
@@ -157,6 +177,30 @@ public class RoleRepositoryImpl implements RoleRepository {
     public List<Long> findMenuIdsByRoleId(long roleId) {
         List<Long> rows = rolePermissionMapper.selectActiveMenuIdsByRoleId(roleId);
         return rows == null ? List.of() : rows;
+    }
+
+    @Override
+    public Map<Long, List<Long>> findMenuIdsByRoleIds(Collection<Long> roleIds) {
+        Map<Long, List<Long>> result = new LinkedHashMap<>();
+        if (roleIds == null || roleIds.isEmpty()) {
+            return result;
+        }
+        List<Long> distinct = new ArrayList<>(new java.util.LinkedHashSet<>(roleIds));
+        for (int start = 0; start < distinct.size(); start += BATCH_SIZE) {
+            List<Long> batch = distinct.subList(start, Math.min(start + BATCH_SIZE, distinct.size()));
+            List<Map<String, Object>> rows = rolePermissionMapper.selectActiveMenuLinksByRoleIds(batch);
+            if (rows == null) {
+                continue;
+            }
+            for (Map<String, Object> row : rows) {
+                long roleId = asLong(read(row, "roleId"));
+                long menuId = asLong(read(row, "menuId"));
+                if (roleId > 0L && menuId > 0L) {
+                    result.computeIfAbsent(roleId, key -> new ArrayList<>()).add(menuId);
+                }
+            }
+        }
+        return result;
     }
 
     @Override

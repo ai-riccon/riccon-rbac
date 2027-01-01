@@ -18,6 +18,8 @@ public interface RoleRepository {
 
     Optional<Role> findActiveById(long roleId);
 
+    List<Role> findActiveByIds(Collection<Long> roleIds);
+
     boolean existsActiveByName(String roleName, Long excludeRoleId);
 
     boolean existsActiveByCode(String roleCode, Long excludeRoleId);
@@ -44,6 +46,8 @@ public interface RoleRepository {
     void replaceRoleMenus(long roleId, Collection<Long> menuIds, LocalDateTime updateTime);
 
     List<Long> findMenuIdsByRoleId(long roleId);
+
+    Map<Long, List<Long>> findMenuIdsByRoleIds(Collection<Long> roleIds);
 
     int cleanupRoleMenusByMenuId(long menuId, LocalDateTime updateTime);
 
