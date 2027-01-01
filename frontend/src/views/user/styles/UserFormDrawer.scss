@@ -1,0 +1,87 @@
+.user-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--ric-color-overlay);
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+
+  .user-drawer {
+    width: min(100%, var(--ric-layout-drawer-width));
+    background: var(--ric-color-bg-surface);
+    padding: var(--ric-space-24);
+    overflow-y: auto;
+    box-shadow: var(--ric-shadow-overlay);
+  }
+
+  .user-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--ric-space-12);
+  }
+
+  .user-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ric-space-8);
+  }
+
+  .user-drawer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ric-space-8);
+  }
+
+  .field-hint {
+    margin: var(--ric-space-4) 0;
+    color: var(--ric-color-text-secondary);
+    font-size: var(--ric-font-size-12);
+  }
+
+  .form-error-summary,
+  .field-error {
+    margin: 0;
+    padding: var(--ric-space-8) var(--ric-space-12);
+    border-radius: var(--ric-radius-sm);
+    background: var(--ric-color-danger-subtle);
+    color: var(--ric-color-danger-text);
+  }
+
+  input,
+  select,
+  button {
+    min-height: var(--ric-control-height);
+    padding: 0 var(--ric-space-12);
+    border: var(--ric-border-width) solid var(--ric-color-border-control);
+    border-radius: var(--ric-radius-sm);
+    background: var(--ric-color-bg-surface);
+    color: var(--ric-color-text-primary);
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled {
+    background: var(--ric-color-bg-disabled);
+    color: var(--ric-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .primary-button {
+    background: var(--ric-color-primary-default);
+    border-color: var(--ric-color-primary-default);
+    color: var(--ric-color-on-primary);
+  }
+
+  .text-button {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ric-color-text-link);
+  }
+}

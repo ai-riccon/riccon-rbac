@@ -1,11 +1,16 @@
 package com.riccon.rbac.dept.application;
 
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.riccon.rbac.dept.api.DeptQueryApi;
+import com.riccon.rbac.dept.domain.DeptNode;
 import com.riccon.rbac.dept.domain.DeptNodeRepository;
 import com.riccon.rbac.dept.domain.DeptTree;
 
@@ -45,5 +50,29 @@ public class DeptQueryService implements DeptQueryApi {
         }
         DeptTree tree = new DeptTree(deptNodeRepository.findAllActive());
         return tree.selfAndDescendantIds(deptId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, String> findActiveDeptNames(Collection<Long> deptIds) {
+        if (deptIds == null || deptIds.isEmpty()) {
+            return Map.of();
+        }
+        LinkedHashSet<Long> requested = new LinkedHashSet<>();
+        for (Long deptId : deptIds) {
+            if (deptId != null && deptId > 0L) {
+                requested.add(deptId);
+            }
+        }
+        if (requested.isEmpty()) {
+            return Map.of();
+        }
+        Map<Long, String> result = new LinkedHashMap<>();
+        for (DeptNode node : deptNodeRepository.findAllActive()) {
+            if (node != null && requested.contains(node.id())) {
+                result.put(node.id(), node.deptName());
+            }
+        }
+        return result;
     }
 }

@@ -1,0 +1,1034 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-user-01-01-delivery.md",
+  "target_hash": "sha256:e7d3bc2756b202e7b17a4f25fa94e2a6dd69a7f281f82e330f823f6d4d4b785e",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 3,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "frontend/src/views/user/useUserManagement.ts:23-31,37-39；frontend/src/views/user/UserManagementPage.vue:57-58；docs/tasks/rbac/rbac-task-user-01-01-user-revised.md:578",
+      "summary": "显式传入 readOnly=true 时 hasPermission 对所有权限（含只读查看类权限）一律返回 false，导致具备 sys:sensitive-data:view 时“查看完整信息”入口被隐藏、具备 sys:dept:list 时部门筛选也不可用，与 TASK §3 P03 10 状态表“只读状态：筛选、分页与查看完整信息（若有敏感权限）可用，写操作入口隐藏”不完全一致。",
+      "evidence": "useUserManagement.ts 第 23-25 行 `const hasPermission = (permissionCode) => { if (props.readOnly) { return false; } ... }`；canSensitive/canReadDept/canReadRole 均由 hasPermission 派生（第 37-39 行）；现有 UserManagementPage.spec.ts 只覆盖 permissions=['sys:user:list'] 的只读，无 readOnly+敏感权限/部门权限组合用例。通过 permissions 派生只读（不传 readOnly）时该路径正常。",
+      "suggestion": "将 readOnly 仅用于抑制写权限（canCreate/canUpdate/canStatus/canReset/canDelete），canSensitive/canReadDept/canReadRole 改由 permissions 判定（缺省权限时再按现有约定处理），并补充 readOnly+sys:sensitive-data:view/sys:dept:list 的组件测试。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "frontend/src/views/user/userFormat.ts:45-56；frontend/src/stores/user.ts:121-127；docs/tasks/rbac/rbac-task-user-01-01-user-revised.md:578",
+      "summary": "分页偏移量超过 10,000 时后端返回 100001，前端 mapUserLoadError 仅对 100003/100007 单独映射，其余错误统一显示“用户列表加载失败。请检查网络连接，或稍后重试。”，缺少 TASK §3 P03 10 状态表明确要求的“分页偏移量超出上限，请缩小筛选范围或减少每页条数。”文案。",
+      "evidence": "UserRequestParser.parsePaging 第 179-182 行 offset>MAX_PAGE_OFFSET 抛 COMMON_INVALID_PARAM（100001）；stores/user.ts 第 121-123 行写入 errorCode=100001；userFormat.ts 第 45-56 行 mapUserLoadError 无 100001 分支；grep frontend/src/views/user 与 stores/user.ts 未发现“分页偏移量”文案。",
+      "suggestion": "在列表加载错误映射中识别偏移超限场景（如后端返回 100001 且当前 page/offset 超限，或后端补充可区分错误码/字段）并展示规定文案，同时补充组件测试。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "frontend/src/views/user/UserTable.vue:61-76；docs/tasks/rbac/rbac-task-user-01-01-user-revised.md:578",
+      "summary": "加载中状态仅渲染 `<p>正在加载用户列表…</p>`，未提供 TASK §3 P03 10 状态表要求的表格 6 行骨架，且重载时旧列表行仍保留显示，属于加载态展示细节缺口。",
+      "evidence": "UserTable.vue 第 63 行仅 `v-if=\"loading\"` 的 loading-text，无 skeleton 元素/样式；表格主体第 64-132 行在 loading 时仍渲染 store.list 旧数据。",
+      "suggestion": "加载中在表格区域渲染 6 行骨架（aria-hidden）并保留无障碍文本“正在加载用户列表…”，或按 UIUX 规范更新状态说明；补充加载态组件断言。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:e7d3bc2756b202e7b17a4f25fa94e2a6dd69a7f281f82e330f823f6d4d4b785e",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 3
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T19:53:57.427Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2de18d02ffejsO4Hk5OhDABVQ",
+    "critic_session": "ses_d2d3675c0ffeZiD5xUzCSgMLHh",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "4.5 文件与 import",
+      "verdict": "compliant",
+      "evidence": "核对全部 110 个变更代码文件：无超过 500 行者（UserLifecycleService 275、UserSecurityLifecycleService 294、UserLifecycleSupport 99、UserApiIT 322、AbstractUserApiIT 485、AbstractUserIntegrationTest 357），变更 Java 文件无通配符 import；DELIVERY §2 行数与实测一致。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "5.6 幂等记录与业务操作的一致性",
+      "verdict": "compliant",
+      "evidence": "IdempotencyService 以事务模板在同一事务写入幂等记录并执行业务 action；用户新增/编辑/启停/重置/删除成功审计均在 action 内同事务写入（UserLifecycleService 152-154/269-272、UserSecurityLifecycleService 151-153/216-219/290-292）；UserApiIT#userWriteEndpointsIdempotencyMatrix 与删除回滚用例通过。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "7.3 事务范围",
+      "verdict": "compliant",
+      "evidence": "写事务仅含 MySQL 操作；SessionInvalidationService 仅在事务内更新会话并通过 TransactionSynchronization.afterCommit 触发 Redis 清理（第 59-69 行）；失败审计/完整信息审计使用 REQUIRES_NEW 独立事务有限重试（UserAuditLogger）；UserApiIT#deleteUserTransactionRollbackOnCredentialPurgeFailure 验证失败整体回滚。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "2.2 文件规模",
+      "verdict": "compliant",
+      "evidence": "核对全部变更前端代码文件：最大 Vue 组件 UserManagementPage.vue 263 行（≤300），最大 TS 文件 useUserActions.ts 412 行（≤500）、api/user.ts 358 行、useUserManagement.ts 193 行；7 个用户测试文件共 24 个用例；全仓测试静态计数 52 文件/298 用例与 DELIVERY 一致。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "6.1 样式方案与作用域",
+      "verdict": "compliant",
+      "evidence": "全部 9 个用户视图 .vue 均使用 `<style scoped lang=\"scss\" src=...>`（无 script 全局 import）；7 个用户 SCSS 中 input/select/button/button:disabled 等元素选择器均嵌套在 .user-page/.filter-section/.user-drawer-overlay/.user-form-fields/.user-modal-overlay/.table-card 根作用域内，无全局裸选择器。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.4 写操作",
+      "verdict": "compliant",
+      "evidence": "stores/user.ts 写操作保存 pendingWrite 及 Idempotency-Key，网络失败仅 code=-1 时保留并在 retryPendingWrite 复用同一 pending/键；页面/抽屉/确认框/重置弹窗均提供重试入口并接线；UserManagementPage.spec 第 120-157、232-273 行断言两次请求 Idempotency-Key 相同并成功刷新；删除/停用/放弃修改均有确认；提交期间按钮禁用。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.2 键盘操作与焦点",
+      "verdict": "compliant",
+      "evidence": "useUserForm.ts useDialogFocus 实现打开聚焦、关闭返回触发元素、Tab 首尾圈定、Esc 关闭；UserConfirmDialog/UserResetPasswordDialog/UserDiscardDialog 默认聚焦取消按钮，UserFormDrawer/UserFullInfoDialog 打开聚焦根节点；UserDialogs.spec 第 10-115 行覆盖默认焦点取消、Esc、Tab 圈定、关闭返回触发元素。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.5 集成测试",
+      "verdict": "compliant",
+      "evidence": "AbstractUserApiIT/UserApiIT、UserInternalApiIT、Api002UserContractTest 继承真实 MySQL/Redis Testcontainers 集成基类，覆盖事务回滚、凭证/会话协作、初始化幂等、>1,000 部门分批与应用层过滤、编辑判定顺序；role/auth/dept 同包测试使用 Mockito 隔离不连库。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "实际解析 .sdlc/evidence/TASK-USER-01-01-junit.xml 为 77 suites/440 testcases/0 failure,error,skipped；backend/target/surefire-reports 77 个 TEST-*.xml 聚合同为 77/440/0，完全一致；UserApiIT tests=37、UserInternalApiIT tests=3、SystemInitializationRunnerTest tests=2；前端测试静态计数 52 文件/298 用例与 DELIVERY 声明一致（Vitest 未由 Critic 复跑，见 coverage）。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.6 可追溯性",
+      "verdict": "compliant",
+      "evidence": "trace 复跑对 docs/testing/rbac/user-feat-01-test-cases.md 0 条 finding，38 条 TC-USER 标识均可在 JUnit 解析；AbstractUserApiIT+UserApiIT 的 @Tag 覆盖 AC-USER-01-01 至 AC-USER-01-20 全部 20 条；task-list 已更新交付说明/证据路径且 lint exit 0。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "UserController 8 端点仅要求 AUTHENTICATED，具体权限在 UserManagementQueryService/UserLifecycleService/UserSecurityLifecycleService/UserFullInfoService 逐请求实时校验并默认拒绝；失败路径写失败审计；UserApiIT#userOperationsForbiddenWithoutPermission 与 Api002UserContractTest 运行时守卫验证。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.3 数据归属",
+      "verdict": "compliant",
+      "evidence": "列表数据范围过滤、详情/编辑/启停/重置/删除/完整信息均经 DataScopeApi.allows/resolve 判定；新增目标部门、编辑新部门同样校验数据范围；范围外/不存在默认拒绝；UserApiIT AC-18 多用例与 UserInternalApiIT 覆盖跨部门拒绝且数据不变。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "UserResponseAssembler 第 70-81 行对登录账号/姓名默认脱敏且响应不含密码字段；UserFullInfoService 仅经 sys:sensitive-data:view 校验且先独立事务写成功审计后返回明文，审计失败失败关闭 100008 不返回数据；UserApiIT AC-20 用例断言脱敏、403、100008 与失败审计。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.1 存储",
+      "verdict": "compliant",
+      "evidence": "变更代码/测试无真实生产凭据：初始密码经受控配置注入 SystemInitializationRunner 且日志仅输出 rootDeptId/builtinRoleId/adminUserId/initialized（SystemInitializationRunnerTest 断言日志不含密码）；HMAC 密钥沿用环境变量注入；测试密码为夹具常量；审计快照不含 password/密码散列/验证码/令牌。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.1 参数化",
+      "verdict": "compliant",
+      "evidence": "用户模块与 AuthCredentialAdmin Mapper 全部使用 #{} 绑定，查询显式列（COLUMNS/明确字段列表），无 SELECT *、无 LIKE、无外部输入拼接；静态扫描命中 0。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.4 集合条件与批量操作",
+      "verdict": "compliant",
+      "evidence": "UserAccountRepositoryImpl 对部门集合 ≤1,000 单查询、>1,000 拆每批 ≤1,000 的 UNION ALL 或包含筛选应用层过滤；roleIds 上限 1,000 且角色查询复用分批仓储；UserInternalApiIT 用 1,001 个部门验证无包含/包含两条路径真实数据库行为通过。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.6 模糊查询",
+      "verdict": "compliant",
+      "evidence": "SQL 不使用 LIKE 或函数；scanActiveForContains 按键集 (create_time,id) 每批 LIMIT 200 读取并在应用层 String.contains 做账号/姓名 AND 匹配，超 10,000 继续分批并 WARN 不截断；删除 SQL 已覆盖 enable_status=2。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "6.2 表单",
+      "verdict": "compliant",
+      "evidence": "表单提交完整校验、失败保留输入；服务端 120001/120006/120007/120008/120009/110008/110009/110010 通过 field→字段错误展示并带 aria-invalid/aria-describedby；未保存修改关闭触发 UserDiscardDialog 放弃确认；UserFormDrawer.spec、UserManagementPage.spec 覆盖字段错误保留输入与放弃确认。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "6.3 确认与不可逆操作",
+      "verdict": "compliant",
+      "evidence": "停用/删除确认框标题含用户对象、正文说明后果、确认按钮为动词、默认焦点取消；重置密码与放弃修改弹窗同样默认焦点取消；UserDialogs.spec/UserDialogs.spec、UserFormDrawer.spec 与 useUserForm 实现验证。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "6.6 键盘与焦点",
+      "verdict": "compliant",
+      "evidence": "全部自定义弹窗/抽屉复用 useDialogFocus：打开聚焦、关闭恢复触发元素、Tab 圈定、Esc 关闭且焦点不落到弹窗后；UserDialogs.spec 第 74-115 行验证 Tab 圈定/Shift+Tab/Esc/焦点返回。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "6.4 页面状态",
+      "verdict": "deviation",
+      "evidence": "六类状态与 P03 10 状态主体已实现（初始加载/加载/空/部分依赖失败/加载失败含返回/403/只读/禁用原因/长文本/分页），但存在 3 项非阻断细节缺口：偏移 >10,000 缺专用提示文案、加载中缺 6 行骨架、显式 readOnly=true 时敏感查看/部门读取权限被 hasPermission 一并关闭（见 3 条 minor findings）。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "3.1 统一响应结构",
+      "verdict": "compliant",
+      "evidence": "UserController 全部成功响应经 ApiResponse.success(code/message/data/traceId)，删除返回 data=null；UserExceptionHandler 对 120001-120009 返回统一信封且 data=null；UserApiIT assertError 断言 code/message/data=null 与状态码，Api002UserContractTest 校验 OpenAPI 信封字段。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "5.4 幂等键的处理",
+      "verdict": "compliant",
+      "evidence": "IdempotencyService 实现同键同参重放首次响应并带 Idempotent-Replay:true、同键异参/跨用户 409/100006、并发 409/100005；UserApiIT#userWriteEndpointsIdempotencyMatrix 覆盖 5 个写接口（create/update/status/reset/delete）重放与冲突，Api002UserContractTest 校验 OpenAPI/文档和缺键 100001。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY v1.1 关键声明经复核均与产物一致：110 代码文件均≤行数上限、JUnit 77/440/0 与 Surefire 一致、前端 52 文件/298 用例静态计数一致、trace 本任务 0 finding、lints/docpack/change impact exit 0；未执行的 Playwright/axe/压测/渗透测试与 G5 待Critic后实测均在 §4/§5 如实标注；红阶段仅有摘要无持久化日志已在 coverage 记录未独立复核。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "复核 112 个 changed_files 全部命中 TASK write_scope（30 glob）或 doc_scope（2 文件），notInScope=[]；计划 96 文件全部存在且已变更，计划外 7 文件与 DELIVERY §3.4 逐一路径一致；未改模板/契约/门禁脚本/TASK §3 生成区/backend/pom.xml，TASK-AUTH-01-01 历史 JUnit 无差异。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-USER-01-01",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0；OK docs/tasks/rbac/rbac-task-user-01-01-user-revised.md [生成区 63.3KB / 总计 89.4KB]，Top 来源 API-RBAC-002 24.6KB、DB-RBAC-001 13.6KB、UIUX-RBAC-001 9.1KB、FEAT-USER-01 7.6KB。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-user-01-01-delivery.md --junit .sdlc/evidence/TASK-USER-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0 duration=13514ms。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-USER-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0 duration=13476ms。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-001-user-internal-api-scope.md --json",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 complete=true changed=2 related=45 missing=[] findings=0；message=CR CR-20270102-001 已登记全部 2 份变更文档与 45 份关联文档的影响评估。"
+    },
+    {
+      "command": "git diff --exit-code -- .sdlc/evidence/TASK-AUTH-01-01-junit.xml backend/pom.xml",
+      "exit_code": 0,
+      "summary": "退出码 0，无差异（NO_DIFF）；历史 TASK-AUTH-01-01 JUnit 证据未被覆盖，backend/pom.xml 未被修改。"
+    },
+    {
+      "command": "node -e \"const fs=require('fs'); const xml=fs.readFileSync('.sdlc/evidence/TASK-USER-01-01-junit.xml','utf8'); const suites=(xml.match(/<testsuite\\b/g)||[]).length; const cases=(xml.match(/<testcase\\b/g)||[]).length; const bad=(xml.match(/<(failure|error|skipped)\\b/g)||[]).length; const files=fs.readdirSync('backend/target/surefire-reports').filter(f=>f.startsWith('TEST-')&&f.endsWith('.xml')); let sfCases=0,sfSuites=0,sfBad=0; for(const f of files){const t=fs.readFileSync('backend/target/surefire-reports/'+f,'utf8'); sfSuites+=(t.match(/<testsuite\\b/g)||[]).length; sfCases+=(t.match(/<testcase\\b/g)||[]).length; sfBad+=(t.match(/<(failure|error|skipped)\\b/g)||[]).length;} console.log(JSON.stringify({suites,cases,bad,surefireFiles:files.length,surefireSuites:sfSuites,surefireCases:sfCases,surefireBad:sfBad})); if(suites!==77||cases!==440||bad!==0||suites!==sfSuites||cases!==sfCases||sfBad!==0) process.exit(1);\"",
+      "exit_code": 0,
+      "summary": "{\"suites\":77,\"cases\":440,\"bad\":0,\"surefireFiles\":77,\"surefireSuites\":77,\"surefireCases\":440,\"surefireBad\":0}；聚合 JUnit 与真实 Surefire 报告数量与失败/错误/跳过完全一致。"
+    },
+    {
+      "command": "node -e 'const fs=require(\"fs\"),path=require(\"path\"); function walk(d,out=[]){for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name); if(e.isDirectory()) walk(p,out); else if(/\\.(spec|test)\\.(ts|tsx|js)$/.test(e.name)) out.push(p);} return out;} const files=walk(\"frontend/tests\"); let cases=0; for(const f of files){const t=fs.readFileSync(f,\"utf8\"); cases+=(t.match(/\\b(?:it|test)\\s*\\(/g)||[]).length;} console.log(JSON.stringify({files:files.length,cases}));'",
+      "exit_code": 0,
+      "summary": "{\"files\":52,\"cases\":298}；前端测试文件与用例静态数量与 DELIVERY §1/§5 声明一致，用户域 7 文件 24 用例（4+6+7+2+2+1+2）。"
+    },
+    {
+      "command": "node -e 'const fs=require(\"fs\"); const t=fs.readFileSync(\"docs/tasks/rbac/rbac-task-user-01-01-user-revised.md\",\"utf8\"); const w=t.match(/write_scope:\\n([\\s\\S]*?)\\ndoc_scope:/)[1].split(\"\\n\").filter(x=>x.trim().startsWith(\"- \")).map(x=>x.trim().slice(2)); const d=t.match(/doc_scope:\\n([\\s\\S]*?)\\nallowed_commands:/)[1].split(\"\\n\").filter(x=>x.trim().startsWith(\"- \")).map(x=>x.trim().slice(2)); const pack=JSON.parse(fs.readFileSync(\".sdlc/review-packs/TASK-USER-01-01-delivery-pack-v3.json\",\"utf8\")); const globs=[...w,...d]; const toRe=g=>new RegExp(\"^\"+g.split(\"**\").map(part=>part.split(\"*\").map(s=>s.replace(/[.+?^${}()|[\\]\\\\]/g,\"\\\\$&\")).join(\"[^/]*\")).join(\".*\")+\"$\"); const res=globs.map(toRe); const notScope=pack.delivery_evidence.changed_files.filter(f=>!res.some(r=>r.test(f))); console.log(JSON.stringify({writeScope:w.length,docScope:d.length,changed:pack.delivery_evidence.changed_files.length,notInScope:notScope}));'",
+      "exit_code": 0,
+      "summary": "{\"writeScope\":30,\"docScope\":2,\"changed\":112,\"notInScope\":[]}；全部变更文件均位于 TASK write_scope/doc_scope。"
+    },
+    {
+      "command": "node -e 'const fs=require(\"fs\"); const p=JSON.parse(fs.readFileSync(\".sdlc/review-packs/TASK-USER-01-01-delivery-pack-v3.json\",\"utf8\")); const files=p.delivery_evidence.code_files.map(x=>x.path); const over=[]; for(const f of files){ if(!fs.existsSync(f)){over.push([f,\"MISSING\"]);continue;} const n=fs.readFileSync(f,\"utf8\").split(/\\r?\\n/).length; const lim=f.endsWith(\".vue\")?300:500; if(n>lim) over.push([f,n,lim]); } console.log(JSON.stringify({checked:files.length,over}));'",
+      "exit_code": 0,
+      "summary": "{\"checked\":110,\"over\":[]}；全部变更后端/前端代码文件满足 Java/TS≤500 行、Vue≤300 行限制。"
+    },
+    {
+      "command": "node -e 'var fs=require(\"fs\"); var a=fs.readFileSync(\"backend/src/test/java/com/riccon/rbac/user/AbstractUserApiIT.java\",\"utf8\"); var b=fs.readFileSync(\"backend/src/test/java/com/riccon/rbac/user/UserApiIT.java\",\"utf8\"); var t=[...a.matchAll(/@Tag\\(\"(AC-USER-01-\\d+)\"\\)/g)].map(x=>x[1]).concat([...b.matchAll(/@Tag\\(\"(AC-USER-01-\\d+)\"\\)/g)].map(x=>x[1])); var u=[...new Set(t)].sort(); console.log(\"distinct AC tags=\"+u.length+\" \"+u.join(\",\"));'",
+      "exit_code": 0,
+      "summary": "distinct AC tags=20 AC-USER-01-01..AC-USER-01-20；覆盖用户特性全部 20 条 AC。"
+    },
+    {
+      "command": "node -e 'const fs=require(\"fs\"); const plan=JSON.parse(fs.readFileSync(\".sdlc/plans/TASK-USER-01-01.json\",\"utf8\")); const pack=JSON.parse(fs.readFileSync(\".sdlc/review-packs/TASK-USER-01-01-delivery-pack-v3.json\",\"utf8\")); const changed=pack.delivery_evidence.changed_files; const missingPlan=plan.files.filter(f=>!fs.existsSync(f)); const extra=changed.filter(f=>!plan.files.includes(f) && ![\"docs/tasks/rbac/rbac-task-user-01-01-delivery.md\",\"docs/tasks/rbac/task-list.md\"].includes(f)); const planNotChanged=plan.files.filter(f=>!changed.includes(f) && ![\"docs/tasks/rbac/rbac-task-user-01-01-delivery.md\",\"docs/tasks/rbac/task-list.md\"].includes(f)); console.log(JSON.stringify({changedCount:changed.length,missingPlan,extra,planNotChanged}));'",
+      "exit_code": 0,
+      "summary": "changedCount=112, missingPlan=[], planNotChanged=[]；extra 恰为 DELIVERY §3.4 登记的 7 个文件（SystemInitializationRunner/UserLifecycleSupport/UserSecurityLifecycleService/AbstractUserApiIT/SystemInitializationRunnerTest/UserFormFields.scss/useUserActions.ts）。"
+    },
+    {
+      "command": "node -e 'const fs=require(\"fs\"),crypto=require(\"crypto\"); const pack=JSON.parse(fs.readFileSync(\".sdlc/review-packs/TASK-USER-01-01-delivery-pack-v3.json\",\"utf8\")); const th=crypto.createHash(\"sha256\").update(fs.readFileSync(pack.target)).digest(\"hex\"); console.log(JSON.stringify({targetMatch:pack.target_hash===\"sha256:\"+th, targetHash:pack.target_hash}));'",
+      "exit_code": 0,
+      "summary": "targetMatch=true；目标 DELIVERY 文档当前 sha256 与 pack target_hash sha256:e7d3bc27...b785e 一致；plan_hash 与 .sdlc/plans/TASK-USER-01-01.json 实际 sha256 f91df359...5fc140 一致。"
+    },
+    {
+      "command": "Select-String -Path frontend/src/views/user/*.vue -Pattern '<style' ; Select-String -Path frontend/src/views/user/styles/*.scss -Pattern '^\\s*(input|select|button|textarea|a|h1|h2|h3|p|div|span|ul|li|table|tr|td|th)\\b|,\\s*(input|select|button)\\b'",
+      "exit_code": 0,
+      "summary": "全部 9 个 .vue 的 <style> 均为 scoped lang=\"scss\" src 外链；SCSS 中裸元素选择器全部位于 .user-page/.filter-section/.user-drawer-overlay/.user-form-fields/.user-modal-overlay/.table-card 等根类作用域内，无全局裸选择器。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G3 --task TASK-USER-01-01",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0；无未关闭开放问题，TP/TC/TASK/TASKLIST 与上游 Critic 记录就绪。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-USER-01-01",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0；TASK 就绪核对通过，TASK-USER-01-01 Critic 记录 d3aa3d4aafdfc82a 通过。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-USER-01-01",
+    "base_commit": "456fcce06b52a8b7262f8c1e9a5af6b5480d5f2a",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/auth/api/CredentialAdminApi.java",
+      "backend/src/main/java/com/riccon/rbac/auth/api/SessionInvalidationApi.java",
+      "backend/src/main/java/com/riccon/rbac/auth/api/SessionInvalidationResult.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/CredentialAdminService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionInvalidationService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/CredentialAdminRepository.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialAdminMapper.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialAdminRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/dept/api/DeptQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/BuiltinRoleInfo.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/DataScopeApi.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/EffectiveDataScopeInfo.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/RoleAssignmentApi.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/RoleAssignmentInfo.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleAssignmentApiService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/UserDataScopeApiService.java",
+      "backend/src/main/java/com/riccon/rbac/user/api/SystemInitCommand.java",
+      "backend/src/main/java/com/riccon/rbac/user/api/SystemInitResult.java",
+      "backend/src/main/java/com/riccon/rbac/user/api/SystemInitializationApi.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/SystemInitializationRunner.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/SystemInitializationService.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserFullInfoService.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserFullInfoView.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserItemView.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserLifecycleService.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserLifecycleSupport.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserManagementQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserPageView.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserRequestParser.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserResponseAssembler.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserRoleRefView.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserSecurityLifecycleService.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserStatusView.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserAccount.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserAccountRepository.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserEnableStatus.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserError.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserFieldMasker.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserInitMarkerRepository.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserQueryCriteria.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserRoleRepository.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserAccountMapper.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserAccountRecord.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserAccountRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserInitMarkerMapper.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserInitMarkerRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserRoleAdminMapper.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserRoleRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/CreateUserRequest.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/ResetUserPasswordRequest.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UpdateUserRequest.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UpdateUserStatusRequest.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserController.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserFullInfoResponse.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserPageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserRoleRefResponse.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserStatusResultResponse.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/CredentialAdminServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SessionInvalidationServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api002UserContractTest.java",
+      "backend/src/test/java/com/riccon/rbac/dept/application/DeptQueryServiceNameLookupTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/RoleAssignmentApiServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/UserDataScopeApiServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/user/AbstractUserApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/user/AbstractUserIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/user/UserApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/user/UserInternalApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/user/application/SystemInitializationRunnerTest.java",
+      "backend/src/test/java/com/riccon/rbac/user/application/UserAuditLoggerTest.java",
+      "backend/src/test/java/com/riccon/rbac/user/application/UserRequestParserTest.java",
+      "backend/src/test/java/com/riccon/rbac/user/domain/UserFieldMaskerTest.java",
+      "docs/tasks/rbac/rbac-task-user-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/user.ts",
+      "frontend/src/router/modules/user.ts",
+      "frontend/src/stores/user.ts",
+      "frontend/src/views/user/UserConfirmDialog.vue",
+      "frontend/src/views/user/UserDiscardDialog.vue",
+      "frontend/src/views/user/UserFilterBar.vue",
+      "frontend/src/views/user/UserFormDrawer.vue",
+      "frontend/src/views/user/UserFormFields.vue",
+      "frontend/src/views/user/UserFullInfoDialog.vue",
+      "frontend/src/views/user/UserManagementPage.vue",
+      "frontend/src/views/user/UserResetPasswordDialog.vue",
+      "frontend/src/views/user/UserTable.vue",
+      "frontend/src/views/user/styles/UserConfirmDialog.scss",
+      "frontend/src/views/user/styles/UserFilterBar.scss",
+      "frontend/src/views/user/styles/UserFormDrawer.scss",
+      "frontend/src/views/user/styles/UserFormFields.scss",
+      "frontend/src/views/user/styles/UserFullInfoDialog.scss",
+      "frontend/src/views/user/styles/UserManagementPage.scss",
+      "frontend/src/views/user/styles/UserTable.scss",
+      "frontend/src/views/user/useUserActions.ts",
+      "frontend/src/views/user/useUserForm.ts",
+      "frontend/src/views/user/useUserManagement.ts",
+      "frontend/src/views/user/useUserReferenceOptions.ts",
+      "frontend/src/views/user/userFormat.ts",
+      "frontend/tests/unit/user/UserDialogs.spec.ts",
+      "frontend/tests/unit/user/UserFormDrawer.spec.ts",
+      "frontend/tests/unit/user/UserManagementPage.spec.ts",
+      "frontend/tests/unit/user/userApi.spec.ts",
+      "frontend/tests/unit/user/userFormat.spec.ts",
+      "frontend/tests/unit/user/userRouter.spec.ts",
+      "frontend/tests/unit/user/userStore.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/api/CredentialAdminApi.java",
+        "sha256": "sha256:c6dc5f5ba69c47cd725f28785a72a0dd9eab0633b3cf5842e7ee38ac264def4e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/api/SessionInvalidationApi.java",
+        "sha256": "sha256:02fbcf088573934240f94f73408cab07068400b8badf7e94c1fae57126c55142"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/api/SessionInvalidationResult.java",
+        "sha256": "sha256:cd1240d3fa53aae2decc70be81570d42af897ea7c9ab132f2ebb678a0f920eae"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/CredentialAdminService.java",
+        "sha256": "sha256:ed91b41114e69fc10e9c6725b3d77eae696cc27000b3debfa7e5c3e50cc36a83"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SessionInvalidationService.java",
+        "sha256": "sha256:b6bb2cf8d4b5ad4e2b3eda05990d19a64448f000c96d217409986fb102bdc04b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/domain/CredentialAdminRepository.java",
+        "sha256": "sha256:357fb90f9a3e741681c0121b1d61f5a4121d29b7143a68b9bbedb8717e298cde"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialAdminMapper.java",
+        "sha256": "sha256:26bf9e3e848c1c2ecb07fb463fddcad5acadc514d8ccf4135bdff73fb39b2e0f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialAdminRepositoryImpl.java",
+        "sha256": "sha256:8fec6c7397ae07efe87129ba948d2e22670bd42268b2ce201794fc1134350f14"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/api/DeptQueryApi.java",
+        "sha256": "sha256:974d58639d3a7bca6fdf32fcbfa9d806a9de60b6d3a913d2ca864352fc5a6e1f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptQueryService.java",
+        "sha256": "sha256:3f8fc4c564af3c460d9f13a9884c0142df88d798bf7a5ee8ec2e2cb188c73121"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/api/BuiltinRoleInfo.java",
+        "sha256": "sha256:9217e070f89be49f7b251940110c46d6b66eb845174a0b0e85b06621397cfc55"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/api/DataScopeApi.java",
+        "sha256": "sha256:37a7f89f78c198db4ce9ca0e80b0dc3bab36ec8c7176913bf8543825728886a3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/api/EffectiveDataScopeInfo.java",
+        "sha256": "sha256:7108500b8235e5e26d07d81a98fec3fd8800904208b1c390e80ba5a3e12d4710"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/api/RoleAssignmentApi.java",
+        "sha256": "sha256:7c2fb5831a37978a5d8ef8dcd5f46a4a54d46cb44e87612ad11cbe4acf9e3639"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/api/RoleAssignmentInfo.java",
+        "sha256": "sha256:eec1dd9316950ef73f220a225624fa815f651238146c1f25a801cc34c9c48026"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleAssignmentApiService.java",
+        "sha256": "sha256:20781e1312173df292491ff92d5877c75a82690f7e2a124b5c9fc2734fcb3eb2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/UserDataScopeApiService.java",
+        "sha256": "sha256:6494808b1f7a2822a1c08ba39a1f0d6c9d837058ac0035408698dff378743e8a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/api/SystemInitCommand.java",
+        "sha256": "sha256:5499cb2b99cb0bac5ccb82844d09f264b7d6879f2a3dd42fd422081369412e50"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/api/SystemInitResult.java",
+        "sha256": "sha256:5f22a92b090a5c561c4e4a85cccbff6db6380147b8e85bb8c3623081b922c80c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/api/SystemInitializationApi.java",
+        "sha256": "sha256:719b1182999de04b7c54998f6c1b2e72559ceb06b54aed0d9fc90c242ddce8a2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/SystemInitializationRunner.java",
+        "sha256": "sha256:dec3e89bef59d70654560f89775551dea8d664b4cd5eefde75728bfbadef72d2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/SystemInitializationService.java",
+        "sha256": "sha256:19856349d79ceb33eaa707124db76287b3c34679a65c6a32a963195f9cf4e5c2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserAuditLogger.java",
+        "sha256": "sha256:66e2ea9091b88326ad3812d681ed6f3fee4fff559bbbb58e4e4d4e180794896f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserFullInfoService.java",
+        "sha256": "sha256:d73aea436113ac819d985aa5fcf95eb0cd781f794109d94a60c3dcfda2289d83"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserFullInfoView.java",
+        "sha256": "sha256:0160dacd925f111a3cc7454d43d92ef927c88f97be30da7b2e6dad36330a2e55"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserIdVersionView.java",
+        "sha256": "sha256:29c0b62d99e3f6eb64065dc6dff8d420d5ed2dec5f9e2a3bbd7eebb315259c86"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserItemView.java",
+        "sha256": "sha256:418b6510d122d9b3b950f633a384b915cf9d2ad063e06112405a036b3d112856"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserLifecycleService.java",
+        "sha256": "sha256:a519f691f860f509ee7bc4c1713e892ff358a7a2f040e340b2702b920057bcb7"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserLifecycleSupport.java",
+        "sha256": "sha256:525599b8a736b2a28791ac87d61e8bf42839ad75b1da039c5bc1c9ba127ad77a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserManagementQueryService.java",
+        "sha256": "sha256:6314560b39007afc4146ad42d24d33dec4cfc94fb6e0ebde0c764f0f1345c083"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserOperationException.java",
+        "sha256": "sha256:c5e6174ce45867d62e9092c792379e944716c255e07c20f8196e273741b016ce"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserPageView.java",
+        "sha256": "sha256:6427c6376d54f402aefb710d4d4fea203d292191040d456ed95cebd9a84577b4"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserRequestParser.java",
+        "sha256": "sha256:4eb8ca5a803d7697879671677f4796ff0a6a6eee8b19138a981acb1da2babf60"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserResponseAssembler.java",
+        "sha256": "sha256:2bea54c6aaaf656b6e976ddcc94326fd8c68f96b3c010a7ab772e3857d06d02d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserRoleRefView.java",
+        "sha256": "sha256:c371e5cd59779f2e26dd995bd820af842b75beabd6f18881e60680d98425344a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserSecurityLifecycleService.java",
+        "sha256": "sha256:edc9e086ac0020a32df79227e0f5f1289ed33d72570a7a1157e6c83edfee52d7"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserStatusView.java",
+        "sha256": "sha256:5e570cc6ecbc31521a7d2ed074721ba7aa0882d88f61d1b1dbcbb066deb00c1a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/domain/UserAccount.java",
+        "sha256": "sha256:77bc8088e2392bfda3b2c028d7c5d7281136bab62ba10c1b3662b703997137d0"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/domain/UserAccountRepository.java",
+        "sha256": "sha256:ae960f5d7cc05a7e2290f5732e8a6d491c946e9a7391c88e6bead4c98d5ce093"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/domain/UserEnableStatus.java",
+        "sha256": "sha256:41d3756f2e277d265a41c0222bb3708620fc4d154464e4f8b164a2414cda0514"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/domain/UserError.java",
+        "sha256": "sha256:872341e2451742b4c0f9881f606d59bd1c2cfe0b4981ac0a1e042ed857d21511"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/domain/UserFieldMasker.java",
+        "sha256": "sha256:ec031f3a53e5b63df58d5ca83bf6c7f5ab0fec202c1ef92612d5d63398c21e59"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/domain/UserInitMarkerRepository.java",
+        "sha256": "sha256:fb82f35881cce6378f71980996db750071368d0483cf4cfdb2a4c8f5e6544926"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/domain/UserQueryCriteria.java",
+        "sha256": "sha256:b817dff0d2a8cb5b06a9c04d82aefc3f2612a2aea831aff27ba7f56356b5130f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/domain/UserRoleRepository.java",
+        "sha256": "sha256:77da488f337f55551535a086cb7bd1347d8105ea02206780b39c3d9ceba00274"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/domain/UserRuleException.java",
+        "sha256": "sha256:0c442a3132abbb8dfe5ae43208a82f0562e88382c30cf936e90de35114ec2f54"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/infra/UserAccountMapper.java",
+        "sha256": "sha256:46d36b91f9e835502961ed29e01be66f8df86c37542458e6326819e8e4a9849a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/infra/UserAccountRecord.java",
+        "sha256": "sha256:8056fc8c42f7175b0a280df3a541b29ea10ad6cc383a3efc604239a7e1c65d43"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/infra/UserAccountRepositoryImpl.java",
+        "sha256": "sha256:11de3d34d8d86b9b1c736917f10b6033458794a3fb3bb45f8241626ccc4bba63"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/infra/UserInitMarkerMapper.java",
+        "sha256": "sha256:1feda8c441f569d7c69499d4c84f32015635036303838e6b8a4da53f0dbb6a01"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/infra/UserInitMarkerRepositoryImpl.java",
+        "sha256": "sha256:fa2831b81c46de30b739e9a4fda1e0cfb4477854368eb619ed644f7f649a750c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/infra/UserRoleAdminMapper.java",
+        "sha256": "sha256:f470dc6a82165fed6d9ea1ea444301922050ed35e3dcbe50843e946dcc4af9d5"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/infra/UserRoleRepositoryImpl.java",
+        "sha256": "sha256:f469f3c23c59f974ee950e7d54d0cc564b0758fc25d6ce8ec36a941c08841ca3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/CreateUserRequest.java",
+        "sha256": "sha256:e64a1d2fe723b11ee4859cf116056fe798d419a3a465556977afbb9fde9069ca"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/ResetUserPasswordRequest.java",
+        "sha256": "sha256:eecb79333692976a9fc8f6a11b17c5cb1c6b049ddd8b19215e9eefe1014c9e9d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/UpdateUserRequest.java",
+        "sha256": "sha256:5f530b087e58ff7864adff8d19c5a170540a3c44519eb3a218813fd59ae17112"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/UpdateUserStatusRequest.java",
+        "sha256": "sha256:4394fecd24e679e0ca2a979494d99b58443c07ca3d20bbae76a33e519008eefe"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/UserController.java",
+        "sha256": "sha256:f47617e3e25255136abbdf51154632652f6b7944650bc904c76e8aa9bcecdceb"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/UserExceptionHandler.java",
+        "sha256": "sha256:dcbaff25392c35980dfd3da4a80b139826f82e0a9dcd3a22d6a5de9fc8f201d8"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/UserFullInfoResponse.java",
+        "sha256": "sha256:c8fffda22a825d556dac14043e280dd5c5bd9630a800de39c267eba2e0c761de"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/UserIdVersionResponse.java",
+        "sha256": "sha256:908da0c9aaf7106b247208227801eb670c4dbab3f460666b7bdba2b2106b9a9e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/UserItemResponse.java",
+        "sha256": "sha256:5fed4d6585345c06799b33e185f0bb2c7c92172af48a665920209b10b65b383c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/UserPageResponse.java",
+        "sha256": "sha256:5064c10a31bcb4b3002f6452aec3164539d18d47ea3360c315ed5cc9b50bd21a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/UserRoleRefResponse.java",
+        "sha256": "sha256:c167371a5e09d5d13c782bcf7e79897634b54a69e14cdd6b6f542e2662ce5a42"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/interfaces/UserStatusResultResponse.java",
+        "sha256": "sha256:464ce73f04492b4e3adb21794c860a5bec980e47023be10e2fc0dca73f138403"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/CredentialAdminServiceTest.java",
+        "sha256": "sha256:c349d326205abe8057dddc0fd5385bdc05bb0bf26989dcd3fcb7bfa1e2799b95"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/SessionInvalidationServiceTest.java",
+        "sha256": "sha256:bd7d4fd0ae2e7b5541413180a384d191d62bdd12f1758bdf4370d21d3a192475"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/contract/Api002UserContractTest.java",
+        "sha256": "sha256:7f49148a1725572c57ca852733fbd6b7e841d41e7c33e319b7c0efa111c15633"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/application/DeptQueryServiceNameLookupTest.java",
+        "sha256": "sha256:0739dd896096644c1a497a2b9c5efd95e470b263f4389e30066651ad64bdf5db"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/application/RoleAssignmentApiServiceTest.java",
+        "sha256": "sha256:88a0ba27d380d9e2b80a8391b6cdd16bdaaa6224e1784e1c8e350eb4d3864899"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/application/UserDataScopeApiServiceTest.java",
+        "sha256": "sha256:d9cddb332ef015915fca858bc86d678d974fea1b531c7d6d28006c6f580facc7"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/user/AbstractUserApiIT.java",
+        "sha256": "sha256:a6d75d62058e8122f819bd5a272176b207014603f533ea71ff9878a81d1aeeaf"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/user/AbstractUserIntegrationTest.java",
+        "sha256": "sha256:ff8ed4816c0601f7bc89103572caae058902adf809810778bbed95ba6d845647"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/user/UserApiIT.java",
+        "sha256": "sha256:37300c593dda8d34d7ed78299b74c3fbd679580214989a80de8348542a9daf11"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/user/UserInternalApiIT.java",
+        "sha256": "sha256:31bf85763252108627041e5fcc95af02849baff7588210c7de026e5ca0595627"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/user/application/SystemInitializationRunnerTest.java",
+        "sha256": "sha256:cba8a642072fdcc6cd34f2303ea535a4082901c87dc007b37e67a91ccba7d588"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/user/application/UserAuditLoggerTest.java",
+        "sha256": "sha256:aa881d3e1b60b3823277e04fa5fdf82ad6abc66791ee711a89dca589a7b1d870"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/user/application/UserRequestParserTest.java",
+        "sha256": "sha256:3ee1ccc3cd158e1002c9d6412184e05a55312ee17476e6402ba4a730e0b89b6b"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/user/domain/UserFieldMaskerTest.java",
+        "sha256": "sha256:e1958ae55103615df670004eca1026efc0157b31b1c0b60c17104bc080c9ed03"
+      },
+      {
+        "path": "frontend/src/api/user.ts",
+        "sha256": "sha256:9d50aa175aca47e411cf19748f0d286349629a713726083c23c3d44d4e05b099"
+      },
+      {
+        "path": "frontend/src/router/modules/user.ts",
+        "sha256": "sha256:07ff16b572cde4abb811fbeabf7ecb9c2b36bd0aa43917078d929777858927ae"
+      },
+      {
+        "path": "frontend/src/stores/user.ts",
+        "sha256": "sha256:16f90bbdf5ee7e237a8b8d7d34ca8ebb9f5e22c21a4aa8f3806813842eb535c8"
+      },
+      {
+        "path": "frontend/src/views/user/UserConfirmDialog.vue",
+        "sha256": "sha256:699dbb0f62b339eccce7a096fcc075bae8b573e2306400cc7b49215907b7110c"
+      },
+      {
+        "path": "frontend/src/views/user/UserDiscardDialog.vue",
+        "sha256": "sha256:b89f5372f6a5f82d8fa0f73b28c667b18ec548d5b2b7aaa776949611cdf31d67"
+      },
+      {
+        "path": "frontend/src/views/user/UserFilterBar.vue",
+        "sha256": "sha256:8fe4ec7d78334c1c975105116c900eb35174a77acd4f8a740d395d70fa079d3d"
+      },
+      {
+        "path": "frontend/src/views/user/UserFormDrawer.vue",
+        "sha256": "sha256:827f38f113fdb933c25fe70684ef5ec0a3937d5e8faecb327d38f3a8be42c52e"
+      },
+      {
+        "path": "frontend/src/views/user/UserFormFields.vue",
+        "sha256": "sha256:8037117b2bbcbf6b413d8f40b2697f26c3ba22ac1433a745a635c534879034eb"
+      },
+      {
+        "path": "frontend/src/views/user/UserFullInfoDialog.vue",
+        "sha256": "sha256:b22c96f0e39ee6e194aa27ccff71780e2b37c133bdf9d5d5ed05f604ee1573f2"
+      },
+      {
+        "path": "frontend/src/views/user/UserManagementPage.vue",
+        "sha256": "sha256:2d1e9cfaa473a648c4780463210a06bf0945de828d4db4f39968254b69479f4e"
+      },
+      {
+        "path": "frontend/src/views/user/UserResetPasswordDialog.vue",
+        "sha256": "sha256:37c0280c59d8b70d9f6016c29914f1d5e323d3aeb9ed0eb58523157363e1f5f5"
+      },
+      {
+        "path": "frontend/src/views/user/UserTable.vue",
+        "sha256": "sha256:c299a32906d00725c051aad9ea8977a31327f98b07e8bbbacfbbf9f110747057"
+      },
+      {
+        "path": "frontend/src/views/user/styles/UserConfirmDialog.scss",
+        "sha256": "sha256:8dcf011c8b4a94801072b8482abbda9654763bff59f8dd64f37d62b1907fa9b4"
+      },
+      {
+        "path": "frontend/src/views/user/styles/UserFilterBar.scss",
+        "sha256": "sha256:0c3039da020cd9f920bcbf1a8a8c583c7f714d5b49ddf0efa8bbc2974caecd53"
+      },
+      {
+        "path": "frontend/src/views/user/styles/UserFormDrawer.scss",
+        "sha256": "sha256:950d8d1406828d5ae47c582ba877215a17bd6db8107f6f58b3b2e7494fcf80a9"
+      },
+      {
+        "path": "frontend/src/views/user/styles/UserFormFields.scss",
+        "sha256": "sha256:462706d8e019e021e15482a6f69a64d00f92d1471b70bce0bed7b734d0a94568"
+      },
+      {
+        "path": "frontend/src/views/user/styles/UserFullInfoDialog.scss",
+        "sha256": "sha256:0785ad3d16f49277751ed55c8d05cb9370a4d8c73f0ab8baf143501d3c9bdcca"
+      },
+      {
+        "path": "frontend/src/views/user/styles/UserManagementPage.scss",
+        "sha256": "sha256:bf9884747f74325bda7347de230cfc12fa4f99eaaac290cdd0f46819486e8984"
+      },
+      {
+        "path": "frontend/src/views/user/styles/UserTable.scss",
+        "sha256": "sha256:066d5951ed7e9ecab075471062b1c9ce54479e0a1ecabfa1a9c14c3aaa1e5971"
+      },
+      {
+        "path": "frontend/src/views/user/useUserActions.ts",
+        "sha256": "sha256:f0348b9005637a0639dbbff82269154da5da1c3913a9406bd3494b6fced4a2b8"
+      },
+      {
+        "path": "frontend/src/views/user/useUserForm.ts",
+        "sha256": "sha256:401257a4b34ca832568225319e076c8a3a97288d9e2a9a147f73896c2155719a"
+      },
+      {
+        "path": "frontend/src/views/user/useUserManagement.ts",
+        "sha256": "sha256:7d03ecd0b44569b7721526b9c0b290930eccbef8e8e86a6c000d48764fe6806e"
+      },
+      {
+        "path": "frontend/src/views/user/useUserReferenceOptions.ts",
+        "sha256": "sha256:1558e136d6706a9456c39bed546f8e858981c1c3a93b0aca5290d10eed928bdf"
+      },
+      {
+        "path": "frontend/src/views/user/userFormat.ts",
+        "sha256": "sha256:b10174cdb53e8c72b6d876f081eea4f26f49273d749f37e24edf6d3e62c7888c"
+      },
+      {
+        "path": "frontend/tests/unit/user/UserDialogs.spec.ts",
+        "sha256": "sha256:bb09cb4771c45b0be1f0772eef589c2513604dc1c7adc963f6ab214897bdd9a4"
+      },
+      {
+        "path": "frontend/tests/unit/user/UserFormDrawer.spec.ts",
+        "sha256": "sha256:001e7449853e4d322996e009563ff90a2721786f5255e9996cc6358edc2ff693"
+      },
+      {
+        "path": "frontend/tests/unit/user/UserManagementPage.spec.ts",
+        "sha256": "sha256:d3359a93f2076830bcdddfa34c5b52c8c3ed057a9033d3cceede4f604e44f625"
+      },
+      {
+        "path": "frontend/tests/unit/user/userApi.spec.ts",
+        "sha256": "sha256:66d4587766be2d3977ade64018777b02ecb780c24a2c5e33470e48688b80ae4a"
+      },
+      {
+        "path": "frontend/tests/unit/user/userFormat.spec.ts",
+        "sha256": "sha256:625489418a242e2619ce459d9464d66f02fcb3f3b92bd306184263766f80935f"
+      },
+      {
+        "path": "frontend/tests/unit/user/userRouter.spec.ts",
+        "sha256": "sha256:8f45e1a8b38b4ab9aa1b954ef2bc8c9ce20208c640d8517dc3eb73e9a6a5babb"
+      },
+      {
+        "path": "frontend/tests/unit/user/userStore.spec.ts",
+        "sha256": "sha256:417d3e5b3a53faabf3429403e161d4c35759ba9f0ef12835ec2663339c352829"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-USER-01-01-junit.xml",
+        "sha256": "sha256:6d86f689b4650342297db047ea868ca22646428153a5a25ef0862e82224f1598"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-USER-01-01.json",
+    "plan_hash": "sha256:f91df3596c4fe1c2c3bad389fe7b385a62454528e9b5da1d6927e15b4a5fc140",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/auth/api/CredentialAdminApi.java",
+      "backend/src/main/java/com/riccon/rbac/auth/api/SessionInvalidationApi.java",
+      "backend/src/main/java/com/riccon/rbac/auth/api/SessionInvalidationResult.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/CredentialAdminService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionInvalidationService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/CredentialAdminRepository.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialAdminMapper.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialAdminRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/dept/api/DeptQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/BuiltinRoleInfo.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/DataScopeApi.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/EffectiveDataScopeInfo.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/RoleAssignmentApi.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/RoleAssignmentInfo.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleAssignmentApiService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/UserDataScopeApiService.java",
+      "backend/src/main/java/com/riccon/rbac/user/api/SystemInitCommand.java",
+      "backend/src/main/java/com/riccon/rbac/user/api/SystemInitResult.java",
+      "backend/src/main/java/com/riccon/rbac/user/api/SystemInitializationApi.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/SystemInitializationService.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserFullInfoService.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserFullInfoView.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserItemView.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserLifecycleService.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserManagementQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserPageView.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserRequestParser.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserResponseAssembler.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserRoleRefView.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserStatusView.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserAccount.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserAccountRepository.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserEnableStatus.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserError.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserFieldMasker.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserInitMarkerRepository.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserQueryCriteria.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserRoleRepository.java",
+      "backend/src/main/java/com/riccon/rbac/user/domain/UserRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserAccountMapper.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserAccountRecord.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserAccountRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserInitMarkerMapper.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserInitMarkerRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserRoleAdminMapper.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserRoleRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/CreateUserRequest.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/ResetUserPasswordRequest.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UpdateUserRequest.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UpdateUserStatusRequest.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserController.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserFullInfoResponse.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserPageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserRoleRefResponse.java",
+      "backend/src/main/java/com/riccon/rbac/user/interfaces/UserStatusResultResponse.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/CredentialAdminServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SessionInvalidationServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api002UserContractTest.java",
+      "backend/src/test/java/com/riccon/rbac/dept/application/DeptQueryServiceNameLookupTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/RoleAssignmentApiServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/UserDataScopeApiServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/user/AbstractUserIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/user/UserApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/user/UserInternalApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/user/application/UserAuditLoggerTest.java",
+      "backend/src/test/java/com/riccon/rbac/user/application/UserRequestParserTest.java",
+      "backend/src/test/java/com/riccon/rbac/user/domain/UserFieldMaskerTest.java",
+      "docs/tasks/rbac/rbac-task-user-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/user.ts",
+      "frontend/src/router/modules/user.ts",
+      "frontend/src/stores/user.ts",
+      "frontend/src/views/user/UserConfirmDialog.vue",
+      "frontend/src/views/user/UserDiscardDialog.vue",
+      "frontend/src/views/user/UserFilterBar.vue",
+      "frontend/src/views/user/UserFormDrawer.vue",
+      "frontend/src/views/user/UserFormFields.vue",
+      "frontend/src/views/user/UserFullInfoDialog.vue",
+      "frontend/src/views/user/UserManagementPage.vue",
+      "frontend/src/views/user/UserResetPasswordDialog.vue",
+      "frontend/src/views/user/UserTable.vue",
+      "frontend/src/views/user/styles/UserConfirmDialog.scss",
+      "frontend/src/views/user/styles/UserFilterBar.scss",
+      "frontend/src/views/user/styles/UserFormDrawer.scss",
+      "frontend/src/views/user/styles/UserFullInfoDialog.scss",
+      "frontend/src/views/user/styles/UserManagementPage.scss",
+      "frontend/src/views/user/styles/UserTable.scss",
+      "frontend/src/views/user/useUserForm.ts",
+      "frontend/src/views/user/useUserManagement.ts",
+      "frontend/src/views/user/useUserReferenceOptions.ts",
+      "frontend/src/views/user/userFormat.ts",
+      "frontend/tests/unit/user/UserDialogs.spec.ts",
+      "frontend/tests/unit/user/UserFormDrawer.spec.ts",
+      "frontend/tests/unit/user/UserManagementPage.spec.ts",
+      "frontend/tests/unit/user/userApi.spec.ts",
+      "frontend/tests/unit/user/userFormat.spec.ts",
+      "frontend/tests/unit/user/userRouter.spec.ts",
+      "frontend/tests/unit/user/userStore.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:641593075527f5f00dbc84f689a363c380d46497e0419279f38f86443407ff2f",
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "pass：AC-USER-01-01..20 均有实现与绑定测试；首轮审计快照真实值/脱敏层冲突已按 DB-RBAC-001 v1.10 Q-DB-R-08 修正并登记 TC 文档对齐事项（§3.3）；>1,000 部门 DQ-05 双路径、编辑判定顺序、初始超管/当前用户保护、会话失效/凭证清除均与上游一致。",
+      "consistency-traceability": "pass：112 个 changed_files 全部在 write_scope/doc_scope 内；计划文件无遗漏，7 个计划外文件与 §3.4 一致；docpack/lint/change impact/G3/G4 全部 exit 0；JUnit 当前证据哈希由 pack 绑定且 target_hash 实测匹配；trace 仅剩其他未交付任务 125 条覆盖缺口，本任务 user-feat-01-test-cases 0 finding。",
+      "api-db-uiux": "pass（附 3 项 minor）：8 个 HTTP 端点/统一信封/错误码/幂等矩阵/OpenAPI 契约一致；DB 参数化、批量限制、逻辑删除清空与 enable_status=2 正确；P03 重点修复（编辑掩码姓名保留、部门/角色降级、焦点管理、网络失败幂等键重试、字段级错误、放弃确认、作用域样式、10 状态主体）已落地并测试；剩余为偏移超限提示文案、加载骨架与显式 readOnly 权限派生 3 项非阻断细节。",
+      "implementation-correctness": "pass：首轮行数超限（Java 586/839、Vue 387）已按职责拆分且全部 110 个代码文件在限制内；UserLifecycleService/UserSecurityLifecycleService 拆分未改变行为，原 37 个 UserApiIT 用例 + 5 个新增前端/后端测试通过；受控初始化 Runner 默认关闭并测试；DELIVERY 自述与实际核验一致，未发现占位/TODO/未完成分支或超越 write_scope 改动。",
+      "tests-evidence": "pass：JUnit XML 77 suites/440 testcases/0 failure/error/skipped 与 Surefire 77 文件/440 用例完全一致；新增 64 后端用例按套件求和吻合（UserApiIT 37+契约1+role 5+4+auth 2+4+dept 1+user 域/应用1+3+1+UserInternalApiIT 3+Runner 2）；前端 52 文件/298 用例静态计数一致；未复跑 Vitest/Maven 及未执行的 Playwright/axe/压测/渗透测试已在 DELIVERY §4 标注。",
+      "security-readability": "pass：无真实凭据/密钥入库；权限/数据范围默认拒绝，列表/详情默认脱敏，完整信息先审计后返回，密码仅 BCrypt 且不进入响应/日志/审计/幂等快照；初始化 Runner 日志不输出密码；DELIVERY 结构完整、偏差与遗留如实，无模板占位或模糊判定词。"
+    },
+    "prior_findings_recheck": {
+      "source": ".sdlc/review-packs/TASK-USER-01-01-delivery-report.json",
+      "total": 14,
+      "blocking_closed": 10,
+      "minor_closed": 4,
+      "items": [
+        "major-1 行数上限：已关闭。UserLifecycleService 275、UserSecurityLifecycleService 294、UserLifecycleSupport 99、UserApiIT 322、AbstractUserApiIT 485、UserManagementPage.vue 263，全部 110 代码文件无超限。",
+        "major-2 审计快照脱敏：已关闭。UserAuditLogger.snapshot/targetName 记录真实非凭据业务值（186-204 行），UserAuditLoggerTest 断言真实值且无密码键；UserApiIT TC-003/009/016 断言真实值；DELIVERY §3.3 如实登记 TC 文档旧断言与 DB v1.10 冲突。",
+        "major-3 部门 IN >1,000：已关闭。UserAccountMapper 增加 WithDeptBatches UNION ALL 查询，UserAccountRepositoryImpl 对无包含筛选 >1,000 分批、有包含筛选移除超限 IN 应用层过滤；UserInternalApiIT 1,001 部门双路径测试通过。",
+        "major-4 脱敏姓名覆盖：已关闭。UserLifecycleSupport.resolveRealName 对等于当前姓名或其脱敏掩码的提交保留真实姓名；UserInternalApiIT 断言提交张*后 real_name 仍为张三；前端编辑提示保持默认不改真实姓名。",
+        "major-5 部门/角色不可用阻断编辑：已关闭。UserFormDrawer 仅 create 且部门非 ready 时阻止提交/禁用创建按钮，编辑保留 deptId/roleIds 原值并禁用选择器；测试断言 error/forbidden 下编辑可提交、新增按钮禁用。",
+        "major-6 弹窗焦点管理：已关闭。useUserForm.ts useDialogFocus 实现打开聚焦、Tab 圈定、Esc、关闭返回；确认/重置/放弃弹窗默认聚焦取消；UserDialogs.spec 覆盖默认焦点/Tab/Esc/返回。",
+        "major-7 retryPendingWrite 未接线：已关闭。UserManagementPage 及抽屉/确认/重置均接线 retryPendingWrite，UserManagementPage.spec 断言两次请求 Idempotency-Key 相同且成功刷新；store 仅对网络错误保留 pendingWrite。",
+        "major-8 字段级错误：已关闭。useUserActions.applyDrawerFieldError / resetFieldError 透传 mapUserWriteError.field，UserFormFields/重置弹窗按字段展示 aria-invalid/aria-describedby 并保留输入；页面测试覆盖 120001/110010。",
+        "major-9 放弃修改确认：已关闭。UserFormDrawer 脏数据检测、requestClose 触发 UserDiscardDialog，测试断言未保存修改点击取消弹出确认并可放弃；esc 也可关闭确认框。",
+        "major-10 全局样式及裸选择器：已关闭。全部用户 .vue 使用 scoped SCSS 外链，裸元素选择器均嵌套在根类作用域内；无 script 全局样式 import。",
+        "minor-11 10 状态缺口：已关闭。补充初始“正在校验会话并加载权限…”、失败态“返回上一个可用页面”、完整信息 404 刷新列表，页面测试覆盖后两项。",
+        "minor-12 删除 enable_status：已关闭。UserAccountMapper.logicalDelete 增加 enable_status=2；AbstractUserApiIT 删除用例断言 enable_status=2 及清空字段。",
+        "minor-13 受控初始化入口：已关闭。新增 SystemInitializationRunner（@ConditionalOnProperty 默认关闭，缺失管理员配置阻断启动，日志不含密码），SystemInitializationRunnerTest 与 UserInternalApiIT 上下文默认关闭测试通过。",
+        "minor-14 编辑判定顺序：已关闭。UserLifecycleService.executeUpdate 先补查 status 权限、目标存在性、数据范围、version、初始超管保护再字段/角色/部门校验；UserInternalApiIT 断言无 status 权限 403、目标不存在 404、掩码姓名保留。"
+      ],
+      "regressions_found": "无 blocker/major 回归；新增 3 项非阻断 UIUX 细节 minor（只读 prop 权限派生、偏移超限文案、加载骨架）。"
+    },
+    "machine_gates": {
+      "docpack_verify": "exit 0；生成区 63.3KB ≤64KB，coverage.complete=true。",
+      "lint_delivery": "exit 0；0 error 0 warning。",
+      "lint_task_list": "exit 0；0 error 0 warning。",
+      "change_impact": "exit 0；complete=true，2 changed 已同步、45 related 已评估、missing=[]、findings=0。",
+      "trace": "exit 1 属预期：125 条 TRACE-COVERAGE-JUNIT 全部属于其他未交付任务（audit-feat-01 37、config-feat-01 31、config-feat-02 22、auth-feat-02 16、role-feat-02 15、dept-feat-01 2、menu-feat-01 2）；docs/testing/rbac/user-feat-01-test-cases.md 0 条 finding，本任务 38 条 TC 标识均可解析通过。",
+      "stage_checks": "G3 exit 0；G4 exit 0；G5 需当前 evidence_hash 的 Critic pass 记录提交后由主会话执行。"
+    },
+    "junit_check": {
+      "evidence_path": ".sdlc/evidence/TASK-USER-01-01-junit.xml",
+      "evidence_file_sha256": "sha256:6d86f689b4650342297db047ea868ca22646428153a5a25ef0862e82224f1598",
+      "suites": 77,
+      "testcases": 440,
+      "failure_error_skipped": 0,
+      "surefire_parity": "与 backend/target/surefire-reports 77 个 TEST-*.xml 的 suites/testcases/bad 完全一致（77/440/0）。",
+      "new_test_count": 64,
+      "new_test_breakdown": "UserApiIT 37 + Api002UserContractTest 1 + UserDataScopeApiServiceTest 4 + RoleAssignmentApiServiceTest 5 + SessionInvalidationServiceTest 2 + CredentialAdminServiceTest 4 + DeptQueryServiceNameLookupTest 1 + UserFieldMaskerTest 1 + UserRequestParserTest 3 + UserAuditLoggerTest 1 + UserInternalApiIT 3 + SystemInitializationRunnerTest 2 = 64。",
+      "frontend_static": "52 测试文件/298 用例与 DELIVERY 一致；user 域 7 文件 24 用例；未复跑 Vitest（见 not_verified_by_critic）。",
+      "historical_evidence": "TASK-AUTH-01-01-junit.xml 与 HEAD 无差异（git diff exit 0），backend/pom.xml 未修改。"
+    },
+    "not_verified_by_critic": [
+      "未执行 ./backend/mvnw -q test / verify 与 pnpm --dir frontend test/build（会修改工作区/surefire 报告/构建缓存，且非只读审查范围）；以 JUnit XML 与 Surefire 现有报告一致性、源码/测试静态核对与只读门禁复跑验证。",
+      "TDD 红阶段命令退出码 1 仅见 DELIVERY §5 摘要，工作区无原始日志可独立复核。",
+      "Playwright、真实浏览器/axe/读屏人工走查、性能压测、渗透测试未执行，DELIVERY §4 已如实标注未验证。",
+      "前端显式 readOnly+permissions 组合、偏移超限提示与加载骨架未有测试覆盖（已列 minor）。",
+      "trace 中 125 条其他任务覆盖缺口未逐条追踪，仅确认不属于本任务 user-feat-01-test-cases.md。"
+    ]
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:9ea3fd47599fe2cd8e8a6c97c61dfa2eb055aae97c54fd835c4f02354d7d3b2b"
+}

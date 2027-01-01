@@ -1,0 +1,99 @@
+.table-card {
+  padding: var(--ric-space-16);
+  border: var(--ric-border-width) solid var(--ric-color-border-default);
+  border-radius: var(--ric-radius-md);
+  background: var(--ric-color-bg-surface);
+  overflow-x: auto;
+
+  .loading-text,
+  .disabled-reason {
+    margin: var(--ric-space-4) 0;
+    color: var(--ric-color-text-secondary);
+    font-size: var(--ric-font-size-12);
+  }
+
+  .user-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .user-table th,
+  .user-table td {
+    padding: var(--ric-space-12);
+    border-bottom: var(--ric-border-width) solid var(--ric-color-border-subtle);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .row-actions,
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ric-space-8);
+  }
+
+  .pagination {
+    margin-top: var(--ric-space-12);
+  }
+
+  .badge,
+  .status-badge {
+    display: inline-block;
+    padding: var(--ric-badge-padding-y) var(--ric-space-8);
+    border-radius: var(--ric-radius-pill);
+    font-size: var(--ric-font-size-12);
+    font-weight: var(--ric-font-weight-medium);
+  }
+
+  .badge {
+    background: var(--ric-color-info-subtle);
+    color: var(--ric-color-info-text);
+  }
+
+  .status-badge {
+    background: var(--ric-color-success-subtle);
+    color: var(--ric-color-success-text);
+  }
+
+  button,
+  select {
+    min-height: var(--ric-control-height);
+    padding: 0 var(--ric-space-12);
+    border: var(--ric-border-width) solid var(--ric-color-border-control);
+    border-radius: var(--ric-radius-sm);
+    background: var(--ric-color-bg-surface);
+    color: var(--ric-color-text-primary);
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    background: var(--ric-color-bg-disabled);
+    color: var(--ric-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .text-button {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ric-color-text-link);
+  }
+
+  .danger-text {
+    color: var(--ric-color-danger-text);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

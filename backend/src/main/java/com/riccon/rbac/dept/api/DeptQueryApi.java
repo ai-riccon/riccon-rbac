@@ -1,6 +1,8 @@
 package com.riccon.rbac.dept.api;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * IF-DEPT-05 部门层级与子树公开应用接口，供 MOD-USER 校验归属部门与 MOD-ROLE 展开数据范围。
@@ -31,4 +33,12 @@ public interface DeptQueryApi {
      * @return 本部门与全部后代部门标识列表，部门不存在返回空列表
      */
     List<Long> listSelfAndDescendantIds(long deptId);
+
+    /**
+     * 按部门标识集合批量查询未删除部门名称。
+     *
+     * @param deptIds 部门标识集合
+     * @return 部门标识到名称的映射，不存在的部门不返回
+     */
+    Map<Long, String> findActiveDeptNames(Collection<Long> deptIds);
 }

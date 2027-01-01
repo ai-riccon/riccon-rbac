@@ -1,0 +1,91 @@
+.user-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-16);
+  padding: var(--ric-space-24);
+  color: var(--ric-color-text-primary);
+
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--ric-space-16);
+  }
+
+  .page-title {
+    margin: 0 0 var(--ric-space-8);
+    font-size: var(--ric-font-size-24);
+    font-weight: var(--ric-font-weight-semibold);
+    line-height: var(--ric-line-height-heading);
+  }
+
+  .page-description {
+    margin: var(--ric-space-4) 0;
+    color: var(--ric-color-text-secondary);
+    font-size: var(--ric-font-size-12);
+  }
+
+  .readonly-banner,
+  .partial-warning,
+  .page-error,
+  .status-toast {
+    margin: 0;
+    padding: var(--ric-space-8) var(--ric-space-12);
+    border-radius: var(--ric-radius-sm);
+  }
+
+  .readonly-banner,
+  .partial-warning {
+    background: var(--ric-color-warning-subtle);
+    color: var(--ric-color-warning-text);
+  }
+
+  .page-error {
+    background: var(--ric-color-danger-subtle);
+    color: var(--ric-color-danger-text);
+  }
+
+  .status-toast {
+    background: var(--ric-color-success-subtle);
+    color: var(--ric-color-success-text);
+  }
+
+  .state-card {
+    padding: var(--ric-space-16);
+    border: var(--ric-border-width) solid var(--ric-color-border-default);
+    border-radius: var(--ric-radius-md);
+    background: var(--ric-color-bg-surface);
+  }
+
+  button {
+    min-height: var(--ric-control-height);
+    padding: 0 var(--ric-space-12);
+    border: var(--ric-border-width) solid var(--ric-color-border-control);
+    border-radius: var(--ric-radius-sm);
+    background: var(--ric-color-bg-surface);
+    color: var(--ric-color-text-primary);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .primary-button {
+    background: var(--ric-color-primary-default);
+    border-color: var(--ric-color-primary-default);
+    color: var(--ric-color-on-primary);
+  }
+
+  .text-button {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ric-color-text-link);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,72 @@
+.user-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--ric-color-overlay);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  .user-modal {
+    width: min(calc(100vw - var(--ric-space-24)), var(--ric-layout-dialog-width));
+    background: var(--ric-color-bg-surface);
+    padding: var(--ric-space-24);
+    border-radius: var(--ric-radius-md);
+    box-shadow: var(--ric-shadow-overlay);
+    overflow-y: auto;
+  }
+
+  .user-modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ric-space-8);
+  }
+
+  .field-error,
+  .form-error-summary {
+    margin: 0;
+    padding: var(--ric-space-8) var(--ric-space-12);
+    border-radius: var(--ric-radius-sm);
+    background: var(--ric-color-danger-subtle);
+    color: var(--ric-color-danger-text);
+  }
+
+  input,
+  button {
+    min-height: var(--ric-control-height);
+    padding: 0 var(--ric-space-12);
+    border: var(--ric-border-width) solid var(--ric-color-border-control);
+    border-radius: var(--ric-radius-sm);
+    background: var(--ric-color-bg-surface);
+    color: var(--ric-color-text-primary);
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    background: var(--ric-color-bg-disabled);
+    color: var(--ric-color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .primary-button {
+    background: var(--ric-color-primary-default);
+    border-color: var(--ric-color-primary-default);
+    color: var(--ric-color-on-primary);
+  }
+
+  .danger-button {
+    background: var(--ric-color-danger-default);
+    border-color: var(--ric-color-danger-default);
+    color: var(--ric-color-on-danger);
+  }
+
+  .text-button {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ric-color-text-link);
+  }
+}
