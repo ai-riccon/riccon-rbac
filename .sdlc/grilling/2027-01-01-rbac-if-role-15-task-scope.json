@@ -1,0 +1,25 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-change-request",
+  "project": "riccon-rbac",
+  "round": 1,
+  "date": "2027-01-01",
+  "source": "TASK-MENU-01-02 实现前上游缺口核对：IF-ROLE-15 在 TASK-ROLE-01-01 交付代码中缺失且 TASK-MENU-01-02 原写域不含 MOD-ROLE 实现路径，用户确认采用方案 A 通过 CR 替代版本扩展 TASK-MENU-01-02 写域与步骤",
+  "decisions": [
+    {
+      "question_id": "Q-MENU-IFROLE15-01",
+      "skill": "sdlc-change-request",
+      "answer": "adopt_recommended",
+      "decision": "创建 CR-20270101-003，按替代版本修订 TASK-MENU-01-02：write_scope 增补 MOD-ROLE 实现 IF-ROLE-15 所需公开接口/应用/仓储实现与测试路径，任务步骤与自测要求补充 IF-ROLE-15 实现与同事务联动；保持 AC-MENU-01-10、blocked_by、业务口径与既有上游文档不变；原任务包原样归档 docs/.archive/20270101/docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md，新文件 docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup-revised.md；因归档基线实际为 v1.2，按门禁版本规则新版本使用 v1.3、原文档版本 v1.2；task-list 同步任务包链接、版本与调度顺序（TASK-MENU-01-02 与 TASK-ROLE-02-01 不再并行，调整至执行顺序 5 与 TASK-USER-01-01 并行）。当前不写实现代码、不写 active-task，CR 与替代 TASK 通过门禁与独立 Critic 后提交更新后的实现计划供用户确认。",
+      "decider": "用户",
+      "decided_at": "2027-01-01",
+      "evidence_refs": [
+        "conversation:2027-01-01-rbac-menu-01-02-gap-confirmation",
+        "docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md#1",
+        "docs/design/rbac/rbac-td-001-architecture-revised-v2.md#7",
+        "docs/design/rbac/rbac-api-003-role-revised.md#1",
+        "docs/tasks/rbac/rbac-task-role-01-01-delivery.md#1"
+      ]
+    }
+  ]
+}

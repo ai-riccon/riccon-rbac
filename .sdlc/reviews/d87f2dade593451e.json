@@ -1,0 +1,180 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/00-governance/changes/cr-20270101-003-if-role-15-task-scope.md",
+  "target_hash": "sha256:5b5a4b4b96c5d436ffc6b63c63c47edf51e8305fd32d53afcced642255ebfe63",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:5b5a4b4b96c5d436ffc6b63c63c47edf51e8305fd32d53afcced642255ebfe63",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "9cd683d8fe0d61e2d73f12b47441acb3a239f370f7cbe174b50c3a1dd3c13dd3",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T13:41:42.047Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2e9a59a4ffecw67eKHZfSazc7",
+    "critic_session": "ses_d2e8b9a23ffesL58eJCOyTu8nK",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "实际核对：CR-20270101-003 §2 change-impact 已登记全部自动计算关联文档（TASK-MENU-01-02 已同步、docs/tasks/rbac/task-list.md 活文档更新）；实测 change impact --file CR exit 0、complete=true、changed=1、related=1、missing=[]；git status 显示仅归档重命名（R100）、task-list 修改、CR 与替代 TASK 新增，未改写 TD/API/DB/UIUX 上游基线；替代 TASK v1.3 含 原文档版本/变更来源/替代文档 与 change-map。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "实际核对：原 docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md 已镜像归档至 docs/.archive/20270101/docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md；git status 显示 R100 重命名，git hash-object 归档文件 = git rev-parse HEAD:docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md = 7662321b3e2dedce8d85a668ea137cd94a28c7b2，原文完整保留；替代文件位于同目录并保留编号段与 code=TASK-MENU-01-02，frontmatter 指向替代文档与 change-map；task-list 链接已同步。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "实际核对：CR frontmatter version=v1.0 与变更记录 v1.0 一致；替代 TASK frontmatter version=v1.3（高于原 v1.2），含 原文档版本: v1.2、变更来源: CR-20270101-003、替代文档: docs/.archive/20270101/docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md；task-list 版本 v2.2→v2.3 且保留全部历史变更记录。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "5.2 失效与阻塞",
+      "verdict": "compliant",
+      "evidence": "实际核对：替代 TASK 上游切片已刷新，docpack verify --task TASK-MENU-01-02 exit 0 ok=true；trace --repo-root . exit 0 checked=79 findings=0；task-list 中 TASK-MENU-01-02 链接已指向 revised 文件，无残留活动旧路径引用；生成区 100.2KB 超 64KB 软预算告警沿用既有风险与 task-list 差异登记。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "实际核对：CR 保持模板 4 节结构（§1 问题、§2 影响含 change-impact 表、§3 建议、§4 处置）及变更记录；替代 TASK 保持模板第 1–9 节、变更记录与 change-map；lint --path CR 与 lint --path 替代 TASK 均 exit 0 findings=0，未见模板指引句、尖括号占位符或模糊判定词。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "实际核对：CR 第 14 行与替代 TASK 第 51 行均标注“本文档由 Agent 生成，依据：…”，并列出上游文档编号/章节与 CR-20270101-003；task-list 第 10 行亦有生成标注与依据。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "实际核对：CR §2 记录 docpack verify exit 0 ok=true、lint task-list exit 0 findings=0、trace exit 0 findings=0，实测复跑一致；CR §4 明确机器门禁与 Critic 以实际记录为准、不预填通过结论，遗留项如实登记 TASK-MENU-01-02 实现/测试/证据/DELIVERY/G5 尚未开始。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "实际核对：未反向修改上游 TD/API/DB/UIUX 文档；CR §1 记录 IF-ROLE-15 在 TASK-ROLE-01-01 基线缺失（交付说明 §4 第 62 行）且 TASK-ROLE-02-01 未承接，经用户确认方案 A 以 CR 修订下游 TASK 写域与步骤；change impact exit 0 且 complete=true，所有关联文档已登记处置及证据。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.3 生成物与契约保护",
+      "verdict": "compliant",
+      "evidence": "实际核对：替代 TASK 第 3 节生成区由 docpack 刷新，manifest 为 mode=focused complete=true total_bytes=99324；docpack verify --task TASK-MENU-01-02 exit 0 ok=true，未发现手改生成区痕迹；未修改模板、门禁脚本、契约或证据文件。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.4 接口清单",
+      "verdict": "compliant",
+      "evidence": "实际核对：TD-RBAC-001 v1.7 §7 第 325 行已登记 IF-ROLE-15（MOD-ROLE 提供、MOD-MENU 调用，含清理授权/返回受影响角色数/同事务受影响角色版本加 1），API-RBAC-003 v1.1 §1 第 91 行与 API-RBAC-004 v1.1 §2 API-RBAC-004-05 同步其语义；CR §3 明确不新增 IF 编号与 HTTP 契约，仅补齐现有 IF-ROLE-15 实现写域与任务步骤。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.2 限界上下文划分",
+      "verdict": "compliant",
+      "evidence": "实际核对：TD-RBAC-001 §4.2 规定 role_info/role_menu/role_data_scope_dept 由 MOD-ROLE 独占、menu_node 由 MOD-MENU 独占且跨模块仅经公开应用接口；TASK v1.3 §4 第 3/4 项、§5 第 653 行与 §7 风险表明确菜单模块仅依赖 role/api 调用 IF-ROLE-15、不直读 role_menu/role_info，IF-ROLE-15 实现仅访问 MOD-ROLE 自有表，并列入 ArchUnit 边界测试。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.4 上下文交互",
+      "verdict": "compliant",
+      "evidence": "实际核对：TD-RBAC-001 §5.3 规定模块间为同进程同步调用并登记在 §7；TASK v1.3 §4 第 4 项与 §6 明确菜单删除与 IF-ROLE-15 在同一本地事务内同步调用、任一失败整体回滚并写失败审计，自测覆盖失败回滚、幂等重放、无权限 100003 与受影响角色版本断言。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "6.4 变更通知与同步",
+      "verdict": "not-applicable",
+      "evidence": "实际核对：本次 CR 仅调整 TASK-MENU-01-02 写域/步骤与任务清单调度，未修改 PRD/MOD/FEAT、FR/AC 或 TC；task-list.md 第 174/262 行 AC-MENU-01-10 与 TC-MENU-01-015 映射及计数不变，无需求文档替代与需求同步事项。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20270101-003-if-role-15-task-scope.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270101-003-if-role-15-task-scope.md --json",
+      "exit_code": 0,
+      "summary": "ok=true complete=true cr_code=CR-20270101-003; targets=1 (TASK-MENU-01-02); changed=1 已同步; related=1 (docs/tasks/rbac/task-list.md 活文档更新); missing=[]"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-MENU-01-02",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1; OK docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup-revised.md [生成区 100.2KB / 总计 115.6KB]；生成区超 64KB 软预算告警"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup-revised.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true checked=79 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --repo-root .",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true checked=79 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "git hash-object docs/.archive/20270101/docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md; git rev-parse HEAD:docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md",
+      "exit_code": 0,
+      "summary": "archive_blob=7662321b3e2dedce8d85a668ea137cd94a28c7b2; baseline_blob=7662321b3e2dedce8d85a668ea137cd94a28c7b2; MATCH=True（原 TASK v1.2 原样归档）"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "summary": "已按 contracts/review/review.json 六维度只读审查 CR-20270101-003，并核对 review pack、替代 TASK v1.3 与归档 v1.2、task-list v2.3、TD-RBAC-001 v1.7 §4/§7、API-RBAC-003 v1.1 §1、API-RBAC-004 v1.1 §2、DB-RBAC-001 v1.10 §4.2 DQ-10、ADR-0007、TASK-ROLE-01-01 交付说明及现有 menu/role 代码结构；未发现 blocker/major/minor 正确性问题。",
+    "dimensions": [
+      "spec-correctness",
+      "consistency-traceability",
+      "api-db-uiux",
+      "implementation-correctness",
+      "tests-evidence",
+      "security-readability"
+    ],
+    "not_covered": [
+      "TASK-MENU-01-02 实现代码、JUnit 证据、DELIVERY 与 G5 门禁尚未开始（CR §4 已如实登记为遗留项）",
+      "stage-check --phase G3/G4 --task TASK-MENU-01-02 在独立 Critic review submit 前按预期 exit 1（缺审查记录，不属于目标文档内容缺陷）",
+      "未修改 TD/API/DB/UIUX 上游基线，不对上游全文重新评审"
+    ]
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:305db82acdfd897ac1381052f4550f852b9ea1f8522726df05ca107f03ef7a2c"
+}

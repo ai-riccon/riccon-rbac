@@ -1,0 +1,147 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup-revised.md",
+  "target_hash": "sha256:b1499a115d74f1b6cd16bcd160778c61ce49f4015b92b164663c8fa2730cb1a3",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:b1499a115d74f1b6cd16bcd160778c61ce49f4015b92b164663c8fa2730cb1a3",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "9cd683d8fe0d61e2d73f12b47441acb3a239f370f7cbe174b50c3a1dd3c13dd3",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T13:52:43.281Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2e9a59a4ffecw67eKHZfSazc7",
+    "critic_session": "ses_d2e834aebffeP1AYMmec5fX8PC",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "目标 TASK 第 51 行标注“本文档由 Agent 生成，依据：PRD-100…TD-RBAC-001…DB-RBAC-001…UIUX-RBAC-001”并说明 v1.3 按 CR-20270101-003 修订；CR-20270101-003 第 14 行与 task-list.md 第 10 行均写有生成来源与依据，可核对到具体编号与章节。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "实跑门禁：docpack verify --task TASK-MENU-01-02 exit 0 ok=true；lint(TASK) exit 0 findings=0；lint(task-list) exit 0 findings=0；trace --repo-root . exit 0 checked=79 findings=0；change impact --file CR-20270101-003 --json exit 0 complete=true changed=1 related=1 missing=[]；stage-check G3/G4 exit 1 仅余“尚无 Critic 审查结果”预期项。TASK 第 679、695 行明确“未执行不得写通过”，CR 第 46 行未预填通过结论。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "CR-20270101-003 §2 change-impact 登记 TASK-MENU-01-02 已同步与 task-list.md 活文档更新，change impact 实测 complete=true、changed=1、related=1、missing=[]；git status 显示仅 task-list.md 修改、原 TASK 100% rename 至 docs/.archive/20270101/docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md、新 revised TASK/CR/审查包为新增，TD/API/DB/UIUX 等上游文档未被改写。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.3 生成物与契约保护",
+      "verdict": "compliant",
+      "evidence": "目标 TASK 第 3 节位于 SDLC:GENERATED 区块内（第 83-638 行），docpack verify --task TASK-MENU-01-02 exit 0 ok=true，manifest mode=focused complete=true total_bytes=99324；git status 未显示模板、门禁脚本、contracts 或生成器改动；TASK 第 651 行明确不得手改第 3 节生成区、门禁脚本、模板与契约。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "目标 TASK frontmatter 第 4-7 行：version: v1.3、原文档版本: v1.2、变更来源: CR-20270101-003、替代文档: docs/.archive/20270101/docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md；变更记录第 713 行追加 v1.3 条目，版本高于归档 v1.2；task-list.md frontmatter v2.3 与变更记录 v2.3 一致。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "CR-20270101-003 经 change impact 校验 complete=true；TASK v1.3 保留原编号 code=TASK-MENU-01-02、保留 covers_ac=AC-MENU-01-10 与 blocked_by 三项不变，变更记录第 713 行与 change-map 第 719 行登记修改来源及归档去向；git status 未见上游需求/设计文档被反向改写。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "原 v1.2 原样归档于 docs/.archive/20270101/docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md（Test-Path=True；git hash-object 归档文件=7662321b3e2dedce8d85a668ea137cd94a28c7b2，与 HEAD:docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md 一致）；新文件 rbac-task-menu-01-02-menu-role-cleanup-revised.md 与原文档同目录并保留原编号段，frontmatter 替代文档指向归档路径，task-list.md 第 31 行链接已更新为 revised 文件。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "5.2 失效与阻塞",
+      "verdict": "compliant",
+      "evidence": "docpack verify --task TASK-MENU-01-02 exit 0 ok=true，coverage.complete=true，生成区 100.2KB 仅触发 64KB 软预算告警且已在 task-list.md 第 271 行 DIFF-TASKLIST-001 与 TASK 第 691 行风险中登记；trace --repo-root . exit 0 checked=79 findings=0；§2 校验值与生成区 manifest 一致，无悬空或过期切片错误。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "2.2 模板与结构",
+      "verdict": "compliant",
+      "evidence": "目标 TASK template_version: v4.0，包含 §1 任务说明至 §9 开放问题与变更记录，table 锚点 task-refs、write-scope、open-questions、change-map 齐全；lint --path 目标 TASK exit 0 findings=0；开放问题表为空且正文声明无未闭环开放问题（第 697-704 行）；无占位符或模板指引句残留。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "2.4 拆分粒度与多服务映射",
+      "verdict": "compliant",
+      "evidence": "TASK 为同一功能/同一 FEAT-MENU-01 的垂直切片，frontmatter write_scope 第 11-24 行与 §5 表第 659-673 行逐项一致（13 项），同时包含 MOD-MENU 后端、MOD-ROLE IF-ROLE-15 公开接口实现、前端 P05 与前后端测试，未按技术层拆分；替代版本与原文档同目录并保留编号段，原文档镜像归档，符合条款要求。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "6.4 变更通知与同步",
+      "verdict": "not-applicable",
+      "evidence": "本次 CR-20270101-003 修订对象为 TASK 任务包与 task-list 活文档，未修改 PRD/MOD/FEAT 需求文档及 FR/AC 口径；task-list.md 第 174 行 AC-MENU-01-10→TASK-MENU-01-02→TC-MENU-01-015 与第 262 行任务索引保持一致，AC/TC/进度计数不变。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.4 接口清单",
+      "verdict": "compliant",
+      "evidence": "TD-RBAC-001 v1.7 §7 第 325 行登记 IF-ROLE-15（MOD-ROLE 提供、MOD-MENU 调用，清理授权、返回受影响角色数、同事务递增去重受影响角色 role_info.version）；API-RBAC-003 v1.1 §1 第 91 行登记 IF-ROLE-15 为进程内内部应用接口；API-RBAC-004 v1.1 §2 API-RBAC-004-05 第 269 行行为说明与目标 TASK §4 步骤 4 一致；目标 TASK 第 645 行明确菜单模块仅依赖 role/api 公开接口。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.2 限界上下文划分",
+      "verdict": "compliant",
+      "evidence": "TD-RBAC-001 §4.2 第 151-153 行规定 role_info/role_menu/role_data_scope_dept 归 MOD-ROLE、menu_node 归 MOD-MENU，跨模块只经公开应用接口；目标 TASK 第 55、644-645、653 行明确 IF-ROLE-15 实现在 MOD-ROLE 且仅访问 role_menu/role_info，菜单模块不直接读写角色表；write_scope 同时含 menu/** 与 role api/application/domain/infra 及测试路径，覆盖所需实现。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.3 聚合设计",
+      "verdict": "compliant",
+      "evidence": "TD-RBAC-001 §5.2 第 223-224 行规定 MenuNode 删除需跨模块调用 IF-ROLE-15 与本地删除同事务、Role 删除清理授权由 MOD-MENU 同事务调用 IF-ROLE-15 完成；DB-RBAC-001 DQ-10（§3 第 395 行）要求同事务将去重受影响角色 role_info.version 加 1 并记录受影响角色数审计；目标 TASK 第 644-645、677 行覆盖同事务清理、去重递增版本、回滚与审计断言。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.3 需求追溯",
+      "verdict": "compliant",
+      "evidence": "目标 TASK frontmatter covers_ac 第 44-45 行为 AC-MENU-01-10；task-list.md 第 174 行绑定 TC-MENU-01-015、第 262 行索引 AC-MENU-01-10→FR-MENU-01-05→FEAT-MENU-01→MOD-MENU；TASK §6 第 677 行覆盖两角色授权移除、version 递增及未关联角色不变、关联用户受保护操作被拒、审计受影响角色数 2、140010/100003、IF-ROLE-15 失败回滚、幂等重放、树移除与 P05 提示，并声明 JUnit XML 路径。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "7.5 执行记录",
+      "verdict": "not-applicable",
+      "evidence": "该 TASK 尚未实施：task-list.md 第 174 行开发状态“未开始”、测试状态“未测试”；TASK §6 第 679 行仅声明后续验证命令与 .sdlc/evidence/TASK-MENU-01-02-junit.xml 证据路径，未宣称已执行或已通过，无伪造执行记录。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "6.3 确认与不可逆操作",
+      "verdict": "compliant",
+      "evidence": "UIUX-RBAC-001 P05（§2.3 第 483 行）规定删除菜单节点确认框标题「删除菜单节点「{menuName}」？」、正文说明同步移除全部角色授权且不可撤销、确认按钮「删除菜单节点」，成功使用 affectedRoleCount 提示「已删除菜单节点「{menuName}」，同步清理 {affectedRoleCount} 个角色的授权。」；目标 TASK 第 55、646、677 行要求 P05 删除二次确认与受影响角色数结果提示，与上游一致。"
+    }
+  ],
+  "verification_runs": [],
+  "manual_review": null,
+  "prev_record_hash": null,
+  "record_hash": "sha256:19fbfc6d62efe86f2e67776f03fe84f4e838997731a7b6d1c9857cc95b0e8afc"
+}
