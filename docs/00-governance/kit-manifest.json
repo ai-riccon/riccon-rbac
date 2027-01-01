@@ -3,7 +3,7 @@
   "packVersion": "4.1.0",
   "templateVersion": "v4.0",
   "installedAt": "2026-12-29T22:31:30+08:00",
-  "updatedAt": "2027-01-01T10:39:13+08:00",
+  "updatedAt": "2027-01-01T13:24:28+08:00",
   "replacePrefixes": [
     "contracts/",
     "docs/00-governance/templates/",
@@ -145,7 +145,7 @@
     },
     "docs/00-governance/scripts/sdlc-gate.cjs": {
       "policy": "replace",
-      "kitSha256": "8a408d160157bc2fffc9e78cf4e1b0ccf8e6e2b1c7c0e0a7dd2aaed5f502fb97"
+      "kitSha256": "9cd683d8fe0d61e2d73f12b47441acb3a239f370f7cbe174b50c3a1dd3c13dd3"
     },
     "docs/00-governance/seed/intent-template.md": {
       "policy": "seed",
@@ -277,7 +277,7 @@
     },
     "docs/README.md": {
       "policy": "seed",
-      "kitSha256": "44554780bf95a018419414e7985e4bacbee198fe5bc11f493f3bbbbc02cf1d54"
+      "kitSha256": "cb922f508baf935764964171923f0ed64d548bc1d35f75fbd5bebbe348d1c4bb"
     },
     "docs/requirements/.gitkeep": {
       "policy": "seed",
