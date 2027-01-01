@@ -36,4 +36,22 @@ public interface CredentialRepository {
      * 以乐观锁条件清空失败次数与锁定时间，返回是否更新成功。
      */
     boolean resetFailureState(long id, int version);
+
+    /**
+     * 以乐观锁条件更新密码散列、最近修改时间与强制改密标记，并清零失败次数与锁定，
+     * 同时递增 version，返回是否更新成功。
+     *
+     * @param id 凭证主键
+     * @param version 当前乐观锁版本号
+     * @param passwordHash 新密码 BCrypt 散列
+     * @param changedTime 密码修改成功时间
+     * @param passwordChangeRequired 是否强制改密
+     * @return 更新行数为 1 时返回 true
+     */
+    boolean updatePassword(
+            long id,
+            int version,
+            String passwordHash,
+            LocalDateTime changedTime,
+            boolean passwordChangeRequired);
 }

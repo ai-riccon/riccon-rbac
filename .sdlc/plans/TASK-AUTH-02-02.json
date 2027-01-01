@@ -1,0 +1,179 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-AUTH-02-02",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-auth-02-02-password-policy.md",
+    "covers_ac": [
+      "AC-AUTH-02-05",
+      "AC-AUTH-02-06",
+      "AC-AUTH-02-07",
+      "AC-AUTH-02-08",
+      "AC-AUTH-02-09",
+      "AC-AUTH-02-10",
+      "AC-AUTH-02-11",
+      "AC-AUTH-02-12",
+      "AC-AUTH-02-13",
+      "AC-AUTH-02-14",
+      "AC-AUTH-02-15",
+      "AC-AUTH-02-16",
+      "AC-AUTH-02-17",
+      "AC-AUTH-02-18"
+    ],
+    "note": "docpack verify 已通过（ok=true；生成区 146.9KB 超 64KB 软预算沿用 TASK §7 已登记风险，不删引用或降覆盖）；G3/G4 stage-check 通过且无未关闭开放问题。仅修改 TASK write_scope/doc_scope 内文件。backend/pom.xml 不在写域（antrun 固定覆盖 TASK-AUTH-01-01-junit.xml），以真实 Surefire TEST-*.xml 聚合 .sdlc/evidence/TASK-AUTH-02-02-junit.xml 并恢复历史 TASK-AUTH-01-01-junit.xml；platform/** 不在写域（ApiErrorCode 无 110011/110012、AuthenticationFilter 的 PASSWORD_FLAG_EXEMPT_PATHS 不含 /v1/auth/password/change），故在 auth 写域内新增 PasswordChangeOperationException/局部异常处理器与仅匹配 /v1/auth/password/change 的第二 SecurityFilterChain + 认证过滤器（允许改密路径通过并校验会话），不修改 platform；frontend/src/api/http.ts 不在写域且 request() 将 data=null 判为 100500、不暴露 Idempotent-Replay，故在 api/password.ts 内局部封装；frontend/src/router/index.ts、layout、views/user 不在写域，故交付独立路由模块/可安装守卫与通用密码策略提示组件（含密码输入组件），P02 页面与 P03 组件接入作为下游交接；修改密码幂等指纹排除全部密码字段（传入空载荷使平台幂等服务指纹仅含接口+用户标识），同键同参重放返回 data=null 与 Idempotent-Replay: true，跨用户同键 100006；密码到期边界按“满有效期”即 now >= passwordChangedTime + days 判定，同步修正 LoginService 与 SessionValidationService。TDD 严格执行红→绿→重构；后端 JUnit 5 + Testcontainers MySQL 8.4/Redis 7.4 + ArchUnit，前端 Vitest；AuthPolicyApiIT 方法名与 TC-AUTH-02-005 至 018、021、022 自动化标识完全一致。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/auth/domain/Credential.java",
+    "backend/src/main/java/com/riccon/rbac/auth/domain/CredentialRepository.java",
+    "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialMapper.java",
+    "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialRepositoryImpl.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/LoginService.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/SessionValidationService.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeOperationException.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeAuditLogger.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeService.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/ChangePasswordRequest.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/ChangePasswordController.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeExceptionHandler.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeAuthenticationFilter.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeSecurityConfig.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/PasswordChangeServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/PasswordChangeAuditLoggerTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/LoginServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/SessionValidationServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/domain/CredentialTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthPolicyIntegrationTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AbstractPasswordCreationPolicyIT.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AbstractPasswordChangePolicyIT.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyApiIT.java",
+    "frontend/src/api/password.ts",
+    "frontend/src/stores/password.ts",
+    "frontend/src/router/modules/password.ts",
+    "frontend/src/components/password-policy/passwordPolicy.ts",
+    "frontend/src/components/password-policy/PasswordPolicyHint.vue",
+    "frontend/src/components/password-policy/PasswordPolicyHint.scss",
+    "frontend/src/components/password-policy/PasswordInput.vue",
+    "frontend/src/components/password-policy/PasswordInput.scss",
+    "frontend/src/views/password/passwordFormat.ts",
+    "frontend/src/views/password/usePasswordChangePage.ts",
+    "frontend/src/views/password/PasswordChangePage.vue",
+    "frontend/src/views/password/PasswordChangePage.scss",
+    "frontend/src/views/password/PasswordDiscardDialog.vue",
+    "frontend/src/views/password/PasswordDiscardDialog.scss",
+    "frontend/tests/unit/password/passwordApi.spec.ts",
+    "frontend/tests/unit/password/passwordPolicy.spec.ts",
+    "frontend/tests/unit/password/PasswordPolicyHint.spec.ts",
+    "frontend/tests/unit/password/PasswordInput.spec.ts",
+    "frontend/tests/unit/password/passwordFormat.spec.ts",
+    "frontend/tests/unit/password/passwordStore.spec.ts",
+    "frontend/tests/unit/password/passwordRouter.spec.ts",
+    "frontend/tests/unit/password/PasswordDiscardDialog.spec.ts",
+    "frontend/tests/unit/password/PasswordChangePage.spec.ts",
+    "docs/tasks/rbac/rbac-task-auth-02-02-delivery.md",
+    "docs/tasks/rbac/task-list.md"
+  ],
+  "steps": [
+    "核对上游与上下文：docpack verify 通过（ok=true，146.9KB 软告警登记）、G3/G4 stage-check 通过、无未关闭开放问题；加载 sdlc-implement 与 sdlc-test-driven-development，读取 Agent 协作与交付规约、Java 后端编码、前端编码、接口设计、MySQL 数据库设计、安全开发与测试规范适用章节。",
+    "计划经人类确认后写入 .sdlc/active-task.json（task=TASK-AUTH-02-02，plan=.sdlc/plans/TASK-AUTH-02-02.json），确认 Maven Wrapper、pnpm、Docker/Testcontainers 可用并保持单工作区单 active-task。",
+    "红阶段（后端）：先新增 CredentialTest（89/90 天边界）、PasswordChangeServiceTest、PasswordChangeAuditLoggerTest，扩展 LoginServiceTest/SessionValidationServiceTest 精确 90 天到期边界与 AuthTestDoubles，新增 AbstractAuthPolicyIntegrationTest 夹具，并按 Java 编码规范单源文件 ≤500 行将 TC-AUTH-02-005 至 018、021、022 共 16 个方法（方法名与 TC 自动化标识完全一致，另含改密鉴权/参数/幂等键缺失断言）拆分到 AbstractPasswordCreationPolicyIT 与 AbstractPasswordChangePolicyIT，由 AuthPolicyApiIT 继承执行（Surefire 报告类名仍为 com.riccon.rbac.auth.AuthPolicyApiIT）；实跑 ./backend/mvnw -q test，保留因缺少 updatePassword、PasswordChangeService/Controller/局部异常/安全过滤链及到期边界断言失败导致的编译或测试红灯证据。",
+    "红阶段（前端）：先新增 passwordApi/passwordPolicy/PasswordPolicyHint/PasswordInput/passwordFormat/passwordStore/passwordRouter/PasswordChangePage 共 8 个 Vitest 规格文件，覆盖 P02 表单与实时策略提示、强制改密/密码过期原因提示、字段错误与错误摘要、100005/110011/110012/110008-10、网络失败同键重试、同键重放不视为新密码生效、成功清标志与强制模式跳转、退出确认框、密码策略提示组件与密码输入组件、独立路由守卫与 API/Store 边界；实跑 pnpm --dir frontend test，保留缺模块失败红灯证据。",
+    "绿阶段（后端最小实现）：Credential 增加 isPasswordExpired(now, expireDays) 满期判定并替换 LoginService/SessionValidationService 的 isBefore(now)；CredentialRepository/AuthCredentialMapper/AuthCredentialRepositoryImpl 增加按 id+version 乐观锁的 updatePassword（新散列、password_changed_time、清强制改密、清失败计数与锁定、version+1）；PasswordChangeOperationException(110011/110012) 与局部异常处理器输出 400 统一信封；PasswordChangeService 在 IdempotencyService 事务内按旧密码匹配→两次新密码一致→当前策略复杂度顺序校验，失败分别抛出 110011/110012/110008-110010 且不改动凭证，成功后更新散列与时间、调用 SessionInvalidationApi 失效其他会话（排除当前令牌摘要，事务提交后清理 Redis）、同一事务写 CHANGE_PASSWORD 成功审计（不含任何密码字段/值），失败经独立 REQUIRES_NEW 事务重试 3 次写失败审计；调用密码字段不参与幂等指纹与快照（空载荷+响应 data=null），同键重放带 Idempotent-Replay: true 且不重复改密/审计，跨用户同键 409/100006；ChangePasswordController 提供 POST /v1/auth/password/change（AUTHENTICATED）；PasswordChangeSecurityConfig 注册最高优先级第二 SecurityFilterChain 仅匹配 /v1/auth/password/change + PasswordChangeAuthenticationFilter 允许密码过期/强制改密会话通过并校验认证，保持其余路径由平台过滤链处理。",
+    "绿阶段（前端最小实现）：api/password.ts 复用 apiClient/createEnvelopeSchema(z.null())/SdlcApiError/createIdempotencyKey/createTraceId/getMemoryToken/clearMemoryToken 局部封装 POST /v1/auth/password/change，读取 Idempotent-Replay 并允许 data=null；stores/password.ts 管理三字段表单、校验、提交态、网络失败同键 pending 重试与新提交新键、成功/重放/业务错误状态；components/password-policy 提供 passwordPolicy 纯函数、PasswordPolicyHint（实时长度/类别提示与需求说明，aria-live）与 PasswordInput（type=password、显隐切换 aria-pressed、透传可访问性属性）；views/password 实现 P02（H1 修改密码、强制改密/密码过期警告条、主动模式说明、原密码/新密码/确认新密码、实时提示、失焦与提交校验、错误摘要聚焦、字段级 110008-110012/100005/100006/100007/100500/-1 映射、网络重试、4 秒成功/重放提示、提交态禁用与底部提示、退出登录确认框复用 ForbiddenLogoutDialog 并 signOut 跳转登录、主动模式返回按钮、初始骨架加载态）；router/modules/password.ts 提供 /password 路由（requiresAuth）与可安装 createPasswordChangeGuard/installPasswordChangeGuard（强制改密/密码过期仅允许 /password 与退出登录，其余路由重定向 P02 带 reason 与 redirect）。",
+    "重构并验证：保持后端/前端全部测试全绿；执行 ./backend/mvnw -q test、./backend/mvnw -q verify、pnpm --dir frontend test、pnpm --dir frontend build；每次 Maven 执行后以 git 恢复被 antrun 覆盖的 .sdlc/evidence/TASK-AUTH-01-01-junit.xml 历史基线，并从真实 backend/target/surefire-reports/TEST-*.xml 等价聚合生成 .sdlc/evidence/TASK-AUTH-02-02-junit.xml（剔除 XML 声明并包入 testsuites 根元素，0 failure/error/skipped）。",
+    "交付：按 delivery-note-template 编写 docs/tasks/rbac/rbac-task-auth-02-02-delivery.md（改动摘要、逐章自检含适用规范强制条款与真实命令/退出码、偏差与处理含 platform 局部异常/第二安全过滤链、JUnit 聚合、前端局部封装与共享路由/P03 组件交接、遗留清单、验证记录与证据哈希、Agent 参与）；更新 docs/tasks/rbac/task-list.md 将 AC-AUTH-02-05 至 18 标开发完成、FEAT-AUTH-02 进度更新为 19/19 开发完成、任务索引交付说明/证据、变更记录与版本，并保持 TASKLIST-CONSISTENCY。",
+    "门禁与独立 Critic：运行 docpack verify、lint DELIVERY --junit、lint task-list、trace --path docs/testing/rbac/auth-feat-02-test-cases.md --junit、stage-check G5；执行 review pack --file DELIVERY --author-session <当前会话>，派生全新只读 Critic 子会话输出 critic-report/v1（critic_session isolated、standards_checked 真实条款、verification_runs 真实复跑、evidence_hash），review submit 记录；如有阻断按预算整改并由全新只读子会话复检通过后清理 .sdlc/active-task.json。"
+  ],
+  "risks": [
+    {
+      "risk": "write_scope 不含 platform/domain/ApiErrorCode.java，缺少 110011/110012 错误码",
+      "mitigation": "在 auth/application 定义 PasswordChangeOperationException（110011 原密码不正确、110012 两次输入的新密码不一致），auth/interfaces 定义仅作用于 ChangePasswordController 的高优先级 PasswordChangeExceptionHandler 输出 HTTP 400 统一信封（code/message/data=null/traceId）；业务策略错误继续复用既有 BusinessException 110008/110009/110010；未修改 platform，DELIVERY §3 登记",
+      "rollback": "移除 PasswordChangeOperationException 与局部异常处理器，等待平台统一扩展错误码"
+    },
+    {
+      "risk": "platform/interfaces/AuthenticationFilter.java 的 PASSWORD_FLAG_EXEMPT_PATHS 仅含 /v1/auth/session 与 /v1/auth/logout，会以 110006/110007 拦截 /v1/auth/password/change，导致强制改密与密码过期用户无法改密",
+      "mitigation": "在 auth/interfaces 新增 PasswordChangeSecurityConfig 注册最高优先级 SecurityFilterChain 仅匹配 /v1/auth/password/change，挂载 auth 写域内 PasswordChangeAuthenticationFilter（调用 SessionValidator.validate，失败关闭 100002/业务异常原样输出，成功写入 AuthContext 与 SecurityContext 且不检查密码标志）；不改 platform 文件；集成测试 TC-AUTH-02-010/011/015/016/017 覆盖强制与过期状态下改密成功及改密后恢复访问",
+      "rollback": "移除 auth 第二 SecurityFilterChain 与过滤器，等待平台过滤链白名单扩展"
+    },
+    {
+      "risk": "密码到期边界口径不一致（当前 isBefore(now) 认为满 90 天整不 expired，TC-AUTH-02-011 期望满 90 天即过期）",
+      "mitigation": "在 Credential 领域对象新增 isPasswordExpired(now, expireDays) 以 !changedTime.plusDays(days).isAfter(now) 判定，同步替换 LoginService 与 SessionValidationService 两处重复逻辑，并新增 89/90/91 天边界单测与集成用例 TC-AUTH-02-010/011/012",
+      "rollback": "回退 Credential 方法及两服务调用点"
+    },
+    {
+      "risk": "修改密码幂等指纹/快照误含密码字段或重放再次改密，跨用户复用同键未冲突",
+      "mitigation": "密码字段按 API-RBAC-001-08 全部排除：调用 IdempotencyService 时仅传递空指纹载荷（指纹=HMAC(userId+IF-AUTH-08+{})），响应快照为 null（Void.class/data=null）；同键同参重放返回 200+Idempotent-Replay:true 且不执行 action（不再次改密/会话失效/审计），同键跨用户因哈希含 userId 返回 409/100006；集成与单元测试覆盖 TC-AUTH-02-013/021/022",
+      "rollback": "回退 PasswordChangeService 的幂等编排与测试"
+    },
+    {
+      "risk": "改密成功后未保留当前会话、其他会话未失效或审计泄漏密码值",
+      "mitigation": "同一 MySQL 本地事务（IdempotencyService 事务内）更新凭证后调用 SessionInvalidationApi.invalidateUserSessions(userId, context.tokenDigest()) 排除当前令牌摘要并登记提交后 Redis 清理；成功审计仅记录 moduleType=AUTH、operationType=CHANGE_PASSWORD、targetType=USER、resultStatus=SUCCESS 与 extraInfo={sessionsInvalidated:n}，changeBefore/changeAfter/failureReason 不含密码/散列/密码字段名；失败审计仅记录失败原因；测试断言当前 token 200、其他 token 401/100002、审计全文不含旧密码/新密码/散列/password 字样",
+      "rollback": "回退 PasswordChangeService/PasswordChangeAuditLogger 与对应测试"
+    },
+    {
+      "risk": "backend/pom.xml 不在 write_scope，anrun 固定覆盖 .sdlc/evidence/TASK-AUTH-01-01-junit.xml，无法直接产出本任务独立 JUnit",
+      "mitigation": "不修改 pom.xml；每次 Maven 执行后以 git restore 恢复 TASK-AUTH-01-01-junit.xml 历史基线，并从真实 backend/target/surefire-reports/TEST-*.xml 聚合生成 .sdlc/evidence/TASK-AUTH-02-02-junit.xml，不虚构 testcase 或结果；DELIVERY §3 登记聚合口径与真实计数",
+      "rollback": "删除生成的本任务 XML 并恢复历史证据文件后重新运行真实测试"
+    },
+    {
+      "risk": "frontend/src/api/http.ts 不在 write_scope 且 request() 将成功 data=null 判为 100500、不暴露 Idempotent-Replay",
+      "mitigation": "仿既有 user.ts/security-policy.ts 局部写封装，在 frontend/src/api/password.ts 复用 apiClient/createEnvelopeSchema(z.null())/SdlcApiError/createIdempotencyKey/createTraceId/getMemoryToken/clearMemoryToken，读取 Idempotent-Replay 响应头，100002 清除内存令牌；DELIVERY §3 登记",
+      "rollback": "回退 api/password.ts 局部封装，待 http.ts 支持允许 data=null 与重放头"
+    },
+    {
+      "risk": "frontend/src/router/index.ts、layout 与 views/user 不在 write_scope，P02 路由未全局挂载、P02 权限/菜单恢复与 P03 表单无法直接改造",
+      "mitigation": "交付独立 router/modules/password.ts（/password，requiresAuth）与导出 createPasswordChangeGuard/installPasswordChangeGuard，页面支持强制/主动模式与事件/跳转边界；交付 components/password-policy/** 通用 PasswordPolicyHint/PasswordInput 供 P03 用户表单与重置密码弹窗后续接入；不修改写域外文件，DELIVERY §3/§4 登记共享集成边界与交接清单",
+      "rollback": "移除 password 路由模块、组件、API/store 与页面，不影响既有路由与 P03 页面"
+    },
+    {
+      "risk": "测试容器或 pnpm 环境不可用、既有测试回归或 JUnit 基线恢复遗漏",
+      "mitigation": "实测前先确认 Maven 3.9+/Java 21、pnpm 12.31.0/Node 24、Docker 可用；每次 Maven 后恢复 TASK-AUTH-01-01-junit.xml 并聚合本任务 XML；全量测试失败即定位修复，不跳过或伪造证据",
+      "rollback": "保留红/绿证据边界，回退未验证实现并如实上报环境缺口"
+    },
+    {
+      "risk": "DELIVERY/证据哈希与独立 Critic 记录绑定失效或 Critic 预算耗尽",
+      "mitigation": "先完成并冻结代码、JUnit 与计划，再生成审查材料；按预算派生全新只读 Critic 子会话、复检与 submit，不修改 .sdlc/reviews 与 .sdlc/evidence 原始生成物；超限如实上报",
+      "rollback": "按预算重新生成 pack/submit 并如实上报未关闭阻断"
+    }
+  ],
+  "verification": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUTH-02-02",
+      "expected": "ok=true，TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH 为零（146.9KB 软告警已登记）"
+    },
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "后端全部单元/集成/契约/架构测试通过（含 AC-AUTH-02-05 至 18 与 TC-AUTH-02-005 至 018、021、022 新增用例）",
+      "evidence": ".sdlc/evidence/TASK-AUTH-02-02-junit.xml"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "后端完整构建、测试与打包通过并产出 Surefire 报告",
+      "evidence": ".sdlc/evidence/TASK-AUTH-02-02-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "前端 Vitest 全部通过（含 P02 页面、密码策略提示组件、密码输入组件、API、Store、格式化与路由守卫用例）"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 严格类型检查与 Vite 生产构建通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-auth-02-02-delivery.md --junit .sdlc/evidence/TASK-AUTH-02-02-junit.xml",
+      "expected": "DELIVERY 与 JUnit 证据结构校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "expected": "任务清单结构与一致性校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/auth-feat-02-test-cases.md --junit .sdlc/evidence/TASK-AUTH-02-02-junit.xml",
+      "expected": "FEAT-AUTH-02 全部 26 条 TC（含本任务新增 TC-AUTH-02-005 至 018、021、022）在 JUnit 中存在且通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-AUTH-02-02",
+      "expected": "exitCode=0，计划/证据哈希/独立 Critic 记录与改动范围校验通过"
+    }
+  ]
+}

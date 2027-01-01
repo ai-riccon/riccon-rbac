@@ -139,6 +139,27 @@ class LoginServiceTest {
     }
 
     @Test
+    void loginReportsPasswordExpiredWhenReachingExactlyNinetyDays() {
+        credentialRepository.setCredential(
+                defaultCredential(0, null, false, now().minusDays(90)));
+
+        LoginView view = loginWithFreshCaptcha(ACCOUNT, RIGHT_PASSWORD);
+
+        assertThat(view.passwordExpired()).isTrue();
+        assertThat(view.passwordChangeRequired()).isFalse();
+    }
+
+    @Test
+    void loginReportsPasswordNotExpiredAtEightyNineDays() {
+        credentialRepository.setCredential(
+                defaultCredential(0, null, false, now().minusDays(89)));
+
+        LoginView view = loginWithFreshCaptcha(ACCOUNT, RIGHT_PASSWORD);
+
+        assertThat(view.passwordExpired()).isFalse();
+    }
+
+    @Test
     void wrongPasswordIncrementsFailCountAndWritesPasswordErrorLog() {
         String wrongPassword = "wrong-pass";
         String captchaId = NEW_CAPTCHA();

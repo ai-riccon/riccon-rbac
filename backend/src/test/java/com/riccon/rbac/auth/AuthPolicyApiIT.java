@@ -16,7 +16,7 @@ import tools.jackson.databind.JsonNode;
  * 安全策略查询/修改与密码策略联动接口集成测试，覆盖 AC-AUTH-02-01 至 AC-AUTH-02-04、AC-AUTH-02-19
  * 及 TC-AUTH-02-001/002/003/004/019/020/023/024/025/026 自动化测试标识。
  */
-class AuthPolicyApiIT extends AbstractAuthPolicyIntegrationTest {
+class AuthPolicyApiIT extends AbstractPasswordChangePolicyIT {
 
     private static final String ADMIN = "admin";
     private static final String SECOND_ADMIN = "admin2";

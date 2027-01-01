@@ -227,8 +227,7 @@ public class LoginService {
             LocalDateTime now,
             String token,
             LocalDateTime absoluteExpireTime) {
-        boolean passwordExpired = credential.passwordChangedTime() != null
-                && credential.passwordChangedTime().plusDays(policy.passwordExpireDays()).isBefore(now);
+        boolean passwordExpired = credential.isPasswordExpired(now, policy.passwordExpireDays());
         OffsetDateTime expiresAt = OffsetDateTime.ofInstant(
                 toInstant(absoluteExpireTime), ZoneOffset.ofHours(ZONE_OFFSET_HOURS));
         LoginUserView userView = new LoginUserView(

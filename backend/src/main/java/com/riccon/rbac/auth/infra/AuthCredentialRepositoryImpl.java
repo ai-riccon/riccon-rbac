@@ -57,4 +57,12 @@ public class AuthCredentialRepositoryImpl implements CredentialRepository {
     public boolean resetFailureState(long id, int version) {
         return authCredentialMapper.resetFailureState(id, version) == 1;
     }
+
+    @Override
+    public boolean updatePassword(
+            long id, int version, String passwordHash, LocalDateTime changedTime,
+            boolean passwordChangeRequired) {
+        return authCredentialMapper.updatePassword(
+                id, version, passwordHash, changedTime, passwordChangeRequired ? 1 : 0) == 1;
+    }
 }

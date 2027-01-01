@@ -1,0 +1,510 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-auth-02-02-delivery.md",
+  "target_hash": "sha256:53517a9fb0b469d4aeae5da62841c8bd95fc21e0ffc5fc80aaf031051cd560e2",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 1,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/tasks/rbac/rbac-task-auth-02-02-delivery.md:31",
+      "summary": "§2 自检表登记 `usePasswordChangePage.ts` 为 301 行，与当前文件实际行数不一致（实测非空 305 行、总 335 行，其中组合式函数 27–335 约 309 行）；同句其余文件行数按非空行口径均与实测一致，属 v1.1 修复退出登录脏表单逻辑后未同步的行数笔误，不影响“均 ≤500 行”的规范判定与 §3 偏差 8 的已登记偏离。",
+      "evidence": "DELIVERY 第 31 行原文：“非组件源文件 `usePasswordChangePage.ts` 301 行、`passwordFormat.ts` 162 行、`password.ts` 127/97 行（均 ≤500 行）”。实测 `frontend/src/views/password/usePasswordChangePage.ts` 共 335 行、非空 305 行、去注释后 304 行，`export function usePasswordChangePage` 起始于第 27 行（27–335 共 309 行）；同句其余文件非空行实测与文档一致：`PasswordChangePage.vue` 213、`PasswordInput.vue` 71、`PasswordPolicyHint.vue` 62、`PasswordDiscardDialog.vue` 99、`passwordFormat.ts` 162、`api/password.ts` 127、`stores/password.ts` 97。前端全量测试 `pnpm --dir frontend test` 退出码 0（61 文件/353 用例），页面测试 17 条通过。",
+      "suggestion": "将 §2 第 31 行 `usePasswordChangePage.ts` 的“301 行”更新为当前值（非空 305 行或总 335 行，并注明统计口径）；§3 偏差 8 的“约 300 行”可同步为“约 309 行（27–335）”。非阻断，不影响代码、测试、JUnit 证据或偏差登记的有效性。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:53517a9fb0b469d4aeae5da62841c8bd95fc21e0ffc5fc80aaf031051cd560e2",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 1
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T21:04:20.429Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2d2cca48ffeV0rfe9g3bWbbuV",
+    "critic_session": "ses_d2cf2d588ffejOd5YkiTxVKuD2",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "5.1 幂等范围",
+      "verdict": "compliant",
+      "evidence": "ChangePasswordController 接收 Idempotency-Key；PasswordChangeService.java:65-87 经 IdempotencyService.execute 以 IF-AUTH-08+认证用户标识+空载荷（passwordFreeFingerprint）实现幂等与重放，AuthPolicyApiIT#changePasswordSameKeyReplayDoesNotChangeAgain、#changePasswordCrossUserSameKeyConflict 在 JUnit 中存在且通过；trace 命令 exit 0 findings=0。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "6.7 读改写与先查后改",
+      "verdict": "compliant",
+      "evidence": "CredentialRepository.updatePassword 与 AuthCredentialMapper.updatePassword（WHERE id = #{id} AND version = #{version}，version = version + 1）按乐观锁条件更新，PasswordChangeService.java:114-118 检查影响行数，失败抛 100005；PasswordChangeServiceTest.java 9 条含 changeOwnPasswordOptimisticLockFailureReturns100005WithoutSideEffects 并与 JUnit 中 9 tests/0 failures 一致。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "9.5 错误响应",
+      "verdict": "compliant",
+      "evidence": "PasswordChangeService.java:133-141 failureReason 仅透传 BusinessException/PasswordChangeOperationException 的业务提示，其他 RuntimeException 统一“修改密码失败”；单测 changeOwnPasswordUnexpectedFailureDoesNotLeakInternalMessageIntoFailureAudit 在 JUnit 的 PasswordChangeServiceTest（9 tests）中通过；PasswordChangeExceptionHandler 为 110011/110012 输出统一信封。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "7.7 事务传播与读取一致性",
+      "verdict": "compliant",
+      "evidence": "PasswordChangeAuditLogger.java:37-40 显式注释失败审计必须独立事务保留（PROPAGATION_REQUIRES_NEW），最多重试 3 次（82-97 行），符合 7.7 对新建事务需注释原因的边界；PasswordChangeAuditLoggerTest 3 条在 JUnit 中全部通过。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "2.2 文件规模",
+      "verdict": "deviation",
+      "evidence": "组件文件与其余源文件均在面积上限内（组件 213/71/62/99 ≤300；其他源文件非空 305/162/127/97 ≤500），但 usePasswordChangePage.ts:27-335 单函数约 309 行超过“单个函数不超过 80 行”；DELIVERY §3 偏差 8（第 48 行）与 §2（第 31 行）已按 1.1 项目现状优先登记原因（沿用既有 useSecurityPolicyPage 编排）、影响与复审条件，按已登记偏离处理；另 §2 行数 301 的轻微笔误已列 minor finding，不构成阻断。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.4 写操作",
+      "verdict": "compliant",
+      "evidence": "usePasswordChangePage.ts:137-145、231-242 确认退出时先 store.clearSensitive() 清空敏感输入并置 allowLeaveOnce=true 再 authStore.signOut()/actions.logout()/router.push('/login')，onBeforeRouteLeave（278-292）优先消费放行标记；提交期间 store.submitting 阻止重复提交，网络失败保留输入并复用同一幂等键；PasswordChangePage.spec.ts 17 条与 passwordStore.spec.ts 7 条在实跑前端 61 文件/353 用例中全部通过。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.6 可访问性验证",
+      "verdict": "deviation",
+      "evidence": "DELIVERY §3 偏差 7（第 47 行）与 §4 已如实登记未执行真实浏览器键盘全流程与 axe/读屏自动走查（原因 allowed_commands 仅 Maven/Vitest，不得修改依赖），并给出复审条件（G6 或上线前在允许环境完成并记录）；组件测试覆盖 label/for、aria-invalid/aria-describedby、role=\"alert\" 聚焦、role=\"status\"、aria-live、弹窗焦点陷阱/返回等，实跑前端测试通过。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.1 认证",
+      "verdict": "compliant",
+      "evidence": "PasswordChangeAuthenticationFilter.java:42-68 通过既有 SessionValidator 校验 Bearer 令牌，缺失/无效会话返回 100002 且不继续过滤链；AuthPolicyApiIT#changePasswordRequiresAuthentication 断言 401/100002 并在 JUnit 中通过；密码存储与匹配复用既有 BCrypt 实现。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.3 数据归属",
+      "verdict": "compliant",
+      "evidence": "ChangePasswordRequest 仅含 oldPassword/newPassword/confirmPassword，无目标用户标识；PasswordChangeService.java:103-120 使用 operator.userId() 查询与更新本人凭证、按 operator.tokenDigest() 保留当前会话，不接受请求参数判断身份；AuthPolicyApiIT#changeOwnPasswordKeepsCurrentInvalidatesOthersAndAuditsSafely 通过。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.2 存储保护",
+      "verdict": "compliant",
+      "evidence": "密码仅以 BCrypt 散列经 AuthCredentialMapper.updatePassword 写入 password_hash；PasswordChangeServiceTest.assertNoPasswordSecrets 断言审计文本不含新旧密码、HASH: 与 password 字样；前端密码不写入 URL/本地存储，PasswordChangePage.spec.ts 断言 localStorage/sessionStorage 不含密码与令牌；测试夹具均为构造值，无真实凭据入库。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.4 接口测试",
+      "verdict": "compliant",
+      "evidence": "AuthPolicyApiIT 30 条（原有 12 + 新建用户 5 + 改密 13）基于 Testcontainers MySQL/Redis 真实服务覆盖成功、缺字段/缺幂等键 100001、未认证 401/100002、幂等重放、跨用户 409/100006、强制改密/密码过期拒绝与恢复；JUnit XML 中 AuthPolicyApiIT tests=30 failures=0 errors=0 skipped=0，trace 命令 exit 0 findings=0。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "实测 .sdlc/evidence/TASK-AUTH-02-02-junit.xml 为 80 suites/479 tests/0 failures/0 errors/0 skipped，sha256=8d74458963628d9f12b276f4b0d67033da1fb473bc29787e9885c3e16733bbf0 与 pack 一致；DELIVERY §1 分项实测 CredentialTest 5、PasswordChangeServiceTest 9、PasswordChangeAuditLoggerTest 3、LoginServiceTest 新增 2、SessionValidationServiceTest 新增 2、AbstractPasswordCreationPolicyIT 5、AbstractPasswordChangePolicyIT 13，合计 39 与实际文件及 JUnit 完全一致；前端 9 个 spec 共 55 用例（API 7、策略纯函数 4、提示 3、输入 3、格式化 5、Store 7、守卫 6、放弃框 3、页面 17），实跑 pnpm --dir frontend test 61 文件/353 用例通过；DELIVERY 仅 §2 单文件行数 301 的文案笔误见 minor finding，不影响测试证据真实性。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.6 可追溯性",
+      "verdict": "compliant",
+      "evidence": "DELIVERY 头部标注“本文档由 Agent 生成”并列明依据文档版本；变更记录 v1.0/v1.1/v1.2 与 change-map 记录两轮审查整改与本次计数修正；§5 区分实测命令与未验证项；task-list.md 已回填 FEAT-AUTH-02 全部 19 条 AC 开发完成与 .sdlc/evidence/TASK-AUTH-02-02-junit.xml 证据，lint task-list exit 0 findings=0。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §5 逐条列命令、退出码与结果摘要；本次审查实跑 lint DELIVERY+JUnit、docpack verify、trace auth-feat-02、lint task-list、stage-check G3/G4（均 exit 0）与 pnpm --dir frontend test（exit 0，61 文件/353 用例）；§4 对 G6 TR/BUG、性能压测、Playwright 端到端、渗透测试与真实浏览器/axe/读屏人工走查均标注未验证，未写成通过。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "pack delivery_evidence.changed_files 共 49 个受管路径（后端主代码 14、后端测试 10、前端主代码 14、前端测试 9、文档 2）与 plan_files 完全一致；47 个 code_files、JUnit 与 plan 哈希逐一复算与 pack 0 不匹配；target_hash 与当前 DELIVERY 文件复算 sha256=53517a9fb0b469d4aeae5da62841c8bd95fc21e0ffc5fc80aaf031051cd560e2 一致；git status 显示改动均在 write_scope/doc_scope 与受控 .sdlc 内，未见 platform/**、backend/pom.xml、frontend/src/router/index.ts、layout/**、views/user/** 或上游文档越界修改。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "5.1 禁止事项",
+      "verdict": "compliant",
+      "evidence": "代码与测试未见跳过/禁用用例、伪造证据、修改测试迁就缺陷或手改门禁/模板/TASK §3 生成区；源文件扫描未发现 TODO/FIXME/console.log/System.out.println/debugger 调试残留（匹配项仅为正常 sessions.add 与构造的测试密码常量）；既有与新增测试均未被弱化或删除，全部随全量测试通过。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-auth-02-02-delivery.md --junit .sdlc/evidence/TASK-AUTH-02-02-junit.xml",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=17152ms errors=0 warnings=0（DELIVERY 与 JUnit 证据结构校验零 error）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUTH-02-02",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] docpack verify: ok=true tasks=1 exitCode=0；TASK-AUTH-02-02 生成区 146.9KB / 总计 159.2KB，仅 64KB 软告警（沿用 TASK §7 已登记风险），TASK-CONTEXT-INCOMPLETE/TASK-SLICE-SET-MATCH 为零"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/auth-feat-02-test-cases.md --junit .sdlc/evidence/TASK-AUTH-02-02-junit.xml",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true exitCode=0 checked=1 findings=0 duration=17116ms errors=0 warnings=0（FEAT-AUTH-02 全部 26 条 TC 自动化标识在 JUnit 中存在且通过）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=17032ms errors=0 warnings=0（任务清单结构与一致性校验零 error）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G3 --task TASK-AUTH-02-02",
+      "exit_code": 0,
+      "summary": "stage-check G3（测试设计与任务拆解）: ok=true exitCode=0 findings=0；开放问题无未关闭项，TP-RBAC-001、TC 用例集、TASK 与 task-list 就绪"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-AUTH-02-02",
+      "exit_code": 0,
+      "summary": "stage-check G4（任务就绪与执行边界确认）: ok=true exitCode=0 findings=0；TASK-AUTH-02-02 引用切片/生成区哈希、write_scope 与 lint 核对通过"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "exit_code": 0,
+      "summary": "vitest run：Test Files 61 passed (61)，Tests 353 passed (353)，Duration 13.49s；含新增 9 个 password 规格文件 55 用例与 PasswordChangePage.spec.ts 17 条"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-AUTH-02-02",
+    "base_commit": "dcc8564c9c1cfd56d9b5038f4735eff8ed14e344",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/auth/application/LoginService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionValidationService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/Credential.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/CredentialRepository.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialMapper.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/ChangePasswordController.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/ChangePasswordRequest.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeAuthenticationFilter.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeSecurityConfig.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthPolicyIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractPasswordChangePolicyIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractPasswordCreationPolicyIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/LoginServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/PasswordChangeAuditLoggerTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/PasswordChangeServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SessionValidationServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/domain/CredentialTest.java",
+      "docs/tasks/rbac/rbac-task-auth-02-02-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/password.ts",
+      "frontend/src/components/password-policy/PasswordInput.scss",
+      "frontend/src/components/password-policy/PasswordInput.vue",
+      "frontend/src/components/password-policy/PasswordPolicyHint.scss",
+      "frontend/src/components/password-policy/PasswordPolicyHint.vue",
+      "frontend/src/components/password-policy/passwordPolicy.ts",
+      "frontend/src/router/modules/password.ts",
+      "frontend/src/stores/password.ts",
+      "frontend/src/views/password/PasswordChangePage.scss",
+      "frontend/src/views/password/PasswordChangePage.vue",
+      "frontend/src/views/password/PasswordDiscardDialog.scss",
+      "frontend/src/views/password/PasswordDiscardDialog.vue",
+      "frontend/src/views/password/passwordFormat.ts",
+      "frontend/src/views/password/usePasswordChangePage.ts",
+      "frontend/tests/unit/password/PasswordChangePage.spec.ts",
+      "frontend/tests/unit/password/PasswordDiscardDialog.spec.ts",
+      "frontend/tests/unit/password/PasswordInput.spec.ts",
+      "frontend/tests/unit/password/PasswordPolicyHint.spec.ts",
+      "frontend/tests/unit/password/passwordApi.spec.ts",
+      "frontend/tests/unit/password/passwordFormat.spec.ts",
+      "frontend/tests/unit/password/passwordPolicy.spec.ts",
+      "frontend/tests/unit/password/passwordRouter.spec.ts",
+      "frontend/tests/unit/password/passwordStore.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/LoginService.java",
+        "sha256": "sha256:7481bff06c14ce448ea356f75c4b980c80dbd834e22df897ed21f60e9ef251e3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeAuditLogger.java",
+        "sha256": "sha256:158b9249793a97c7ef0cb3cfa72bbe8cf1c9c49960635d9a38dfe69bd5f252c4"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeOperationException.java",
+        "sha256": "sha256:e3abd507315915692edbaa7f5294acb3bed8933b52e7b46c6e9d7edd0dd78a4d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeService.java",
+        "sha256": "sha256:a47e37a47de68ee50ac4ce6fa27480dbf6167541ea202cf4dddcf239087c84d5"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SessionValidationService.java",
+        "sha256": "sha256:f1144d6d90fc125cfcb3c042613362b575502d6a3224ebd7a7d3e5c6653056b2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/domain/Credential.java",
+        "sha256": "sha256:2137216d955128f122308345637500a10f4133b15b2f1c26967c7b0c199af601"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/domain/CredentialRepository.java",
+        "sha256": "sha256:e3fac46a37be5c6d4f895695601cbc2830af2f2f7e5d2212e4511420abbd54e4"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialMapper.java",
+        "sha256": "sha256:21af202355ead83c265b9f69a99c0ca227d69fc53ab413956da9236043c9cf5f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialRepositoryImpl.java",
+        "sha256": "sha256:ee26bcb84720cc02d5dd58a83b94929c141877c8096b63d760a6a011e7f83010"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/ChangePasswordController.java",
+        "sha256": "sha256:9d0d3bcd4e30cf80f18a6cf43eb216b210953bfb5d87775b734183196ad552e5"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/ChangePasswordRequest.java",
+        "sha256": "sha256:772d6147cbf12a934d0fb24d2f540da869c9e4b0b3581938456e821e32dde93a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeAuthenticationFilter.java",
+        "sha256": "sha256:4554fa09a54d2d9bea6108e59e78eb0e39b0da8c7587ef697c06ba9d4dc8a45a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeExceptionHandler.java",
+        "sha256": "sha256:37be018527510ea3a8a5ab56b6cf2931e4483e23bc7cb2151a8761df94f885d2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeSecurityConfig.java",
+        "sha256": "sha256:0fe6f1ec1ec12f524e810c8e9bc7a016a832222678c0a4eae44f5f7015578d45"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthPolicyIntegrationTest.java",
+        "sha256": "sha256:00a62fd5ece81b4d1531e9df14c63a7d42b37f7bfb5b24914469bef12a968304"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AbstractPasswordChangePolicyIT.java",
+        "sha256": "sha256:5c099c303d66054e9a0135409ae69897d8a2a3ebb8ba8daa087f4530ed4f5208"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AbstractPasswordCreationPolicyIT.java",
+        "sha256": "sha256:784d7c71b58d60ea2429e95439f02a325216ad98e9652093255fcbb90acb1f4f"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyApiIT.java",
+        "sha256": "sha256:d5c499d37a0f0802d0742666e8e8ca568c1cb415f9fa9e66b5fff25b5031d462"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+        "sha256": "sha256:10bea97256d4984d388f8fb85a44a145bb2ea4f13e59cb4a5d920af945b6d351"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/LoginServiceTest.java",
+        "sha256": "sha256:6363021ede0676b66f7397a488fe32d7a91549ad43fcb9d220c41f2551537a06"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/PasswordChangeAuditLoggerTest.java",
+        "sha256": "sha256:39eec6456dd2ef21af5fe1784e9a6bb13342147b1eb4b7b478b478ce1b0d7ccc"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/PasswordChangeServiceTest.java",
+        "sha256": "sha256:5c4c070422b1b7d792c3e6cbcbc4b21801236ea2efe872df4ba5326c4d65519c"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/SessionValidationServiceTest.java",
+        "sha256": "sha256:58c12baf8a2ba963754beaf4888027408b1b3102076b74238c330c0bdbb83c99"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/domain/CredentialTest.java",
+        "sha256": "sha256:2989810f6c668e09dfcc0980a0714cbb3f93e3442a0b3b56abb38028c574a1b1"
+      },
+      {
+        "path": "frontend/src/api/password.ts",
+        "sha256": "sha256:094742af6844a966f875d2ce8170cbc567ae58d9629622872ba3ef3e45111e91"
+      },
+      {
+        "path": "frontend/src/components/password-policy/PasswordInput.scss",
+        "sha256": "sha256:0fabc599d3cbb85541715602a2b7e866a06d237c3a7175f221c3f10810b13703"
+      },
+      {
+        "path": "frontend/src/components/password-policy/PasswordInput.vue",
+        "sha256": "sha256:b8cdf15e72406f9482c6e51e53ba702784134b6c5e89dcc8afc3b1e81e0bfcbf"
+      },
+      {
+        "path": "frontend/src/components/password-policy/PasswordPolicyHint.scss",
+        "sha256": "sha256:3ab5e05537de2ce1281b03357ac286a4ace1578d0f5216ff60baeadddf661bb6"
+      },
+      {
+        "path": "frontend/src/components/password-policy/PasswordPolicyHint.vue",
+        "sha256": "sha256:e6ac12c0cec9a8cf4a369e9642287b45f899f46b66bfcbfdee8f29f95a9d28f8"
+      },
+      {
+        "path": "frontend/src/components/password-policy/passwordPolicy.ts",
+        "sha256": "sha256:9cc579790d7186caf1bc5fb4bcbf6939e20ccd96167d4c8a0709ffdfdeeb522c"
+      },
+      {
+        "path": "frontend/src/router/modules/password.ts",
+        "sha256": "sha256:10932600f16477abf0379d30e118be10f0ef388d84406bdfd00d88276f26e815"
+      },
+      {
+        "path": "frontend/src/stores/password.ts",
+        "sha256": "sha256:a0c4ba41236c4cb75047598b09ca268cd2c9b34857b8f9af6605a00e2a5a0b4d"
+      },
+      {
+        "path": "frontend/src/views/password/PasswordChangePage.scss",
+        "sha256": "sha256:a18984c343806adb394f1c15088896c4a8caf1423abc306ba65ebfce32e6039f"
+      },
+      {
+        "path": "frontend/src/views/password/PasswordChangePage.vue",
+        "sha256": "sha256:479913eea6df5052ecc4a37fbb168856b2015ad1d34c991af40873e9773a66dd"
+      },
+      {
+        "path": "frontend/src/views/password/PasswordDiscardDialog.scss",
+        "sha256": "sha256:abaebf44e6908223906e416877f0f037bb1514955e77764af6de28878822d3bb"
+      },
+      {
+        "path": "frontend/src/views/password/PasswordDiscardDialog.vue",
+        "sha256": "sha256:f7b4d6ace6238faf363da4b9f2151257c8e2f8826544b7f7cd60aeddedb5dfc6"
+      },
+      {
+        "path": "frontend/src/views/password/passwordFormat.ts",
+        "sha256": "sha256:c4df0b176d2e81eed068d2a5132735d8e839db5b16451d4c8112f4f04f9d1782"
+      },
+      {
+        "path": "frontend/src/views/password/usePasswordChangePage.ts",
+        "sha256": "sha256:ce27f7dbd4e44a116e266e9b3977037fbd37c4a20d75670fe12de11b5634d636"
+      },
+      {
+        "path": "frontend/tests/unit/password/PasswordChangePage.spec.ts",
+        "sha256": "sha256:36aa59371a215885de9db532886e763987b4b63f744c5eff35485773f210f867"
+      },
+      {
+        "path": "frontend/tests/unit/password/PasswordDiscardDialog.spec.ts",
+        "sha256": "sha256:951070dc9a80174fac35206c6e51baead1c9079f5a27658e463b9ac34940caca"
+      },
+      {
+        "path": "frontend/tests/unit/password/PasswordInput.spec.ts",
+        "sha256": "sha256:6b6b892b8fb70bf461726c28b8c9c1f6ec34930567d14ff9cde682a6443b31e5"
+      },
+      {
+        "path": "frontend/tests/unit/password/PasswordPolicyHint.spec.ts",
+        "sha256": "sha256:4e0dad29548e86c5e531971ffb7dcacfc148ac761b15ffdf3a1b49d0ae0d41a0"
+      },
+      {
+        "path": "frontend/tests/unit/password/passwordApi.spec.ts",
+        "sha256": "sha256:905e2adffa1f9a9a42db4394c12edfe54ba6e60c12beedeae1559aa9f0b148bf"
+      },
+      {
+        "path": "frontend/tests/unit/password/passwordFormat.spec.ts",
+        "sha256": "sha256:7e5a1be95637c9386ffb8315efc7588b8c6dc02db4199a2bdc5e1a32ceb89467"
+      },
+      {
+        "path": "frontend/tests/unit/password/passwordPolicy.spec.ts",
+        "sha256": "sha256:59586b455e1bd221aa7d6517711180bd5c70a513bd26638426a8b3a1dcc73483"
+      },
+      {
+        "path": "frontend/tests/unit/password/passwordRouter.spec.ts",
+        "sha256": "sha256:069840385aca74f8649926436805fec3359ce7b7b1486da77fe797485dcfc9cf"
+      },
+      {
+        "path": "frontend/tests/unit/password/passwordStore.spec.ts",
+        "sha256": "sha256:c3f9269597a6d974d866e19f637a3173bf9a1830a55f28b2ab94b675e9267f0e"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-AUTH-02-02-junit.xml",
+        "sha256": "sha256:8d74458963628d9f12b276f4b0d67033da1fb473bc29787e9885c3e16733bbf0"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-AUTH-02-02.json",
+    "plan_hash": "sha256:02c371477c69769375dbf2892480a2d81fc8bb2fa44c09a5c9e1faa1f62f2824",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/auth/application/LoginService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/PasswordChangeService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionValidationService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/Credential.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/CredentialRepository.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialMapper.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthCredentialRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/ChangePasswordController.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/ChangePasswordRequest.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeAuthenticationFilter.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/PasswordChangeSecurityConfig.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthPolicyIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractPasswordChangePolicyIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractPasswordCreationPolicyIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/LoginServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/PasswordChangeAuditLoggerTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/PasswordChangeServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SessionValidationServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/domain/CredentialTest.java",
+      "docs/tasks/rbac/rbac-task-auth-02-02-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/password.ts",
+      "frontend/src/components/password-policy/PasswordInput.scss",
+      "frontend/src/components/password-policy/PasswordInput.vue",
+      "frontend/src/components/password-policy/PasswordPolicyHint.scss",
+      "frontend/src/components/password-policy/PasswordPolicyHint.vue",
+      "frontend/src/components/password-policy/passwordPolicy.ts",
+      "frontend/src/router/modules/password.ts",
+      "frontend/src/stores/password.ts",
+      "frontend/src/views/password/PasswordChangePage.scss",
+      "frontend/src/views/password/PasswordChangePage.vue",
+      "frontend/src/views/password/PasswordDiscardDialog.scss",
+      "frontend/src/views/password/PasswordDiscardDialog.vue",
+      "frontend/src/views/password/passwordFormat.ts",
+      "frontend/src/views/password/usePasswordChangePage.ts",
+      "frontend/tests/unit/password/PasswordChangePage.spec.ts",
+      "frontend/tests/unit/password/PasswordDiscardDialog.spec.ts",
+      "frontend/tests/unit/password/PasswordInput.spec.ts",
+      "frontend/tests/unit/password/PasswordPolicyHint.spec.ts",
+      "frontend/tests/unit/password/passwordApi.spec.ts",
+      "frontend/tests/unit/password/passwordFormat.spec.ts",
+      "frontend/tests/unit/password/passwordPolicy.spec.ts",
+      "frontend/tests/unit/password/passwordRouter.spec.ts",
+      "frontend/tests/unit/password/passwordStore.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:7bcedac45a8c6560ec10f276cf7cd3f5c31eaecdd454a65ec4efc12204aa5943",
+  "coverage": {
+    "summary": "新交付版本 v1.2 新周期全量只读审查：读取 review pack（target_hash=sha256:53517a9f...、evidence_hash=sha256:7bcedac4...、review_policy 强制会话隔离/规范证据/抽样复跑）、当前 DELIVERY 与 5 份适用规范，并核对计划、47 个代码文件、JUnit XML、task-list 与 git 变更。会话标识经 shell `Write-Output $env:OPENCODE_SESSION_ID` 取得为 ses_d2cf2d588ffejOd5YkiTxVKuD2，与作者 ses_d2d2cca48ffeV0rfe9g3bWbbuV 及此前两轮 Critic ses_d2d08b184ffees29MAfcfGFgeQ、ses_d2cf834a8ffelOf3t75KfT12S3 均不相同。对比上一版 recheck pack 的 target_content 与 v1.2 pack 的 target_content：仅 `version: v1.1→v1.2`、第 22 行 `PasswordChangeServiceTest` 8→9、第 45/46 行 `PasswordChangePage.spec.ts` 16→17、变更记录新增 v1.2 行与 change-map 新增 v1.2 行，其余正文逐字节一致，证实 v1.2 仅修正复检指出的两处非阻断文档计数笔误；代码/测试/计划/JUnit 未变，47 个 code_files + JUnit + plan 哈希复算与 pack 完全一致（0 mismatch），target_hash 与当前 DELIVERY 文件哈希一致。实质一致性复核：PasswordChangeServiceTest 9、CredentialTest 5、PasswordChangeAuditLoggerTest 3、LoginServiceTest 新增 2、SessionValidationServiceTest 新增 2、AbstractPasswordCreationPolicyIT 5、AbstractPasswordChangePolicyIT 13，合计 39；前端 9 个 spec 共 55（7/4/3/3/5/7/6/3/17）；JUnit 80 suites/479 tests/0 failure/error/skipped 且各相关测试类计数与文档一致；AuthPolicyApiIT 30 条方法名与 TC 自动化标识映射完整（trace exit 0）；代码抽查确认 TC-021 已补新令牌 GET /v1/auth/session 200/code=0 断言、退出登录确认先 clearSensitive 并 allowLeaveOnce 放行、未预期异常失败审计统一“修改密码失败”、乐观锁更新检查影响行数、改密专用过滤链仅匹配改密路径且失败关闭；未发现遗留 TODO/调试输出/越界改动或真实凭据。命令实跑 lint/trace/lint task-list/docpack verify/stage-check G3/G4 与前端全量测试全部退出码 0。唯一残留为 §2 第 31 行 usePasswordChangePage.ts 行数 301 的文档笔误（minor，不阻断）。结论：pass。",
+    "dimensions": {
+      "spec-correctness": "pass：AC-AUTH-02-05 至 18 相关行为断言与 TASK/FEAT 契约一致；密码满 90 天边界、改密校验顺序、强制改密/过期拦截与恢复、幂等重放/冲突与审计均有测试覆盖并通过。",
+      "consistency-traceability": "pass with 1 minor：FR→AC→TC→JUnit 映射一致（trace exit 0）；v1.2 两处复检指出的计数已按实测修正（PasswordChangeServiceTest 9/合计 39、PasswordChangePage.spec.ts 17）；残留 §2 usePasswordChangePage.ts 行数 301 与实际 305 非空行/335 总行不一致（minor）。",
+      "api-db-uiux": "pass：POST /v1/auth/password/change 路径/方法/统一信封/camelCase 三字段/六位错误码（110008-110012、100001、100002、100005、100006）/幂等键与重放语义与 API-RBAC-001-08 及 DELIVERY 一致；DB 沿用既有 auth_credential 乐观锁更新，无新增迁移；P02 页面状态/错误映射/退出与放弃确认/可访问性属性有组件测试覆盖。",
+      "implementation-correctness": "pass：改动 49 文件均在 TASK write_scope/doc_scope 与计划 files 内且哈希匹配；无 platform/**、pom.xml、http.ts、router/index.ts、layout/**、views/user/** 或上游文档越界修改；偏差 1-8 与遗留清单如实登记（局部错误码/第二过滤链、密码到期口径、JUnit 聚合、前端局部封装与共享集成交接、可访问性未验证、组合式函数长度）。",
+      "tests-evidence": "pass：JUnit 80 suites/479 tests 0 failure/error/skipped 与 pack 哈希一致，新增 39 用例与 26 条 FEAT-AUTH-02 TC 映射经 trace 验证；实跑前端 61 文件/353 用例通过；失败审计脱敏与 TC-021 会话断言等整改在代码、单测与 JUnit 中均有可核对证据。",
+      "security-readability": "pass：密码仅 BCrypt 散列存储/匹配，请求/响应/审计/幂等快照/浏览器存储不含明文密码或令牌，无真实凭据入库，未发现调试残留或模糊/占位表述；失败审计不泄漏内部异常文本。"
+    },
+    "not_covered": [
+      "未重跑后端 ./backend/mvnw -q test 与 ./backend/mvnw -q verify（依赖 Docker/Testcontainers 且耗时较长）；改为核对 JUnit XML 80 suites/479 tests/0 failure/error/skipped、分测试类计数与 pack/code_files 哈希一致，并实跑前端全量测试与全部适用门禁命令。",
+      "未执行真实浏览器键盘全流程、axe 自动检查与读屏走查（作者已在 DELIVERY §3 偏差 7 如实登记未验证，复审条件为 G6 或上线前）。",
+      "未执行性能压测、Playwright 端到端与独立渗透测试（作者已在 DELIVERY §4 标注未验证，留待 G6/后续阶段）。",
+      "未运行 review submit/未修改 .sdlc/reviews、代码、文档、计划或证据；仅按只读审查要求写入本报告。"
+    ]
+  },
+  "prev_record_hash": "sha256:e7d7e525663b6fed034a2ec471ecfab95e2ba70c3206dc8b4c96c15062aa0d99",
+  "record_hash": "sha256:33c8a38cf4cf9bf79e4d8d5160f1b9716d7278370337152cfe5d00cf6a661b2e"
+}

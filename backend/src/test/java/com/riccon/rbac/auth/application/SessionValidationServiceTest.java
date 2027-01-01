@@ -211,6 +211,45 @@ class SessionValidationServiceTest {
         assertThat(context.passwordExpired()).isTrue();
     }
 
+    @Test
+    void passwordExpiredFlagTrueWhenReachingExactlyNinetyDays() {
+        Credential credential = new Credential(
+                1L, 10L, "hash", now().minusDays(90), 0, null, false, 0);
+        service = new SessionValidationService(
+                activeSessionStore,
+                sessionRepository,
+                userQueryApi,
+                new InMemoryCredentialRepository(credential),
+                new SecurityPolicyProvider(new InMemorySecurityPolicyRepository()),
+                clock);
+        seedSession(now().minusMinutes(1), now().plusHours(7), 1, null);
+        seedCache(now().minusMinutes(1), now().plusHours(7));
+
+        AuthContext context = service.validate(TOKEN).orElseThrow();
+
+        assertThat(context.passwordExpired()).isTrue();
+        assertThat(context.passwordChangeRequired()).isFalse();
+    }
+
+    @Test
+    void passwordExpiredFlagFalseAtEightyNineDays() {
+        Credential credential = new Credential(
+                1L, 10L, "hash", now().minusDays(89), 0, null, false, 0);
+        service = new SessionValidationService(
+                activeSessionStore,
+                sessionRepository,
+                userQueryApi,
+                new InMemoryCredentialRepository(credential),
+                new SecurityPolicyProvider(new InMemorySecurityPolicyRepository()),
+                clock);
+        seedSession(now().minusMinutes(1), now().plusHours(7), 1, null);
+        seedCache(now().minusMinutes(1), now().plusHours(7));
+
+        AuthContext context = service.validate(TOKEN).orElseThrow();
+
+        assertThat(context.passwordExpired()).isFalse();
+    }
+
     private void seedSession(
             LocalDateTime lastActive, LocalDateTime absoluteExpire, int status, LocalDateTime invalidTime) {
         sessionRepository.sessions().add(new AuthSession(

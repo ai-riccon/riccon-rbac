@@ -100,8 +100,7 @@ public class SessionValidationService implements SessionValidator {
         Credential credential = credentialRepository.findByUserId(session.userId()).orElse(null);
         boolean passwordChangeRequired = credential != null && credential.passwordChangeRequired();
         boolean passwordExpired = credential != null
-                && credential.passwordChangedTime() != null
-                && credential.passwordChangedTime().plusDays(policy.passwordExpireDays()).isBefore(nowLocal);
+                && credential.isPasswordExpired(nowLocal, policy.passwordExpireDays());
         return Optional.of(new AuthContext(
                 access.userId(),
                 access.loginAccount(),

@@ -46,4 +46,15 @@ public interface AuthCredentialMapper {
     @Update("UPDATE auth_credential SET failed_attempt_count = 0, lock_until_time = NULL, "
             + "version = version + 1 WHERE id = #{id} AND version = #{version}")
     int resetFailureState(@Param("id") long id, @Param("version") int version);
+
+    @Update("UPDATE auth_credential SET password_hash = #{passwordHash}, "
+            + "password_changed_time = #{changedTime}, failed_attempt_count = 0, lock_until_time = NULL, "
+            + "is_password_change_required = #{changeRequired}, version = version + 1 "
+            + "WHERE id = #{id} AND version = #{version}")
+    int updatePassword(
+            @Param("id") long id,
+            @Param("version") int version,
+            @Param("passwordHash") String passwordHash,
+            @Param("changedTime") LocalDateTime changedTime,
+            @Param("changeRequired") int changeRequired);
 }

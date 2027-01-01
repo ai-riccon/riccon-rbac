@@ -33,6 +33,8 @@ import com.riccon.rbac.auth.domain.SecurityPolicyRepository;
 import com.riccon.rbac.auth.domain.TokenGenerator;
 import com.riccon.rbac.platform.domain.ApiErrorCode;
 import com.riccon.rbac.platform.domain.BusinessException;
+import com.riccon.rbac.platform.domain.IdempotencyRecord;
+import com.riccon.rbac.platform.domain.IdempotencyRecordRepository;
 import com.riccon.rbac.user.api.UserAccessInfo;
 import com.riccon.rbac.user.api.UserLoginInfo;
 import com.riccon.rbac.user.api.UserQueryApi;
@@ -70,6 +72,8 @@ final class AuthTestDoubles {
     static final class InMemoryCredentialRepository implements CredentialRepository {
         private Credential credential;
         private boolean failOnReset;
+        private boolean rejectPasswordUpdate;
+        private boolean failOnPasswordUpdate;
 
         InMemoryCredentialRepository(Credential credential) {
             this.credential = credential;
@@ -81,6 +85,14 @@ final class AuthTestDoubles {
 
         void setFailOnReset(boolean failOnReset) {
             this.failOnReset = failOnReset;
+        }
+
+        void setRejectPasswordUpdate(boolean rejectPasswordUpdate) {
+            this.rejectPasswordUpdate = rejectPasswordUpdate;
+        }
+
+        void setFailOnPasswordUpdate(boolean failOnPasswordUpdate) {
+            this.failOnPasswordUpdate = failOnPasswordUpdate;
         }
 
         Credential current() {
@@ -140,6 +152,21 @@ final class AuthTestDoubles {
             credential = new Credential(credential.id(), credential.userId(), credential.passwordHash(),
                     credential.passwordChangedTime(), 0, null,
                     credential.passwordChangeRequired(), version + 1);
+            return true;
+        }
+
+        @Override
+        public boolean updatePassword(
+                long id, int version, String passwordHash, LocalDateTime changedTime,
+                boolean passwordChangeRequired) {
+            if (failOnPasswordUpdate) {
+                throw new IllegalStateException("数据库连接异常 internal sql detail");
+            }
+            if (rejectPasswordUpdate || !matches(id, version)) {
+                return false;
+            }
+            credential = new Credential(credential.id(), credential.userId(), passwordHash, changedTime,
+                    0, null, passwordChangeRequired, version + 1);
             return true;
         }
 
@@ -204,6 +231,51 @@ final class AuthTestDoubles {
         @Override
         public String generate() {
             return token;
+        }
+    }
+
+    static final class InMemoryIdempotencyRecordRepository implements IdempotencyRecordRepository {
+        private final Map<String, IdempotencyRecord> records = new LinkedHashMap<>();
+
+        private String mapKey(String interfaceCode, String idempotencyKey) {
+            return interfaceCode + "\n" + idempotencyKey;
+        }
+
+        int size() {
+            return records.size();
+        }
+
+        @Override
+        public Optional<IdempotencyRecord> find(String interfaceCode, String idempotencyKey) {
+            return Optional.ofNullable(records.get(mapKey(interfaceCode, idempotencyKey)));
+        }
+
+        @Override
+        public void insert(IdempotencyRecord record) {
+            records.put(mapKey(record.interfaceCode(), record.idempotencyKey()), record);
+        }
+
+        @Override
+        public int deleteExpiredByKey(String interfaceCode, String idempotencyKey, LocalDateTime now) {
+            String key = mapKey(interfaceCode, idempotencyKey);
+            IdempotencyRecord existing = records.get(key);
+            if (existing != null && !existing.expireTime().isAfter(now)) {
+                records.remove(key);
+                return 1;
+            }
+            return 0;
+        }
+
+        @Override
+        public int deleteExpiredBefore(LocalDateTime now) {
+            int removed = 0;
+            for (String key : new ArrayList<>(records.keySet())) {
+                if (!records.get(key).expireTime().isAfter(now)) {
+                    records.remove(key);
+                    removed++;
+                }
+            }
+            return removed;
         }
     }
 
