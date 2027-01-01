@@ -1,6 +1,6 @@
 ---
 template_version: v4.0
-version: v3.2
+version: v3.3
 title: 任务开发与测试清单
 清单模式: 明细
 ---
@@ -41,7 +41,7 @@ title: 任务开发与测试清单
 
 ## 3. 进度总览
 
-按活动特性汇总需求与测试进度：FR 数与 AC 总数等于该特性当前有效数量，开发完成 AC 数只统计开发状态为开发完成的 AC 行，测试通过 AC 数只统计测试状态为测试通过的 AC 行；当前 TASK-AUTH-01-01 与 TASK-AUTH-01-02 已交付 FEAT-AUTH-01 全部 20 条 AC 开发，TASK-DEPT-01-01 与 TASK-DEPT-01-02 已交付 FEAT-DEPT-01 全部 14 条 AC 开发，TASK-MENU-01-01 与 TASK-MENU-01-02 已交付 FEAT-MENU-01 的 15 条 AC 开发（AC-MENU-01-07/08 待 TASK-MENU-01-03），TASK-AUTH-02-01 与 TASK-AUTH-02-02 已交付 FEAT-AUTH-02 全部 19 条 AC 开发（AC-AUTH-02-01 至 04、19 由 TASK-AUTH-02-01 交付，AC-AUTH-02-05 至 18 由 TASK-AUTH-02-02 交付），TASK-ROLE-01-01 已交付 FEAT-ROLE-01 全部 16 条 AC 开发，TASK-ROLE-02-01 已交付 FEAT-ROLE-02 的 14 条 AC 开发（AC-ROLE-02-01、03、04、05、16、17、20 待 TASK-ROLE-02-02），TASK-USER-01-01 已交付 FEAT-USER-01 全部 20 条 AC 开发，其余任务未开始，测试执行尚未开始。
+按活动特性汇总需求与测试进度：FR 数与 AC 总数等于该特性当前有效数量，开发完成 AC 数只统计开发状态为开发完成的 AC 行，测试通过 AC 数只统计测试状态为测试通过的 AC 行；当前 TASK-AUTH-01-01 与 TASK-AUTH-01-02 已交付 FEAT-AUTH-01 全部 20 条 AC 开发，TASK-DEPT-01-01 与 TASK-DEPT-01-02 已交付 FEAT-DEPT-01 全部 14 条 AC 开发，TASK-MENU-01-01 与 TASK-MENU-01-02 已交付 FEAT-MENU-01 的 15 条 AC 开发（AC-MENU-01-07/08 待 TASK-MENU-01-03），TASK-AUTH-02-01 与 TASK-AUTH-02-02 已交付 FEAT-AUTH-02 全部 19 条 AC 开发（AC-AUTH-02-01 至 04、19 由 TASK-AUTH-02-01 交付，AC-AUTH-02-05 至 18 由 TASK-AUTH-02-02 交付），TASK-ROLE-01-01 已交付 FEAT-ROLE-01 全部 16 条 AC 开发，TASK-ROLE-02-01 与 TASK-ROLE-02-02 已交付 FEAT-ROLE-02 全部 21 条 AC 开发（AC-ROLE-02-01、03、04、05、16、17、20 由 TASK-ROLE-02-02 交付），TASK-USER-01-01 已交付 FEAT-USER-01 全部 20 条 AC 开发，其余任务未开始，测试执行尚未开始。
 
 <!-- table:task-progress -->
 
@@ -51,7 +51,7 @@ title: 任务开发与测试清单
 | MOD-AUTH | FEAT-AUTH-02 | 5 | 19 | 19 | 0 | 开发中 | 2027-01-02 |
 | MOD-USER | FEAT-USER-01 | 8 | 20 | 20 | 0 | 开发中 | 2027-01-02 |
 | MOD-ROLE | FEAT-ROLE-01 | 6 | 16 | 16 | 0 | 开发中 | 2027-01-01 |
-| MOD-ROLE | FEAT-ROLE-02 | 6 | 21 | 14 | 0 | 开发中 | 2027-01-02 |
+| MOD-ROLE | FEAT-ROLE-02 | 6 | 21 | 21 | 0 | 开发中 | 2027-01-02 |
 | MOD-MENU | FEAT-MENU-01 | 5 | 17 | 15 | 0 | 开发中 | 2027-01-01 |
 | MOD-DEPT | FEAT-DEPT-01 | 4 | 14 | 14 | 0 | 开发中 | 2027-01-02 |
 | MOD-CONFIG | FEAT-CONFIG-01 | 5 | 16 | 0 | 0 | 未开始 | 2027-01-01 |
@@ -60,7 +60,7 @@ title: 任务开发与测试清单
 
 ## 4. 需求开发与测试清单
 
-逐条列出全部活动特性的全部有效验收标准，开发任务列填写覆盖该 AC 的全部 TASK 编号，测试用例列绑定现有 TC 用例集的真实 TC 编号；TASK-AUTH-01-01 与 TASK-AUTH-01-02 已标记 FEAT-AUTH-01 全部 20 条 AC 开发完成并回填 JUnit 证据，TASK-DEPT-01-01 与 TASK-DEPT-01-02 已标记 FEAT-DEPT-01 全部 14 条 AC 开发完成并回填 JUnit 证据，TASK-MENU-01-01 与 TASK-MENU-01-02 已标记 FEAT-MENU-01 的 15 条 AC 开发完成并回填 JUnit 证据（AC-MENU-01-07/08 由 TASK-MENU-01-03 承接），TASK-AUTH-02-01 与 TASK-AUTH-02-02 已标记 FEAT-AUTH-02 全部 19 条 AC（AC-AUTH-02-01 至 19，其中 AC-AUTH-02-05 至 18 由 TASK-AUTH-02-02 交付）开发完成并回填 JUnit 证据，TASK-ROLE-01-01 已标记 FEAT-ROLE-01 全部 16 条 AC 开发完成并回填 JUnit 证据，TASK-ROLE-02-01 已标记 FEAT-ROLE-02 的 14 条 AC（AC-ROLE-02-02、06 至 15、18、19、21）开发完成并回填 JUnit 证据（AC-ROLE-02-01、03、04、05、16、17、20 由 TASK-ROLE-02-02 承接），TASK-USER-01-01 已标记 FEAT-USER-01 全部 20 条 AC 开发完成并回填 JUnit 证据，其余任务开发未开始，测试均未开始，测试报告证据待 G6 阶段回填。
+逐条列出全部活动特性的全部有效验收标准，开发任务列填写覆盖该 AC 的全部 TASK 编号，测试用例列绑定现有 TC 用例集的真实 TC 编号；TASK-AUTH-01-01 与 TASK-AUTH-01-02 已标记 FEAT-AUTH-01 全部 20 条 AC 开发完成并回填 JUnit 证据，TASK-DEPT-01-01 与 TASK-DEPT-01-02 已标记 FEAT-DEPT-01 全部 14 条 AC 开发完成并回填 JUnit 证据，TASK-MENU-01-01 与 TASK-MENU-01-02 已标记 FEAT-MENU-01 的 15 条 AC 开发完成并回填 JUnit 证据（AC-MENU-01-07/08 由 TASK-MENU-01-03 承接），TASK-AUTH-02-01 与 TASK-AUTH-02-02 已标记 FEAT-AUTH-02 全部 19 条 AC（AC-AUTH-02-01 至 19，其中 AC-AUTH-02-05 至 18 由 TASK-AUTH-02-02 交付）开发完成并回填 JUnit 证据，TASK-ROLE-01-01 已标记 FEAT-ROLE-01 全部 16 条 AC 开发完成并回填 JUnit 证据，TASK-ROLE-02-01 与 TASK-ROLE-02-02 已标记 FEAT-ROLE-02 全部 21 条 AC 开发完成并回填 JUnit 证据（AC-ROLE-02-01、03、04、05、16、17、20 由 TASK-ROLE-02-02 交付），TASK-USER-01-01 已标记 FEAT-USER-01 全部 20 条 AC 开发完成并回填 JUnit 证据，其余任务开发未开始，测试均未开始，测试报告证据待 G6 阶段回填。
 
 <!-- table:task-checklist -->
 
@@ -141,11 +141,11 @@ title: 任务开发与测试清单
 | MOD-ROLE | FEAT-ROLE-01 | FR-ROLE-01-06 | AC-ROLE-01-14 | TASK-ROLE-01-01 | 开发完成 | TC-ROLE-01-018 | 未测试 | .sdlc/evidence/TASK-ROLE-01-01-junit.xml |
 | MOD-ROLE | FEAT-ROLE-01 | FR-ROLE-01-02 | AC-ROLE-01-15 | TASK-ROLE-01-01 | 开发完成 | TC-ROLE-01-019 | 未测试 | .sdlc/evidence/TASK-ROLE-01-01-junit.xml |
 | MOD-ROLE | FEAT-ROLE-01 | FR-ROLE-01-02 | AC-ROLE-01-16 | TASK-ROLE-01-01 | 开发完成 | TC-ROLE-01-020 | 未测试 | .sdlc/evidence/TASK-ROLE-01-01-junit.xml |
-| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 | AC-ROLE-02-01 | TASK-ROLE-02-02 | 未开始 | TC-ROLE-02-001 | 未测试 | — |
+| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 | AC-ROLE-02-01 | TASK-ROLE-02-02 | 开发完成 | TC-ROLE-02-001 | 未测试 | .sdlc/evidence/TASK-ROLE-02-02-junit.xml |
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 | AC-ROLE-02-02 | TASK-ROLE-02-01 | 开发完成 | TC-ROLE-02-002 | 未测试 | .sdlc/evidence/TASK-ROLE-02-01-junit.xml |
-| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 | AC-ROLE-02-03 | TASK-ROLE-02-02 | 未开始 | TC-ROLE-02-003 | 未测试 | — |
-| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 | AC-ROLE-02-04 | TASK-ROLE-02-02 | 未开始 | TC-ROLE-02-004 | 未测试 | — |
-| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 | AC-ROLE-02-05 | TASK-ROLE-02-02 | 未开始 | TC-ROLE-02-005、TC-ROLE-02-006 | 未测试 | — |
+| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 | AC-ROLE-02-03 | TASK-ROLE-02-02 | 开发完成 | TC-ROLE-02-003 | 未测试 | .sdlc/evidence/TASK-ROLE-02-02-junit.xml |
+| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 | AC-ROLE-02-04 | TASK-ROLE-02-02 | 开发完成 | TC-ROLE-02-004 | 未测试 | .sdlc/evidence/TASK-ROLE-02-02-junit.xml |
+| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 | AC-ROLE-02-05 | TASK-ROLE-02-02 | 开发完成 | TC-ROLE-02-005、TC-ROLE-02-006 | 未测试 | .sdlc/evidence/TASK-ROLE-02-02-junit.xml |
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-01 | AC-ROLE-02-06 | TASK-ROLE-02-01 | 开发完成 | TC-ROLE-02-007 | 未测试 | .sdlc/evidence/TASK-ROLE-02-01-junit.xml |
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-02 | AC-ROLE-02-07 | TASK-ROLE-02-01 | 开发完成 | TC-ROLE-02-008、TC-ROLE-02-024、TC-ROLE-02-025 | 未测试 | .sdlc/evidence/TASK-ROLE-02-01-junit.xml |
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-02 | AC-ROLE-02-08 | TASK-ROLE-02-01 | 开发完成 | TC-ROLE-02-009 | 未测试 | .sdlc/evidence/TASK-ROLE-02-01-junit.xml |
@@ -156,11 +156,11 @@ title: 任务开发与测试清单
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-04 | AC-ROLE-02-13 | TASK-ROLE-02-01 | 开发完成 | TC-ROLE-02-014 | 未测试 | .sdlc/evidence/TASK-ROLE-02-01-junit.xml |
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-04 | AC-ROLE-02-14 | TASK-ROLE-02-01 | 开发完成 | TC-ROLE-02-015 | 未测试 | .sdlc/evidence/TASK-ROLE-02-01-junit.xml |
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-04 | AC-ROLE-02-15 | TASK-ROLE-02-01 | 开发完成 | TC-ROLE-02-016 | 未测试 | .sdlc/evidence/TASK-ROLE-02-01-junit.xml |
-| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-05 | AC-ROLE-02-16 | TASK-ROLE-02-02 | 未开始 | TC-ROLE-02-017 | 未测试 | — |
-| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-05 | AC-ROLE-02-17 | TASK-ROLE-02-02 | 未开始 | TC-ROLE-02-018 | 未测试 | — |
+| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-05 | AC-ROLE-02-16 | TASK-ROLE-02-02 | 开发完成 | TC-ROLE-02-017 | 未测试 | .sdlc/evidence/TASK-ROLE-02-02-junit.xml |
+| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-05 | AC-ROLE-02-17 | TASK-ROLE-02-02 | 开发完成 | TC-ROLE-02-018 | 未测试 | .sdlc/evidence/TASK-ROLE-02-02-junit.xml |
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-06 | AC-ROLE-02-18 | TASK-ROLE-02-01 | 开发完成 | TC-ROLE-02-019 | 未测试 | .sdlc/evidence/TASK-ROLE-02-01-junit.xml |
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-04 | AC-ROLE-02-19 | TASK-ROLE-02-01 | 开发完成 | TC-ROLE-02-020 | 未测试 | .sdlc/evidence/TASK-ROLE-02-01-junit.xml |
-| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-03 | AC-ROLE-02-20 | TASK-ROLE-02-02 | 未开始 | TC-ROLE-02-021、TC-ROLE-02-022 | 未测试 | — |
+| MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-03 | AC-ROLE-02-20 | TASK-ROLE-02-02 | 开发完成 | TC-ROLE-02-021、TC-ROLE-02-022 | 未测试 | .sdlc/evidence/TASK-ROLE-02-02-junit.xml |
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-04 | AC-ROLE-02-21 | TASK-ROLE-02-01 | 开发完成 | TC-ROLE-02-023 | 未测试 | .sdlc/evidence/TASK-ROLE-02-01-junit.xml |
 | MOD-MENU | FEAT-MENU-01 | FR-MENU-01-01 | AC-MENU-01-01 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-001、TC-MENU-01-023 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
 | MOD-MENU | FEAT-MENU-01 | FR-MENU-01-01 | AC-MENU-01-02 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-002 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
@@ -263,12 +263,12 @@ title: 任务开发与测试清单
 | TASK-MENU-01-03 | — | AC-MENU-01-07、AC-MENU-01-08 | FR-MENU-01-04 | FEAT-MENU-01 | MOD-MENU | — |
 | TASK-ROLE-01-01 | docs/tasks/rbac/rbac-task-role-01-01-delivery.md | AC-ROLE-01-01、AC-ROLE-01-02、AC-ROLE-01-03、AC-ROLE-01-04、AC-ROLE-01-05、AC-ROLE-01-06、AC-ROLE-01-07、AC-ROLE-01-08、AC-ROLE-01-09、AC-ROLE-01-10、AC-ROLE-01-11、AC-ROLE-01-12、AC-ROLE-01-13、AC-ROLE-01-14、AC-ROLE-01-15、AC-ROLE-01-16 | FR-ROLE-01-01、FR-ROLE-01-02、FR-ROLE-01-03、FR-ROLE-01-04、FR-ROLE-01-05、FR-ROLE-01-06 | FEAT-ROLE-01 | MOD-ROLE | .sdlc/evidence/TASK-ROLE-01-01-junit.xml |
 | TASK-ROLE-02-01 | docs/tasks/rbac/rbac-task-role-02-01-delivery.md | AC-ROLE-02-02、AC-ROLE-02-06、AC-ROLE-02-07、AC-ROLE-02-08、AC-ROLE-02-09、AC-ROLE-02-10、AC-ROLE-02-11、AC-ROLE-02-12、AC-ROLE-02-13、AC-ROLE-02-14、AC-ROLE-02-15、AC-ROLE-02-18、AC-ROLE-02-19、AC-ROLE-02-21 | FR-ROLE-02-01、FR-ROLE-02-02、FR-ROLE-02-03、FR-ROLE-02-04、FR-ROLE-02-06 | FEAT-ROLE-02 | MOD-ROLE | .sdlc/evidence/TASK-ROLE-02-01-junit.xml |
-| TASK-ROLE-02-02 | — | AC-ROLE-02-01、AC-ROLE-02-03、AC-ROLE-02-04、AC-ROLE-02-05、AC-ROLE-02-16、AC-ROLE-02-17、AC-ROLE-02-20 | FR-ROLE-02-01、FR-ROLE-02-03、FR-ROLE-02-05 | FEAT-ROLE-02 | MOD-ROLE | — |
+| TASK-ROLE-02-02 | docs/tasks/rbac/rbac-task-role-02-02-delivery.md | AC-ROLE-02-01、AC-ROLE-02-03、AC-ROLE-02-04、AC-ROLE-02-05、AC-ROLE-02-16、AC-ROLE-02-17、AC-ROLE-02-20 | FR-ROLE-02-01、FR-ROLE-02-03、FR-ROLE-02-05 | FEAT-ROLE-02 | MOD-ROLE | .sdlc/evidence/TASK-ROLE-02-02-junit.xml |
 | TASK-USER-01-01 | docs/tasks/rbac/rbac-task-user-01-01-delivery.md | AC-USER-01-01、AC-USER-01-02、AC-USER-01-03、AC-USER-01-04、AC-USER-01-05、AC-USER-01-06、AC-USER-01-07、AC-USER-01-08、AC-USER-01-09、AC-USER-01-10、AC-USER-01-11、AC-USER-01-12、AC-USER-01-13、AC-USER-01-14、AC-USER-01-15、AC-USER-01-16、AC-USER-01-17、AC-USER-01-18、AC-USER-01-19、AC-USER-01-20 | FR-USER-01-01、FR-USER-01-02、FR-USER-01-03、FR-USER-01-04、FR-USER-01-05、FR-USER-01-06、FR-USER-01-07、FR-USER-01-08 | FEAT-USER-01 | MOD-USER | .sdlc/evidence/TASK-USER-01-01-junit.xml |
 
 ## 6. 遗漏与差异
 
-无遗漏：全部 10 个特性、173 条 AC 已由 17 个 TASK 完整覆盖且无重复，TC 映射取自既有 TP-RBAC-001 与 10 份 TC 用例集（本会话未修改 TP/TC）。TASK-AUTH-01-01、TASK-AUTH-01-02、TASK-DEPT-01-01、TASK-DEPT-01-02、TASK-MENU-01-01、TASK-MENU-01-02、TASK-AUTH-02-01、TASK-AUTH-02-02、TASK-ROLE-01-01、TASK-ROLE-02-01 与 TASK-USER-01-01 已交付 DELIVERY 与 JUnit 证据；其余任务尚未存在 DELIVERY，TR 与 BUG 属于 G6 后续阶段产物，测试均未测试。TASK-AUTH-01-02、TASK-DEPT-01-01、TASK-MENU-01-01、TASK-MENU-01-02、TASK-AUTH-02-01、TASK-AUTH-02-02、TASK-ROLE-01-01、TASK-ROLE-02-01 与 TASK-USER-01-01 的 JUnit 证据由真实 Surefire 报告经等价聚合生成（backend/pom.xml 不在写域未修改），P02/P07/P05/P08/P04/P12 路由/布局共享集成边界、P03 密码策略提示组件交接、局部错误码/第二安全过滤链、IF-MENU-06 全量节点公开接口扩展与 JUnit 聚合方式见各自任务 DELIVERY §3；TASK-ROLE-02-01 已交付 API-RBAC-003-09 至 13、P12 页面/路由模块与接入规范（docs/operations/rbac-integration-guide.md 按 TASK 指定路径且不在 22 类受管文档契约内，整仓 lint 对该非受管路径报 LINT-TYPE-UNRECOGNIZED，见 DELIVERY §3）。TASK-AUTH-02-02 交付后 FEAT-AUTH-02 全部 26 条 TC（TC-AUTH-02-001 至 026）已在 JUnit 中存在且通过；TASK-ROLE-02-01 交付后 FEAT-ROLE-02 的 TC-ROLE-02-001、003 至 006、017、018、021、022 对应 TASK-ROLE-02-02 尚未实现，故 FEAT-ROLE-02 全量 trace 仍返回 exit 1，待 TASK-ROLE-02-02 交付后清零。TASK-DEPT-01-02 经 CR-20270102-002 采用 v1.3 替代版本 `docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs-revised.md`（原 v1.2 原样归档 `docs/.archive/20270101/docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md`），扩展写域至 MOD-USER IF-USER-11 与 MOD-ROLE IF-ROLE-14 最小只读公开应用接口/应用/仓储实现与测试路径并调整执行顺序至 8 与 TASK-ROLE-02-02 串行，AC/TC/进度计数不变；TASK-DEPT-01-02 已交付 DELIVERY 与 JUnit 证据（TC-DEPT-01-009 至 011 覆盖 AC-DEPT-01-07，TC-DEPT-01-012 回归 AC-DEPT-01-08；FEAT-DEPT-01 14/14 AC 开发完成，测试待 G6）。差异 DIFF-TASKLIST-001：17 个 TASK 的 docpack 生成区刷新后实测 60,146 至 193,924 字节（约 59KB 至 189KB，合计 2,006,806 字节，约 1.91MB），其中 15 个超过 64KB 软预算、2 个已控制在 65,536 字节内（TASK-DEPT-01-02 60,146 字节与 TASK-USER-01-01 62,006 字节）；其余 15 个原因为 §2 需读章节仍为宽范围声明（如 UIUX-RBAC-001 的 1-5、TD-RBAC-001 的 4-8、DB-RBAC-001 的 2-4 与 6-9），必需上游投影仍超限；影响范围为体积软告警与单任务阅读成本，不影响 TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH（均为 0、coverage.complete=true）；处理结论：不删除必需上下文、不降低覆盖，保留全部必需上游引用并在各 TASK 第 7 节登记风险，关闭条件为后续通过 CR 收窄 §2 需读章节（支持 §N.M 小数子节）或拆分任务后重新 docpack refresh/verify 使单 TASK 生成区≤64KB。
+无遗漏：全部 10 个特性、173 条 AC 已由 17 个 TASK 完整覆盖且无重复，TC 映射取自既有 TP-RBAC-001 与 10 份 TC 用例集（本会话未修改 TP/TC）。TASK-AUTH-01-01、TASK-AUTH-01-02、TASK-DEPT-01-01、TASK-DEPT-01-02、TASK-MENU-01-01、TASK-MENU-01-02、TASK-AUTH-02-01、TASK-AUTH-02-02、TASK-ROLE-01-01、TASK-ROLE-02-01、TASK-ROLE-02-02 与 TASK-USER-01-01 已交付 DELIVERY 与 JUnit 证据；其余任务尚未存在 DELIVERY，TR 与 BUG 属于 G6 后续阶段产物，测试均未测试。TASK-AUTH-01-02、TASK-DEPT-01-01、TASK-MENU-01-01、TASK-MENU-01-02、TASK-AUTH-02-01、TASK-AUTH-02-02、TASK-ROLE-01-01、TASK-ROLE-02-01、TASK-ROLE-02-02 与 TASK-USER-01-01 的 JUnit 证据由真实 Surefire 报告经等价聚合生成（backend/pom.xml 不在写域未修改），P02/P07/P05/P08/P04/P12 路由/布局共享集成边界、P03 密码策略提示组件交接、局部错误码/第二安全过滤链、IF-MENU-06 全量节点公开接口扩展与 JUnit 聚合方式见各自任务 DELIVERY §3；TASK-ROLE-02-01 已交付 API-RBAC-003-09 至 13、P12 页面/路由模块与接入规范（docs/operations/rbac-integration-guide.md 按 TASK 指定路径且不在 22 类受管文档契约内，整仓 lint 对该非受管路径报 LINT-TYPE-UNRECOGNIZED，见 DELIVERY §3）。TASK-AUTH-02-02 交付后 FEAT-AUTH-02 全部 26 条 TC（TC-AUTH-02-001 至 026）已在 JUnit 中存在且通过；TASK-ROLE-02-02 已交付 FEAT-ROLE-02 剩余 7 条 AC（AC-ROLE-02-01、03、04、05、16、17、20）与真实 Surefire 聚合 JUnit（84 suites/504 testcases，0 failure/error/skipped），TC-ROLE-02-001、003、004、005、006、021 已由 JUnit 匹配通过；TC-ROLE-02-017、018、022 为 Playwright E2E，因环境未安装 Playwright 且依赖清单/配置不在 TASK 写域，已交付 `frontend/e2e/rbac/authorization.spec.ts` 但未执行，且 TC 文档自动化标识中 `›` 分隔符被 trace 拆分为独立 token，FEAT-ROLE-02 全量 trace 仍返回 exit 1（3 条 E2E TC 共 9 条未匹配），如实留待 G6/环境补齐后清零。TASK-DEPT-01-02 经 CR-20270102-002 采用 v1.3 替代版本 `docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs-revised.md`（原 v1.2 原样归档 `docs/.archive/20270101/docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md`），扩展写域至 MOD-USER IF-USER-11 与 MOD-ROLE IF-ROLE-14 最小只读公开应用接口/应用/仓储实现与测试路径并调整执行顺序至 8 与 TASK-ROLE-02-02 串行，AC/TC/进度计数不变；TASK-DEPT-01-02 已交付 DELIVERY 与 JUnit 证据（TC-DEPT-01-009 至 011 覆盖 AC-DEPT-01-07，TC-DEPT-01-012 回归 AC-DEPT-01-08；FEAT-DEPT-01 14/14 AC 开发完成，测试待 G6）。差异 DIFF-TASKLIST-001：17 个 TASK 的 docpack 生成区刷新后实测 60,146 至 193,924 字节（约 59KB 至 189KB，合计 2,006,806 字节，约 1.91MB），其中 15 个超过 64KB 软预算、2 个已控制在 65,536 字节内（TASK-DEPT-01-02 60,146 字节与 TASK-USER-01-01 62,006 字节）；其余 15 个原因为 §2 需读章节仍为宽范围声明（如 UIUX-RBAC-001 的 1-5、TD-RBAC-001 的 4-8、DB-RBAC-001 的 2-4 与 6-9），必需上游投影仍超限；影响范围为体积软告警与单任务阅读成本，不影响 TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH（均为 0、coverage.complete=true）；处理结论：不删除必需上下文、不降低覆盖，保留全部必需上游引用并在各 TASK 第 7 节登记风险，关闭条件为后续通过 CR 收窄 §2 需读章节（支持 §N.M 小数子节）或拆分任务后重新 docpack refresh/verify 使单 TASK 生成区≤64KB。
 
 ## 变更记录
 
@@ -297,6 +297,7 @@ title: 任务开发与测试清单
 | v3.0 | 2027-01-02 | Agent | TASK-AUTH-02-02 交付：FEAT-AUTH-02 剩余 14 条 AC（AC-AUTH-02-05 至 18）标记开发完成并回填交付说明与 JUnit 证据（后端 80 suites/479 tests、前端 61 文件/353 用例全部通过，含首轮独立 Critic 整改复测），进度更新为 19/19 AC 开发完成（特性进入开发中，测试待 G6）；交付密码有效期边界、修改本人密码 API-RBAC-001-08、强制改密闭环、P02 页面与密码策略提示/输入组件，局部错误码/第二安全过滤链、真实 Surefire 聚合 JUnit 与共享路由/P03 接入交接偏差、遗留见 DELIVERY |
 | v3.1 | 2027-01-02 | Agent（用户确认） | 响应 CR-20270102-002：TASK-DEPT-01-02 采用 v1.3 替代版本并同步任务包链接为 rbac-task-dept-01-02-dept-delete-refs-revised.md（write_scope 增补 MOD-USER IF-USER-11 与 MOD-ROLE IF-ROLE-14 最小只读公开应用接口/应用/仓储实现与测试路径），原 v1.2 原样归档 docs/.archive/20270101/docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md；因与 TASK-ROLE-02-02 共享 MOD-ROLE 写域，TASK-DEPT-01-02 调整至执行顺序 8 串行（同序与 TASK-AUDIT-01-01、TASK-MENU-01-03 写域互不重叠可并行），AC/TC/blocked_by/进度计数不变 |
 | v3.2 | 2027-01-02 | Agent | TASK-DEPT-01-02 交付：AC-DEPT-01-07 标记开发完成并回填交付说明与 JUnit 证据，FEAT-DEPT-01 进度更新为 14/14 AC 开发完成（测试待 G6）；实现 MOD-USER IF-USER-11 与 MOD-ROLE IF-ROLE-14 最小只读公开应用接口并接入部门删除引用约束（150007/150008）、失败审计与边界测试，真实 Surefire 聚合 JUnit 83 suites/496 testcases 全通过，前端 61 文件/353 用例通过、构建通过；遗留见 DELIVERY |
+| v3.3 | 2027-01-02 | Agent | TASK-ROLE-02-02 交付：AC-ROLE-02-01、03、04、05、16、17、20 共 7 条 AC 标记开发完成并回填交付说明与 JUnit 证据，FEAT-ROLE-02 进度更新为 21/21 AC 开发完成（测试待 G6）；实现权限求值异常失败关闭与拒绝指标、受保护用户操作联动集成测试、授权 API/store、v-permission、可见菜单导航布局与路由/P12 守卫、E2E 规格与前端授权单测，真实 Surefire 聚合 JUnit 84 suites/504 testcases 全通过，前端 68 文件/381 用例通过、构建通过；Playwright 未安装导致 E2E 未执行等偏差与遗留见 DELIVERY |
 
 <!-- table:change-map -->
 

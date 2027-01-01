@@ -18,9 +18,10 @@ import io.micrometer.core.instrument.MeterRegistry;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 权限实时校验、权限集合、数据范围与可见菜单接口集成测试（TC-ROLE-02-002/007/008/009/010/011/012/013/014/015/016/019/020/023/024/025）。
+ * 权限实时校验、权限集合、数据范围与可见菜单接口集成测试（TC-ROLE-02-002/007/008/009/010/011/012/013/014/015/016/019/020/023/024/025）；
+ * 继承 AbstractAuthorizationEnforcementIT 执行用户/菜单受保护操作联动与内置超级管理员数据范围用例（TC-ROLE-02-001/003/004/005/006/021）。
  */
-class AuthorizationApiIT extends AbstractRoleIntegrationTest {
+class AuthorizationApiIT extends AbstractAuthorizationEnforcementIT {
 
     private static final String METRIC = "riccon_rbac_permission_denied_total";
 

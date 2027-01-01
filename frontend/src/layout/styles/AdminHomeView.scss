@@ -1,0 +1,19 @@
+.home-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-8);
+}
+
+.home-title {
+  margin: 0;
+  color: var(--ric-color-text-primary);
+  font-size: var(--ric-font-size-24);
+  font-weight: var(--ric-font-weight-semibold);
+  line-height: var(--ric-line-height-heading);
+}
+
+.home-status {
+  margin: 0;
+  color: var(--ric-color-text-secondary);
+  font-size: var(--ric-font-size-14);
+}

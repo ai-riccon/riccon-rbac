@@ -1,0 +1,136 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-ROLE-02-02",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-role-02-02-console-enforcement.md",
+    "covers_ac": [
+      "AC-ROLE-02-01",
+      "AC-ROLE-02-03",
+      "AC-ROLE-02-04",
+      "AC-ROLE-02-05",
+      "AC-ROLE-02-16",
+      "AC-ROLE-02-17",
+      "AC-ROLE-02-20"
+    ],
+    "note": "docpack verify 通过（生成区 131KB 超 64KB 软告警沿用风险）；G4 通过；无未关闭开放问题。实现范围严格限定 TASK write_scope/doc_scope：后端 role/** 补齐权限拒绝指标异常默认拒绝与联动集成测试；前端 router/index.ts、layout/**、directives/**、api/authz.ts、stores/authz.ts、e2e/rbac/**、tests/unit/authorization/** 实现可见菜单树导航、P12 路由守卫与 v-permission 按钮显示控制，不修改 P03 视图文件、frontend/src/api/http.ts、frontend/package.json 或 backend/pom.xml。已知环境限制：frontend 未安装 Playwright 且 package.json/lock 不在 write_scope，frontend/e2e/rbac/authorization.spec.ts 将按契约编写但无法在本任务内执行，不虚构 E2E JUnit/截图/trace，按未验证在 DELIVERY §3/§4 登记；JUnit 证据仅由真实 Surefire 报告等价聚合为 .sdlc/evidence/TASK-ROLE-02-02-junit.xml，frontend Vitest/build 结果单独记录。v-permission 在 main.ts 不可改的边界下由 AdminLayout 首次挂载时通过 directive 安装助手注册到应用，同时导出独立 directive 供测试与后续入口复用。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImpl.java",
+    "backend/src/test/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImplTest.java",
+    "backend/src/test/java/com/riccon/rbac/role/AbstractAuthorizationEnforcementIT.java",
+    "backend/src/test/java/com/riccon/rbac/role/AuthorizationApiIT.java",
+    "frontend/src/api/authz.ts",
+    "frontend/src/stores/authz.ts",
+    "frontend/src/directives/permission.ts",
+    "frontend/src/layout/navigation.ts",
+    "frontend/src/layout/SidebarNav.vue",
+    "frontend/src/layout/AdminLayout.vue",
+    "frontend/src/layout/AdminHomeView.vue",
+    "frontend/src/layout/styles/AdminLayout.scss",
+    "frontend/src/layout/styles/SidebarNav.scss",
+    "frontend/src/layout/styles/AdminHomeView.scss",
+    "frontend/src/router/index.ts",
+    "frontend/e2e/rbac/authorization.spec.ts",
+    "frontend/tests/unit/authorization/authzApi.spec.ts",
+    "frontend/tests/unit/authorization/authzStore.spec.ts",
+    "frontend/tests/unit/authorization/permissionDirective.spec.ts",
+    "frontend/tests/unit/authorization/navigation.spec.ts",
+    "frontend/tests/unit/authorization/routerGuard.spec.ts",
+    "frontend/tests/unit/authorization/AdminLayout.spec.ts",
+    "frontend/tests/unit/authorization/userAuthorizationFlow.spec.ts",
+    "docs/tasks/rbac/rbac-task-role-02-02-delivery.md",
+    "docs/tasks/rbac/task-list.md"
+  ],
+  "steps": [
+    "前置核对：已执行 docpack verify --task TASK-ROLE-02-02 与 stage-check --phase G4 --task TASK-ROLE-02-02（均 exit 0），核对 covers_ac 与 write_scope；计划经用户确认后写入 .sdlc/active-task.json（task=TASK-ROLE-02-02，plan=.sdlc/plans/TASK-ROLE-02-02.json）。",
+    "红阶段（后端）：先编写 backend/src/test/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImplTest.java，断言权限实时求值抛异常时 hasPermission 失败关闭返回 false 且递增 riccon_rbac_permission_denied_total；编写 AbstractAuthorizationEnforcementIT.java（6 个绑定 AC 的集成测试：userWithQueryPermissionCanListUsersAndPassPermissionCheck(TC-ROLE-02-001/AC-ROLE-02-01)、deleteUserForbiddenWithoutPermissionTargetUnchanged(TC-ROLE-02-003/AC-ROLE-02-03)、builtinAdminCanDeleteNormalUserWithoutExplicitPermission(TC-ROLE-02-004/AC-ROLE-02-04)、roleDisabledRevokesPermissionWithoutRelogin(TC-ROLE-02-005/AC-ROLE-02-05)、permissionRevokedFromRoleDeniesAccessWithoutRelogin(TC-ROLE-02-006/AC-ROLE-02-05)、superAdminDataScopeIsAllAndCheckAllows(TC-ROLE-02-021/AC-ROLE-02-20)），并调整 AuthorizationApiIT 继承该基类以保持类名与 ≤500 行；执行 ./backend/mvnw -q test 确认红（PermissionCheckServiceImplTest 因异常未被捕获/指标未递增失败，保留真实失败日志）。",
+    "绿阶段（后端）：仅修改 PermissionCheckServiceImpl 捕获权限求值 RuntimeException，记录 ERROR 日志并递增 PermissionDeniedMetrics 后返回 false（fail closed），不改变正常允许/拒绝与指标口径；重跑 ./backend/mvnw -q test 确认全绿；不修改 platform、user、menu、backend/pom.xml 或 DDL。",
+    "红阶段（前端）：先新增 frontend/tests/unit/authorization/** 测试（API Zod/query 校验、authz store 刷新/失败默认拒绝/100003 刷新/最近可用路由、navigation 生效节点过滤/目录与按钮隐藏/排序/首个叶子、v-permission 指令显隐与响应式更新、router 守卫权限不足进 /forbidden、直访 /users 拒绝、登录/强制改密/未认证行为不回归、AdminLayout 导航与 P03 permissions 传递、真实路由+布局+P03 授权流）；执行 pnpm --dir frontend test 确认红（缺少 @/api/authz、@/stores/authz、@/directives/permission、@/layout/navigation 与布局文件导致失败，保留真实退出码）。",
+    "绿阶段（前端 API 与状态）：实现 frontend/src/api/authz.ts（Zod 严格校验 API-RBAC-003-09/10/11/12/13 响应，camelCase 直通，复用 @/api/http request）与 frontend/src/stores/authz.ts（权限集合/可见菜单实时刷新、失败清空默认拒绝、100003 响应拦截触发重新加载、missingPermission/lastAvailableRoute 仅内存维护、reset、hasPermission）；不缓存授权结果。",
+    "绿阶段（前端布局/指令/路由）：实现 frontend/src/layout/navigation.ts（权限标识到既有路由映射、仅 ENABLED 且生效节点、跳过 BUTTON 按钮与空目录、同级 displayOrder/createTime/menuId 排序、首个可见叶子与面包屑）、SidebarNav.vue/AdminLayout.vue/AdminHomeView.vue 与 scoped SCSS（令牌样式、响应式侧栏抽屉、导航高亮 aria-current、顶栏面包屑/修改密码/退出登录、向 P03/Role 传 permissions，向 P12 传缺失权限/可见菜单/最近可用路由/首个叶子与事件，无可见菜单全屏 P12）；实现 frontend/src/directives/permission.ts（v-permission 按权限集合隐藏无权限元素并响应 store 变化，导出安装助手并在 AdminLayout 注册）；扩展 frontend/src/router/index.ts 挂载既有 login/password/admin 布局子路由与既有各模块路由、集成强制改密守卫与权限守卫（权限不足/加载失败默认拒绝进入 /forbidden，/ 进入首个可见叶子或无菜单进入 /forbidden，受保护导航每次刷新权限与菜单，保留 100002 未认证清理与登录重定向行为）；编写 frontend/e2e/rbac/authorization.spec.ts 三条系统用例 menuAndButtonVisibilityMatchesPermissions、hiddenMenuAndDirectRouteDenied、superAdminUiShowsAllEffectiveNodesOnly（按真实页面路由与 API 契约编写；本环境未安装 Playwright 不执行，不伪造结果）。",
+    "重构与自检：核对 Java 文件 ≤500 行/方法 ≤80 行、Vue 组件 ≤300 行/非组件 TS ≤500 行、每目录直接文件 ≤20、样式仅用 --ric-* 令牌与 scoped SCSS、类型无 any/忽略注释；执行 ./backend/mvnw -q test、./backend/mvnw -q verify、pnpm --dir frontend test、pnpm --dir frontend build，全部记录真实退出码；尝试执行 pnpm --dir frontend exec playwright test 记录真实失败（缺少 playwright 可执行文件）并在交付说明登记未验证偏差。",
+    "证据与文档：确保 .sdlc/evidence 存在；从真实 backend/target/surefire-reports/TEST-*.xml 等价聚合生成 .sdlc/evidence/TASK-ROLE-02-02-junit.xml（保留全部真实 testsuite/testcase，无 failure/error/skipped，不虚构用例），执行 git restore .sdlc/evidence/TASK-AUTH-01-01-junit.xml 恢复历史证据基线；撰写 docs/tasks/rbac/rbac-task-role-02-02-delivery.md（含改动摘要、逐章规范自检与真实命令退出码、偏差与处理、遗留与未验证项、验证记录、Agent 参与情况）；更新 docs/tasks/rbac/task-list.md（7 条 AC 标记开发完成并回填交付说明/JUnit 证据，FEAT-ROLE-02 进度更新为 21/21 开发完成，任务索引、差异说明与变更记录 v3.3）。",
+    "门禁与独立 Critic：执行 docpack verify --task TASK-ROLE-02-02、lint DELIVERY --junit、lint task-list --junit、trace --path docs/testing/rbac/role-feat-02-test-cases.md --junit（如实记录 3 条 E2E TC 因未执行/未安装 Playwright 未匹配，属范围外未验证项）、stage-check --phase G5 --task TASK-ROLE-02-02 预检；清理 .sdlc/active-task.json 后 review pack --file DELIVERY --author-session 当前会话 --json，派生全新只读独立 Critic 子会话按 contracts/review/review.json 输出 critic-report/v1（含真实隔离会话、standards_checked、verification_runs exit_code=0、evidence_hash），review submit 写入 .sdlc/reviews/；阻断按预算整改复检，通过后执行 stage-check --phase G5 --task TASK-ROLE-02-02 exit 0 并清理 active-task.json，不预填通过结论。"
+  ],
+  "risks": [
+    {
+      "risk": "Playwright 未安装且 frontend/package.json、锁文件与 playwright 配置不在 TASK write_scope，allowed_commands 的 pnpm --dir frontend exec playwright test 无法执行，E2E 三条系统用例无法产生真实 trace/截图/JUnit",
+      "mitigation": "严格按 TC 自动化标识与既有页面/API 契约编写 frontend/e2e/rbac/authorization.spec.ts；不修改 package.json/lock 或构建配置；不虚构 E2E 执行结果与 JUnit testcase，在 DELIVERY §3 偏差与 §4 遗留中标注未验证并记录实际命令失败退出码；trace 仅覆盖已真实执行的 6 条后端 TC，3 条 E2E TC 如实留待 G6/环境补齐",
+      "rollback": "保留 E2E 规格文件并按未验证标注交付；如用户要求先补齐依赖，则先走 CR 扩展写域后另行安装 Playwright 并执行"
+    },
+    {
+      "risk": "修改共享 frontend/src/router/index.ts 与 layout 可能破坏既有 TASK-AUTH-01-01/02 登录、强制改密、会话失效（100002）与登出行为",
+      "mitigation": "复用既有 installPasswordChangeGuard 与 installUnauthorizedHandler；路由守卫保留未认证重定向登录并带 redirect、/login 已登录回首页、passwordChangeRequired/passwordExpired 强制 P02；新增授权守卫仅在受保护业务路由（含 meta.permissionCode 或根首页）刷新权限与菜单，/login 与 /password 不触发授权请求；运行既有 auth-login/auth-session/password/forbidden 全部 Vitest 回归并新增守卫回归测试",
+      "rollback": "回退 router/index.ts 与 layout/** 改动到 TASK-ROLE-02-01/02-02 前基线，保留 authz API/store/directive 与测试，重新运行既有路由测试"
+    },
+    {
+      "risk": "后端权限求值异常路径改造为捕获 RuntimeException 可能掩盖依赖故障或改变 HTTP 状态期望",
+      "mitigation": "仅在 PermissionCheckServiceImpl 内捕获并记录 ERROR 日志（含 userId/permissionCode 与异常栈）后递增拒绝指标并返回 false，符合 ADR-0005 失败默认拒绝；保留正常允许/拒绝与异常传播到非权限路径的既有行为；补充单元测试断言异常返回 false、指标 +1、允许不计数、拒绝 +1，并跑全量回归与 ArchUnit 边界测试",
+      "rollback": "恢复 PermissionCheckServiceImpl 原实现（异常向上抛出），保留测试仅验证正常拒绝/允许分支"
+    },
+    {
+      "risk": "P03 视图文件不可修改，按钮显示依赖 layout 向路由组件传入 permissions 属性，遗漏时 P03 默认 undefined 会把全部写操作显示出来",
+      "mitigation": "AdminLayout 对 UserManagement/RoleManagement 路由显式绑定 permissions=authzStore.permissionCodes；未加载/加载失败时 store 清空权限数组（默认拒绝）并阻止受保护页面进入 P12；新增真实路由+布局+P03 集成测试断言仅有查询/列表权限时 DOM 不存在新增与删除按钮、显示查询按钮；后续 P03 交互仍以服务端 100003 为最终边界",
+      "rollback": "保留 layout 传递逻辑并回退相关测试；若需要页面内部指令改造则另走 CR 扩展 P03 写域"
+    },
+    {
+      "risk": "frontend/src/main.ts 不在 write_scope，无法在应用入口显式 app.use(directives)；v-permission 必须以零入口改动方式注册",
+      "mitigation": "directives/permission.ts 导出 vPermission 指令与 installPermissionDirective(app) 幂等安装助手；AdminLayout 在 setup 阶段通过 getCurrentInstance()?.appContext.app 调用安装助手注册全局指令；单测直接注册指令验证显隐与响应式更新，DELIVERY 记录此边界与后续入口规范接入建议",
+      "rollback": "移除 AdminLayout 中的安装调用，改为在后续 CR 扩展 main.ts 写域后于应用入口注册"
+    },
+    {
+      "risk": "JUnit 证据聚合偏差：backend/pom.xml 不在 write_scope 且 maven-antrun 固定覆盖 TASK-AUTH-01-01-junit.xml",
+      "mitigation": "不修改 backend/pom.xml；执行 ./backend/mvnw -q test 与 verify 后从真实 backend/target/surefire-reports/TEST-*.xml 等价聚合生成 .sdlc/evidence/TASK-ROLE-02-02-junit.xml，保留全部 testsuite/testcase 与状态，不虚构改写；git restore 历史 TASK-AUTH-01-01-junit.xml；DELIVERY §3 登记偏差",
+      "rollback": "删除任务独立 JUnit 后重新执行测试聚合，历史证据以 git 基线为准"
+    },
+    {
+      "risk": "门禁/Critic 预算与证据哈希：交付后修改代码、JUnit 或计划会使 evidence_hash 失效；Critic 调用受 1 全量 + 1 复检 + 1 级联约束",
+      "mitigation": "先完成代码、测试、证据、DELIVERY、task-list 与 lint 零 error，清理 active-task.json 后再 review pack/submit；首轮 Critic 前自查文件行数/规范条款/未验证标注；如遇阻断在预算内修复并重新 pack/复检，超限停止如实上报；不伪造通过记录",
+      "rollback": "无法通过时保持未通过状态并如实上报剩余 findings 与阻塞信息，不写通过结论"
+    }
+  ],
+  "verification": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-ROLE-02-02",
+      "expected": "exitCode=0 ok=true tasks=1，TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH 为零"
+    },
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "红阶段真实失败退出码 1（异常路径指标用例）；实现后全量后端单测/集成/契约/ArchUnit 通过，0 failure/error/skipped"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "完整构建、测试与打包通过；由真实 Surefire 报告等价聚合 .sdlc/evidence/TASK-ROLE-02-02-junit.xml",
+      "evidence": ".sdlc/evidence/TASK-ROLE-02-02-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "红阶段真实失败退出码 1（缺少新增模块）；实现后全部 Vitest 用例通过（含新增 authorization 单测与既有全量回归）"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 严格类型检查与 Vite 生产构建通过"
+    },
+    {
+      "command": "pnpm --dir frontend exec playwright test",
+      "expected": "本环境缺少 playwright 可执行文件将失败退出码 1，如实记录为未执行/未验证，不虚构结果"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-role-02-02-delivery.md --junit .sdlc/evidence/TASK-ROLE-02-02-junit.xml",
+      "expected": "exitCode=0 findings=0，DELIVERY 与 JUnit 证据结构校验通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-ROLE-02-02-junit.xml",
+      "expected": "exitCode=0 findings=0，任务清单一致性与进度校验通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/role-feat-02-test-cases.md --junit .sdlc/evidence/TASK-ROLE-02-02-junit.xml",
+      "expected": "6 条后端 TC（001/003/004/005/006/021）存在于真实 JUnit 且通过；3 条 E2E TC（017/018/022）因未执行如实报未匹配，DELIVERY §4 标注未验证"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-ROLE-02-02",
+      "expected": "exitCode=0 findings=0：计划合法、evidence_hash 与独立 Critic pass 记录绑定、改动在 write_scope/doc_scope、无越界与受保护路径"
+    }
+  ]
+}

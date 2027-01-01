@@ -1,0 +1,413 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-role-02-02-delivery.md",
+  "target_hash": "sha256:5a9dc4f41c901bb4ee59ac71f6bfacc55ad4d08c53c040103ef2dbf0bf603247",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:5a9dc4f41c901bb4ee59ac71f6bfacc55ad4d08c53c040103ef2dbf0bf603247",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T23:22:22.078Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2ca341d5ffed60X7O9iQUtfdN",
+    "critic_session": "ses_d2c755f73ffeNd5HPImVmEXne9",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 10.1 代码分割与按需引入",
+      "verdict": "compliant",
+      "evidence": "已读 frontend-coding-standard.md:565-573（强制级别“必须”：路由页面必须按需加载，入口文件不得同步引入全部页面，构建产物中每个路由页面有独立的分包）。复检 frontend/src/router/index.ts:1-95 已不再 import AdminHomeView，首页路由注册空渲染占位组件 AdminHomeRouteView，全部 9 个业务路由模块（user/role/menu/dept/auth-login/password/auth-session/security-policy/forbidden）均为 component: () => import(...)；只读检查 frontend/dist/assets 与构建日志显示登录/修改密码/用户/角色/菜单/部门/在线会话/安全策略/P12 均有独立分包；AdminHomeView（19 行）作为布局加载态壳组件由既有的静态布局 AdminLayout 引入，DELIVERY:29 已如实说明。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 2.2 文件规模",
+      "verdict": "compliant",
+      "evidence": "已读 frontend-coding-standard.md:100-108（组件≤300 行、其他源文件≤500 行、每目录直接文件≤20）。实测行数：AdminLayout.vue 179、SidebarNav.vue 55、AdminHomeView.vue 19；authz.ts 141、stores/authz.ts 112、navigation.ts 162、directives/permission.ts 98、router/index.ts 166、e2e/rbac/authorization.spec.ts 312；frontend/tests/unit/authorization 直接文件 8 个、frontend/src/layout 直接文件 4 个，与 DELIVERY:29 声明一致。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 5.3 敏感数据",
+      "verdict": "compliant",
+      "evidence": "已读 testing-standard.md:278-284（强制级别“必须”：测试账号密码不得写在用例、脚本和报告中，须通过环境变量或密钥管理方式注入；检查要点 2 禁止明文密码入库）。frontend/e2e/rbac/authorization.spec.ts:26-32 通过 process.env.E2E_PASSWORD 读取密码并在缺失时显式抛错，:110 在 API mock 中取同一值、:126 校验登录请求载荷密码、:179 登录表单填充该环境变量值；全仓 grep frontend/docs/.sdlc/plans 未命中旧明文密码字面量（仅历史首轮 Critic 报告作为审查证据引用）；后端测试使用 AbstractIntegrationTest.newTestPassword() 随机生成测试密码；DELIVERY:30 已同步改为“E2E 规格从环境变量 E2E_PASSWORD 读取测试密码（缺失时显式失败，脚本与文档无明文密码）”。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 4.1 存储",
+      "verdict": "compliant",
+      "evidence": "已读 secure-development-standard.md:166-171（强制级别“必须”：凭据必须存放在统一密钥管理系统或受控环境变量中，禁止写入代码、配置文件、脚本、文档和日志）。复检 E2E 脚本无任何明文密码/真实凭据，登录 mock 的 token 为测试内占位值；后端测试密码由随机生成器产生；生产令牌仍仅由未修改的 frontend/src/api/http.ts 内存持有；DELIVERY 与 task-list 无凭据值。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 2.2 授权",
+      "verdict": "compliant",
+      "evidence": "已读 secure-development-standard.md:87-93（服务端对每个请求校验权限、默认拒绝，身份只能来自认证上下文）。PermissionCheckServiceImpl 对空白权限、无权限与权限求值异常均返回 false 并计拒绝指标；聚合 JUnit 中 AuthorizationApiIT 的 deleteUserForbiddenWithoutPermissionTargetUnchanged、roleDisabledRevokesPermissionWithoutRelogin、permissionRevokedFromRoleDeniesAccessWithoutRelogin 等用例实际通过，断言 403/100003/data=null 且目标数据不变；前端路由守卫与布局权限判断仅作显示/导航控制，授权刷新失败默认拒绝进入 /forbidden。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 9.2 禁止吞异常",
+      "verdict": "compliant",
+      "evidence": "已读 java-backend-coding-standard.md:627-634（捕获块不得为空、不得只记录日志而不做处理决定、包装异常须保留原始异常）。backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImpl.java:33-47 对权限求值 RuntimeException 记录 ERROR 日志（含 userId、permissionCode 与异常栈，不含凭据）、递增拒绝指标并返回 false（默认拒绝）；PermissionCheckServiceImplTest 断言异常返回 false 且 Counter=1，聚合 JUnit 中该 suite tests=2 failures=0 errors=0 skipped=0。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 11.1 适用范围",
+      "verdict": "compliant",
+      "evidence": "已读 java-backend-coding-standard.md:736-744（应用服务编排逻辑变化必须同步补充单元测试，单元测试在内存运行、不启动容器、不访问外部依赖）。PermissionCheckServiceImplTest.java:20-58 使用 Mockito mock PermissionEvaluationService 与 SimpleMeterRegistry，在内存验证异常失败关闭、允许不计数、业务拒绝与空白拒绝计数，共 2 用例；联动集成测试由 AbstractAuthorizationEnforcementIT（241 行）6 用例经 AuthorizationApiIT 继承执行；实际 JUnit 与 Surefire 报告逐 suite/逐 testcase 比对 84 suites/504 testcases 完全一致，0 failure/error/skipped。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 3.1 单元测试",
+      "verdict": "compliant",
+      "evidence": "已读 testing-standard.md:136-144（单元测试在隔离环境内存运行，不启动应用容器、不访问数据库/缓存/外部接口）。后端 PermissionCheckServiceImplTest 为纯内存 Mockito 单测；前端按规范第 12 章编写 7 个 authorization Vitest 规格文件共 28 用例（AdminLayout 3、authzApi 3、authzStore 3、navigation 3、permissionDirective 4、routerGuard 7、userAuthorizationFlow 5），本人实际执行 pnpm --dir frontend test exit 0：68 个测试文件 381 个用例全部通过。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "已读 agent-collaboration-guideline.md:105-111（任何通过/完成结论须附实际执行命令、退出码与证据等级，未执行或未覆盖不得写成通过）。DELIVERY:59-79 如实记录第 9 项 Playwright 命令 exit 1（日志 .sdlc/review-packs/TASK-ROLE-02-02-playwright-attempt.log 实测为 Command \"playwright\" not found）、第 12 项 trace exit 1（本人实测 9 条 finding 仅来自 TC-ROLE-02-017/018/022）、第 13 项 G5 为“待独立 Critic 复检通过后复跑”且未预填通过（本人实测 G5 exit 1 findings=1 仅缺本 DELIVERY 的 Critic 记录）；DELIVERY:40-51 偏差 1/5/6/7 与遗留清单如实登记 E2E 未执行/无 trace 截图 JUnit/用户批准的受控偏差及后续 CR/环境补齐方案，未发现伪造 E2E 结果或 JUnit testcase。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "pnpm --dir frontend test",
+      "exit_code": 0,
+      "summary": "Vitest run: Test Files 68 passed (68), Tests 381 passed (381), duration 15.72s；含 7 个 authorization 规格文件 28 个用例（3/3/3/4/7/3/5），与 DELIVERY:20/29/67/76 声明一致。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-ROLE-02-02",
+      "exit_code": 0,
+      "summary": "docpack verify: ok=true tasks=1 exitCode=0；仅生成区 130.9KB 超 64KB 建议上限告警，无 TASK-CONTEXT-INCOMPLETE/TASK-SLICE-SET-MATCH 等 error。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-role-02-02-delivery.md --junit .sdlc/evidence/TASK-ROLE-02-02-junit.xml",
+      "exit_code": 0,
+      "summary": "lint: ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-ROLE-02-02-junit.xml",
+      "exit_code": 0,
+      "summary": "lint: ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-ROLE-02-02",
+      "exit_code": 0,
+      "summary": "stage-check G4: ok=true exitCode=0 findings=0；引用切片/生成区哈希/write_scope/lint 与 TASK 审查通过记录 6dacfde308e1ab06.json 通过。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-ROLE-02-02",
+    "base_commit": "52a31264df88f5473e07b700d60a245020436351",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImpl.java",
+      "backend/src/test/java/com/riccon/rbac/role/AbstractAuthorizationEnforcementIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/AuthorizationApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImplTest.java",
+      "docs/tasks/rbac/rbac-task-role-02-02-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/e2e/rbac/authorization.spec.ts",
+      "frontend/src/api/authz.ts",
+      "frontend/src/directives/permission.ts",
+      "frontend/src/layout/AdminHomeView.vue",
+      "frontend/src/layout/AdminLayout.vue",
+      "frontend/src/layout/SidebarNav.vue",
+      "frontend/src/layout/navigation.ts",
+      "frontend/src/layout/styles/AdminHomeView.scss",
+      "frontend/src/layout/styles/AdminLayout.scss",
+      "frontend/src/layout/styles/SidebarNav.scss",
+      "frontend/src/router/index.ts",
+      "frontend/src/stores/authz.ts",
+      "frontend/tests/unit/authorization/AdminLayout.spec.ts",
+      "frontend/tests/unit/authorization/authzApi.spec.ts",
+      "frontend/tests/unit/authorization/authzStore.spec.ts",
+      "frontend/tests/unit/authorization/navigation.spec.ts",
+      "frontend/tests/unit/authorization/permissionDirective.spec.ts",
+      "frontend/tests/unit/authorization/routerGuard.spec.ts",
+      "frontend/tests/unit/authorization/testHelpers.ts",
+      "frontend/tests/unit/authorization/userAuthorizationFlow.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImpl.java",
+        "sha256": "sha256:36c98c63ee773079033c86bf08be69a5150c46afb983241279b26b5be0f4115e"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/AbstractAuthorizationEnforcementIT.java",
+        "sha256": "sha256:ba6c91f3e554db8eff164ef9fe9e953964787cdc29e9ddea0afc27f688caca1a"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/AuthorizationApiIT.java",
+        "sha256": "sha256:78a3c7d43e7a13abb214a0a46eb5c403d5e87d85bebaff56a29ecbefc07c7834"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImplTest.java",
+        "sha256": "sha256:7147ba3b75726724aaf34a55c53559d6825088b839794983ac85fd42372f36ac"
+      },
+      {
+        "path": "frontend/e2e/rbac/authorization.spec.ts",
+        "sha256": "sha256:a431dde9ef14bc8d1fa438205e75ed5bb5fa6592b7a7a7c32e7dee22b690da03"
+      },
+      {
+        "path": "frontend/src/api/authz.ts",
+        "sha256": "sha256:3bfc4b81dfc41751d781309cdf0d81e67b2581a6e7f9603e44445820b1976d12"
+      },
+      {
+        "path": "frontend/src/directives/permission.ts",
+        "sha256": "sha256:2aa022e0a91a2c64f51d1c5389678aa05ffbf93ad78b9c952705adeab4adbc54"
+      },
+      {
+        "path": "frontend/src/layout/AdminHomeView.vue",
+        "sha256": "sha256:c9badb78b086148c076e275439229fda303532884f978144a468ed31244e38d9"
+      },
+      {
+        "path": "frontend/src/layout/AdminLayout.vue",
+        "sha256": "sha256:aa5e332af890d85f013704c025ef6cb2272e2365451747ee3f378ef20a6d28ab"
+      },
+      {
+        "path": "frontend/src/layout/SidebarNav.vue",
+        "sha256": "sha256:b61f6532d557dcdc0b973576e7aea0c5601b34f57358d393d2322f1d51a8ce02"
+      },
+      {
+        "path": "frontend/src/layout/navigation.ts",
+        "sha256": "sha256:aa7f056b3bf3ebe6036674cad8cc432da9096eb38c94e00f23d96c4cf6bba4aa"
+      },
+      {
+        "path": "frontend/src/layout/styles/AdminHomeView.scss",
+        "sha256": "sha256:0006f3dbd3d2bb649222bf75169bce0fafec1c5745a8712c492010601bee383a"
+      },
+      {
+        "path": "frontend/src/layout/styles/AdminLayout.scss",
+        "sha256": "sha256:64bf20663c6a3aacb0557e90c68ec24a3b889646fa2d33adfb5abad334b94170"
+      },
+      {
+        "path": "frontend/src/layout/styles/SidebarNav.scss",
+        "sha256": "sha256:b963cfecf998d3ee73d782bd72d30594ab46e5336722cff8bf602170507c3c09"
+      },
+      {
+        "path": "frontend/src/router/index.ts",
+        "sha256": "sha256:16616134afb3baae9303eaac8ae2e4fcf013e8b869c0acfdc6a4a1ac6af99ec5"
+      },
+      {
+        "path": "frontend/src/stores/authz.ts",
+        "sha256": "sha256:9b61f9f05ef38f250b2ab3efb9c4a19011dd2b467177ab1ff56bb98321e9cbc2"
+      },
+      {
+        "path": "frontend/tests/unit/authorization/AdminLayout.spec.ts",
+        "sha256": "sha256:babe232070a58fd2fef9025ac5a7d3a1a0dcb7245b5c4cb4c124a5319b260f5f"
+      },
+      {
+        "path": "frontend/tests/unit/authorization/authzApi.spec.ts",
+        "sha256": "sha256:12ea52e64989bd69fe5bbfe0b74cbcfc91662b4b4cfd02df49694759b35f7f95"
+      },
+      {
+        "path": "frontend/tests/unit/authorization/authzStore.spec.ts",
+        "sha256": "sha256:cff1b959a4814f781fbccb938b53aca34f84e91575d30d19113e2ae544a867eb"
+      },
+      {
+        "path": "frontend/tests/unit/authorization/navigation.spec.ts",
+        "sha256": "sha256:4d1a5317f7759bae9a9cd27e8e1db4c34845d88f3ad2bfd699f837135e148efc"
+      },
+      {
+        "path": "frontend/tests/unit/authorization/permissionDirective.spec.ts",
+        "sha256": "sha256:2f2211fada49b6d125ccfea06fb9bafe75dc446998f07a9d34803d8bbad896b9"
+      },
+      {
+        "path": "frontend/tests/unit/authorization/routerGuard.spec.ts",
+        "sha256": "sha256:b05b98625fa9ec3e3a92aa9d3fa1b6700e118384e2b962efa5257efd8fb01f80"
+      },
+      {
+        "path": "frontend/tests/unit/authorization/testHelpers.ts",
+        "sha256": "sha256:64ca611fbf05dcea1fd5eb4fa947e85cbf595d69d0e2ea52e2f0871399ca812c"
+      },
+      {
+        "path": "frontend/tests/unit/authorization/userAuthorizationFlow.spec.ts",
+        "sha256": "sha256:21a8544327a5fc3beea42234cb1c6052769d7ec06e31791354d03a03a691b890"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-ROLE-02-02-junit.xml",
+        "sha256": "sha256:08a85c9bd1be4aa627dabc3fcd748586cbd6893829ea01490eb6f8923ce6b033"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-ROLE-02-02.json",
+    "plan_hash": "sha256:6e09f8304b3fe1234da530255beb83192a7b79b5bcc2b0f89d102701f040744d",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImpl.java",
+      "backend/src/test/java/com/riccon/rbac/role/AbstractAuthorizationEnforcementIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/AuthorizationApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/permission/PermissionCheckServiceImplTest.java",
+      "docs/tasks/rbac/rbac-task-role-02-02-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/e2e/rbac/authorization.spec.ts",
+      "frontend/src/api/authz.ts",
+      "frontend/src/directives/permission.ts",
+      "frontend/src/layout/AdminHomeView.vue",
+      "frontend/src/layout/AdminLayout.vue",
+      "frontend/src/layout/SidebarNav.vue",
+      "frontend/src/layout/navigation.ts",
+      "frontend/src/layout/styles/AdminHomeView.scss",
+      "frontend/src/layout/styles/AdminLayout.scss",
+      "frontend/src/layout/styles/SidebarNav.scss",
+      "frontend/src/router/index.ts",
+      "frontend/src/stores/authz.ts",
+      "frontend/tests/unit/authorization/AdminLayout.spec.ts",
+      "frontend/tests/unit/authorization/authzApi.spec.ts",
+      "frontend/tests/unit/authorization/authzStore.spec.ts",
+      "frontend/tests/unit/authorization/navigation.spec.ts",
+      "frontend/tests/unit/authorization/permissionDirective.spec.ts",
+      "frontend/tests/unit/authorization/routerGuard.spec.ts",
+      "frontend/tests/unit/authorization/userAuthorizationFlow.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:5774f797df639889b8bc11460ee6dceab4cec576683451c543569454a63d813c",
+  "coverage": {
+    "docs/tasks/rbac/rbac-task-role-02-02-delivery.md": {
+      "dimensions": [
+        {
+          "id": "spec-correctness",
+          "status": "checked",
+          "basis": "对照 TASK-ROLE-02-02 v1.1 covers_ac（7 条）、FEAT-ROLE-02 FR/AC、TC-ROLE-02 用例集与 API-RBAC-003-09 至 13、UIUX-RBAC-001 §1.2 复核整改后实现与规格说明；E2E 未执行按用户 2027-01-02 批准范围作为受控偏差如实登记且未伪造证据。"
+        },
+        {
+          "id": "consistency-traceability",
+          "status": "checked",
+          "basis": "核对 DELIVERY/task-list/plan/TC/JUnit/Surefire；实际 trace 得 exit 1 findings=9 全部为 TC-ROLE-02-017/018/022 的 E2E token，6 条后端 TC 匹配通过；G5 实测 exit 1 findings=1 仅缺 Critic 记录，evidence_hash 与 26 个变更文件/计划绑定一致，与 DELIVERY §3 偏差 1/5/6 及 §4 登记一致。"
+        },
+        {
+          "id": "api-db-uiux",
+          "status": "checked",
+          "basis": "核对 authz API/store/指令/导航/布局/路由与 UIUX 导航及 P12 要求；未修改 P03 视图、http.ts、package.json、pom.xml 或 DDL；UIUX §1.2 焦点迁移缺失已在 DELIVERY §3 偏差 7 与 §2 自检如实登记；v-permission 数组/.any/空值分支测试已补齐。"
+        },
+        {
+          "id": "implementation-correctness",
+          "status": "checked",
+          "basis": "复核修复改动区：router/index.ts 移除 AdminHomeView 静态路由注册并恢复业务路由懒加载、E2E 密码改环境变量注入、E2E 夹具补充停用节点与 403/100003 断言、AbstractAuthorizationEnforcementIT 补充 dept_id/enable_status/deptId 断言、AuthorizationApiIT 493 行且继承执行、DELIVERY 行数与计数修正、§5 第 13 项不再预填 G5 通过；全部改动位于 TASK write_scope/doc_scope 或已登记偏差。"
+        },
+        {
+          "id": "tests-evidence",
+          "status": "checked",
+          "basis": "实际执行 frontend test（68 文件/381 用例通过）与 docpack verify、lint×2、stage-check G4（均 exit 0），只读复跑 trace（exit 1，9 条均为未验证 E2E token）与 G5（exit 1，仅缺 Critic 记录）；逐 suite/逐 testcase 核对 JUnit XML 与 backend/target/surefire-reports 84/84 suites、504/504 testcases、0 差异且 0 failure/error/skipped；新增 8 个后端用例（2 单测+6 集成）均存在并通过；无伪造 E2E 截图/trace/JUnit。"
+        },
+        {
+          "id": "security-readability",
+          "status": "checked",
+          "basis": "核对无明文凭据/敏感数据：E2E 脚本仅从 E2E_PASSWORD 环境变量读取密码并校验登录载荷，后端测试随机密码；旧明文密码字面量未出现在当前代码/文档/计划中（仅首轮历史 Critic 报告作为证据引用）；DELIVERY 无模板占位句、无预填通过结论，偏差与未验证项表述清晰。"
+        }
+      ],
+      "recheck_findings": [
+        {
+          "original": "major-1: §5 第 13 项 G5 退出码 0/独立 Critic 记录不实",
+          "status": "closed",
+          "evidence": "DELIVERY:73 第 13 项改为“待独立 Critic 复检通过后复跑”，摘要说明预检 exit 1 且结果以门禁实际输出/`.sdlc/reviews/` 为准；:79 证据等级说明第 13 项提交后实测；本人实测 stage-check G5 exit 1 findings=1 仅缺本 DELIVERY 的 Critic 记录，无预填通过。"
+        },
+        {
+          "original": "major-2: 3 条 P0 E2E 未执行、trace exit 1（9 error）",
+          "status": "closed-as-controlled-deviation",
+          "evidence": "用户于 2027-01-02 明确确认“Playwright 未安装时仅编写规格文件并在 DELIVERY 登记为未验证，不得伪造 E2E 执行结果/截图/trace；JUnit 仅聚合真实 Surefire 报告；严格按 TASK write_scope/doc_scope”，该指令为本任务输入范围最高优先级依据；DELIVERY:40/44/45/50/51/69/72 如实记录 E2E 未执行、playwright exit 1 日志、trace 9 条 finding 与 CR/环境补齐后续；task-list v3.3 同步如实说明；仓库无 E2E trace/截图/JUnit 伪造证据，未越界修改 package.json/lock。"
+        },
+        {
+          "original": "major-3: AdminHomeView 静态 import 违反前端规范 10.1",
+          "status": "closed",
+          "evidence": "frontend/src/router/index.ts 已移除 AdminHomeView 导入，首页路由改为空渲染占位 AdminHomeRouteView，9 个业务路由模块均 component: () => import(...)，构建产物显示各业务页面独立分包；AdminHomeView 作为布局加载态壳由 AdminLayout 引入并在 DELIVERY:29 说明；本人执行 pnpm --dir frontend test exit 0（381 用例）。"
+        },
+        {
+          "original": "major-4: E2E 脚本明文测试密码与测试规范 5.3/安全规范 4.1 冲突",
+          "status": "closed",
+          "evidence": "frontend/e2e/rbac/authorization.spec.ts:26-32 新增 getE2ePassword() 从 process.env.E2E_PASSWORD 读取并在缺失时抛错，:126 校验请求载荷密码，:179 表单填充环境变量值；当前代码/文档/计划 grep 无旧明文密码字面量；DELIVERY:30 描述同步修正为环境变量注入。"
+        },
+        {
+          "original": "major-5: E2E superAdmin 夹具缺停用节点/空断言、TC-018 未验证 403/100003 链路",
+          "status": "closed",
+          "evidence": "authorization.spec.ts:270-276 夹具新增停用菜单（其下含启用按钮）、停用按钮、停用目录（含启用菜单）；:57-74 effectiveMenuTree 过滤停用节点；:284-293 断言 /v1/authz/menus 响应树包含生效节点且不含停用节点/停用菜单下启用按钮，:296-311 断言导航与 DOM 不渲染停用文本；:154-156 mock 对无 sys:user:list 的 /v1/users 返回 403/100003/data=null，:241-251 断言受保护接口响应链路 status 403、code 100003、message 无操作权限、data null；菜单树与按钮显示断言符合 TC-ROLE-02-017/018/022 预期。"
+        },
+        {
+          "original": "minor-1: DELIVERY 两处 AuthorizationApiIT 行数 492 与实测 493 不一致",
+          "status": "closed",
+          "evidence": "实测 AuthorizationApiIT.java 为 493 行，DELIVERY:16 与 :28 均已改为 493 ≤ 500 行。"
+        },
+        {
+          "original": "minor-2: TC-ROLE-02-003 测试未断言 dept_id/enable_status 不变",
+          "status": "closed",
+          "evidence": "AbstractAuthorizationEnforcementIT.java:77-96 已补充断言数据库 dept_id=1、enable_status=1、详情响应 deptId=\"1\"；聚合 JUnit 中 deleteUserForbiddenWithoutPermissionTargetUnchanged 通过。"
+        },
+        {
+          "original": "minor-3: UIUX §1.2 焦点迁移未实现且未登记偏差",
+          "status": "closed",
+          "evidence": "docs/design/rbac/rbac-uiux-001-admin-console.md:41 原文确认要求“点击叶子菜单后焦点移动到页面 H1”；DELIVERY:46 §3 偏差 7 已登记原因（P03/P12 视图不在 write_scope）、处理、影响、验证与后续方案，DELIVERY:34 §2 UIUX 行同步标注，共 7 条偏差编号连续无占位。"
+        },
+        {
+          "original": "minor-4: v-permission 测试未覆盖数组/.any/空值分支",
+          "status": "closed",
+          "evidence": "frontend/tests/unit/authorization/permissionDirective.spec.ts:73-101 新增表驱动分支断言：字符串允许/拒绝、数组默认 all 通过/混合拒绝、数组 .any 任一命中/全不命中、空数组/空字符串/null 默认拒绝，并挂载断言隐藏时 aria-hidden/display none；该文件 4 用例在本人执行的 frontend test 68 文件/381 用例中全部通过。"
+        }
+      ],
+      "not_covered": [
+        {
+          "id": "backend-maven-rerun",
+          "status": "not-covered",
+          "why": "按审查约束未执行 Maven 命令（避免改写 backend/target 与历史证据文件）；只读核对 backend/target/surefire-reports 84 个 TEST-*.xml 与 .sdlc/evidence/TASK-ROLE-02-02-junit.xml 逐 suite/逐 testcase 0 差异（504 testcases，0 failure/error/skipped），并核对 JUnit 文件 sha256 与 pack-v2 delivery_evidence 一致。"
+        },
+        {
+          "id": "playwright-e2e-runtime",
+          "status": "not-covered",
+          "why": "审查环境无 Playwright 可执行文件，且用户 2027-01-02 明确批准仅编写规格并登记未验证；未执行 frontend/e2e/rbac/authorization.spec.ts，仅静态核对规格与 TC 对齐、无明文密码与无伪造 E2E 证据。"
+        },
+        {
+          "id": "browser-accessibility",
+          "status": "not-covered",
+          "why": "未运行真实浏览器键盘走查/axe/读屏人工验证（DELIVERY §4 已登记未执行，UIUX §1.2 H1 焦点迁移偏差见 §3 偏差 7）。"
+        },
+        {
+          "id": "performance-security-pentest",
+          "status": "not-covered",
+          "why": "未执行 1,000 权限项 50 并发性能压测与独立渗透测试（DELIVERY §4 已登记留待 G6/上线前）。"
+        }
+      ],
+      "machine_gates": {
+        "docpack_verify": "exit 0 ok=true tasks=1（生成区 130.9KB 软告警，其余无 error）",
+        "lint_delivery": "exit 0 findings=0 errors=0 warnings=0",
+        "lint_task_list": "exit 0 findings=0 errors=0 warnings=0",
+        "stage_check_G4": "exit 0 findings=0",
+        "stage_check_G5": "exit 1 findings=1（G5 要求本 DELIVERY 的独立 Critic 审查结果；与 DELIVERY:73 待复检状态一致）",
+        "trace": "exit 1 findings=9（全部为 TC-ROLE-02-017/018/022 的 E2E 标识 token 未在 JUnit 命中，与 DELIVERY §3 偏差 1/5 及 §4 一致）"
+      },
+      "evidence_verification": {
+        "target_hash": "实测交付说明文件 sha256=sha256:5a9dc4f41c901bb4ee59ac71f6bfacc55ad4d08c53c040103ef2dbf0bf603247，与 pack-v2 target_hash 一致",
+        "evidence_hash": "pack-v2 与 DELIVERY:77 均为 sha256:5774f797df639889b8bc11460ee6dceab4cec576683451c543569454a63d813c；G5 实测证据绑定 mode=git、变更文件=26、证据哈希一致",
+        "junit_vs_surefire": "84/84 suites、504/504 testcases、0 差异；AuthorizationApiIT tests=25（含新增 6 个继承用例）、PermissionCheckServiceImplTest tests=2；JUnit sha256=08a85c9bd1be4aa627dabc3fcd748586cbd6893829ea01490eb6f8923ce6b033 与 pack-v2 一致",
+        "plan": ".sdlc/plans/TASK-ROLE-02-02.json 实测 sha256=sha256:6e09f8304b3fe1234da530255beb83192a7b79b5bcc2b0f89d102701f040744d 与 pack-v2 plan_hash 一致；计划外 testHelpers.ts 位于 write_scope 且已在 DELIVERY §3 偏差 3 登记",
+        "changed_files": "git status 26 个变更文件与 pack-v2 delivery_evidence.changed_files 一致；除本报告外本轮 Critic 未修改任何代码/测试/文档/证据/门禁文件"
+      }
+    }
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:996297a3567b72a1eb2747b89273c107cc6b6582793164b018e4af32599fc684"
+}
