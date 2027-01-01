@@ -29,10 +29,11 @@ import com.riccon.rbac.platform.domain.ApiErrorCode;
 import com.riccon.rbac.platform.domain.AuthContext;
 import com.riccon.rbac.platform.domain.BusinessException;
 import com.riccon.rbac.role.api.PermissionCheckService;
+import com.riccon.rbac.role.api.RoleMenuCleanupService;
 
 /**
  * 菜单管理应用服务：编排 API-RBAC-004-01 至 05 用例，执行幂等、乐观锁、事务内成功审计与失败审计，
- * 并复用 IF-ROLE-12 校验编辑状态变更所需的附加权限。
+ * 复用 IF-ROLE-12 校验编辑状态变更所需附加权限，并在删除时经 IF-ROLE-15 清理角色授权。
  */
 @Service
 public class MenuManagementService {
@@ -50,6 +51,7 @@ public class MenuManagementService {
     private final IdempotencyService idempotencyService;
     private final MenuAuditLogger auditLogger;
     private final PermissionCheckService permissionCheckService;
+    private final RoleMenuCleanupService roleMenuCleanupService;
     private final Clock clock;
 
     public MenuManagementService(
@@ -57,11 +59,13 @@ public class MenuManagementService {
             IdempotencyService idempotencyService,
             MenuAuditLogger auditLogger,
             PermissionCheckService permissionCheckService,
+            RoleMenuCleanupService roleMenuCleanupService,
             Clock clock) {
         this.menuNodeRepository = menuNodeRepository;
         this.idempotencyService = idempotencyService;
         this.auditLogger = auditLogger;
         this.permissionCheckService = permissionCheckService;
+        this.roleMenuCleanupService = roleMenuCleanupService;
         this.clock = clock;
     }
 
@@ -359,8 +363,8 @@ public class MenuManagementService {
     }
 
     /**
-     * 删除菜单节点（IF-MENU-05 基础分支）：存在子节点返回 140010；无子节点时按 version 逻辑删除并记录基础审计。
-     * 删除角色授权清理、受影响角色版本递增与 affectedRoleCount 统计由 TASK-MENU-01-02 经 IF-ROLE-15 承接，本任务返回 0。
+     * 删除菜单节点（IF-MENU-05）：存在子节点返回 140010；无子节点时按 version 逻辑删除，并在同一本地事务经
+     * IF-ROLE-15 清理全部角色对该节点的授权、递增受影响角色版本，记录包含 affectedRoleCount 的删除审计。
      *
      * @param operator 操作人认证上下文
      * @param sourceIp 来源地址
@@ -415,7 +419,7 @@ public class MenuManagementService {
         if (!deleted) {
             throw new BusinessException(ApiErrorCode.COMMON_CONFLICT);
         }
-        int affectedRoleCount = 0;
+        int affectedRoleCount = roleMenuCleanupService.cleanupMenuRoleAssignments(menuId);
         Map<String, Object> changeAfter = new LinkedHashMap<>();
         changeAfter.put("menuId", String.valueOf(menuId));
         changeAfter.put("isDeleted", true);

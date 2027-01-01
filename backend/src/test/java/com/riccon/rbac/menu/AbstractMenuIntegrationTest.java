@@ -91,6 +91,29 @@ public abstract class AbstractMenuIntegrationTest extends AbstractIntegrationTes
         return loginAndGetToken(loginAccount, password);
     }
 
+    protected String loginWithRole(String loginAccount, long roleId) {
+        String password = newTestPassword();
+        long userId = seedEnabledUser(loginAccount, loginAccount + "_NAME", password);
+        jdbcTemplate.update("INSERT INTO user_role (user_id, role_id) VALUES (?, ?)", userId, roleId);
+        return loginAndGetToken(loginAccount, password);
+    }
+
+    protected LocalDateTime currentTime() {
+        return nowLocal();
+    }
+
+    protected Map<String, Object> queryRow(String sql, Object... args) {
+        return jdbcTemplate.queryForMap(sql, args);
+    }
+
+    protected List<Map<String, Object>> queryRows(String sql, Object... args) {
+        return jdbcTemplate.queryForList(sql, args);
+    }
+
+    protected int updateRow(String sql, Object... args) {
+        return jdbcTemplate.update(sql, args);
+    }
+
     private String loginAndGetToken(String loginAccount, String password) {
         String captchaId = issueCaptchaData().path("captchaId").asText();
         HttpResult result = login(loginAccount, password, captchaId, FIXED_CAPTCHA_CODE);

@@ -1,0 +1,421 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-menu-01-02-delivery.md",
+  "target_hash": "sha256:d97e818dff63cca5d8214cca43394f3696e2d7a43868aad33b2c253fe03c6ee1",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:d97e818dff63cca5d8214cca43394f3696e2d7a43868aad33b2c253fe03c6ee1",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "9cd683d8fe0d61e2d73f12b47441acb3a239f370f7cbe174b50c3a1dd3c13dd3",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T14:42:54.487Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2e9a59a4ffecw67eKHZfSazc7",
+    "critic_session": "ses_d2e52dabcffeC0sFX92z61spjO",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.3 超出范围的处理",
+      "verdict": "compliant",
+      "evidence": "git status 与 TASK-MENU-01-02 v1.3 write_scope/doc_scope 对照：改动为 11 个 code/test 文件 + delivery.md + task-list.md（另含 .sdlc/plans 与 .sdlc/evidence 产物），均落在允许路径；未修改 backend/pom.xml、frontend/**、platform/**、audit/**、contracts/**、模板、门禁脚本或 TASK §3 生成区；frontend 无改动与 DELIVERY §3 偏差 2 一致。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §2/§5 给出命令、退出码与证据等级：docpack verify exit 0、lint DELIVERY/task-list exit 0、trace --repo-root/lint --repo-root exit 0（实测均 checked=80）、trace 测试用例文件 exit 1（仅 TC-MENU-01-012/013，DELIVERY §4 已登记）；红阶段标注为过程摘要且未归档原始日志；性能、Playwright/axe、渗透测试均标未验证；§5 第 10 项 G5 不预填通过。复跑结果与 DELIVERY 结论一致。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "DELIVERY frontmatter 提交范围与 review pack delivery_evidence.changed_files=13 一致（11 个代码/测试文件 + delivery.md + task-list.md）；各文件 sha256 与 pack 逐一核对全部一致；计划中未改动文件（MenuDeleteService.java、frontend 路径、MenuApiAdditionalIT.java）在 §3 偏差 3 说明，无计划外文件；.sdlc/plans 与 .sdlc/evidence 为任务必需产物。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "2.2 依赖方向",
+      "verdict": "compliant",
+      "evidence": "MenuManagementService.java:31-32 仅 import com.riccon.rbac.role.api.PermissionCheckService 与 RoleMenuCleanupService；menu 生产包 grep 无 role_menu/role_info/RoleMapper/RolePermissionMapper 引用；RoleMenuCleanupServiceImpl.java:10-11 仅依赖 role/api 与 role/domain RoleRepository；RoleRepositoryImpl 位于 infra 实现 domain 接口；JUnit 中 com.riccon.rbac.arch.ModuleBoundaryArchTest tests=4 failures=0 errors=0。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "4.5 文件与 import",
+      "verdict": "compliant",
+      "evidence": "实测行数：MenuManagementService.java 492、MenuApiIT.java 500、AbstractMenuIntegrationTest.java 448、MenuDeleteRoleCleanupIT.java 182、RoleMenuCleanupServiceIT.java 144、RoleRepositoryImpl.java 219、RoleMapper.java 111、RolePermissionMapper.java 76、RoleRepository.java 51、RoleMenuCleanupServiceImpl.java 42、RoleMenuCleanupService.java 15，均不超过 500 行；新增方法均不超过 80 行（最大 assertDeleteButtonRemovesRoleAssignmentsAndAudits 64 行）；未使用通配符 import。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "7.2 事务注解的生效与回滚",
+      "verdict": "compliant",
+      "evidence": "MenuManagementService.deleteMenu 经 IdempotencyService.execute 的 TransactionTemplate 开启事务，RoleMenuCleanupServiceImpl @Transactional 由注入的接口代理调用并加入同一事务（非同类自调用）；MenuDeleteRoleCleanupIT#deleteButtonFailureRollsBackMenuDeletionAndRoleAssignments 以 role_info.version=4294967295 触发数据库异常，断言 HTTP 500/100500 且 menu_node.is_deleted=0/version=0、role_menu.is_deleted=0/version=0、role_info.version 保持 4294967295、仅 1 条 result_status=2 失败审计；RoleMenuCleanupServiceIT#cleanupMenuRoleAssignmentsJoinsCallerTransactionAndRollsBack 直接用 TransactionTemplate 抛异常验证 IF-ROLE-15 加入调用方事务并整体回滚（is_deleted=0、角色版本=0）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "7.3 事务范围",
+      "verdict": "compliant",
+      "evidence": "删除事务内仅数据库操作：menu_node 逻辑删除、role_menu 受影响角色查询与逻辑删除、role_info.version 批量递增、成功审计同事务；无 Redis/远程/消息/人工等待；RoleRepositoryImpl.java:24,170-173 按 BATCH_SIZE=500 分片调用 incrementVersionByIds，单条批量 SQL ≤500；501 角色用例实测 501 个角色全部递增且被清理。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.5 断言要求",
+      "verdict": "compliant",
+      "evidence": "MenuApiIT#deleteButtonRemovesRoleAssignmentsAndAuditsAffectedTwo 与 MenuDeleteRoleCleanupIT 断言具体 HTTP 状态/业务码/message、affectedRoleCount=2/1/0、menu_node 与 role_menu 的 is_deleted/delete_token/version 具体值、role_info.version=1/0/4294967295、change_after 含 affectedRoleCount:2/isDeleted:true/deleteToken、关联用户删除前 200 删除后 403/100003、重放头 Idempotent-Replay: true、审计成功/失败条数与 result_status；RoleMenuCleanupServiceIT 断言 2/1/0、501 角色版本全部=1 且 role_menu 删除数=501、事务回滚后 is_deleted=0/version=0；JUnit 证据 59 suites/339 testcases 全部通过。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.8 外部依赖处理",
+      "verdict": "compliant",
+      "evidence": "事务、幂等与跨模块清理使用真实 Testcontainers MySQL/Redis 集成测试（Surefire 报告显示 Spring Boot 启动与真实 HTTP/JDBC 断言），未用 mock 替代仓储或事务；JUnit 59 suites 包含 MenuApiIT 26、MenuDeleteRoleCleanupIT 4、RoleMenuCleanupServiceIT 5，0 failure/error/skipped；事务/幂等验证记录写入 DELIVERY §1-§3 与 §5。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.4 写操作",
+      "verdict": "compliant",
+      "evidence": "本轮未改前端生产代码；核对既有 P05：MenuConfirmDialog.vue 提供删除确认标题/后果正文/确认按钮「删除菜单节点」；useMenuManagement.ts:365-374 删除成功后按响应 data.affectedRoleCount 提示并 await store.loadTree()，重放时优先显示 MENU_REPLAY_MESSAGE（menuFormat.ts:75 与 C-G-11 一致）；MenuTreeTable.vue 对存在子节点行禁用删除并显示「存在子节点，不可删除」；MenuManagementPage.spec.ts:469-489、MenuManagementActions.spec.ts:126-157、menuStore.spec.ts 覆盖结果提示、重放与树重载。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "2.2 文件规模",
+      "verdict": "compliant",
+      "evidence": "未修改的前端 P05 相关文件规模复核：useMenuManagement.ts 488 行（≤500）、MenuConfirmDialog.vue 149 行（≤300）、MenuTreeTable.vue 153 行（≤300）、api/menu.ts 330 行（≤500）；DELIVERY §2 自检行 26 对未改动前端如实标注。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "MenuController.java:155-170 删除接口保留 @RequiresPermission(\"sys:menu:delete\") 且操作人取 @RequestAttribute AuthContext；MenuDeleteRoleCleanupIT#deleteButtonWithoutPermissionLeavesAssignmentsAndRoleVersionsUnchanged 实测无权限删除返回 403/100003/data=null 且 menu_node、role_menu、role_info 均未变化；IF-ROLE-15 仅接收 menuId，无请求参数身份判断。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.1 存储",
+      "verdict": "compliant",
+      "evidence": "git diff/status 与新增代码/文档未含明文凭据、密钥、令牌或本地凭据配置；新增 SQL 全部 #{} 参数绑定；测试账号密码由 newTestPassword() 生成，未写入仓库；未新增依赖或改动锁文件。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "6.3 安全测试",
+      "verdict": "not-applicable",
+      "evidence": "当前交付处于 G5 开发阶段而非上线前；DELIVERY §4 已登记渗透测试未执行、责任阶段 G6、覆盖范围与关闭条件，未宣称已通过；本任务未启用新的资金或独立对外暴露入口（沿用既有 /v1/menus 受保护管理接口）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "9.2 禁止的操作",
+      "verdict": "compliant",
+      "evidence": "Diff 与计划核对未发现 Agent 绕过权限校验、关闭安全控制、修改门禁/契约/模板或写入真实敏感数据；未修改既有失败测试，新增集成测试对越权 100003、子节点 140010、失败回滚均实断言。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.3 需求追溯",
+      "verdict": "compliant",
+      "evidence": "AC-MENU-01-10 绑定 TASK-MENU-01-02（covers_ac 与 task-list 第 174/262 行）、TC-MENU-01-015 自动化标识 com.riccon.rbac.menu.MenuApiIT#deleteButtonRemovesRoleAssignmentsAndAuditsAffectedTwo；JUnit 证据存在该 testcase 且通过；trace --path docs/testing/rbac/menu-feat-01-test-cases.md 复跑 exit 1 仅报 TC-MENU-01-012/013（属 TASK-MENU-01-03）缺失，与 DELIVERY §4/§5 如实登记一致，本任务范围映射完整。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "7.5 执行记录",
+      "verdict": "compliant",
+      "evidence": "真实 Surefire 报告保留于 backend/target/surefire-reports/TEST-*.xml（59 份、339 testcases、0 failure/error/skipped），聚合为 .sdlc/evidence/TASK-MENU-01-02-junit.xml；文件时间顺序为源码 22:27:49 → Surefire 22:32:51 → JUnit 22:33:00；评审包以 base_commit=7d535470b87a1ae50341ea17a857a8d07f9e9368 与文件 sha256/evidence_hash 绑定版本；任务环境 local-dev-container 见 TASK v1.3 frontmatter。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "独立核查 .sdlc/evidence/TASK-MENU-01-02-junit.xml 解析结果 suites=59 cases=339 bad=0；与当前 Surefire 59 份报告按 classname#name 全量比对 missing_in_junit=0 extra_in_junit=0；DELIVERY 声称的 MenuApiIT 26、MenuDeleteRoleCleanupIT 4、RoleMenuCleanupServiceIT 5 与 XML 一致，新增 501 角色跨批与调用方事务回滚用例均为真实 testcase；证据文件 sha256=8aaac4ec1c557b6d1bcd2061d43e1dff149b60c237ebe953d63792d33b94c717 与 pack 一致，未发现伪造或改写 testcase/结果。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.2 禁止的操作",
+      "verdict": "compliant",
+      "evidence": "未发现删除、跳过或弱化失败用例；git diff 对 MenuApiIT 仅更新类注释并追加 TC-015 用例，AbstractMenuIntegrationTest 仅新增辅助方法，既有断言未删除；新增测试断言均具体（含 501 角色版本计数与事务回滚后状态）；backend/pom.xml 未修改，历史证据 TASK-AUTH-01-01-junit.xml 无工作区改动（已恢复基线）。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "3.1 统一响应结构",
+      "verdict": "compliant",
+      "evidence": "未改 MenuController/ApiResponse；删除成功响应仍为 code/message/data/traceId 四字段，data 仅含 affectedRoleCount；MenuDeleteRoleCleanupIT 断言 HTTP 200、code=0、message=success、data.affectedRoleCount=2，错误断言 data=null（assertApiError）；MenuDeleteResultView 仅含 affectedRoleCount，符合幂等快照白名单。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "4.1 状态码与错误码的分工",
+      "verdict": "compliant",
+      "evidence": "集成测试实测 200 成功、403/100003 无权限、409/140010 存在子节点、500/100500 数据库异常、幂等重放 200 且 Idempotent-Replay: true、同键异参 409/100006（既有 assertDeleteMatrix）；未新增或修改错误码定义。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "5.2 权限声明",
+      "verdict": "compliant",
+      "evidence": "MenuController.java:158 @RequiresPermission(PERMISSION_DELETE)，PERMISSION_DELETE 常量为 \"sys:menu:delete\"（第 46 行）；无权限 403/100003 集成测试通过，服务端校验不依赖前端隐藏。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "5.4 幂等键的处理",
+      "verdict": "compliant",
+      "evidence": "deleteMenu 幂等指纹仅 menuId(path)+version+认证用户摘要，快照仅 affectedRoleCount；MenuDeleteRoleCleanupIT#deleteButtonReplayDoesNotCleanupOrIncrementRoleVersionTwice 断言重放响应与首次一致且 Idempotent-Replay: true、角色版本/role_menu 版本仅递增一次、审计仅 1 条；既有 assertDeleteMatrix 覆盖同键异参 100006 与跨用户 100006。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.4 逻辑删除",
+      "verdict": "compliant",
+      "evidence": "RolePermissionMapper.java:43-46 对 role_menu 逻辑删除写 is_deleted=1、delete_token=id、version=version+1、update_time，无物理删除；未新增 DDL；沿用含 delete_token 的唯一索引 uk_role_menu_role_id_menu_id_delete_token；测试断言 is_deleted=1、delete_token=row id 且失败回滚后仍为 0。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "7.3 更新与删除的条件",
+      "verdict": "compliant",
+      "evidence": "新增 UPDATE 均带条件：RolePermissionMapper.java:43-44 WHERE menu_id = #{menuId} AND is_deleted = 0；RoleMapper.java:97-100 WHERE is_deleted = 0 AND id IN (...)；均通过参数绑定且条件为索引字段/PK，无无 WHERE 更新。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.1 参数化",
+      "verdict": "compliant",
+      "evidence": "新增 RolePermissionMapper.selectActiveRoleIdsByMenuId、logicalDeleteRoleMenusByMenuId 与 RoleMapper.incrementVersionByIds 全部使用 #{} 参数绑定（含 foreach collection='roleIds' item='roleId' 的 #{roleId}），无外部输入字符串拼接、无 ${}。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.2 查询列",
+      "verdict": "compliant",
+      "evidence": "新增查询 RolePermissionMapper.java:38-41 为 SELECT DISTINCT rm.role_id FROM role_menu rm INNER JOIN role_info r ...，显式列名且仅返回 role_id，无星号查询、无大字段。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.4 集合条件与批量操作",
+      "verdict": "compliant",
+      "evidence": "RoleRepositoryImpl.java:24 BATCH_SIZE=500，cleanupRoleMenusByMenuId 第 169-173 行将去重角色列表按 ≤500 分片循环执行 incrementVersionByIds，IN 元素数 ≤500（≤1000）；无循环内逐条 SQL 或事务；RoleMenuCleanupServiceIT#cleanupMenuRoleAssignmentsProcessesMoreThanOneBatch 以 501 个角色实测跨 500 分批：affected=501、首尾角色 version=1、role_info version=1 计数=501、role_menu 已删除=501。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.7 索引失效的写法",
+      "verdict": "compliant",
+      "evidence": "新增查询过滤 rm.menu_id = #{menuId} AND rm.is_deleted = 0 命中 idx_role_menu_menu_id_is_deleted(menu_id, is_deleted)；更新条件同样使用 menu_id 与 is_deleted；无索引列函数/运算、无 LIKE/模糊、无字符集或类型不一致比较；关联 r.id 为 role_info 主键。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "DELIVERY frontmatter version: v1.0 与第 82 行变更记录 v1.0 一致（含日期 2027-01-01、修改人 Agent、说明）；task-list.md frontmatter v2.4 与第 291 行变更记录 v2.4 一致且历史 v1.0-v2.3 条目保留；DELIVERY 含 table:change-map 表。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "CR-20270101-003 change-impact 表登记 TASK-MENU-01-02（v1.3 替代 v1.2，write_scope 增补 MOD-ROLE 路径）与 task-list 活文档更新；CR 与替代 TASK 当前文件 sha256 分别命中评审记录 d87f2dade593451e.json、f42973c3f3e9104f.json 的 target_hash 且 verdict=pass；原 v1.2 归档路径在 TASK frontmatter 声明，lint --repo-root 与 docpack verify 通过 LINEAGE/CR-IMPACT-SYNC 校验。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "5.1 同步更新",
+      "verdict": "compliant",
+      "evidence": "task-list.md 第 174 行 AC-MENU-01-10 开发状态=开发完成、证据=.sdlc/evidence/TASK-MENU-01-02-junit.xml，第 55 行 FEAT-MENU-01 进度 15/17，第 262 行任务索引回填交付说明与证据，第 44/63/271 行进展与差异说明同步；lint --path task-list --junit 复跑 exit 0 findings=0；DELIVERY 与 TASK v1.3/CR-20270101-003 一致。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "DELIVERY 第 11 行标注“本文档由 Agent 生成，依据：TASK-MENU-01-02 v1.3…FEAT-MENU-01 v1.0…等”；§5/§6 记录独立 Critic 审查前不预填通过、G5 待 review submit 后实测；未伪造审查结论；本 Critic 在只读隔离会话独立核对。"
+    },
+    {
+      "standard": "docs/standards/version-control-standard.md",
+      "clause": "3.4 提交内容限制",
+      "verdict": "compliant",
+      "evidence": "git status/diff 核对改动仅涉及任务允许路径、计划与证据文件，无密码/令牌/密钥/个人配置/本地路径；新增源码无标准输出或调试打印；未修改 backend/pom.xml、锁文件或受保护路径；git diff --check 退出码 0。"
+    },
+    {
+      "standard": "docs/standards/version-control-standard.md",
+      "clause": "6.3 提交标注",
+      "verdict": "not-applicable",
+      "evidence": "当前为 G5 交付前工作区改动（HEAD=7d535470，修改与新增文件尚未提交，无 MR），尚无提交说明/MR 可核对；提交时应按规约标注“由 Agent 生成”与复核方式。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-menu-01-02-delivery.md --junit .sdlc/evidence/TASK-MENU-01-02-junit.xml",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-MENU-01-02-junit.xml",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-MENU-01-02",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0；生成区 100.2KB/总计 115.6KB，仅 64KB 软预算告警且已在 DELIVERY §3 偏差 4 与 task-list DIFF-TASKLIST-001 登记"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true exitCode=0 checked=80 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --repo-root .",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=80 findings=0 errors=0 warnings=0"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-MENU-01-02",
+    "base_commit": "7d535470b87a1ae50341ea17a857a8d07f9e9368",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/RoleMenuCleanupService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleMenuCleanupServiceImpl.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RolePermissionMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleRepositoryImpl.java",
+      "backend/src/test/java/com/riccon/rbac/menu/AbstractMenuIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuDeleteRoleCleanupIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/RoleMenuCleanupServiceIT.java",
+      "docs/tasks/rbac/rbac-task-menu-01-02-delivery.md",
+      "docs/tasks/rbac/task-list.md"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/MenuManagementService.java",
+        "sha256": "sha256:183840644bdddcde3157745d535f7023c856dc4d1be9432b889133d87b9b588c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/api/RoleMenuCleanupService.java",
+        "sha256": "sha256:61085ad7f6e21d284abfdc6a573d1afae32917e012a9d46eeb7432cfbf56ec19"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleMenuCleanupServiceImpl.java",
+        "sha256": "sha256:dde23872706c4c70d5a7fe30712f61a479431d2f705fdb929ab9c4de083c7023"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java",
+        "sha256": "sha256:ecf1f0851a2a4bc78157aa89d5243b659eac01ede02611143dedaedfdda0dbfc"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/RoleMapper.java",
+        "sha256": "sha256:1256e89ccc1fe81113956aab73ae31903e0de81ba7a4a578515c7e0407453e39"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/RolePermissionMapper.java",
+        "sha256": "sha256:2709ce706736ffb17291932c0e0e315e8120485b40b3628a7ec1af1a5c46be9f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/RoleRepositoryImpl.java",
+        "sha256": "sha256:21cb3769192ceb48c2c08bb5c270c18b059de75296636992565291232492e578"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/AbstractMenuIntegrationTest.java",
+        "sha256": "sha256:70806f0871409008d86117e263ae8713491f5d41a4fa7c4e1aeeda4360dcc97b"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java",
+        "sha256": "sha256:47617de81b8272e32b47a296782687387b86391cf98a94d77b140356e169224b"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/MenuDeleteRoleCleanupIT.java",
+        "sha256": "sha256:4a6356002d2abe6a2624982aca2cf7e6561729ecc5484915c48df96d53363ec2"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/RoleMenuCleanupServiceIT.java",
+        "sha256": "sha256:6d1299fada948238cbb8cd4c4098438074e03b0a11c80c95ec5c28741e668960"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-MENU-01-02-junit.xml",
+        "sha256": "sha256:8aaac4ec1c557b6d1bcd2061d43e1dff149b60c237ebe953d63792d33b94c717"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-MENU-01-02.json",
+    "plan_hash": "sha256:8811c15453f963a5b3224577ac7291e1dff08c2f0c242495cdfc040aa27ab47b",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuDeleteService.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/RoleMenuCleanupService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleMenuCleanupServiceImpl.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RolePermissionMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleRepositoryImpl.java",
+      "backend/src/test/java/com/riccon/rbac/menu/AbstractMenuIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuApiAdditionalIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuDeleteRoleCleanupIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/RoleMenuCleanupServiceIT.java",
+      "docs/tasks/rbac/rbac-task-menu-01-02-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/menu.ts",
+      "frontend/src/stores/menu.ts",
+      "frontend/src/views/menu/useMenuManagement.ts",
+      "frontend/tests/unit/menu/MenuManagementActions.spec.ts",
+      "frontend/tests/unit/menu/MenuManagementPage.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:6dd11065d953baf6e0ddd58bec2fa86a3c66ce514d22f4cda3e87210cdfa5b56",
+  "coverage": {
+    "summary": "已在隔离只读会话全量复核 v2 DELIVERY：对照 review pack、TASK-MENU-01-02 v1.3、CR-20270101-003 change-impact、task-list v2.4（AC-MENU-01-10/进度/索引/变更记录）、全部 11 个代码/测试文件与 git diff、前端既有 P05 实现与测试、计划 .sdlc/plans/TASK-MENU-01-02.json、JUnit 证据与 59 份 Surefire 报告逐 suite/testcase 全量比对、文件 sha256 与文件时间顺序、9 份适用规范条款。上一轮 3 项 minor 均确认修复：① §5 第 9 项为 80 项检查，复跑 lint/trace --repo-root 均 checked=80；② 红阶段失败点改为 affectedRoleCount 并标注未单独归档原始日志；③ 新增 501 角色跨 500 分批用例与 TransactionTemplate 调用方事务回滚用例，均在 JUnit 中真实存在并通过（RoleMenuCleanupServiceIT 5 用例）。无 blocker/major/minor findings，判定 pass。",
+    "dimensions": [
+      {
+        "id": "spec-correctness",
+        "result": "pass",
+        "note": "AC-MENU-01-10 与 TC-MENU-01-015 要求（删除被两个角色分配的按钮、两角色授权同步移除、关联用户访问被拒、审计记录删除与受影响角色数 2）均由 MenuApiIT#deleteButtonRemovesRoleAssignmentsAndAuditsAffectedTwo 真实断言；IF-ROLE-15 语义与 API-RBAC-004 v1.1 §2 / API-RBAC-003 v1.1 §1 / TD v1.7 §7 一致。"
+      },
+      {
+        "id": "consistency-traceability",
+        "result": "pass",
+        "note": "TASK v1.3→task-list v2.4→TC-MENU-01-015→MenuApiIT#deleteButtonRemovesRoleAssignmentsAndAuditsAffectedTwo→JUnit 追溯闭环；trace 测试用例文件仅剩非本任务 TC-MENU-01-012/013（exit 1），与 DELIVERY §4/§5 如实登记一致；全库 trace/lint checked=80 exit 0 与 DELIVERY 计数一致。"
+      },
+      {
+        "id": "api-db-uiux",
+        "result": "pass",
+        "note": "API 响应/幂等快照白名单/权限声明/错误码保持不变；SQL 全部参数化、显式列名、逻辑删除 delete_token=id、受影响角色去重、批量 ≤500、索引命中且不跨模块直读表；P05 删除确认/子节点禁用/affectedRoleCount 文案/重放/树重载现有实现与 UIUX 一致；全局权限/导航刷新属后续任务写域并在偏差 2 登记。"
+      },
+      {
+        "id": "implementation-correctness",
+        "result": "pass",
+        "note": "改动均在 write_scope/doc_scope；无 TODO/占位；删除菜单节点、IF-ROLE-15 清理 role_menu 与受影响角色版本递增、成功审计在同一本地事务；失败整体回滚、幂等重放、140010、100003、审计 affectedRoleCount 均实证；501 角色跨批与调用方事务回滚用例落实计划步骤 2；DELIVERY 对 JUnit 聚合、前端复用交接、行数、软预算登记如实。"
+      },
+      {
+        "id": "tests-evidence",
+        "result": "pass",
+        "note": "JUnit 59 suites/339 testcases 与当前 Surefire 59 文件逐 testcase 名称比对 0 mismatch，0 failure/error/skipped；证据/源码/计划 sha256 与 pack 全部一致；新增测试均为真实 HTTP/DB 断言（含 501 角色版本计数与事务回滚直接验证）；前端 42 个 spec 文件存在，P05 删除断言覆盖；红阶段说明与测试断言顺序一致且如实标注未归档原始日志。"
+      },
+      {
+        "id": "security-readability",
+        "result": "pass",
+        "note": "授权注解与 100003 实测保留、身份取认证上下文、无凭据/敏感数据泄漏、无越界修改安全控制；DELIVERY 无模板占位符/模糊判定，偏差与遗留明确；JUnit 中本地 Maven classpath 路径与既有证据文件约定一致，无真实凭据。"
+      }
+    ],
+    "not_covered": [
+      "未重新执行 ./backend/mvnw -q test 与 ./backend/mvnw -q verify（避免写入 backend/target 并覆盖 Surefire 报告/证据）；改为全量比对 59 份 Surefire 报告与 JUnit XML 的 339 个 testcase、核对证据/源码/计划 sha256 与文件时间顺序",
+      "未重新执行 pnpm --dir frontend test 与 pnpm --dir frontend build（避免写入前端缓存）；静态核对 42 个 spec 文件存在、P05 实现文案与关键删除/重放/子节点断言",
+      "真实浏览器/axe 可访问性、Playwright 端到端、性能压测、渗透测试未执行（DELIVERY §4 已如实标注未验证及关闭条件）",
+      "trace --path docs/testing/rbac/menu-feat-01-test-cases.md 复跑 exit 1，仅 TC-MENU-01-012/013（AC-MENU-01-07/08，TASK-MENU-01-03 范围）缺失，属预期并已如实登记",
+      "stage-check --phase G5 --task TASK-MENU-01-02 复跑 exit 1，仅 1 条 finding 为缺少本 Critic 审查记录（review submit 前预期），证据绑定/计划/范围/开放问题校验均通过"
+    ]
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:a25d4b71290ae08b72c9e06d3bba0a0bb438308d31c927154729c751617ec316"
+}

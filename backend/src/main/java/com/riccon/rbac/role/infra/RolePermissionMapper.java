@@ -35,6 +35,16 @@ public interface RolePermissionMapper {
             + "update_time = #{updateTime} WHERE role_id = #{roleId} AND is_deleted = 0")
     int logicalDeleteRoleMenusByRoleId(@Param("roleId") long roleId, @Param("updateTime") LocalDateTime updateTime);
 
+    @Select("SELECT DISTINCT rm.role_id FROM role_menu rm "
+            + "INNER JOIN role_info r ON r.id = rm.role_id AND r.is_deleted = 0 "
+            + "WHERE rm.menu_id = #{menuId} AND rm.is_deleted = 0 ORDER BY rm.role_id")
+    List<Long> selectActiveRoleIdsByMenuId(@Param("menuId") long menuId);
+
+    @Update("UPDATE role_menu SET is_deleted = 1, delete_token = id, version = version + 1, "
+            + "update_time = #{updateTime} WHERE menu_id = #{menuId} AND is_deleted = 0")
+    int logicalDeleteRoleMenusByMenuId(
+            @Param("menuId") long menuId, @Param("updateTime") LocalDateTime updateTime);
+
     @Insert("<script>"
             + "INSERT INTO role_menu (role_id, menu_id, version, is_deleted, delete_token, "
             + "create_time, update_time) VALUES "

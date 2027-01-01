@@ -94,6 +94,13 @@ public interface RoleMapper {
             @Param("expectedVersion") int expectedVersion,
             @Param("updateTime") LocalDateTime updateTime);
 
+    @Update("<script>UPDATE role_info SET version = version + 1, update_time = #{updateTime} "
+            + "WHERE is_deleted = 0 AND id IN "
+            + "<foreach collection='roleIds' item='roleId' open='(' separator=',' close=')'>#{roleId}</foreach>"
+            + "</script>")
+    int incrementVersionByIds(
+            @Param("roleIds") List<Long> roleIds, @Param("updateTime") LocalDateTime updateTime);
+
     @Update("UPDATE role_info SET is_deleted = 1, delete_token = id, version = version + 1, "
             + "update_time = #{updateTime} "
             + "WHERE id = #{roleId} AND version = #{expectedVersion} AND is_deleted = 0")

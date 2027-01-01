@@ -45,5 +45,7 @@ public interface RoleRepository {
 
     List<Long> findMenuIdsByRoleId(long roleId);
 
+    int cleanupRoleMenusByMenuId(long menuId, LocalDateTime updateTime);
+
     void replaceDataScopeDepts(long roleId, Collection<Long> deptIds, LocalDateTime updateTime);
 }

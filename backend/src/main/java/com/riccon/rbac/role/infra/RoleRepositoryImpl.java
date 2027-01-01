@@ -160,6 +160,21 @@ public class RoleRepositoryImpl implements RoleRepository {
     }
 
     @Override
+    public int cleanupRoleMenusByMenuId(long menuId, LocalDateTime updateTime) {
+        List<Long> affectedRoleIds = rolePermissionMapper.selectActiveRoleIdsByMenuId(menuId);
+        rolePermissionMapper.logicalDeleteRoleMenusByMenuId(menuId, updateTime);
+        if (affectedRoleIds == null || affectedRoleIds.isEmpty()) {
+            return 0;
+        }
+        List<Long> distinct = new ArrayList<>(new java.util.LinkedHashSet<>(affectedRoleIds));
+        for (int start = 0; start < distinct.size(); start += BATCH_SIZE) {
+            List<Long> batch = distinct.subList(start, Math.min(start + BATCH_SIZE, distinct.size()));
+            roleMapper.incrementVersionByIds(batch, updateTime);
+        }
+        return distinct.size();
+    }
+
+    @Override
     public void replaceDataScopeDepts(long roleId, Collection<Long> deptIds, LocalDateTime updateTime) {
         rolePermissionMapper.logicalDeleteDataScopeDeptsByRoleId(roleId, updateTime);
         if (deptIds == null || deptIds.isEmpty()) {

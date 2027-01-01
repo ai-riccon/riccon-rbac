@@ -1,0 +1,129 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-MENU-01-02",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup-revised.md",
+    "covers_ac": [
+      "AC-MENU-01-10"
+    ],
+    "note": "前置 CR-20270101-003 已通过 change impact（complete=true、changed=1、related=1、missing=0）、机器门禁与独立 Critic：原 TASK-MENU-01-02 v1.2 原样归档 docs/.archive/20270101/docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md，替代版本 v1.3 为 docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup-revised.md（docpack verify exit 0 ok=true，生成区 100.2KB 超 64KB 软预算告警按 TASK §7 与 task-list 登记）；CR 审查记录 .sdlc/reviews/d87f2dade593451e.json，替代 TASK 审查记录 .sdlc/reviews/f42973c3f3e9104f.json，stage-check G3/G4 exit 0。本计划按 v1.3 写域执行：在 MOD-ROLE 实现 IF-ROLE-15 公开应用接口（RoleMenuCleanupService/Impl，经 RoleRepository/RolePermissionMapper/RoleMapper 参数化 SQL 逻辑删除 role_menu 并对受影响角色去重递增 role_info.version），在 MOD-MENU 删除应用服务同一本地事务调用 IF-ROLE-15、返回受影响角色数并写删除审计；菜单模块仅依赖 role/api，不直读 role_menu/role_info；不重复实现菜单树/新增/编辑/启停或角色管理 API；不新增 DDL、不修改平台/审计/构建配置/路由/布局。TDD 红→绿→重构使用真实 Maven/Testcontainers MySQL 8.4 + Redis 7.4 与 Vitest；JUnit 证据因 backend/pom.xml 不在写域（antrun 硬编码 TASK-AUTH-01-01-junit.xml）基于真实 Surefire 报告聚合为 .sdlc/evidence/TASK-MENU-01-02-junit.xml 并在 DELIVERY §3 登记偏差；未执行项（性能压测、真实浏览器/axe、渗透测试）保持未验证并在 DELIVERY §4 标注。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/menu/application/MenuManagementService.java",
+    "backend/src/main/java/com/riccon/rbac/menu/application/MenuDeleteService.java",
+    "backend/src/main/java/com/riccon/rbac/role/api/RoleMenuCleanupService.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/RoleMenuCleanupServiceImpl.java",
+    "backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java",
+    "backend/src/main/java/com/riccon/rbac/role/infra/RoleMapper.java",
+    "backend/src/main/java/com/riccon/rbac/role/infra/RolePermissionMapper.java",
+    "backend/src/main/java/com/riccon/rbac/role/infra/RoleRepositoryImpl.java",
+    "backend/src/test/java/com/riccon/rbac/menu/AbstractMenuIntegrationTest.java",
+    "backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java",
+    "backend/src/test/java/com/riccon/rbac/menu/MenuApiAdditionalIT.java",
+    "backend/src/test/java/com/riccon/rbac/menu/MenuDeleteRoleCleanupIT.java",
+    "backend/src/test/java/com/riccon/rbac/role/RoleMenuCleanupServiceIT.java",
+    "frontend/src/views/menu/useMenuManagement.ts",
+    "frontend/src/api/menu.ts",
+    "frontend/src/stores/menu.ts",
+    "frontend/tests/unit/menu/MenuManagementActions.spec.ts",
+    "frontend/tests/unit/menu/MenuManagementPage.spec.ts",
+    "docs/tasks/rbac/rbac-task-menu-01-02-delivery.md",
+    "docs/tasks/rbac/task-list.md"
+  ],
+  "steps": [
+    "核对上下文与门禁：确认 CR-20270101-003 与 TASK-MENU-01-02 v1.3 已通过 docpack verify/change impact、stage-check G3/G4 exit 0 与独立 Critic（.sdlc/reviews/d87f2dade593451e.json、.sdlc/reviews/f42973c3f3e9104f.json）；实际读取适用规范章节（Agent 协作与交付规约 2-4 章及附录 B、Java 后端编码规范、前端编码规范、接口设计规范、MySQL 数据库设计规范、安全开发规范、测试规范、UI/UX 规范 P05 相关章节）与 contracts/review/review.json、REVIEW.md；计划经人类确认后写入 .sdlc/active-task.json（task=TASK-MENU-01-02，plan=.sdlc/plans/TASK-MENU-01-02.json），后续仅修改 v1.3 write_scope/doc_scope 内文件；不修改 backend/pom.xml、platform/**、audit/**、contracts/**、模板、门禁脚本、TASK §3 生成区与既有测试基线之外的无关文件。",
+    "红阶段（后端测试先行）：先在 MenuApiIT 增加 docs/testing/rbac/menu-feat-01-test-cases.md 精确自动化标识 com.riccon.rbac.menu.MenuApiIT#deleteButtonRemovesRoleAssignmentsAndAuditsAffectedTwo（@Tag AC-MENU-01-10，TC-MENU-01-015），并在 MenuDeleteRoleCleanupIT 补充存在子节点 140010 保留、按钮/菜单节点被两个角色授权后删除返回 affectedRoleCount=2、两角色 role_menu 逻辑删除（is_deleted=1、delete_token=id、version 递增）、受影响角色 role_info.version 各递增 1 且未关联角色版本不变、关联用户无需重登访问该按钮受保护操作被拒（100003）、树中不再返回节点、审计含 DELETE 操作与 affectedRoleCount=2、无权限删除 100003、幂等重放不重复清理、IF-ROLE-15 失败时菜单删除整体回滚且不写成功审计；另在 RoleMenuCleanupServiceIT 覆盖 IF-ROLE-15 直接/事务内行为与去重计数、批量边界；执行 ./backend/mvnw -q test 确认红灯（缺少 RoleMenuCleanupService/新增仓储方法导致编译或断言失败），保留真实退出码与失败摘要。",
+    "红阶段（前端测试）：检查现有 P05 删除二次确认、存在子节点禁用与原因提示、删除成功使用响应 affectedRoleCount 提示与刷新菜单树/授权刷新行为；在 frontend/tests/unit/menu/MenuManagementActions.spec.ts / MenuManagementPage.spec.ts 补充受影响角色数 2 提示、删除后菜单树重新加载、100005/100003/140010 与重放提示断言；如现有实现已满足 AC 则保留为回归测试并在 DELIVERY 说明无生产 UI 变更，如发现与 UIUX 文案/刷新缺口则先在测试中固定失败断言再修复；执行 pnpm --dir frontend test 保留真实退出码。",
+    "绿阶段（MOD-ROLE IF-ROLE-15）：新增 role/api/RoleMenuCleanupService 公开接口（清理指定菜单/按钮节点在全部角色上的授权，返回受影响角色数；供 MOD-MENU 在同一本地事务调用），新增 role/application/RoleMenuCleanupServiceImpl 编排并通过 Clock 取时间；扩展 RoleRepository/RoleRepositoryImpl 与 RolePermissionMapper/RoleMapper：按 DQ-10 使用参数化显式列名 SQL 查询 role_menu WHERE menu_id = ? AND is_deleted = 0 的受影响角色（关联 role_info is_deleted=0 去重，IN 分片不超过 500），批量逻辑删除 role_menu（is_deleted=1、delete_token=id、version=version+1、update_time），并批量将受影响角色 role_info.version 加 1（update_time 同步，分片不超过 500）；不缓存授权、不写审计、不访问非 MOD-ROLE 表、不新增 DDL；不把 role_menu 清理或版本递增放到事务外。",
+    "绿阶段（MOD-MENU 删除联动与事务）：确认 IdempotencyService.execute 事务边界，保证 MenuManagementService.deleteMenu 的存在子节点校验、IF-ROLE-15 调用、menu_node 逻辑删除、删除成功审计处于同一本地事务，任一失败整体回滚；在删除菜单或按钮节点时经 RoleMenuCleanupService 公开接口清理授权并取得 affectedRoleCount，写入删除审计 changeAfter（menuId、isDeleted、deleteToken、affectedRoleCount）与成功结果视图；保持失败审计 REQUIRES_NEW 重试语义、幂等快照白名单仅 affectedRoleCount、版本冲突 100005、140010/100003 既有契约不变；若 MenuManagementService 接近/超过 Java 规范文件行数限制则在 menu/application 内拆分删除编排类 MenuDeleteService 并保持既有行为。",
+    "绿阶段（前端 P05 与权限/导航刷新）：在 frontend/src/views/menu/useMenuManagement.ts、api/menu.ts、stores/menu.ts 现有删除链路基础上补齐缺口：删除确认文案与存在子节点禁用保持 UIUX 一致、删除成功轻提示「已删除菜单节点「{menuName}」，同步清理 {affectedRoleCount} 个角色的授权。」、重放提示优先于成功文案、删除后重新加载菜单树并触发可用权限/导航状态按权限接口最新结果刷新（不引入前端授权缓存；若全局 authz/导航入口不在写域则按现状交付并在 DELIVERY 登记交接/偏差）；执行 pnpm --dir frontend test 与 pnpm --dir frontend build 转绿。",
+    "重构与边界复核：执行 ./backend/mvnw -q test 与 ./backend/mvnw -q verify、pnpm --dir frontend test 与 pnpm --dir frontend build；检查 Java 文件 ≤500 行、前端组件 ≤300 行与其他源文件 ≤500 行/单函数 ≤80 行、分层依赖（menu 只依赖 role/api 等公开 api；role/application 只依赖 role/domain 仓储与平台；role/infra 不含业务规则；domain 不依赖 Spring/MyBatis/Jackson）、ArchUnit 边界测试、SQL 参数化且无 SELECT */LIKE/函数、批量分片 ≤500、逻辑删除 delete_token=id、无凭据/敏感数据/日志泄露；修复至全部通过并保留真实退出码。",
+    "证据与交付：运行 ./backend/mvnw -q test 与 ./backend/mvnw -q verify 后从真实 backend/target/surefire-reports/TEST-*.xml 以等价聚合逻辑生成 .sdlc/evidence/TASK-MENU-01-02-junit.xml（不修改 backend/pom.xml；不虚构/改写 testcase 或结果；若 pom 硬编码覆盖 .sdlc/evidence/TASK-AUTH-01-01-junit.xml 则 git restore 恢复历史证据），核对 JUnit XML 含 TC-MENU-01-015 对应测试方法、AC-MENU-01-10 @Tag 且无 failure/error/skipped；按 delivery-note-template 编写 docs/tasks/rbac/rbac-task-menu-01-02-delivery.md（改动摘要、逐章自检含适用技术/安全规范强制条款核对与真实命令/退出码、偏差与处理〔JUnit 聚合口径、前端权限/导航刷新写域边界等实际偏差〕、遗留清单、验证记录与 evidence_hash/独立 Critic 记录、Agent 参与情况）；更新 docs/tasks/rbac/task-list.md（AC-MENU-01-10 行开发状态=开发完成并回填 .sdlc/evidence/TASK-MENU-01-02-junit.xml、任务索引与 FEAT-MENU-01 进度 15/17、版本与变更记录），不得伪造。",
+    "门禁与独立 Critic：依次运行 node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-MENU-01-02、lint --path docs/tasks/rbac/rbac-task-menu-01-02-delivery.md --junit .sdlc/evidence/TASK-MENU-01-02-junit.xml、lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-MENU-01-02-junit.xml、trace --path docs/testing/rbac/menu-feat-01-test-cases.md --junit .sdlc/evidence/TASK-MENU-01-02-junit.xml、trace --repo-root .、lint --repo-root .、stage-check --phase G5 --task TASK-MENU-01-02 至零 error（未归属本任务的 TC/遗留按真实结果如实记录）；执行 review pack --file docs/tasks/rbac/rbac-task-menu-01-02-delivery.md --author-session <当前会话> --json，派生全新只读独立 Critic 子会话按 contracts/review/review.json 六维度输出 critic-report/v1（含真实 critic_session.isolated、standards_checked 引用实际规范条款、verification_runs 含真实 exit_code=0、evidence_hash 与 findings），review submit 写入 .sdlc/reviews/；按预算（1 轮全量 + ≤1 复检 + ≤1 级联）修复阻断并复检，超限停止上报不得写通过；通过后复跑 stage-check G5 确认 exit 0，清理 .sdlc/active-task.json。"
+  ],
+  "risks": [
+    {
+      "risk": "IF-ROLE-15 与菜单删除不在同一本地事务，或异常时菜单节点已删除/角色授权未清理导致悬空权限",
+      "mitigation": "核对 IdempotencyService 与 Spring 事务传播，确保 MenuManagementService.deleteMenu 的存在子节点校验、RoleMenuCleanupService 清理 role_menu 与递增 role_info.version、menu_node 逻辑删除、成功审计在同一本地事务；IF-ROLE-15 不自行开启新事务脱离调用方；失败审计使用既有 REQUIRES_NEW 重试；集成测试覆盖 IF-ROLE-15 抛出/失败时整体回滚且节点与授权保留、不写成功审计。",
+      "rollback": "移除菜单删除中的 IF-ROLE-15 调用与审计 affectedRoleCount 扩展，恢复 TASK-MENU-01-01 基础删除行为（不推荐，会丢失 AC-MENU-01-10）；回退代码提交即可恢复基线。"
+    },
+    {
+      "risk": "跨模块边界违规：MOD-MENU 直接访问 role_menu/role_info 或 MOD-ROLE 依赖 menu 内部实现",
+      "mitigation": "菜单模块仅注入 role/api/RoleMenuCleanupService；IF-ROLE-15 实现位于 role/application 与 role/infra，只访问 MOD-ROLE 自有表 role_menu/role_info；不新增跨模块 Mapper/实体；运行 RoleModuleBoundaryArchTest 与 MenuModuleBoundaryArchTest 及代码检索核对。",
+      "rollback": "如发现越界导入/表访问，回退到 role/api 公开接口边界并补充 ArchUnit 断言。"
+    },
+    {
+      "risk": "受影响角色版本递增/授权清理遗漏或重复提交导致版本多递增、affectedRoleCount 统计偏差",
+      "mitigation": "role_menu 按 menu_id 查询未删除记录并去重 role_id，逻辑删除使用 delete_token=id 与 version+1，role_info.version 仅对去重且未删除角色批量 +1；幂等由既有 Idempotency-Key 快照 affectedRoleCount 保证重放不重复执行；测试断言两角色各 +1、未关联角色不变、重放返回首次 affectedRoleCount 且数据库只清理一次。",
+      "rollback": "回退幂等/清理实现至基线并在修复后重新运行集成测试。"
+    },
+    {
+      "risk": "MenuManagementService 已 488 行，新增注入与联动可能超过 Java 后端编码规范文件行数上限",
+      "mitigation": "保持改动精简；如超过 500 行则在 menu/application 内提取 MenuDeleteService 负责删除编排并保持 MenuManagementService 公共入口与既有行为不变，补充对应测试；DELIVERY 登记文件清单与偏差（如有）。",
+      "rollback": "合并回 MenuManagementService 或调整拆分边界，保持测试全绿。"
+    },
+    {
+      "risk": "backend/pom.xml 不在 write_scope，antrun 聚合硬编码 .sdlc/evidence/TASK-AUTH-01-01-junit.xml，无法直接产出任务独立 JUnit",
+      "mitigation": "不修改 pom.xml；从真实 backend/target/surefire-reports/TEST-*.xml 以等价聚合逻辑生成 .sdlc/evidence/TASK-MENU-01-02-junit.xml，保留全部真实 testsuite/testcase 状态；聚合后 git restore .sdlc/evidence/TASK-AUTH-01-01-junit.xml 恢复历史基线；在 DELIVERY §3 登记偏差与聚合口径，不虚构用例/结果。",
+      "rollback": "删除本任务 XML 并重新运行测试/聚合生成；历史证据以 git 基线为准。"
+    },
+    {
+      "risk": "前端 P05 删除后权限/导航刷新缺少全局 authz/导航入口（不在本任务 write_scope）",
+      "mitigation": "在 frontend/src/views/menu/**、api/menu.ts、stores/menu.ts 写域内完成删除确认、affectedRoleCount 结果提示与菜单树重载；不引入前端授权缓存；如全局权限/导航刷新入口由后续 TASK-ROLE-02-02/MENU-01-03 接线，则在 DELIVERY §3/§4 如实登记交接点与未验证范围，并补充可在写域内验证的 store/页面测试。",
+      "rollback": "回退菜单前端删除链路的增量修改，保留既有 TASK-MENU-01-01 可运行基线。"
+    },
+    {
+      "risk": "生成区 100.2KB 超 64KB 软预算、Docker/Testcontainers/pnpm 环境不可用或 Critic 预算耗尽",
+      "mitigation": "保留全部必需上游上下文不删引用不降覆盖，记录生成区字节与软告警；实现前确认 Docker 与 Maven Wrapper/pnpm 可用，环境故障则停止如实上报不伪造 JUnit；证据与代码稳定后再 review pack，严格在 1 轮全量 + ≤1 复检 + ≤1 级联预算内修复，超限停止上报不得写通过。",
+      "rollback": "保留已提交计划与失败证据，停止编码/审查并上报剩余阻断与所需环境支持。"
+    }
+  ],
+  "verification": [
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "后端全部单元/集成/契约/架构/约束测试通过（含 AC-MENU-01-10、TC-MENU-01-015、IF-ROLE-15 角色授权清理与版本递增、回滚/幂等/权限/子节点防删、ArchUnit 模块边界）；TDD 红阶段保留真实失败退出码",
+      "evidence": ".sdlc/evidence/TASK-MENU-01-02-junit.xml"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "后端完整构建、测试与打包通过并产出真实 Surefire 报告，从中聚合任务独立 JUnit 证据并恢复历史证据基线"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "前端 Vitest 全部通过（含 P05 删除二次确认、子节点禁用、affectedRoleCount 提示、重放/错误处理与刷新断言）"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 与 Vite 生产构建通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-MENU-01-02",
+      "expected": "ok=true，TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH 清零（生成区 100.2KB 软预算告警沿用既有登记）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-menu-01-02-delivery.md --junit .sdlc/evidence/TASK-MENU-01-02-junit.xml",
+      "expected": "DELIVERY 与 JUnit 证据结构校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-MENU-01-02-junit.xml",
+      "expected": "task-list 结构、AC/TC/证据一致性与任务状态校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/menu-feat-01-test-cases.md --junit .sdlc/evidence/TASK-MENU-01-02-junit.xml",
+      "expected": "本任务 TC-MENU-01-015 与 AC-MENU-01-10 自动化标识及 JUnit 通过证据可追溯；非本任务未实现 TC（如 TASK-MENU-01-03 范围）按真实结果记录"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "expected": "全库追溯与 CR/归档/TASKLIST 校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --repo-root .",
+      "expected": "全库文档结构/追溯/CR-IMPACT-SYNC/TASKLIST-CONSISTENCY 校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-MENU-01-02",
+      "expected": "独立 Critic 通过并 review submit 后 exitCode=0，计划/证据哈希/改动范围/独立 Critic 记录校验通过"
+    }
+  ]
+}

@@ -5,15 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
-
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import tools.jackson.databind.JsonNode;
 
 /**
- * 菜单管理接口集成测试：覆盖 API-RBAC-004-01 至 05 及 TC-MENU-01-001 至 011、014、016 至 029
- * 中本任务负责的 25 条用例（TC-MENU-01-012/013/015 由后续任务承接）。
+ * 菜单管理接口集成测试：覆盖 API-RBAC-004-01 至 05 与 TC-MENU-01-001 至 011、014 至 029（TC-012/013 由 TASK-MENU-01-03 承接）。
  */
 class MenuApiIT extends AbstractMenuIntegrationTest {
 
@@ -494,4 +492,9 @@ class MenuApiIT extends AbstractMenuIntegrationTest {
         assertDeleteMatrix(admin1, admin2, dirId);
     }
 
+    @Test
+    @Tag("AC-MENU-01-10")
+    void deleteButtonRemovesRoleAssignmentsAndAuditsAffectedTwo() {
+        MenuDeleteRoleCleanupIT.assertDeleteButtonRemovesRoleAssignmentsAndAudits(this);
+    }
 }
