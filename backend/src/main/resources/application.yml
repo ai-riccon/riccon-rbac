@@ -1,0 +1,54 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: riccon-rbac-server
+  main:
+    banner-mode: "off"
+    headless: true
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/riccon_rbac?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+  flyway:
+    enabled: false
+    locations: classpath:db/migration
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+riccon:
+  platform:
+    idempotency-hmac-secret: ${IDEMPOTENCY_HMAC_SECRET}
+    captcha-generate-limit-per-minute: ${CAPTCHA_GENERATE_LIMIT_PER_MINUTE:30}
+    captcha-max-concurrent-generations: ${CAPTCHA_MAX_CONCURRENT_GENERATIONS:20}
+    login-account-rate-limit-per-minute: ${LOGIN_ACCOUNT_RATE_LIMIT_PER_MINUTE:10}
+    login-ip-rate-limit-per-minute: ${LOGIN_IP_RATE_LIMIT_PER_MINUTE:20}
+    login-rate-window-seconds: ${LOGIN_RATE_WINDOW_SECONDS:60}
+    trusted-proxy-enabled: ${TRUSTED_PROXY_ENABLED:false}
+    idempotency-cleanup-interval-ms: ${IDEMPOTENCY_CLEANUP_INTERVAL_MS:60000}
+
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${SPRINGDOC_SWAGGER_UI_ENABLED:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true

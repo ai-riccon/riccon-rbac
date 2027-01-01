@@ -1,0 +1,119 @@
+// Riccon RBAC 亮色主题设计令牌（UIUX-RBAC-001 §3）
+$ric-breakpoint-tablet: 768px;
+$ric-breakpoint-split: 1024px;
+$ric-breakpoint-desktop: 1280px;
+
+:root {
+  --ric-color-primary-default: #0369a1;
+  --ric-color-primary-hover: #075985;
+  --ric-color-primary-active: #0c4a6e;
+  --ric-color-primary-subtle: #e0f2fe;
+  --ric-color-on-primary: #ffffff;
+  --ric-color-on-danger: #ffffff;
+
+  --ric-color-text-primary: #0f172a;
+  --ric-color-text-secondary: #475569;
+  --ric-color-text-muted: #5b6b7f;
+  --ric-color-text-disabled: #7a889b;
+
+  --ric-color-bg-canvas: #f4f6f9;
+  --ric-color-bg-surface: #ffffff;
+  --ric-color-bg-subtle: #f8fafc;
+  --ric-color-bg-sunken: #eef2f6;
+  --ric-color-bg-hover: #eef4fa;
+  --ric-color-bg-disabled: #eef2f6;
+  --ric-color-border-subtle: #e2e8f0;
+  --ric-color-border-default: #cbd5e1;
+  --ric-color-border-control: #7b8a9e;
+
+  --ric-color-nav-bg: #0f172a;
+  --ric-color-nav-active: #1e3a5f;
+  --ric-color-nav-text: #cbd5e1;
+  --ric-color-nav-muted: #94a3b8;
+  --ric-color-nav-accent: #7dd3fc;
+
+  --ric-color-success-default: #15803d;
+  --ric-color-success-subtle: #ecfdf3;
+  --ric-color-success-text: #166534;
+  --ric-color-warning-default: #b45309;
+  --ric-color-warning-subtle: #fffbeb;
+  --ric-color-warning-text: #92400e;
+  --ric-color-danger-default: #dc2626;
+  --ric-color-danger-hover: #b91c1c;
+  --ric-color-danger-subtle: #fef2f2;
+  --ric-color-danger-text: #991b1b;
+  --ric-color-info-default: #0369a1;
+  --ric-color-info-subtle: #e0f2fe;
+  --ric-color-info-text: #075985;
+
+  --ric-color-focus-ring: #0369a1;
+  --ric-color-overlay: rgba(15, 23, 42, 0.48);
+
+  --ric-font-family-sans: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans SC', sans-serif;
+  --ric-font-family-mono: ui-monospace, 'Cascadia Code', Consolas, 'Courier New', monospace;
+  --ric-font-size-12: 12px;
+  --ric-font-size-14: 14px;
+  --ric-font-size-16: 16px;
+  --ric-font-size-20: 20px;
+  --ric-font-size-24: 24px;
+  --ric-font-size-32: 32px;
+  --ric-font-letter-spacing-tag: 0.02em;
+  --ric-font-weight-regular: 400;
+  --ric-font-weight-medium: 500;
+  --ric-font-weight-semibold: 600;
+  --ric-line-height-body: 1.5;
+  --ric-line-height-heading: 1.25;
+  --ric-line-height-control: 1.25;
+
+  --ric-space-4: 4px;
+  --ric-space-8: 8px;
+  --ric-space-12: 12px;
+  --ric-space-16: 16px;
+  --ric-space-24: 24px;
+  --ric-space-32: 32px;
+  --ric-space-48: 48px;
+  --ric-space-64: 64px;
+
+  --ric-radius-sm: 4px;
+  --ric-radius-md: 8px;
+  --ric-radius-pill: 999px;
+
+  --ric-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --ric-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
+  --ric-shadow-overlay: 0 12px 32px rgba(15, 23, 42, 0.18);
+
+  --ric-border-width: 1px;
+  --ric-focus-width: 2px;
+  --ric-focus-offset: 2px;
+
+  --ric-layout-sidebar-width: 240px;
+  --ric-layout-header-height: 56px;
+  --ric-layout-content-max: 1440px;
+  --ric-layout-drawer-width: 480px;
+  --ric-layout-drawer-wide: 640px;
+  --ric-layout-dialog-width: 480px;
+  --ric-layout-auth-card-width: 400px;
+  --ric-layout-result-card-width: 560px;
+  --ric-layout-dict-list-width: 340px;
+  --ric-layout-dict-list-width-compact: 280px;
+  --ric-layout-mobile-nav-width: 86vw;
+  --ric-layout-tree-scroll-max: 520px;
+  --ric-layout-permission-tree-max: 320px;
+  --ric-layout-min-width: 360px;
+
+  --ric-nav-indicator-width: 3px;
+  --ric-badge-padding-y: 2px;
+  --ric-control-height: 36px;
+  --ric-control-height-sm: 32px;
+  --ric-touch-min: 44px;
+  --ric-hit-target-min: 24px;
+  --ric-icon-sm: 16px;
+  --ric-icon-md: 20px;
+  --ric-icon-lg: 24px;
+
+  --ric-motion-fast: 150ms;
+  --ric-motion-base: 200ms;
+  --ric-motion-slow: 300ms;
+  --ric-motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
