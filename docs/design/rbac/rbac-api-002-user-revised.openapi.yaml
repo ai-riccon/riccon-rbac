@@ -1,0 +1,2489 @@
+openapi: "3.1.0"
+info:
+  title: "riccon-rbac 用户管理接口文档（API-RBAC-002）"
+  version: "1.1.0"
+  description: "riccon-rbac 权限底座 MOD-USER OpenAPI 3.1 契约，覆盖 IF-USER-01、IF-USER-02、IF-USER-03、IF-USER-04、IF-USER-05、IF-USER-06、IF-USER-07、IF-USER-08、IF-USER-09、IF-USER-10、IF-USER-11、IF-USER-12；由 Agent 生成，依据 TD-RBAC-001、MOD-USER 需求与 DB-RBAC-001（v1.10）。统一响应信封字段 code/message/data/traceId，业务错误码为六位整数 MMNNNN，字段命名 camelCase。v1.1.0 按 CR-20270101-001 仅同步 DB-RBAC-001 引用至 v1.10 与绑定文档路径，接口契约语义不变。"
+  x-envelope-fields:
+    - "code"
+    - "message"
+    - "data"
+    - "traceId"
+  x-forbidden-aliases:
+    - "trace_id"
+    - "requestId"
+    - "x-request-id"
+  x-api-doc: "docs/design/rbac/rbac-api-002-user-revised.md"
+  x-contract-code: "API-RBAC-002"
+paths:
+  "/v1/users":
+    get:
+      operationId: "listUsers"
+      summary: "用户列表分页查询"
+      description: "按当前用户数据范围过滤，按 createTime 降序、userId 降序稳定分页；分页偏移量 (pageNum-1)*pageSize 不超过 10,000，超限返回 HTTP 400 与 100001；返回结果不含密码字段，登录账号与姓名默认脱敏；数据范围外用户不出现在列表。"
+      tags:
+        - "user"
+      x-required-permission: "sys:user:list"
+      x-error-codes:
+        - 100001
+        - 100002
+        - 100003
+        - 100007
+        - 100500
+        - 110006
+        - 110007
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: "X-Trace-Id"
+          in: "header"
+          required: false
+          description: "可选链路追踪标识；服务端以其或新生成标识贯穿日志、错误响应与响应头 X-Trace-Id，并回填响应体 traceId"
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "loginAccount"
+          in: "query"
+          required: false
+          description: "登录账号包含筛选（SQL 不使用索引列模糊匹配，由应用层包含匹配）"
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "realName"
+          in: "query"
+          required: false
+          description: "姓名包含筛选（与 loginAccount 同时传入按 AND 组合）"
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "deptId"
+          in: "query"
+          required: false
+          description: "归属部门筛选（包含所选部门及全部下级部门）"
+          schema:
+            type: "string"
+            pattern: "^[1-9][0-9]*$"
+        - name: "enableStatus"
+          in: "query"
+          required: false
+          description: "账号状态精确筛选"
+          schema:
+            type: "string"
+            enum:
+              - "ENABLED"
+              - "DISABLED"
+        - name: "pageNum"
+          in: "query"
+          required: false
+          description: "页码，从 1 开始，默认 1；(pageNum-1)*pageSize 偏移量不得超过 10000，超限返回 HTTP 400 与 100001"
+          schema:
+            type: "integer"
+            minimum: 1
+            default: 1
+        - name: "pageSize"
+          in: "query"
+          required: false
+          description: "每页条数，默认 20，最大 200"
+          schema:
+            type: "integer"
+            minimum: 1
+            maximum: 200
+            default: 20
+      responses:
+        "200":
+          description: "处理完成，返回统一响应信封"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 0
+                    description: "业务结果码：0 表示成功"
+                  message:
+                    type: "string"
+                    description: "结果说明，成功时为 success"
+                  data:
+                    "$ref": "#/components/schemas/UserPage"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "400":
+          description: "请求参数或业务校验失败"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100001
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "401":
+          description: "未认证、认证失败或账号状态拒绝"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100002
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "403":
+          description: "无操作权限、数据范围外或密码状态受限"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100003
+                      - 110006
+                      - 110007
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "500":
+          description: "系统异常或依赖不可用"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100007
+                      - 100500
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+    post:
+      operationId: "createUser"
+      summary: "新增用户"
+      description: "校验登录账号唯一、归属部门存在且在当前用户数据范围内、角色存在且启用、初始密码满足当前安全策略；默认启用并置首次登录强制改密；成功审计与业务数据同事务提交；幂等指纹对 loginAccount、realName 以服务端受控密钥的 HMAC-SHA-256 摘要参与异参判定且不落明文，initialPassword 不进入指纹与快照；客户端每次用户提交新增必须生成新的 Idempotency-Key，仅网络失败重试同一请求体时复用原键，同键重放返回带 Idempotent-Replay: true 的首次响应，客户端必须检查 Idempotent-Replay 且不得将重放视为本次新提交已生效。 幂等请求指纹白名单字段：deptId、roleIds、loginAccount、realName；首次响应快照白名单字段：userId、version；请求指纹同时纳入认证用户标识摘要（不单独落列/不保存明文）；未列入白名单的字段不参与同键异参判定，loginAccount、realName 仅以服务端受控密钥的 HMAC-SHA-256 摘要参与异参比较、不保存明文；initialPassword 等密码字段与验证码、令牌、密钥始终排除；同一接口同一幂等键跨用户复用必异指纹，返回 409 与 100006 且不重放他人响应；客户端每次用户提交必须生成新的 Idempotency-Key，仅网络失败重试同一请求体时复用原键，同键重放返回带 Idempotent-Replay: true 的首次响应，客户端必须检查 Idempotent-Replay 且不得将重放视为本次新提交已生效。"
+      tags:
+        - "user"
+      x-required-permission: "sys:user:create"
+      x-idempotent: true
+      x-error-codes:
+        - 100001
+        - 100002
+        - 100003
+        - 100005
+        - 100006
+        - 100007
+        - 100500
+        - 110006
+        - 110007
+        - 110008
+        - 110009
+        - 110010
+        - 120001
+        - 120006
+        - 120007
+        - 120008
+        - 120009
+      security:
+        - bearerAuth: []
+      x-idempotency-fingerprint:
+        - "deptId"
+        - "roleIds"
+        - "loginAccount"
+        - "realName"
+      x-idempotency-response-snapshot:
+        - "userId"
+        - "version"
+      parameters:
+        - name: "X-Trace-Id"
+          in: "header"
+          required: false
+          description: "可选链路追踪标识；服务端以其或新生成标识贯穿日志、错误响应与响应头 X-Trace-Id，并回填响应体 traceId"
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "Idempotency-Key"
+          in: "header"
+          required: true
+          description: "幂等键（8 至 64 字符，UUID 或业务唯一请求号）；幂等键空间按接口维度全局共享（interface_code + idempotency_key，不按用户隔离），同一接口同一幂等键至多一条幂等记录；请求指纹以认证用户标识与业务字段白名单共同计算服务端受控密钥 HMAC-SHA-256（认证用户标识仅进入摘要，不单独落列/不保存明文），其中 loginAccount、realName 仅以服务端受控密钥的 HMAC-SHA-256 摘要参与比较、不保存明文，initialPassword 等全部密码、验证码、令牌、密钥始终排除；同一接口同一幂等键跨用户复用必异指纹，返回 409 与 100006 且不重放他人响应；同一用户同键同参重放首次响应并返回 Idempotent-Replay: true；客户端每次用户提交必须生成新的幂等键，仅网络失败重试同一请求体时复用原键，客户端必须检查 Idempotent-Replay 且不得将重放视为本次提交已生效"
+          schema:
+            type: "string"
+            minLength: 8
+            maxLength: 64
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/CreateUserRequest"
+      responses:
+        "200":
+          description: "处理完成，返回统一响应信封"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+            Idempotent-Replay:
+              description: "幂等重放标记：命中首次请求重放时返回字符串 true；首次请求不返回该头"
+              schema:
+                type: "string"
+                enum:
+                  - "true"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 0
+                    description: "业务结果码：0 表示成功"
+                  message:
+                    type: "string"
+                    description: "结果说明，成功时为 success"
+                  data:
+                    "$ref": "#/components/schemas/UserIdVersion"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "400":
+          description: "请求参数或业务校验失败"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100001
+                      - 110008
+                      - 110009
+                      - 110010
+                      - 120006
+                      - 120007
+                      - 120008
+                      - 120009
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "401":
+          description: "未认证、认证失败或账号状态拒绝"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100002
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "403":
+          description: "无操作权限、数据范围外或密码状态受限"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100003
+                      - 110006
+                      - 110007
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "409":
+          description: "资源状态冲突或幂等键冲突"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100005
+                      - 100006
+                      - 120001
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "500":
+          description: "系统异常或依赖不可用"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100007
+                      - 100500
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+  "/v1/users/{userId}":
+    get:
+      operationId: "getUserDetail"
+      summary: "用户详情查询"
+      description: "受当前用户数据范围约束；数据范围外返回 100003 且不返回用户数据；响应默认脱敏展示登录账号与姓名，不返回密码字段。"
+      tags:
+        - "user"
+      x-required-permission: "sys:user:list"
+      x-error-codes:
+        - 100001
+        - 100002
+        - 100003
+        - 100004
+        - 100007
+        - 100500
+        - 110006
+        - 110007
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: "X-Trace-Id"
+          in: "header"
+          required: false
+          description: "可选链路追踪标识；服务端以其或新生成标识贯穿日志、错误响应与响应头 X-Trace-Id，并回填响应体 traceId"
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "userId"
+          in: "path"
+          required: true
+          description: "目标用户标识"
+          schema:
+            type: "string"
+            pattern: "^[1-9][0-9]*$"
+      responses:
+        "200":
+          description: "处理完成，返回统一响应信封"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 0
+                    description: "业务结果码：0 表示成功"
+                  message:
+                    type: "string"
+                    description: "结果说明，成功时为 success"
+                  data:
+                    "$ref": "#/components/schemas/UserItem"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "400":
+          description: "请求参数或业务校验失败"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100001
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "401":
+          description: "未认证、认证失败或账号状态拒绝"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100002
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "403":
+          description: "无操作权限、数据范围外或密码状态受限"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100003
+                      - 110006
+                      - 110007
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "404":
+          description: "目标资源不存在"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100004
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "500":
+          description: "系统异常或依赖不可用"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100007
+                      - 100500
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+    put:
+      operationId: "updateUser"
+      summary: "编辑用户"
+      description: "修改姓名、归属部门、角色与状态；登录账号不可修改；判定顺序固定：权限校验（enableStatus 与当前状态不同时同时校验 sys:user:update 与 sys:user:status，403/100003）→ 目标用户存在性（404/100004）→ 按 TD §5.2 经 IF-ROLE-11 传入目标归属部门与归属用户判定数据范围（目标归属为空或判定失败一律拒绝，范围外 403/100003）→ 请求 version 与当前 user_account.version 一致性（409/100005）→ 初始超级管理员停用保护（enableStatus 变为 DISABLED 时 409/120003）→ 字段与状态变更及角色/部门校验；停用状态触发全部会话失效；记录变更前后值审计；幂等指纹对 loginAccount、realName 以服务端受控密钥的 HMAC-SHA-256 摘要参与异参判定且不落明文，首次响应快照不保存敏感值；客户端每次用户提交编辑必须生成新的 Idempotency-Key，仅网络失败重试同一请求体时复用原键，同键重放返回带 Idempotent-Replay: true 的首次响应，客户端必须检查 Idempotent-Replay 且不得将重放视为本次新提交已生效。 幂等请求指纹白名单字段：userId(path)、deptId、roleIds、enableStatus、version、loginAccount、realName；首次响应快照白名单字段：userId、version；请求指纹同时纳入认证用户标识摘要（不单独落列/不保存明文）；未列入白名单的字段不参与同键异参判定，loginAccount、realName 仅以服务端受控密钥的 HMAC-SHA-256 摘要参与异参比较、不保存明文；initialPassword 等密码字段与验证码、令牌、密钥始终排除；同一接口同一幂等键跨用户复用必异指纹，返回 409 与 100006 且不重放他人响应；客户端每次用户提交必须生成新的 Idempotency-Key，仅网络失败重试同一请求体时复用原键，同键重放返回带 Idempotent-Replay: true 的首次响应，客户端必须检查 Idempotent-Replay 且不得将重放视为本次新提交已生效。"
+      tags:
+        - "user"
+      x-required-permission: "sys:user:update"
+      x-idempotent: true
+      x-error-codes:
+        - 100001
+        - 100002
+        - 100003
+        - 100004
+        - 100005
+        - 100006
+        - 100007
+        - 100500
+        - 110006
+        - 110007
+        - 120002
+        - 120003
+        - 120006
+        - 120007
+        - 120008
+        - 120009
+      security:
+        - bearerAuth: []
+      x-conditional-permissions:
+        - "sys:user:status：请求 enableStatus 与当前状态不同时"
+      x-idempotency-fingerprint:
+        - "userId(path)"
+        - "deptId"
+        - "roleIds"
+        - "enableStatus"
+        - "version"
+        - "loginAccount"
+        - "realName"
+      x-idempotency-response-snapshot:
+        - "userId"
+        - "version"
+      parameters:
+        - name: "X-Trace-Id"
+          in: "header"
+          required: false
+          description: "可选链路追踪标识；服务端以其或新生成标识贯穿日志、错误响应与响应头 X-Trace-Id，并回填响应体 traceId"
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "userId"
+          in: "path"
+          required: true
+          description: "目标用户标识"
+          schema:
+            type: "string"
+            pattern: "^[1-9][0-9]*$"
+        - name: "Idempotency-Key"
+          in: "header"
+          required: true
+          description: "幂等键（8 至 64 字符，UUID 或业务唯一请求号）；幂等键空间按接口维度全局共享（interface_code + idempotency_key，不按用户隔离），同一接口同一幂等键至多一条幂等记录；请求指纹以认证用户标识与业务字段白名单共同计算服务端受控密钥 HMAC-SHA-256（认证用户标识仅进入摘要，不单独落列/不保存明文），其中 loginAccount、realName 仅以服务端受控密钥的 HMAC-SHA-256 摘要参与比较、不保存明文，initialPassword 等全部密码、验证码、令牌、密钥始终排除；同一接口同一幂等键跨用户复用必异指纹，返回 409 与 100006 且不重放他人响应；同一用户同键同参重放首次响应并返回 Idempotent-Replay: true；客户端每次用户提交必须生成新的幂等键，仅网络失败重试同一请求体时复用原键，客户端必须检查 Idempotent-Replay 且不得将重放视为本次提交已生效"
+          schema:
+            type: "string"
+            minLength: 8
+            maxLength: 64
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/UpdateUserRequest"
+      responses:
+        "200":
+          description: "处理完成，返回统一响应信封"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+            Idempotent-Replay:
+              description: "幂等重放标记：命中首次请求重放时返回字符串 true；首次请求不返回该头"
+              schema:
+                type: "string"
+                enum:
+                  - "true"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 0
+                    description: "业务结果码：0 表示成功"
+                  message:
+                    type: "string"
+                    description: "结果说明，成功时为 success"
+                  data:
+                    "$ref": "#/components/schemas/UserIdVersion"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "400":
+          description: "请求参数或业务校验失败"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100001
+                      - 120002
+                      - 120006
+                      - 120007
+                      - 120008
+                      - 120009
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "401":
+          description: "未认证、认证失败或账号状态拒绝"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100002
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "403":
+          description: "无操作权限、数据范围外或密码状态受限"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100003
+                      - 110006
+                      - 110007
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "404":
+          description: "目标资源不存在"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100004
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "409":
+          description: "资源状态冲突或幂等键冲突"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100005
+                      - 100006
+                      - 120003
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "500":
+          description: "系统异常或依赖不可用"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100007
+                      - 100500
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+    delete:
+      operationId: "deleteUser"
+      summary: "删除用户"
+      description: "校验数据范围与版本；删除当前登录用户返回 120005，删除初始超级管理员返回 120004；同一 MySQL 本地事务逻辑删除账号并覆盖清空登录账号、姓名、部门与角色关联，调用 IF-AUTH-13 不可逆清除凭证并调用 IF-AUTH-11 数据库部分标记该用户全部 auth_session 失效，写删除前值审计；事务提交后按 ADR-0003 清理 Redis 活跃索引。 幂等请求指纹白名单字段：userId(path)、version；首次响应快照白名单字段：无（响应 data 为 null）；请求指纹同时纳入认证用户标识摘要（不单独落列/不保存明文）；未列入白名单的字段不参与同键异参判定，个人敏感字段（如 loginAccount、realName）与密码字段始终排除；同一接口同一幂等键跨用户复用必异指纹，返回 409 与 100006 且不重放他人响应。"
+      tags:
+        - "user"
+      x-required-permission: "sys:user:delete"
+      x-idempotent: true
+      x-error-codes:
+        - 100001
+        - 100002
+        - 100003
+        - 100004
+        - 100005
+        - 100006
+        - 100007
+        - 100500
+        - 110006
+        - 110007
+        - 120004
+        - 120005
+      security:
+        - bearerAuth: []
+      x-idempotency-fingerprint:
+        - "userId(path)"
+        - "version"
+      x-idempotency-response-snapshot: []
+      parameters:
+        - name: "X-Trace-Id"
+          in: "header"
+          required: false
+          description: "可选链路追踪标识；服务端以其或新生成标识贯穿日志、错误响应与响应头 X-Trace-Id，并回填响应体 traceId"
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "userId"
+          in: "path"
+          required: true
+          description: "目标用户标识"
+          schema:
+            type: "string"
+            pattern: "^[1-9][0-9]*$"
+        - name: "version"
+          in: "query"
+          required: true
+          description: "乐观锁版本号，必须等于当前资源 version"
+          schema:
+            type: "integer"
+            minimum: 0
+        - name: "Idempotency-Key"
+          in: "header"
+          required: true
+          description: "幂等键（8 至 64 字符，UUID 或业务唯一请求号）；幂等键空间按接口维度全局共享（interface_code + idempotency_key，不按用户隔离），同一接口同一幂等键至多一条幂等记录；请求指纹以认证用户标识与业务字段白名单共同计算服务端受控密钥 HMAC-SHA-256（认证用户标识仅进入摘要，不单独落列/不保存明文），仅取接口描述列出的业务字段白名单；同一接口同一幂等键跨用户复用必异指纹，返回 409 与 100006 且不重放他人响应；同一用户同键同参重放首次响应并返回 Idempotent-Replay: true；同键异参返回 100006，并发冲突返回 100005"
+          schema:
+            type: "string"
+            minLength: 8
+            maxLength: 64
+      responses:
+        "200":
+          description: "处理完成，返回统一响应信封"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+            Idempotent-Replay:
+              description: "幂等重放标记：命中首次请求重放时返回字符串 true；首次请求不返回该头"
+              schema:
+                type: "string"
+                enum:
+                  - "true"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 0
+                    description: "业务结果码：0 表示成功"
+                  message:
+                    type: "string"
+                    description: "结果说明，成功时为 success"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "无业务数据，固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "400":
+          description: "请求参数或业务校验失败"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100001
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "401":
+          description: "未认证、认证失败或账号状态拒绝"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100002
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "403":
+          description: "无操作权限、数据范围外或密码状态受限"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100003
+                      - 110006
+                      - 110007
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "404":
+          description: "目标资源不存在"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100004
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "409":
+          description: "资源状态冲突或幂等键冲突"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100005
+                      - 100006
+                      - 120004
+                      - 120005
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "500":
+          description: "系统异常或依赖不可用"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100007
+                      - 100500
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+  "/v1/users/{userId}/status":
+    put:
+      operationId: "updateUserStatus"
+      summary: "用户启用或停用"
+      description: "先校验目标用户数据范围/归属：判定顺序固定：权限校验（sys:user:status，403/100003）→ 目标用户存在性（404/100004）→ 按 TD §5.2 经 IF-ROLE-11 传入目标用户归属部门与归属用户判定数据范围（归属为空或判定失败一律拒绝，数据范围外 403/100003，与 002-04 顺序一致）→ 请求 version 与当前 user_account.version 一致性（409/100005）→ 停用初始超级管理员返回 409 与 120003 → 目标状态与当前状态相同返回当前 version 且不写库 → 停用普通用户在同一 MySQL 本地事务立即失效其全部在线会话并使其不可登录（user_account.version 加 1，成功审计同事务；提交后按 ADR-0003 §3 清理 Redis 活跃索引）；启用恢复登录能力并递增 user_account.version；记录状态变更前后值审计。 幂等请求指纹白名单字段：userId(path)、enableStatus、version；首次响应快照白名单字段：userId、enableStatus、version；请求指纹同时纳入认证用户标识摘要（不单独落列/不保存明文）；未列入白名单的字段不参与同键异参判定，个人敏感字段（如 loginAccount、realName）与密码字段始终排除；同一接口同一幂等键跨用户复用必异指纹，返回 409 与 100006 且不重放他人响应。"
+      tags:
+        - "user"
+      x-required-permission: "sys:user:status"
+      x-idempotent: true
+      x-error-codes:
+        - 100001
+        - 100002
+        - 100003
+        - 100004
+        - 100005
+        - 100006
+        - 100007
+        - 100500
+        - 110006
+        - 110007
+        - 120003
+      security:
+        - bearerAuth: []
+      x-idempotency-fingerprint:
+        - "userId(path)"
+        - "enableStatus"
+        - "version"
+      x-idempotency-response-snapshot:
+        - "userId"
+        - "enableStatus"
+        - "version"
+      parameters:
+        - name: "X-Trace-Id"
+          in: "header"
+          required: false
+          description: "可选链路追踪标识；服务端以其或新生成标识贯穿日志、错误响应与响应头 X-Trace-Id，并回填响应体 traceId"
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "userId"
+          in: "path"
+          required: true
+          description: "目标用户标识"
+          schema:
+            type: "string"
+            pattern: "^[1-9][0-9]*$"
+        - name: "Idempotency-Key"
+          in: "header"
+          required: true
+          description: "幂等键（8 至 64 字符，UUID 或业务唯一请求号）；幂等键空间按接口维度全局共享（interface_code + idempotency_key，不按用户隔离），同一接口同一幂等键至多一条幂等记录；请求指纹以认证用户标识与业务字段白名单共同计算服务端受控密钥 HMAC-SHA-256（认证用户标识仅进入摘要，不单独落列/不保存明文），仅取接口描述列出的业务字段白名单；同一接口同一幂等键跨用户复用必异指纹，返回 409 与 100006 且不重放他人响应；同一用户同键同参重放首次响应并返回 Idempotent-Replay: true；同键异参返回 100006，并发冲突返回 100005"
+          schema:
+            type: "string"
+            minLength: 8
+            maxLength: 64
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/UpdateUserStatusRequest"
+      responses:
+        "200":
+          description: "处理完成，返回统一响应信封"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+            Idempotent-Replay:
+              description: "幂等重放标记：命中首次请求重放时返回字符串 true；首次请求不返回该头"
+              schema:
+                type: "string"
+                enum:
+                  - "true"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 0
+                    description: "业务结果码：0 表示成功"
+                  message:
+                    type: "string"
+                    description: "结果说明，成功时为 success"
+                  data:
+                    "$ref": "#/components/schemas/UserStatusResult"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "400":
+          description: "请求参数或业务校验失败"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100001
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "401":
+          description: "未认证、认证失败或账号状态拒绝"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100002
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "403":
+          description: "无操作权限、数据范围外或密码状态受限"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100003
+                      - 110006
+                      - 110007
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "404":
+          description: "目标资源不存在"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100004
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "409":
+          description: "资源状态冲突或幂等键冲突"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100005
+                      - 100006
+                      - 120003
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "500":
+          description: "系统异常或依赖不可用"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100007
+                      - 100500
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+  "/v1/users/{userId}/password-reset":
+    post:
+      operationId: "resetUserPassword"
+      summary: "管理员重置用户密码"
+      description: "判定顺序固定：权限校验（sys:user:reset-password，403/100003）→ 目标用户存在性（404/100004）→ 按 TD §5.2 经 IF-ROLE-11 传入目标归属部门与归属用户判定数据范围（归属为空或判定失败一律拒绝，范围外 403/100003）→ 请求 version 与当前 user_account.version 一致性（409/100005）→ 新密码满足当前安全策略（110008/110009/110010）→ 同一 MySQL 本地事务写入 auth_credential 的 BCrypt 散列与强制改密标记并递增 auth_credential.version、将 user_account.version 加 1、立即失效该用户全部在线会话、写审计（不记录密码值）；成功响应返回 userId 与更新后的 user_account.version；提交后按 ADR-0003 §3 清理 Redis 活跃索引；同键重放不再次重置密码并返回首次响应，客户端不得将重放响应视为新密码已生效。 幂等请求指纹白名单字段：userId(path)、version；首次响应快照白名单字段：userId、version；请求指纹同时纳入认证用户标识摘要（不单独落列/不保存明文）；未列入白名单的字段不参与同键异参判定，newPassword 等密码字段与验证码、令牌、密钥始终排除，同键重放不再次重置密码；同一接口同一幂等键跨用户复用必异指纹，返回 409 与 100006 且不重放他人响应；客户端每次用户提交重置密码必须生成新的 Idempotency-Key，仅网络失败重试同一请求体时复用原键。"
+      tags:
+        - "user"
+      x-required-permission: "sys:user:reset-password"
+      x-idempotent: true
+      x-error-codes:
+        - 100001
+        - 100002
+        - 100003
+        - 100004
+        - 100005
+        - 100006
+        - 100007
+        - 100500
+        - 110006
+        - 110007
+        - 110008
+        - 110009
+        - 110010
+      security:
+        - bearerAuth: []
+      x-idempotency-fingerprint:
+        - "userId(path)"
+        - "version"
+      x-idempotency-response-snapshot:
+        - "userId"
+        - "version"
+      parameters:
+        - name: "X-Trace-Id"
+          in: "header"
+          required: false
+          description: "可选链路追踪标识；服务端以其或新生成标识贯穿日志、错误响应与响应头 X-Trace-Id，并回填响应体 traceId"
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "userId"
+          in: "path"
+          required: true
+          description: "目标用户标识"
+          schema:
+            type: "string"
+            pattern: "^[1-9][0-9]*$"
+        - name: "Idempotency-Key"
+          in: "header"
+          required: true
+          description: "幂等键（8 至 64 字符，UUID 或业务唯一请求号）；幂等键空间按接口维度全局共享（interface_code + idempotency_key，不按用户隔离），同一接口同一幂等键至多一条幂等记录；请求指纹以认证用户标识与业务字段白名单共同计算服务端受控密钥 HMAC-SHA-256（认证用户标识仅进入摘要，不单独落列/不保存明文），newPassword 等全部密码、验证码、令牌、密钥始终排除；同一接口同一幂等键跨用户复用必异指纹，返回 409 与 100006 且不重放他人响应；同一用户同键同参重放首次响应（不再次重置密码）并返回 Idempotent-Replay: true；客户端每次用户提交重置密码必须生成新的幂等键，仅网络失败重试同一请求体时复用原键"
+          schema:
+            type: "string"
+            minLength: 8
+            maxLength: 64
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/ResetUserPasswordRequest"
+      responses:
+        "200":
+          description: "处理完成，返回统一响应信封"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+            Idempotent-Replay:
+              description: "幂等重放标记：命中首次请求重放时返回字符串 true；首次请求不返回该头"
+              schema:
+                type: "string"
+                enum:
+                  - "true"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 0
+                    description: "业务结果码：0 表示成功"
+                  message:
+                    type: "string"
+                    description: "结果说明，成功时为 success"
+                  data:
+                    "$ref": "#/components/schemas/UserIdVersion"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "400":
+          description: "请求参数或业务校验失败"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100001
+                      - 110008
+                      - 110009
+                      - 110010
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "401":
+          description: "未认证、认证失败或账号状态拒绝"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100002
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "403":
+          description: "无操作权限、数据范围外或密码状态受限"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100003
+                      - 110006
+                      - 110007
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "404":
+          description: "目标资源不存在"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100004
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "409":
+          description: "资源状态冲突或幂等键冲突"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100005
+                      - 100006
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "500":
+          description: "系统异常或依赖不可用"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100007
+                      - 100500
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+  "/v1/users/{userId}/full-info":
+    post:
+      operationId: "getUserFullInfo"
+      summary: "查看用户完整姓名与登录账号"
+      description: "具备敏感数据查看权限且目标用户在数据范围内的管理员可获取完整姓名与登录账号；先写审计后返回敏感数据：成功路径以独立 MySQL 事务写入操作审计（操作类型 VIEW_FULL_INFO）成功后才返回 UserFullInfo，审计写入最多重试 3 次，仍失败按失败关闭不返回敏感数据并返回 HTTP 500 与 100008，同时记录 ERROR 日志与 P1 告警；无权限、资源不存在或数据范围外等失败路径同样记录操作审计（失败原因含无权限或资源不存在），失败审计写入重试后仍失败仍返回原 403/404 错误且不返回敏感数据，同时记录 ERROR 日志与 P1 告警；响应不落幂等快照。"
+      tags:
+        - "user"
+      x-required-permission: "sys:sensitive-data:view"
+      x-idempotent: false
+      x-error-codes:
+        - 100001
+        - 100002
+        - 100003
+        - 100004
+        - 100007
+        - 100008
+        - 100500
+        - 110006
+        - 110007
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: "X-Trace-Id"
+          in: "header"
+          required: false
+          description: "可选链路追踪标识；服务端以其或新生成标识贯穿日志、错误响应与响应头 X-Trace-Id，并回填响应体 traceId"
+          schema:
+            type: "string"
+            maxLength: 64
+        - name: "userId"
+          in: "path"
+          required: true
+          description: "目标用户标识"
+          schema:
+            type: "string"
+            pattern: "^[1-9][0-9]*$"
+      responses:
+        "200":
+          description: "处理完成，返回统一响应信封"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 0
+                    description: "业务结果码：0 表示成功"
+                  message:
+                    type: "string"
+                    description: "结果说明，成功时为 success"
+                  data:
+                    "$ref": "#/components/schemas/UserFullInfo"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "400":
+          description: "请求参数或业务校验失败"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100001
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "401":
+          description: "未认证、认证失败或账号状态拒绝"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100002
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "403":
+          description: "无操作权限、数据范围外或密码状态受限"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100003
+                      - 110006
+                      - 110007
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "404":
+          description: "目标资源不存在"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100004
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+        "500":
+          description: "系统异常或依赖不可用"
+          headers:
+            X-Trace-Id:
+              description: "链路追踪响应头，与响应体 traceId 一致"
+              schema:
+                type: "string"
+          content:
+            "application/json":
+              schema:
+                type: "object"
+                required:
+                  - "code"
+                  - "message"
+                  - "data"
+                  - "traceId"
+                properties:
+                  code:
+                    type: "integer"
+                    enum:
+                      - 100007
+                      - 100008
+                      - 100500
+                    description: "业务错误码（六位正整数 MMNNNN）"
+                  message:
+                    type: "string"
+                    description: "结果说明，包含具体失败原因"
+                  data:
+                    type:
+                      - "object"
+                      - "null"
+                    description: "业务失败时固定为 null"
+                  traceId:
+                    type: "string"
+                    description: "链路追踪标识，与响应头 X-Trace-Id 一致"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: "http"
+      scheme: "bearer"
+      bearerFormat: "opaque"
+      description: "不透明会话令牌，仅通过 Authorization: Bearer 请求头传递；不放入 URL、查询参数或请求体；管理端仅内存持有"
+  schemas:
+    UserRoleRef:
+      type: "object"
+      properties:
+        roleId:
+          type: "string"
+          pattern: "^[1-9][0-9]*$"
+          description: "角色标识"
+        roleName:
+          type: "string"
+          description: "角色名称"
+          maxLength: 64
+      required:
+        - "roleId"
+        - "roleName"
+      description: "用户关联角色摘要"
+    UserItem:
+      type: "object"
+      properties:
+        userId:
+          type: "string"
+          pattern: "^[1-9][0-9]*$"
+          description: "用户标识"
+        loginAccount:
+          type: "string"
+          description: "登录账号（登录账号默认脱敏：保留首末字符，中间为 ***；长度不足 3 全部为 ***，如 z***n、ab 显示为 ***）"
+        realName:
+          type: "string"
+          description: "姓名（姓名默认脱敏：保留姓氏（首字符），其余字符替换为 *，如 张*）"
+        deptId:
+          type: "string"
+          pattern: "^[1-9][0-9]*$"
+          description: "归属部门标识"
+        deptName:
+          type: "string"
+          description: "归属部门名称"
+          maxLength: 64
+        roles:
+          type: "array"
+          items:
+            "$ref": "#/components/schemas/UserRoleRef"
+          description: "关联角色列表，无角色为空数组"
+        enableStatus:
+          type: "string"
+          enum:
+            - "ENABLED"
+            - "DISABLED"
+          description: "账号状态"
+        isInitialAdmin:
+          type: "boolean"
+          description: "是否初始超级管理员账号"
+        version:
+          type: "integer"
+          description: "user_account.version 乐观锁版本号（用户新增/编辑/启停/删除/重置密码成功时递增）"
+          minimum: 0
+        createTime:
+          type: "string"
+          description: "创建时间"
+          format: "date-time"
+        updateTime:
+          type: "string"
+          description: "更新时间"
+          format: "date-time"
+      required:
+        - "userId"
+        - "loginAccount"
+        - "realName"
+        - "deptId"
+        - "deptName"
+        - "roles"
+        - "enableStatus"
+        - "isInitialAdmin"
+        - "version"
+        - "createTime"
+        - "updateTime"
+      description: "用户列表与详情项（登录账号与姓名默认脱敏；version 为 user_account.version）"
+    UserPage:
+      type: "object"
+      properties:
+        total:
+          type: "integer"
+          description: "匹配用户总数"
+          minimum: 0
+        list:
+          type: "array"
+          items:
+            "$ref": "#/components/schemas/UserItem"
+          description: "当前页用户列表，无数据为空数组"
+      required:
+        - "total"
+        - "list"
+      description: "用户分页响应"
+    CreateUserRequest:
+      type: "object"
+      properties:
+        loginAccount:
+          type: "string"
+          description: "登录账号，全局唯一且创建后不可修改"
+          minLength: 1
+          maxLength: 64
+        realName:
+          type: "string"
+          description: "姓名"
+          minLength: 1
+          maxLength: 64
+        deptId:
+          type:
+            - "string"
+            - "null"
+          description: "归属部门标识，业务必填；缺省、空串、null 或 0 返回 120006，存在性校验失败返回 120007；须在操作者数据范围内"
+        roleIds:
+          type: "array"
+          items:
+            type: "string"
+            pattern: "^[1-9][0-9]*$"
+            description: "角色标识"
+          description: "关联角色标识列表；角色必须存在且启用，允许重复元素并由业务去重；缺省为空数组；上限 1,000 个（maxItems=1000，含重复元素计数，与角色容量基线一致），超限返回 HTTP 400 与 100001"
+          default: []
+          maxItems: 1000
+        initialPassword:
+          type: "string"
+          description: "初始密码，按当前安全策略校验复杂度；不写入日志、审计与幂等快照"
+          minLength: 1
+          maxLength: 128
+          format: "password"
+          writeOnly: true
+      required:
+        - "loginAccount"
+        - "realName"
+        - "initialPassword"
+      description: "新增用户请求；客户端每次用户提交必须生成新的 Idempotency-Key，仅网络失败重试同一请求体时复用原键，同键重放返回 Idempotent-Replay: true，客户端必须检查 Idempotent-Replay 且不得将重放视为本次提交已生效"
+      additionalProperties: false
+    UpdateUserRequest:
+      type: "object"
+      properties:
+        loginAccount:
+          type: "string"
+          description: "只读字段：传入值且与当前登录账号不一致时返回 120002；相同值忽略"
+          maxLength: 64
+        realName:
+          type: "string"
+          description: "姓名"
+          minLength: 1
+          maxLength: 64
+        deptId:
+          type:
+            - "string"
+            - "null"
+          description: "归属部门标识，业务必填；缺省、空串、null 或 0 返回 120006，存在性校验失败返回 120007；须在操作者数据范围内"
+        roleIds:
+          type: "array"
+          items:
+            type: "string"
+            pattern: "^[1-9][0-9]*$"
+            description: "角色标识"
+          description: "关联角色标识列表（全量替换），角色必须存在且启用，允许重复元素并由业务去重；上限 1,000 个（maxItems=1000，含重复元素计数，与角色容量基线一致），超限返回 HTTP 400 与 100001"
+          maxItems: 1000
+        enableStatus:
+          type: "string"
+          enum:
+            - "ENABLED"
+            - "DISABLED"
+          description: "账号状态；与当前状态不同时除 sys:user:update 外还须具备 sys:user:status；停用须遵循初始超级管理员保护并触发全部会话失效"
+        version:
+          type: "integer"
+          description: "乐观锁版本号，必须等于当前用户 version"
+          minimum: 0
+      required:
+        - "realName"
+        - "roleIds"
+        - "enableStatus"
+        - "version"
+      description: "编辑用户请求；客户端每次用户提交必须生成新的 Idempotency-Key，仅网络失败重试同一请求体时复用原键，同键重放返回 Idempotent-Replay: true，客户端必须检查 Idempotent-Replay 且不得将重放视为本次提交已生效"
+      additionalProperties: false
+    UpdateUserStatusRequest:
+      type: "object"
+      properties:
+        enableStatus:
+          type: "string"
+          enum:
+            - "ENABLED"
+            - "DISABLED"
+          description: "目标账号状态"
+        version:
+          type: "integer"
+          description: "乐观锁版本号，必须等于当前用户 version"
+          minimum: 0
+      required:
+        - "enableStatus"
+        - "version"
+      description: "用户启用/停用请求"
+      additionalProperties: false
+    ResetUserPasswordRequest:
+      type: "object"
+      properties:
+        newPassword:
+          type: "string"
+          description: "新临时密码，按当前安全策略校验复杂度；不写入日志、审计与幂等快照"
+          minLength: 1
+          maxLength: 128
+          format: "password"
+          writeOnly: true
+        version:
+          type: "integer"
+          description: "user_account.version 乐观锁版本号（与用户详情/列表返回的 version 一致），必须等于当前 user_account.version；成功后 user_account.version 加 1 并随响应返回新 version"
+          minimum: 0
+      required:
+        - "newPassword"
+        - "version"
+      description: "管理员重置用户密码请求；request.version 为 user_account.version 乐观锁；幂等请求指纹排除 newPassword，客户端每次用户提交重置密码必须生成新的 Idempotency-Key，仅网络失败重试同一请求体时复用原键，同键重放不再次重置密码"
+      additionalProperties: false
+    UserIdVersion:
+      type: "object"
+      properties:
+        userId:
+          type: "string"
+          pattern: "^[1-9][0-9]*$"
+          description: "用户标识"
+        version:
+          type: "integer"
+          description: "更新后的 user_account.version 乐观锁版本号"
+          minimum: 0
+      required:
+        - "userId"
+        - "version"
+      description: "用户新增/编辑/重置密码结果（version 为更新后的 user_account.version）"
+    UserStatusResult:
+      type: "object"
+      properties:
+        userId:
+          type: "string"
+          pattern: "^[1-9][0-9]*$"
+          description: "用户标识"
+        enableStatus:
+          type: "string"
+          enum:
+            - "ENABLED"
+            - "DISABLED"
+          description: "更新后的账号状态"
+        version:
+          type: "integer"
+          description: "更新后的乐观锁版本号"
+          minimum: 0
+      required:
+        - "userId"
+        - "enableStatus"
+        - "version"
+      description: "用户启停结果"
+    UserFullInfo:
+      type: "object"
+      properties:
+        userId:
+          type: "string"
+          pattern: "^[1-9][0-9]*$"
+          description: "用户标识"
+        loginAccount:
+          type: "string"
+          description: "完整登录账号（明文，敏感数据查看权限校验通过后返回）"
+          maxLength: 64
+        realName:
+          type: "string"
+          description: "完整姓名（明文，敏感数据查看权限校验通过后返回）"
+          maxLength: 64
+      required:
+        - "userId"
+        - "loginAccount"
+        - "realName"
+      description: "用户完整姓名与登录账号（敏感响应，不进入幂等快照）"

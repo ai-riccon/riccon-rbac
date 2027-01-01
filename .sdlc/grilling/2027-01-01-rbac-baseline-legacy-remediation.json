@@ -1,0 +1,63 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-change-request",
+  "project": "riccon-rbac",
+  "round": 1,
+  "date": "2027-01-01",
+  "source": "用户/协调者 2027-01-01 基线遗留问题整改任务说明：TP-RBAC-001 过时 G3 陈述、DB-RBAC-001 不存在证据路径、5 份活动 API 文档引用已归档 DB-RBAC-001 v1.8（并检查 API-001/006 的 v1.9 引用）、历史 CR 元数据差异与历史审查记录无 coverage 字段的处置边界",
+  "decisions": [
+    {
+      "question_id": "Q-LEGACY-TP-01",
+      "skill": "sdlc-to-testing",
+      "answer": "adopt_recommended",
+      "decision": "按 G3 已完成事实以替代版本 TP-RBAC-001 v1.1（docs/testing/rbac/rbac-tp-001-test-plan-revised.md）更新 TASK/TASKLIST 与准入过时陈述为 17 个 TASK 与 docs/tasks/rbac/task-list.md（v1.5）已产出并通过 G3 门禁；原 v1.0 原样归档 docs/.archive/20270101/docs/testing/rbac/rbac-tp-001-test-plan.md；不虚构 G4–G8 已完成内容，不改变测试范围、291 条 TC 映射、阈值与证据口径。",
+      "decider": "用户（协调者）",
+      "decided_at": "2027-01-01",
+      "evidence_refs": [
+        "conversation:2027-01-01-rbac-baseline-legacy-remediation",
+        "docs/00-governance/templates/test-plan-template.md",
+        "docs/standards/document-knowledge-management-standard.md"
+      ]
+    },
+    {
+      "question_id": "Q-LEGACY-DB-01",
+      "skill": "sdlc-to-database",
+      "answer": "adopt_recommended",
+      "decision": "以替代版本 DB-RBAC-001 v1.10（docs/design/rbac/rbac-db-001-architecture-revised-v5.md）仅修正 §1 依据行，移除 3 处不存在路径并改为引用真实存在的 .sdlc/grilling 记录与 .sdlc/reviews/85c53ca266d6622f.json 等证据；原 v1.9 原样归档 docs/.archive/20270101/docs/design/rbac/rbac-db-001-architecture-revised-v4.md；change-map 覆盖 17 张业务表与 flyway_schema_history 共 18 项全部沿用，不改变表/字段/索引与其余设计口径。",
+      "decider": "用户（协调者）",
+      "decided_at": "2027-01-01",
+      "evidence_refs": [
+        "conversation:2027-01-01-rbac-baseline-legacy-remediation",
+        "docs/standards/mysql-database-design-standard.md#1.3",
+        "docs/standards/document-knowledge-management-standard.md"
+      ]
+    },
+    {
+      "question_id": "Q-LEGACY-API-01",
+      "skill": "sdlc-to-api",
+      "answer": "adopt_recommended",
+      "decision": "对 API-RBAC-002/003/004/005/007 以 v1.1 替代版本（rbac-api-00X-*-revised.md 与同名 .openapi.yaml，info.version 1.1.0）同步 DB-RBAC-001 v1.10 引用、归档原 v1.0 文档与 OpenAPI，change-map 覆盖各自全部 API 接口项沿用；经核对当前 DB v1.9 亦将归档，API-RBAC-001/006 一并替代为 v1.2（rbac-api-001-auth-revised-v2.md、rbac-api-006-config-revised-v2.md 与同名 OpenAPI 1.2.0）引用 v1.10，原 v1.1 文档与 OpenAPI 原样归档；所有接口路径、请求响应、权限、错误码与幂等语义不变。",
+      "decider": "用户（协调者）",
+      "decided_at": "2027-01-01",
+      "evidence_refs": [
+        "conversation:2027-01-01-rbac-baseline-legacy-remediation",
+        "docs/standards/api-design-standard.md#1.3",
+        "docs/standards/document-knowledge-management-standard.md"
+      ]
+    },
+    {
+      "question_id": "Q-LEGACY-HIST-01",
+      "skill": "sdlc-change-request",
+      "answer": "adopt_recommended",
+      "decision": "CR-20261231-001/002 的 frontmatter version v1.0 与变更记录 v1.2/v1.3 差异按历史快照元数据差异保留原样，不原地修改、不伪造替代；在新 CR-20270101-001 §4 遗留项与交付报告中如实登记为“历史元数据差异，已评估无法合规原地修改”，理由为 CR 契约目标类型不含 CR 且替换/归档会破坏活动文档变更来源引用与历史快照语义。历史 .sdlc/reviews 记录中 64/81 缺少 coverage 字段不追溯篡改，登记为历史证据限制。",
+      "decider": "用户（协调者）",
+      "decided_at": "2027-01-01",
+      "evidence_refs": [
+        "conversation:2027-01-01-rbac-baseline-legacy-remediation",
+        "docs/00-governance/changes/cr-20261231-001-audit-fail-closed-and-api-contract-sync.md",
+        "docs/00-governance/changes/cr-20261231-002-api-contract-l1-upstream-sync.md",
+        ".sdlc/reviews/85c53ca266d6622f.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-db-001-architecture-revised-v5.md",
+  "target_hash": "sha256:b2f62b881ec0d8f3e0596433017bea852a445b39ded57b7bdd3a343ae8c66c5e",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:b2f62b881ec0d8f3e0596433017bea852a445b39ded57b7bdd3a343ae8c66c5e",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "8a408d160157bc2fffc9e78cf4e1b0ccf8e6e2b1c7c0e0a7dd2aaed5f502fb97",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T02:59:07.033Z"
+  },
+  "bundle_hash": "sha256:13c1f52bfe16b315781feb7f6862edbace9927a893b1f0395962e44de7b6cbd5",
+  "bundle_size": 10,
+  "bundle_targets": [
+    "docs/00-governance/changes/cr-20270101-001-baseline-legacy-remediation.md",
+    "docs/testing/rbac/rbac-tp-001-test-plan-revised.md",
+    "docs/design/rbac/rbac-db-001-architecture-revised-v5.md",
+    "docs/design/rbac/rbac-api-001-auth-revised-v2.md",
+    "docs/design/rbac/rbac-api-002-user-revised.md",
+    "docs/design/rbac/rbac-api-003-role-revised.md",
+    "docs/design/rbac/rbac-api-004-menu-revised.md",
+    "docs/design/rbac/rbac-api-005-dept-revised.md",
+    "docs/design/rbac/rbac-api-006-config-revised-v2.md",
+    "docs/design/rbac/rbac-api-007-audit-revised.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d30fb44b5ffemPLn1C61m3nkhw",
+    "critic_session": "ses_d30daff28fferey4fBRV4UzmwZ",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "9 份替代文档 frontmatter 均记录更高 version、原文档版本、变更来源 CR-20270101-001 与指向 docs/.archive/20270101/... 的替代文档，且与原归档版本一致（TP v1.0→v1.1、DB v1.9→v1.10、API-001/006 v1.1→v1.2、API-002/003/004/005/007 v1.0→v1.1，逐份对比归档原件确认）。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "docs/.archive/20270101/ 下 16 份归档文件与 git HEAD 原路径 blob SHA 逐一比对 16/16 相同（git rev-parse HEAD:<原路径> 与 git hash-object <归档路径>），原活动路径 16 个均在工作区移除；替代文档保留原编号段与 code 并在 §4 契约文件/变更记录标注归档路径。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270101-001-baseline-legacy-remediation.md --json exit 0，complete=true、changed=9、related=28、missing=0；CR §2 change-impact 表覆盖 9 份修订文档与 28 份关联文档（UIUX-RBAC-001、17 TASK、10 TC）且处置与真实 diff 一致；17 个 TASK 归一化对比仅 §3 生成区/§2 校验值机器刷新（17/17 与 HEAD 去生成区后一致）；task-list.md v1.5 未被本轮修改（无 CR-20270101-001 引用，写入时间早于本轮新文档）。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "TP v1.1、DB v1.10 与 7 份 API 替代文档均在变更记录表末尾追加当前版本条目（日期 2027-01-01、CR-20270101-001、变更说明），原历史条目保留未删除，追加后的版本与 frontmatter 一致；逐份与归档原件 diff 确认。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 8.1 接口文档",
+      "verdict": "compliant",
+      "evidence": "7 份 API 替代文档保留 §1 接口总览、IF 编号→接口文档+operationId 映射与全部接口详情；change-map 分别覆盖 9/8/13/5/4/17/5 个 API-RBAC 接口项且全部沿用；7 次 node docs/00-governance/scripts/sdlc-gate.cjs lint --path <API md> --openapi <对应 yaml> 均 exit 0 findings=0。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 6.2 兼容性规则",
+      "verdict": "compliant",
+      "evidence": "7 份 API 文档与 7 份 OpenAPI 分别与归档旧版做 diff：文档仅 frontmatter、依据行 DB 版本、绑定契约文件名、校验命令路径、变更记录与 change-map 变化；OpenAPI 每份仅 info.version、description、x-api-doc 3 行变化；路径、方法、operationId、请求/响应、权限、错误码与幂等语义均未改变，无同版本不兼容变更。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 1.3 设计前评估",
+      "verdict": "compliant",
+      "evidence": "DB-RBAC-001 v1.10 相对归档 v1.9 的 diff 仅涉及 frontmatter、§1 依据行、变更记录与 change-map；17 个 CREATE TABLE 加 flyway_schema_history 共 18 项 change-map 全部沿用 v1.9，表/字段/索引/容量/权限口径未变；§1 已移除 3 个不存在路径，保留引用的 5 个 grilling 文件与 .sdlc/reviews/85c53ca266d6622f.json 均实际存在。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 2.2 记录与依据",
+      "verdict": "compliant",
+      "evidence": "TP-RBAC-001 v1.1 相对归档 v1.0 仅更新 TASK/TASKLIST 已产出与 G3 已完成事实、DB-RBAC-001 v1.10 引用、变更记录与 change-map；173 条 AC、291 条 TC、P0/P1 与各类用例阈值数值未变；保留 G5/G6 未执行且不宣称 JUnit/TR 证据，未发现伪造执行结论。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "### 2.4 方案变更",
+      "verdict": "compliant",
+      "evidence": "本次 CR 仅做 TP 事实更新、DB 证据路径修正与 API 文档 DB 引用/绑定 OpenAPI 文件名版本同步；diff 核对确认未改变接口请求/响应结构、数据库结构、外部依赖、非功能指标或模块划分，无需修改 TD-RBAC-001；新替代文档仍提交独立 Critic 本轮评审。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.3 自动独立 Critic 复核",
+      "verdict": "compliant",
+      "evidence": "本轮评审由独立只读 Critic 会话 ses_d30daff28fferey4fBRV4UzmwZ（isolated=true）在作者会话 ses_d30fb44b5ffemPLn1C61m3nkhw 之外的会话上下文完成；先运行 lint/trace/change impact/17 TASK docpack verify 等机器门禁（均 exit 0），未修改被审查文档或历史审查记录，审查记录仅通过 sdlc-gate review submit 写入。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "本报告仅填写本轮真实执行的命令与退出码：lint --repo-root . exit 0（71 checked，0 findings）、trace --repo-root . exit 0（71 checked，0 findings）、change impact exit 0（complete=true/missing=0）、17 TASK docpack verify 17/17 exit 0、7 份 API lint --openapi 7/7 exit 0；提交前 stage-check G2/G3 因新文档尚无审查记录 exit 1 属预期并如实记录，未写成已通过。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --repo-root .",
+      "exit_code": 0,
+      "summary": "checked=71 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "checked=71 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270101-001-baseline-legacy-remediation.md --json",
+      "exit_code": 0,
+      "summary": "complete=true，targets=9，changed=9，related=28，missing=0，findings=0"
+    },
+    {
+      "command": "for each of 17 TASKs: node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task <TASK> --repo-root .",
+      "exit_code": 0,
+      "summary": "17/17 TASK docpack verify exit 0（仅出现生成区超过 64KB 建议预算警告，无 error；coverage 完整）"
+    },
+    {
+      "command": "for each of 7 API docs: node docs/00-governance/scripts/sdlc-gate.cjs lint --path <API md> --openapi <对应 .openapi.yaml> --repo-root .",
+      "exit_code": 0,
+      "summary": "7/7 API 文档与配套 OpenAPI 校验 exit 0，findings=0，errors=0，warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs review pack --files <10 份目标文档> --author-session ses_d30fb44b5ffemPLn1C61m3nkhw --json",
+      "exit_code": 0,
+      "summary": "生成 critic-report-bundle/v1 审查包，bundle_hash=sha256:13c1f52bfe16b315781feb7f6862edbace9927a893b1f0395962e44de7b6cbd5"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": {
+        "status": "covered",
+        "summary": "与归档 v1.9 精确 diff：仅 frontmatter（version v1.10/原文档版本 v1.9/CR-20270101-001/归档路径）、§1 依据行、变更记录与 change-map 18 项（原归属版本 v1.9 全部沿用）变化；表/字段/索引/容量/保留/权限与全部设计口径未变。"
+      },
+      "consistency-traceability": {
+        "status": "covered",
+        "summary": "§1 依据行移除 3 个不存在路径（第三方评审报告、复审报告、L1 critic report），保留引用的 5 份 2026-12-30 grilling 文件与 .sdlc/reviews/85c53ca266d6622f.json 等均实际存在，grilling QID 范围 Q-DB-01..04、Q-DB-R-01..11 与文件内容一致；17 个 CREATE TABLE + flyway_schema_history 元数据表 = 18 项 change-map 与正文一致；归档 v1.9 blob 与 HEAD 一致。"
+      },
+      "api-db-uiux": {
+        "status": "covered",
+        "summary": "仅修正依据证据路径，不改变 17 张业务表与 flyway 元数据表的 DDL、字段、索引、容量、保留与权限设计；无新增/删除表或索引，无字段类型/精度变化；API/TP 对其 v1.10 引用与内容一致。"
+      },
+      "implementation-correctness": {
+        "status": "not_applicable",
+        "summary": "无代码或 DELIVERY 目标，不涉及实现正确性。"
+      },
+      "tests-evidence": {
+        "status": "not_applicable",
+        "summary": "非测试文档，不涉及测试证据。"
+      },
+      "security-readability": {
+        "status": "covered",
+        "summary": "未发现凭据/敏感数据/占位符；数据库权限与脱敏口径未变；lint exit 0。"
+      }
+    },
+    "not_covered": [
+      "未重新独立论证 DB-RBAC-001 v1.9 既有逐表设计、容量估算与索引正确性（本版仅修正依据证据路径，以与归档原件的精确 diff 证明设计口径未变）",
+      "未执行 MySQL DDL 实跑、Flyway 迁移执行、容量压测或数据库权限实测",
+      "未重新核验原始第三方/L1 评审报告内容（该 3 个路径已确认不存在，已按整改记录登记且不再引用）",
+      "未重审所有引用 DB-RBAC-001 的下游 TC/UIUX 历史版本引用语义（仅核对 CR 关联处置与未改写事实）"
+    ]
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:7a21231e7d75462e5a78e257d5560b75917b5d5fd6269d35cbcc61f071a91522"
+}
