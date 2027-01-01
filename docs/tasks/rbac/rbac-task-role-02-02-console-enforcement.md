@@ -66,15 +66,15 @@ slice_focus: focused
 | 引用的文档 | 来源 | 定位 | 版本 | 需读章节 | 校验值 |
 | --- | --- | --- | --- | --- | --- |
 | PRD-100 | 需求总纲 | docs/requirements/rbac/prd-100-rbac-framework.md | v1.0 | 2、5、6、8 | b6726a45295a |
-| MOD-ROLE | 模块需求文档 | docs/requirements/rbac/role/role-mod.md | v1.0 | 4、7、9、11 | a6148e0c41d1 |
-| FEAT-ROLE-02 | 特性卡 | docs/requirements/rbac/role/role-feat-02-permission-data-scope.md | v1.0 | 4、6、7 | d46770ac687a |
-| TD-RBAC-001 | 技术方案 | docs/design/rbac/rbac-td-001-architecture-revised-v2.md | v1.7 | 4-8 | bec8f4f6000f |
+| MOD-ROLE | 模块需求文档 | docs/requirements/rbac/role/role-mod.md | v1.0 | 4、7、9、11 | d0566f8841ec |
+| FEAT-ROLE-02 | 特性卡 | docs/requirements/rbac/role/role-feat-02-permission-data-scope.md | v1.0 | 4、6、7 | 983f6b951f12 |
+| TD-RBAC-001 | 技术方案 | docs/design/rbac/rbac-td-001-architecture-revised-v2.md | v1.7 | 4-8 | d942ef94bb23 |
 | ADR-0005 | 架构决策 | docs/design/rbac/rbac-adr-0005-permission-live-evaluation.md | v1.0 | 3、5 | 8d79fb53c48d |
 | API-RBAC-001 | 接口文档 | docs/design/rbac/rbac-api-001-auth-revised.md | v1.1 | 1-3 | 1bdec348e8dc |
 | API-RBAC-002 | 接口文档 | docs/design/rbac/rbac-api-002-user.md | v1.0 | 1-3 | 9ada826a74a8 |
 | API-RBAC-003 | 接口文档 | docs/design/rbac/rbac-api-003-role.md | v1.0 | 1-3 | a3f60858bc05 |
-| DB-RBAC-001 | 数据库设计 | docs/design/rbac/rbac-db-001-architecture-revised-v4.md | v1.9 | 2-4、6、8 | 38b94ef9c4ff |
-| UIUX-RBAC-001 | UI/UX 交互规范 | docs/design/rbac/rbac-uiux-001-admin-console.md | v1.4 | 1-5 | b036d017ddd0 |
+| DB-RBAC-001 | 数据库设计 | docs/design/rbac/rbac-db-001-architecture-revised-v4.md | v1.9 | 2-4、6、8 | 9e48d88255bd |
+| UIUX-RBAC-001 | UI/UX 交互规范 | docs/design/rbac/rbac-uiux-001-admin-console.md | v1.4 | 1-5 | a04b7d712799 |
 
 ## 3. 生成区（工具写入，禁止手改）
 
@@ -88,17 +88,17 @@ ctx: §1、§2、§3、§4、§5、§6、§7、§8、§9、§11
 > 紧凑投影：按任务范围投影（AC/FR/规则/接口/表/页面/约束），去重去噪；完整上游见 §2。
 > 受控追读层：仅 frontmatter `allow_upstream_read: true` 时可只读核对 §2 白名单；上游与快照不一致须立即停止并请求刷新，不得按新上游直接编码。
 <!-- ctx:manifest
-v=1 mode=focused scope=covers_ac complete=true budget=65536 total_bytes=151155
+v=1 mode=focused scope=covers_ac complete=true budget=65536 total_bytes=129885
 doc=PRD-100 path=docs/requirements/rbac/prd-100-rbac-framework.md v=v1.0 decl=2,5,6,8 sections=5 omitted=1,2,3,4,6,7,8,9,10,11,变更记录 doc_hash=62b25a8093862be3 slice_hash=594ea93ebdc2a7ee bytes=524
-doc=MOD-ROLE path=docs/requirements/rbac/role/role-mod.md v=v1.0 decl=4,7,9,11 sections=7,9,11,12 omitted=1,2,3,4,5,6,8,10,13,14,15,16,17,18,附录：业务侧验收核对要点 doc_hash=4d0c2c66a933af19 slice_hash=a6844297ccdfcc6c bytes=3902
-doc=FEAT-ROLE-02 path=docs/requirements/rbac/role/role-feat-02-permission-data-scope.md v=v1.0 decl=4,6,7 sections=4,5,6 omitted=1,2,3,7,8,变更记录 doc_hash=f1ac7ce7f1d17d03 slice_hash=a272e32446f8c3eb bytes=3255
-doc=TD-RBAC-001 path=docs/design/rbac/rbac-td-001-architecture-revised-v2.md v=v1.7 decl=4,5,6,7,8 sections=4,4.1,4.2,5,5.2,5.3,6,6.1,6.2,8,8.1,8.2 omitted=1,2,3,3.1,3.2,4.3,4.4,4.5,4.6,5.1,7,8.3,9,10,10.1,10.2,11,12,13,14,15,附录：设计核对清单 doc_hash=d0ef9cf1d63565e2 slice_hash=8e3563e4fbb5e5ab bytes=18038
+doc=MOD-ROLE path=docs/requirements/rbac/role/role-mod.md v=v1.0 decl=4,7,9,11 sections=7,9,11 omitted=1,2,3,4,5,6,8,10,12,13,14,15,16,17,18,附录：业务侧验收核对要点 doc_hash=4d0c2c66a933af19 slice_hash=9c94bbb7ad238279 bytes=3656
+doc=FEAT-ROLE-02 path=docs/requirements/rbac/role/role-feat-02-permission-data-scope.md v=v1.0 decl=4,6,7 sections=4,6 omitted=1,2,3,5,7,8,变更记录 doc_hash=f1ac7ce7f1d17d03 slice_hash=6ebc186bf8d69c11 bytes=2679
+doc=TD-RBAC-001 path=docs/design/rbac/rbac-td-001-architecture-revised-v2.md v=v1.7 decl=4,5,6,7,8 sections=4,4.1,4.2,5,5.2,5.3,6,6.1,6.2,8,8.1,8.2 omitted=1,2,3,3.1,3.2,4.3,4.4,4.5,4.6,5.1,7,8.3,9,10,10.1,10.2,11,12,13,14,15,附录：设计核对清单 doc_hash=d0ef9cf1d63565e2 slice_hash=c46004c46aae86b2 bytes=19323
 doc=ADR-0005 path=docs/design/rbac/rbac-adr-0005-permission-live-evaluation.md v=v1.0 decl=3,5 sections=3,5 omitted=1,2,4,6,变更记录 doc_hash=ef8539aa03056d3b slice_hash=d5ff19094e3b862d bytes=3824
 doc=API-RBAC-001 path=docs/design/rbac/rbac-api-001-auth-revised.md v=v1.1 decl=1,2,3 sections=2,2.1,LoginRequest,LoginUser,LoginResponse omitted=1,2.2,CaptchaResponse,OnlineSessionItem,OnlineSessionPage,ForceLogoutRequest,ForceLogoutResult,SecurityPolicy,UpdateSecurityPolicyRequest,ChangePasswordRequest,SessionContext,2.3,3,4,变更记录 doc_hash=2f1e3d8ce213e371 slice_hash=47023a4b6a5ecc05 bytes=3157
 doc=API-RBAC-002 path=docs/design/rbac/rbac-api-002-user.md v=v1.0 decl=1,2,3 sections=2,2.1,UserRoleRef,UserItem,UserPage omitted=1,2.2,CreateUserRequest,UpdateUserRequest,UpdateUserStatusRequest,ResetUserPasswordRequest,UserIdVersion,UserStatusResult,UserFullInfo,2.3,3,4,变更记录 doc_hash=2cd7c448e127e7c9 slice_hash=3e17886fc53d5b7e bytes=5501
 doc=API-RBAC-003 path=docs/design/rbac/rbac-api-003-role.md v=v1.0 decl=1,2,3 sections=2,2.1,CurrentPermissions,CurrentDataScope,DataScopeCheckResult,PermissionCheckResult,MenuTreeNode,CurrentMenus omitted=1,2.2,RoleItem,PermissionItem,RoleDetail,RolePage,CreateRoleRequest,UpdateRoleRequest,AssignRoleMenusRequest,UpdateRoleDataScopeRequest,UpdateRoleStatusRequest,RoleIdVersion,RoleDataScopeResult,RoleStatusResult,2.3,3,4,变更记录 doc_hash=02714e3bfdd919bb slice_hash=6b2b182b9aff680c bytes=9418
-doc=DB-RBAC-001 path=docs/design/rbac/rbac-db-001-architecture-revised-v4.md v=v1.9 decl=2,3,4,6,8 sections=2,3,3.1,4,4.1,4.2,5,8,8.1,8.2 omitted=1,1.1,1.2,1.3,1.4,3.2,6,6.1,6.2,6.3,6.4,7,7.1,7.2,7.3,7.4,8.3,9,9.1,9.2,9.3,9.4,9.5,10,变更记录 doc_hash=fc4beb8660065471 slice_hash=93769e8944ad84ea bytes=34047
-doc=UIUX-RBAC-001 path=docs/design/rbac/rbac-uiux-001-admin-console.md v=v1.4 decl=1,2,3,4,5 sections=1,1.2,2,2.1,2.2,2.3,2.4,3,3.1,3.2,3.3,3.4,3.5,3.6,3.7,4,4.1,4.2,5,5.1,5.2,5.3,5.4,5.5,5.6,6,7,7.1,7.2,7.3,7.4 omitted=1.1,1.3,1.4,1.5,4.3,4.4,4.5,5.7,8,9,9.1,9.2,9.3,9.4,变更记录 doc_hash=819ca9410daf9c8d slice_hash=915afaabd296ee77 bytes=69489
+doc=DB-RBAC-001 path=docs/design/rbac/rbac-db-001-architecture-revised-v4.md v=v1.9 decl=2,3,4,6,8 sections=2,3,4,4.1,4.2,8,8.1,8.2 omitted=1,1.1,1.2,1.3,1.4,3.1,3.2,5,6,6.1,6.2,6.3,6.4,7,7.1,7.2,7.3,7.4,8.3,9,9.1,9.2,9.3,9.4,9.5,10,变更记录 doc_hash=fc4beb8660065471 slice_hash=8dbe92fca693e503 bytes=23626
+doc=UIUX-RBAC-001 path=docs/design/rbac/rbac-uiux-001-admin-console.md v=v1.4 decl=1,2,3,4,5 sections=1,1.2,2,2.1,2.2,2.3,2.4,3,3.1,3.2,3.3,3.4,3.5,3.6,3.7,4,4.1,4.2,5,5.1,5.2,5.3,5.4,5.5,5.6 omitted=1.1,1.3,1.4,1.5,4.3,4.4,4.5,5.7,6,7,7.1,7.2,7.3,7.4,8,9,9.1,9.2,9.3,9.4,变更记录 doc_hash=819ca9410daf9c8d slice_hash=eefba6748babace0 bytes=58177
 -->
 <!-- ctx:PRD-100 -->
 ## 5. 全局业务规则
@@ -127,8 +127,6 @@ doc=UIUX-RBAC-001 path=docs/design/rbac/rbac-uiux-001-admin-console.md v=v1.4 de
 |超级管理员|全部角色与授权权限项|全部|内置角色拥有全部权限，不可编辑、停用或删除|
 |具备角色管理权限的管理员|角色查询、新增、编辑、启停、删除、分配权限项、配置数据范围|按角色数据范围|不可编辑内置超级管理员角色；不可删除存在关联用户的角色|
 |普通用户|无角色管理权限项；按启用角色权限项访问受保护操作|启用角色数据范围并集|权限与数据范围变更无需重新登录即时生效|
-## 12. 外部交互需求
-不涉及外部系统交互。向业务项目接入方提供权限校验、权限集合查询、数据范围计算与判定能力，以及管理端菜单与按钮显示控制；调用方身份来自当前登录用户。
 <!-- ctx:end -->
 <!-- ctx:FEAT-ROLE-02 -->
 ## 4. 功能需求
@@ -137,8 +135,6 @@ doc=UIUX-RBAC-001 path=docs/design/rbac/rbac-uiux-001-admin-console.md v=v1.4 de
 |FR-ROLE-02-01|系统应对受保护操作按当前登录用户权限标识执行服务端校验，未登录要求登录，无权限默认拒绝且不返回数据，内置超级管理员角色放行全部生效权限项，权限与启停变更对后续请求立即生效|P0|
 |FR-ROLE-02-03|系统应计算当前用户数据范围，按启用角色数据范围并集计算，任一角色为全部或拥有内置超级管理员角色时结果为全部，无启用角色时数据范围为无|P0|
 |FR-ROLE-02-05|系统应在管理端按当前用户权限标识集合控制菜单与按钮显示，无权限菜单不显示且直接访问被拒绝，无权限按钮不显示，内置超级管理员角色显示全部生效菜单与按钮|P0|
-## 5. 业务规则
-本特性执行 MOD-ROLE 第 7 节 BR-ROLE-01-04、BR-ROLE-01-06、BR-ROLE-01-08、BR-ROLE-01-09、BR-ROLE-01-10、BR-ROLE-01-11，不新增其他业务规则。对应关系：FR-ROLE-02-01 对应 BR-ROLE-01-04、BR-ROLE-01-06、BR-ROLE-01-11，FR-ROLE-02-02 对应 BR-ROLE-01-08，FR-ROLE-02-03 对应 BR-ROLE-01-09，FR-ROLE-02-04 对应 BR-ROLE-01-10，FR-ROLE-02-05 对应 BR-ROLE-01-11，FR-ROLE-02-06 对应 PRD-100 第 2 节范围与 MOD-ROLE 第 4 节范围（无新增业务规则）。规则条件、结果与正反例详见 MOD-ROLE 第 7 节。
 ## 6. 验收标准
 |编号|对应 FR|前提|操作|预期结果|类型|
 |---|---|---|---|---|---|
@@ -174,6 +170,7 @@ riccon-rbac 为全新绿地系统，无外部系统、短信、邮件或第三�
 |UserAccount|MOD-USER|用户资料、归属部门、状态、初始超级管理员标记、用户角色关联|登录账号全局唯一且创建后不可改；归属部门必须存在且在操作者数据范围内；按标识操作先经 IF-ROLE-11 判定目标用户数据范围，目标归属为空或判定失败一律拒绝；分配角色必须存在且启用并去重；初始超级管理员不可停用/删除；删除时清除个人信息并保留审计快照；user_account.version 为用户模块对外乐观锁版本（新增初始为 0，编辑、启停、删除、重置密码等成功写操作递增 1）|用户新增/编辑涉及部门、角色、密码策略与凭证写入，通过公开接口校验，用户主数据与关联关系及成功审计在同一本地事务；失败审计独立事务；重置密码在更新 auth_credential 的同一本地事务内校验并递增 user_account.version，auth_credential.version 同步递增|
 |Role|MOD-ROLE|角色信息、角色权限项关联、数据范围类型与自定义部门集合|名称与编码唯一且编码不可改；内置超级管理员角色不可编辑/停用/删除/改权限项；默认启用且仅本人；仅可分配生效权限项；存在关联用户不可删除|删除角色需校验关联用户并清理本聚合权限/数据范围关联；菜单删除清理授权由 MOD-MENU 在同事务调用 IF-ROLE-15 完成；成功审计同事务|
 |MenuNode|MOD-MENU|菜单树节点（目录/菜单/按钮）|类型不可改且层级合法；菜单/按钮权限标识全局唯一（停用节点同样占用）；同级名称唯一；按钮无子节点；不可移动到自身或下级；存在子节点不可删除；停用使自身及下级不生效|删除节点需清理角色授权并返回受影响角色数，跨模块调用 IF-ROLE-15 与本地删除在同一事务；成功审计同事务|
+会话失效类交互与按标识数据范围校验的失败处理：①会话失效（IF-AUTH-03 退出、IF-AUTH-05 强制下线、IF-AUTH-11 重置/修改密码后的其他会话、用户停用与删除）按 ADR-0003 §3 处理：MySQL auth_session 状态与审计先提交为准；Redis 活跃索引删除失败不阻断已提交的业务写操作，失败进入 3 次指数退避重试（总窗口不超过 10 秒），仍失败记录 ERROR 日志、触发 P1 告警并在 auth_session 标记待补偿，由运维补偿；IF-AUTH-09 命中 Redis 后按令牌摘要复核 auth_session 状态，失效到生效窗口为 0；补偿完成前对待补偿用户强制按 auth_session 复核；Redis 不可用时认证入口失败关闭；Redis 恢复后：持久化数据仍在时按剩余 TTL 保留活跃索引并仅补建缺失有效会话索引，若数据丢失则由受控启动自检任务按 auth_session 重建满足 最后活动时间 + 空闲有效期 - 60 秒节流余量 > 当前时间 的活跃索引。②按标识写操作（编辑、启停、重置密码、删除、查看完整信息）统一先调用 IF-ROLE-11 传入目标用户归属部门与归属用户判定数据范围，目标归属为空或判定失败一律拒绝，不依赖前端传入的部门标识。
 ### 5.3 上下文交互
 - 模块间交互全部为同进程同步调用，无消息队列；调用均通过 §7 登记的公开接口项（应用服务接口），失败处理遵循所在业务事务边界：校验型查询失败则拒绝当前操作并返回明确失败原因；审计写入失败按 ADR-0006 处理（管理写成功路径随事务回滚，失败路径重试后仍失败则记录 ERROR 日志并告警，不静默丢失；无业务事务的独立留痕重试 3 次仍失败按失败关闭处理，不返回敏感数据、不开始流式输出，并记录 ERROR 日志与 P1 告警；拒绝类请求的失败审计写入失败不改变原 4xx/429 响应；流异常/超时/客户端中断后追加的失败审计写入失败不再改变已开始的流式导出响应，仅记录 ERROR 日志与 P1 告警）；权限/数据范围查询失败时默认拒绝（fail closed）；会话失效类交互的 Redis 侧失败按 ADR-0003 §3 处理（MySQL 状态为准、Redis 删除失败不阻断已提交业务写操作、有限重试与 P1 告警、待补偿标记与 IF-AUTH-09 回源复核）。
 - 与业务项目的交互为同步 HTTPS REST 调用：业务项目后端携带用户令牌调用底座，底座认证后返回权限、数据范围或配置结果；首版身份限制、来源地址白名单与审计补偿见 ADR-0008；底座不可用或返回拒绝时业务项目按默认拒绝处理，不缓存授权结果。
@@ -567,70 +564,6 @@ CREATE TABLE menu_node (
 ```
 ## 3. 字段定义
 本节逐表列出全部字段的名称、类型、可空性、默认值与含义，字段定义与 §2 DDL 完全一致；所有表与字段均有注释，状态/类型/标志字段注释列全取值；可空字段仅 auth_credential.lock_until_time（未锁定）、auth_session.invalid_time（会话仍有效）、menu_node.permission_code（目录无权限标识，MySQL 唯一索引允许多个 NULL 但相同非 NULL 权限标识仅允许一条未删除记录）。密码、验证码、令牌明文不落库；审计表不存储密码、验证码、令牌等敏感值；审计快照记录真实非凭据业务值，姓名/登录账号在查询、详情展示层按 §7.3 脱敏；布尔含义字段统一 is_ 前缀。
-### 3.1 全部表字段定义
-|表|字段|类型|可空|默认值|说明|
-|---|---|---|---|---|---|
-|auth_credential|user_id|BIGINT UNSIGNED|否|无|用户标识，逻辑关联 user_account.id|
-|auth_session|user_id|BIGINT UNSIGNED|否|无|用户标识，逻辑关联 user_account.id|
-|user_account|id|BIGINT UNSIGNED|否|无|主键|
-|user_account|login_account|VARCHAR(64)|否|无|登录账号，创建后不可修改，未删除记录全局唯一，删除时置为空串|
-|user_account|real_name|VARCHAR(64)|否|无|姓名，删除时置为空串|
-|user_account|dept_id|BIGINT UNSIGNED|否|0|归属部门标识，逻辑关联 dept_node.id，正常用户必填大于 0，删除时置为 0|
-|user_account|enable_status|TINYINT UNSIGNED|否|1|账号状态：1 启用，2 停用|
-|user_account|is_initial_admin|TINYINT UNSIGNED|否|0|是否初始超级管理员：0 否，1 是|
-|user_account|version|INT UNSIGNED|否|0|乐观锁版本号|
-|user_account|is_deleted|TINYINT UNSIGNED|否|0|逻辑删除标志：0 未删除，1 已删除|
-|user_account|delete_token|BIGINT UNSIGNED|否|0|删除令牌：未删除为 0，删除时写入本行主键 id|
-|user_account|create_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|创建时间（UTC+8）|
-|user_account|update_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|更新时间（UTC+8）|
-|user_role|id|BIGINT UNSIGNED|否|无|主键|
-|user_role|user_id|BIGINT UNSIGNED|否|无|用户标识，逻辑关联 user_account.id，删除用户时置为 0|
-|user_role|role_id|BIGINT UNSIGNED|否|无|角色标识，逻辑关联 role_info.id，删除用户时置为 0|
-|user_role|version|INT UNSIGNED|否|0|乐观锁版本号|
-|user_role|is_deleted|TINYINT UNSIGNED|否|0|逻辑删除标志：0 未删除，1 已删除|
-|user_role|delete_token|BIGINT UNSIGNED|否|0|删除令牌：未删除为 0，删除时写入本行主键 id|
-|user_role|create_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|创建时间（UTC+8）|
-|user_role|update_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|更新时间（UTC+8）|
-|role_info|id|BIGINT UNSIGNED|否|无|主键|
-|role_info|role_name|VARCHAR(64)|否|无|角色名称，未删除记录全局唯一|
-|role_info|role_code|VARCHAR(64)|否|无|角色编码，未删除记录全局唯一，创建后不可修改|
-|role_info|enable_status|TINYINT UNSIGNED|否|1|角色状态：1 启用，2 停用|
-|role_info|data_scope_type|TINYINT UNSIGNED|否|4|数据范围类型：1 全部，2 本部门及子部门，3 本部门，4 仅本人，5 自定义部门|
-|role_info|remark|VARCHAR(500)|否|空串|角色说明或备注|
-|role_info|is_builtin|TINYINT UNSIGNED|否|0|是否内置超级管理员角色：0 否，1 是|
-|role_info|version|INT UNSIGNED|否|0|乐观锁版本号|
-|role_info|is_deleted|TINYINT UNSIGNED|否|0|逻辑删除标志：0 未删除，1 已删除|
-|role_info|delete_token|BIGINT UNSIGNED|否|0|删除令牌：未删除为 0，删除时写入本行主键 id|
-|role_info|create_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|创建时间（UTC+8）|
-|role_info|update_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|更新时间（UTC+8）|
-|role_menu|id|BIGINT UNSIGNED|否|无|主键|
-|role_menu|role_id|BIGINT UNSIGNED|否|无|角色标识，逻辑关联 role_info.id|
-|role_menu|menu_id|BIGINT UNSIGNED|否|无|菜单或按钮节点标识，逻辑关联 menu_node.id|
-|role_menu|version|INT UNSIGNED|否|0|乐观锁版本号|
-|role_menu|is_deleted|TINYINT UNSIGNED|否|0|逻辑删除标志：0 未删除，1 已删除|
-|role_menu|delete_token|BIGINT UNSIGNED|否|0|删除令牌：未删除为 0，删除时写入本行主键 id|
-|role_menu|create_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|创建时间（UTC+8）|
-|role_menu|update_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|更新时间（UTC+8）|
-|role_data_scope_dept|id|BIGINT UNSIGNED|否|无|主键|
-|role_data_scope_dept|role_id|BIGINT UNSIGNED|否|无|角色标识，逻辑关联 role_info.id|
-|role_data_scope_dept|dept_id|BIGINT UNSIGNED|否|无|自定义数据范围部门标识，逻辑关联 dept_node.id|
-|role_data_scope_dept|version|INT UNSIGNED|否|0|乐观锁版本号|
-|role_data_scope_dept|is_deleted|TINYINT UNSIGNED|否|0|逻辑删除标志：0 未删除，1 已删除|
-|role_data_scope_dept|delete_token|BIGINT UNSIGNED|否|0|删除令牌：未删除为 0，删除时写入本行主键 id|
-|role_data_scope_dept|create_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|创建时间（UTC+8）|
-|role_data_scope_dept|update_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|更新时间（UTC+8）|
-|menu_node|id|BIGINT UNSIGNED|否|无|主键|
-|menu_node|parent_id|BIGINT UNSIGNED|否|0|上级节点标识，0 表示根级，逻辑关联 menu_node.id|
-|menu_node|menu_name|VARCHAR(64)|否|无|节点名称，同一上级下未删除记录唯一|
-|menu_node|menu_type|TINYINT UNSIGNED|否|1|节点类型：1 目录，2 菜单，3 按钮（应用必须显式写入，默认 1 仅兜底）|
-|menu_node|permission_code|VARCHAR(100)|是|NULL|权限标识，格式 模块:资源:操作；菜单与按钮必填且在未删除记录全局唯一，目录为 NULL|
-|menu_node|display_order|INT UNSIGNED|否|1|同级显示顺序，正整数，同序按创建时间升序|
-|menu_node|enable_status|TINYINT UNSIGNED|否|1|节点状态：1 启用，2 停用|
-|menu_node|version|INT UNSIGNED|否|0|乐观锁版本号|
-|menu_node|is_deleted|TINYINT UNSIGNED|否|0|逻辑删除标志：0 未删除，1 已删除|
-|menu_node|delete_token|BIGINT UNSIGNED|否|0|删除令牌：未删除为 0，删除时写入本行主键 id|
-|menu_node|create_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|创建时间（UTC+8）|
-|menu_node|update_time|DATETIME(3)|否|CURRENT_TIMESTAMP(3)|更新时间（UTC+8）|
 ## 4. 索引设计
 全库索引名遵循 uk_字段名、idx_字段名 命名（含表名与字段顺序），索引名长度均不超过 64 个字符；主键约束统一为 PRIMARY KEY (id)，两张审计日志分区表为 PRIMARY KEY (id, operate_time)。每表二级索引不超过 5 个；唯一索引均基于业务唯一键（逻辑删除表包含 delete_token），无 is_deleted 唯一索引；引用其他表标识的字段均有索引覆盖；未在区分度低的单列上建立索引。所有被索引的字符串列长度均不超过 100 字符（permission_code、item_value、param_code、interface_code、idempotency_key 为 VARCHAR(100)，其余索引字符串列更短），满足《MySQL 数据库设计规范》6.3 对超过 100 字符字段使用前缀索引的前置条件不成立，故使用完整列索引保持唯一性语义。
 ### 4.1 索引清单
@@ -660,24 +593,7 @@ CREATE TABLE menu_node (
 |DQ-05|用户列表与数据范围过滤|数据范围先由应用层按 IF-ROLE-10/11 合并：全部/部门集合→可选 dept_id IN；仅本人（data_scope_type=4）→AND id = ?（主键）；空范围（无启用角色）→不发起查询直接空分页 total=0。无包含筛选：user_account WHERE is_deleted = 0 [AND enable_status = ?] [AND id = ? 或 dept_id IN (≤1,000)] ORDER BY create_time DESC, id DESC LIMIT ? OFFSET ?；部门集合>1,000 按每批≤1,000 拆为互斥分支 UNION ALL 派生表，外层同排序分页；有账号/姓名包含筛选：SQL 仅按 is_deleted=0/可选状态/id = ?（仅本人）/可选 dept_id IN≤1,000/(create_time, id) < (?, ?) 键集条件 ORDER BY create_time DESC, id DESC LIMIT 200 分批读取，应用层包含匹配（账号、姓名参数按 AND 组合，无 SQL LIKE/函数/OR）并统计 total|无包含筛选 LIMIT ? OFFSET ?（pageSize≤200，offset≤10,000）；有包含筛选内部键集每批 LIMIT 200（非外部 API 游标）|无包含筛选：idx_user_account_dept_id_create_time_id（部门过滤）、idx_user_account_create_time_id（数据范围全部/排序）、主键（仅本人）；有包含筛选：idx_user_account_create_time_id（全局排序与键集）、主键（仅本人）|SQL 不使用模糊匹配或函数、无 OR 跨无索引列、不设上游未定义的创建时间下界条件；所有 SQL 返回≤200 行，禁止一次性读取全表；正常用户规模≤10,000（约 50 批×200），超过 10,000 时继续键集分批至耗尽并 WARN/容量告警、禁止静默截断；G3 以 10,000 用户边界、超限行为与 50 并发验证 P95/失败率，不达标按 CR/ADR 引入外部游标或检索服务；仅本人与空范围口径响应 G2 Critic Minor 3|
 |DQ-06|用户角色与权限集合实时计算|user_role WHERE user_id = ? AND is_deleted = 0；角色按主键批量；role_menu WHERE role_id IN (...) AND is_deleted = 0；menu_node WHERE id IN (...) AND is_deleted = 0|批加载，无 N+1|uk_user_role_user_id_role_id_delete_token、主键、uk_role_menu_role_id_menu_id_delete_token、主键|每请求实时查询，禁止授权缓存；批查询关联表不超过 3 张；菜单生效状态按父子链在应用内存合并|
 |DQ-07|数据范围计算与判定|user_role 按用户取启用角色；role_info 按主键取数据范围；role_data_scope_dept WHERE role_id IN (...) AND is_deleted = 0；dept_node WHERE is_deleted = 0 取子树|批加载|主键、uk_role_data_scope_dept_role_id_dept_id_delete_token、idx_dept_node_parent_id_display_order_create_time_id|部门树按 parent_id 与 display_order, create_time 排序；自定义部门仅含所选 DeptId 本身|
-|DQ-08|菜单树与部门树查询|WHERE is_deleted = 0；按节点 ID 校验父子链；权限标识唯一性校验按 permission_code 查未删除节点|ORDER BY parent_id, display_order, create_time, id 后在内存构树|uk_menu_node_permission_code_delete_token、idx_menu_node_parent_id_display_order_create_time_id、idx_dept_node_parent_id_display_order_create_time_id|按 §1.2 8.5 边界说明：完整层级树一次加载全部匹配节点（菜单/按钮≤5,000、部门≤2,000，低增长基线），不递归逐层查询、不按列表分页；is_deleted 在扫描时过滤|
-|DQ-09|角色列表、详情与删除关联校验|role_info WHERE is_deleted = 0；名称/编码精确查唯一键；user_role WHERE role_id = ? AND is_deleted = 0|ORDER BY create_time DESC, id DESC|uk_role_info_role_code_delete_token、uk_role_info_role_name_delete_token、idx_role_info_create_time_id、idx_user_role_role_id_is_deleted|角色表 ≤1,000 行为小表；关联用户计数按 role_id 索引统计|
-|DQ-10|菜单删除清理与部门删除引用校验|menu_node WHERE parent_id = ? AND is_deleted = 0；role_menu WHERE menu_id = ? AND is_deleted = 0；受影响角色 role_info WHERE id IN (...) AND is_deleted = 0；dept_node WHERE parent_id = ? AND is_deleted = 0；user_account WHERE dept_id = ? AND is_deleted = 0；role_data_scope_dept WHERE dept_id = ? AND is_deleted = 0|计数/批量逻辑删除/受影响角色版本递增|uk_menu_node_parent_id_menu_name_delete_token、idx_role_menu_menu_id_is_deleted、uk_dept_node_parent_id_dept_name_delete_token、idx_user_account_dept_id_create_time_id、idx_role_data_scope_dept_dept_id_is_deleted|有下级/归属/引用即拒绝删除；菜单删除经 IF-ROLE-15 清理 role_menu 时在同一事务内将受影响角色（去重）的 role_info.version 加 1 并记录受影响角色数审计；逻辑删除按条件更新并写审计|
 上述组合索引均为等值/范围查询路径而非低区分度单列索引，选择性、执行计划与多分区默认查询效果在 G3 以代表性数据与 EXPLAIN 复核，如不满足再按变更流程评估其他组合索引或调整索引清单。
-## 5. 参照关系
-全库不建立数据库外键与级联；下表参照关系均由应用层在事务或公开接口（TD §7）中校验并维护，禁止跨模块直接表访问（TD §4.2、§4.3）。
-|来源表.字段|目标表.字段|关系|删除/变更联动|完整性保障方式|
-|---|---|---|---|---|
-|auth_credential.user_id|user_account.id|1 对 1（随用户存续）|删除用户时同一本地事务经 IF-AUTH-13 物理删除凭证行；新增/改密经 IF-AUTH-10、IF-AUTH-12 更新凭证；重置密码由 IF-USER-06 在同一事务校验并递增 user_account.version，同时经 IF-AUTH-12 更新凭证并递增 auth_credential.version|MOD-AUTH 独占读写；凭证唯一键 user_id；应用校验用户存在|
-|auth_session.user_id|user_account.id|1 对 N|停用/删除/重置密码经 IF-AUTH-11 同一事务标记会话失效；删除用户后 7 天内由会话清理物理删除|MOD-AUTH 独占读写；session_status 与 invalid_time 复核；应用校验用户状态|
-|user_account.dept_id|dept_node.id|N 对 1|部门有归属用户时经 IF-USER-11 拒绝删除；删除用户时 dept_id 置 0 清空归属|MOD-USER 只存标识；部门存在性经 IF-DEPT-05 校验|
-|user_role.user_id|user_account.id|N 对 1|删除用户时同一事务逻辑删除关联行并覆盖 user_id=0、role_id=0、delete_token=id；编辑用户替换角色时逻辑删除旧关联|MOD-USER 独占读写；唯一键 (user_id, role_id, delete_token)；角色校验经 IF-ROLE-16|
-|user_role.role_id|role_info.id|N 对 1|角色存在关联用户时经 IF-USER-10 拒绝删除；角色停用不删除关联但权限计算忽略停用角色|MOD-USER 存标识，MOD-ROLE 按 IF-USER-12 读取；无跨模块 SQL|
-|role_menu.role_id|role_info.id|N 对 1|删除角色时同一事务逻辑删除角色菜单关联；内置角色禁止删除|MOD-ROLE 独占读写；唯一键 (role_id, menu_id, delete_token)|
-|role_menu.menu_id|menu_node.id|N 对 1|删除菜单/按钮时经 IF-ROLE-15 同一事务逻辑删除关联、将受影响角色（去重）role_info.version 加 1 并返回受影响角色数；菜单停用时权限计算忽略其及下级|MOD-MENU 调用 IF-ROLE-15；菜单生效性经 IF-MENU-06 校验|
-|role_data_scope_dept.role_id|role_info.id|N 对 1|删除角色时同一事务逻辑删除其自定义部门关联|MOD-ROLE 独占读写；唯一键 (role_id, dept_id, delete_token)|
-|role_data_scope_dept.dept_id|dept_node.id|N 对 1|部门被自定义数据范围引用时经 IF-ROLE-14 拒绝删除|MOD-ROLE 存标识；部门存在性经 IF-DEPT-05 校验|
-|menu_node.parent_id|menu_node.id|自引用树 N 对 1（根级为 0）|有子节点拒绝删除；禁止移动到自身或下级，父节点须满足类型约束|MOD-MENU 独占读写；应用循环校验与层级校验；parent_id=0 表示根级|
 ## 8. 变更与回滚
 ### 8.1 变更触发条件与执行方式
 - 触发条件：首版基线初始化（V1 基线迁移脚本由 Flyway 版本化迁移管理，发布流水线在应用启动前执行）；任何表结构、字段、索引、分区或权限变更；测试/预发环境迁移失败、发布冒烟失败、核心流程异常、数据错误、初始化数据异常或核心接口错误率超过日常水平 2 倍且持续 5 分钟。
@@ -941,51 +857,6 @@ flowchart TD
 - **枚举中文标签**：ENABLED→启用、DISABLED→停用；DIRECTORY→目录、MENU→菜单、BUTTON→按钮；ALL→全部、DEPT_AND_CHILDREN→本部门及子部门、DEPT→本部门、SELF→仅本人、CUSTOM→自定义部门；SUCCESS→成功、FAILURE→失败；AUTH→认证与会话、USER→用户管理、ROLE→角色管理、MENU→菜单管理、DEPT→部门管理、CONFIG→系统配置、AUDIT→审计日志；CREATE→新增、UPDATE→修改、DELETE→删除、ENABLE→启用、DISABLE→停用、ASSIGN_PERMISSION→分配权限、UPDATE_DATA_SCOPE→配置数据范围、RESET_PASSWORD→重置密码、UPDATE_SECURITY_POLICY→修改安全策略、FORCE_LOGOUT→强制下线、CHANGE_PASSWORD→修改密码、VIEW_FULL_INFO→查看完整信息、EXPORT→导出；LOGIN_SUCCESS→登录成功、LOGIN_FAILURE→登录失败、LOGOUT→退出登录、FORCE_LOGOUT→强制下线；OPERATION_LOG→操作审计、LOGIN_LOG→登录日志；USER→用户、ROLE→角色、MENU→菜单、DEPT→部门、DICT_TYPE→字典类型、DICT_ITEM→字典项、PARAM→参数、SECURITY_POLICY→安全策略、AUDIT_LOG→审计日志、SESSION→在线会话。
 - **时间与排序**：所有界面时间显示 YYYY-MM-DD HH:mm:ss（UTC+8）；请求时间为带 +08:00 偏移的 ISO 8601；列表排序按接口稳定排序并显示说明；无数据的标量字段显示「—」，空数组显示「—」或空状态，不显示 null 字样。
 - **颜色与状态映射**：启用/成功使用成功色与文字；停用/中性使用中性色；失败/危险使用危险色与文字；警告使用警告色与文字；所有状态徽标均带文字与图标/形状，不仅依赖颜色。
-## 6. 设计令牌变更清单
-|令牌名/组|原值|新值/新增|影响范围|是否破坏既有页面|迁移/回退说明|
-|---|---|---|---|---|---|
-|--ric-color-primary-default/hover/active/subtle、--ric-color-on-primary、--ric-color-on-primary-subtle、--ric-color-on-danger|无|新增：亮色主色 #0369A1、#075985、#0C4A6E、#E0F2FE，配套文字 #FFFFFF、#075985 等|主操作、链接、焦点、选中与信息提示、危险实底文字|否（绿地新增）|映射 Element Plus --el-color-primary*；回退时移除覆盖还原默认|
-|--ric-color-secondary-default|无|新增 #334155|次级强调与次级按钮文字|否|回退使用 --ric-color-text-secondary|
-|--ric-color-bg-canvas/surface/subtle/sunken/hover/disabled|无|新增亮色背景梯度 #F4F6F9、#FFFFFF、#F8FAFC、#EEF2F6、#EEF4FA、#EEF2F6|画布、卡片、表头、只读区、悬停、禁用底|否|映射 Element Plus 背景与填充变量；回退移除主题覆盖|
-|--ric-color-nav-bg/active/text/muted/accent|无|新增侧栏配色 #0F172A、#1E3A5F、#CBD5E1、#94A3B8、#7DD3FC|侧边栏、移动抽屉导航|否|组件仅引用导航令牌；回退使用通用背景与文字令牌|
-|--ric-color-text-primary/secondary/muted/link/inverse/disabled|无|新增亮色文本层级 #0F172A、#475569、#5B6B7F、#0369A1、#FFFFFF、#7A889B|全站文字与链接、禁用文字|否|映射 Element Plus 文本变量|
-|--ric-color-border-subtle/default/strong/control|无|新增亮色边框 #E2E8F0、#CBD5E1、#94A3B8、#7B8A9E|分隔线、容器边框、控件边界；控件边界满足 3:1|否|可交互控件必须使用 control 边界；回退不得移除控件边界|
-|--ric-color-success/warning/danger/info-*|无|新增语义色组（亮色）：成功 #15803D/#ECFDF3/#166534；警告 #B45309/#FFFBEB/#92400E；危险 #DC2626/#B91C1C/#FEF2F2/#991B1B；信息 #0369A1/#E0F2FE/#075985|状态徽标、提示条、错误与确认框|否|映射 Element Plus 语义色变量；颜色始终配合文字/图标|
-|--ric-color-focus-ring、--ric-color-overlay|无|新增焦点环 #0369A1 与遮罩 rgba(15,23,42,.48)|全局焦点与模态/抽屉遮罩|否|焦点环对比度不低于 3:1；回退不得移除焦点样式|
-|--ric-font-family-sans/mono、--ric-font-size-12/14/16/20/24/32、--ric-font-letter-spacing-tag、--ric-font-weight-regular/medium/semibold、--ric-line-height-body/heading/control|无|新增系统字体回退栈、六档字号（最小 12px）、标签字距 0.02em、三种字重、行高 1.5/1.25/1.25|全站文字与表格、编码等宽展示、小标签|否|不打包字体文件，不引入外部字体；映射 Element Plus 字体变量|
-|--ric-space-4/8/12/16/24/32/48/64|无|新增八档间距梯度|全部内外边距与元素间隔|否|禁止使用梯度外间距；回退至更小档位需评审|
-|--ric-radius-sm/md/pill、--ric-border-width、--ric-focus-width、--ric-focus-offset|无|新增 4px/8px/999px、1px/2px/2px|控件、卡片、徽标、边框与焦点环|否|映射 Element Plus 圆角变量；焦点宽度与偏移使用令牌|
-|--ric-shadow-sm/md/overlay|无|新增三档阴影|卡片、下拉/轻提示、模态/抽屉|否|暗色不适用（首版仅亮色）|
-|--ric-layout-sidebar-width/header-height/content-max/drawer-width/drawer-wide/dialog-width/auth-card-width/result-card-width/dict-list-width/dict-list-width-compact/mobile-nav-width/tree-scroll-max/permission-tree-max/min-width、--ric-breakpoint-tablet/split/desktop、--ric-nav-indicator-width、--ric-badge-padding-y、--ric-control-height/control-height-sm/touch-min/hit-target-min、--ric-icon-sm/md/lg|无|新增 240/56/1440/480/640/480/400/560/340/280/86vw/520/320/360px；断点 768/1024/1280px；指示条 3px、徽标内边距 2px；36/32/44/24px；图标 16/20/24px|外壳、内容、卡片、抽屉、模态、移动端抽屉上限、断点媒体查询、侧栏指示条、状态徽标、控件高度与触控目标、图标尺寸|否|组件与媒体查询不硬编码数值，统一引用令牌或对应 Sass 常量；移动端按 §3.2 调整|
-|--ric-motion-fast/base/slow、--ric-motion-ease|无|新增 150/200/300ms 与统一缓动|交互过渡、抽屉/模态、轻提示|否|prefers-reduced-motion: reduce 下时长降为 0.01ms|
-本次无删除或重命名既有令牌（绿地无既有令牌）；不引入暗色令牌（首版不支持主题切换）；不引入外部字体、图标库或图片素材。
-## 7. 可访问性标注
-### 7.1 六项标注逐页表
-所有页面 lang="zh-CN"；每页有且仅有一个 H1；标题层级不跳级；装饰性图形 aria-hidden="true"，有信息的图形提供可见文字或可访问名称。页面动效遵循 §3.5，动态提示与焦点管理遵循 §2.1、§2.3。
-|页面|标题层级|地标区域|阅读顺序与焦点顺序|图标/控件可访问名称|动态提示通知方式|图片替代文本|
-|---|---|---|---|---|---|---|
-|P03 用户管理|H1「用户管理」；筛选区 H2（视觉隐藏「筛选条件」）；表格视觉隐藏 caption「用户列表」；抽屉/弹窗 H2|nav 侧栏、header 顶栏与面包屑、main、dialog、role="status" 轻提示区域|跳到主要内容 → 顶栏菜单按钮（小于 --ric-breakpoint-desktop 可见）→ 面包屑 → 用户菜单 → 侧栏导航 → H1 → 页头主操作 → 筛选（账号→姓名→部门→状态→查询→chips→清除）→ 表格行 → 分页；抽屉内：标题→字段→错误摘要→按钮；确认框：标题→正文→取消→确认|「打开导航菜单」「关闭导航」「用户菜单」「关闭抽屉」「关闭对话框」「移除筛选：{条件}」；行操作带文字|加载 sr-only 状态与 aria-busy；成功/失败 Toast role="status" 与页内 alert；错误摘要 role="alert" 聚焦；完整信息提示 role="status"|无信息图片；用户首字为装饰性文本 aria-hidden，姓名可读|
-|P12 无权限 403|H1「无权限访问」|可见菜单时同 P03；无可见菜单时为 main + header|H1 → 说明 → 主按钮「返回上一个可用页面」（可用时）→「修改密码」链接（无可见菜单时）→「退出登录」；主按钮禁用时不可聚焦，原因经 aria-describedby 关联|「关闭对话框」；「退出登录」带文字|初始解析 role="status" 文案；错误为页内静态内容不自动消失|锁形装饰 aria-hidden；无信息图片|
-### 7.2 键盘与焦点
-- 全局：页面第一个可聚焦元素为「跳到主要内容」链接（仅聚焦时可见），其后依次为顶栏菜单按钮（小于 --ric-breakpoint-desktop 显示）、面包屑、用户菜单、侧栏导航、主内容（页面 H1、页头主操作、筛选或内容区）；侧栏分组为按钮（aria-expanded），Enter/Space 展开收起，叶子项为链接，Enter 激活后焦点移至页面 H1（tabindex="-1"）并设置 aria-current="page"。
-- 筛选区：按视觉顺序 Tab 经过全部条件输入 → 查询 → 清除；输入框内 Enter 提交查询；chips 的移除按钮可聚焦且可访问名称含条件；清除全部后焦点回到筛选区或结果提示。
-- 表格行操作：Tab 顺序按列从左到右、行从上到下；不使用正 tabindex；行操作按钮可聚焦；禁用按钮不可聚焦但旁附原因文本并通过 aria-describedby 关联；危险操作与普通操作间距明确。
-- 抽屉与模态：打开时记录触发元素；焦点移入（确认框聚焦取消按钮或「继续编辑」；普通表单抽屉聚焦标题或首个字段；详情抽屉聚焦标题）；Tab 与 Shift+Tab 在覆盖层内循环；Esc 仅在非提交中关闭；关闭后焦点返回触发按钮；背景内容 inert 或 aria-hidden；提交中禁止关闭；关闭后滚动位置保持。
-- 下拉与用户菜单：触发按钮带 aria-haspopup="menu" 与 aria-expanded；打开后焦点移入首项；上下方向键移动，Esc 关闭并返回触发按钮；点击外部关闭。
-- 标签页（审计日志、角色抽屉）：role="tablist"、角色为 tab 与 tabpanel、左右方向键、Home、End 切换；Enter/Space 激活；aria-selected、aria-controls 关联面板。
-- 树（菜单/部门/权限树）：展开收起按钮可聚焦并带 aria-expanded；节点主操作按钮可聚焦；层级通过嵌套列表与辅助文字表达；不依赖拖拽；搜索过滤保留祖先路径。
-- 动态提示：成功/普通信息 Toast 为 role="status" 与 aria-live="polite" 不抢焦点；错误/需处理信息为 role="alert" 或页内持久提示；提交失败后焦点移至错误摘要（tabindex="-1"）；骨架容器带 aria-busy="true" 与视觉隐藏文本「正在加载…」。
-### 7.3 其他可访问性要求
-- 焦点样式：全局 :focus-visible 使用 --ric-focus-width 实线 --ric-color-focus-ring 与外偏移 --ric-focus-offset；导航内使用 --ric-color-nav-accent；对比度不低于 3:1；不得出现无替代样式的 outline: none。固定顶栏/侧栏不遮挡焦点，主内容设置 scroll-padding-top 容纳顶栏高度。
-- 触控目标与点击区域：移动端按钮、输入、选择、复选框行、分页、标签关闭按钮高度不小于 --ric-touch-min；桌面控件高度为 --ric-control-height-sm 至 --ric-control-height，文字按钮可点击区不小于 --ric-hit-target-min 见方，相邻可点击元素间距不小于 --ric-space-8；仅图标按钮必须提供可访问名称（本设计以文字按钮为主，不依赖纯图标按钮）。
-- 200% 缩放与重排：按 §3.2 的 200% 缩放等效视口（约 --ric-layout-drawer-wide 量级）切换流式布局；长文本容器不固定高度，文字放大不被截断；不产生页面级横向滚动（表格或代码块必要时仅内部局部滚动）。
-- 动效偏好：prefers-reduced-motion: reduce 下过渡与动画时长降为 0.01ms，骨架停止闪烁改为静态色块与文字，不自动播放装饰动画；所有动效不超过 500ms 且不阻塞操作。
-- 对比度：按 §3.3 验证的亮色令牌组合，正文文字不低于 4.5:1，大字号不低于 3:1，控件边界与焦点环不低于 3:1；颜色不是唯一信息载体（状态、选中、错误、当前标签均配文字/形状/字重/下划线等）。
-- 表单与错误：所有控件通过 label 的 for 属性或包裹式标签关联；必填标记配合 required 或 aria-required="true"；错误通过 aria-invalid、aria-describedby 与字段旁文本提供，说明原因与修正方法；autocomplete 使用 username、current-password、new-password 等语义；不禁用密码管理器与粘贴。
-- 图片与媒体：仅运行时图形验证码为信息性图片，提供 alt 与可刷新名称；无其他图片、图表或音视频；无外部字体/图标请求。
-### 7.4 表单与敏感信息安全
-- 密码输入均为 type="password"，只显示显示/隐藏文字按钮；不将密码或验证码值输出到 DOM 属性、URL、错误提示、Toast、控制台或浏览器存储；完整信息/完整账号关闭即清除且不缓存；脱敏值直接使用服务端返回值，不在前端反向还原。
-- 令牌仅存放在内存，刷新页面或关闭标签页后需重新登录；跨标签页不共享持久令牌；401/100002 立即清理并按 §1.2 跳转；退出登录确认后清理内存令牌。
 <!-- ctx:end -->
 <!-- SDLC:GENERATED:END -->
 

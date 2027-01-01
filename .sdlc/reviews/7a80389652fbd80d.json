@@ -1,14 +1,14 @@
 {
   "schema_version": "critic-result/v1",
   "target": "docs/tasks/rbac/rbac-task-menu-01-01-menu.md",
-  "target_hash": "sha256:271d5814550cb7dce436783584943c236f0ed1b4f8d6911ad772d69df38e96fe",
+  "target_hash": "sha256:c07755a66b44758ef66ea9be961af4977ce164d756bfdd711c228a1edd9ea17f",
   "verdict": "pass",
   "blocking_count": 0,
   "finding_count": 0,
   "findings": [],
   "attempts": [
     {
-      "target_hash": "sha256:271d5814550cb7dce436783584943c236f0ed1b4f8d6911ad772d69df38e96fe",
+      "target_hash": "sha256:c07755a66b44758ef66ea9be961af4977ce164d756bfdd711c228a1edd9ea17f",
       "verdict": "pass",
       "blocking_count": 0,
       "finding_count": 0
@@ -18,18 +18,30 @@
     "pack_version": "4.1.0",
     "kit_version": "4.1.0",
     "template_version": "v4.0",
-    "gate_bundle_sha256": "6a1f5535eca72e56010620c7d542e594abf27f828284706547313e2945f501fb",
-    "node_version": "v26.12.1",
-    "timestamp": "2026-12-31T13:34:42.051Z"
+    "gate_bundle_sha256": "b3e72fa0994ba9e8f76342a766cc89127cc7293e0e537b9e82ee7856c06782f0",
+    "node_version": "v24.21.0",
+    "timestamp": "2026-12-31T19:15:02.321Z"
   },
-  "bundle_hash": "sha256:73aa5eef6c34eee30323461ca65a155572db640f60132001255d0c5f5d69da20",
-  "bundle_size": 5,
+  "bundle_hash": "sha256:773edf3f28e6d7f3e0711c20654cd57795404b6c1e911dace6f2713a225c036a",
+  "bundle_size": 17,
   "bundle_targets": [
-    "docs/tasks/rbac/rbac-task-user-01-01-user.md",
     "docs/tasks/rbac/rbac-task-audit-01-01-audit-query.md",
+    "docs/tasks/rbac/rbac-task-audit-01-02-export-retention.md",
+    "docs/tasks/rbac/rbac-task-auth-01-01-platform-login.md",
+    "docs/tasks/rbac/rbac-task-auth-01-02-session-online.md",
+    "docs/tasks/rbac/rbac-task-auth-02-01-security-policy.md",
+    "docs/tasks/rbac/rbac-task-auth-02-02-password-policy.md",
+    "docs/tasks/rbac/rbac-task-config-01-01-dictionary.md",
+    "docs/tasks/rbac/rbac-task-config-02-01-parameter.md",
+    "docs/tasks/rbac/rbac-task-dept-01-01-department.md",
+    "docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md",
     "docs/tasks/rbac/rbac-task-menu-01-01-menu.md",
+    "docs/tasks/rbac/rbac-task-menu-01-02-menu-role-cleanup.md",
     "docs/tasks/rbac/rbac-task-menu-01-03-menu-status-nav.md",
-    "docs/tasks/rbac/task-list.md"
+    "docs/tasks/rbac/rbac-task-role-01-01-role.md",
+    "docs/tasks/rbac/rbac-task-role-02-01-authorization.md",
+    "docs/tasks/rbac/rbac-task-role-02-02-console-enforcement.md",
+    "docs/tasks/rbac/rbac-task-user-01-01-user.md"
   ],
   "review_policy": {
     "source": "file",
@@ -41,8 +53,8 @@
     "warnings": []
   },
   "session": {
-    "author_session": "author-2026-12-31-a1",
-    "critic_session": "critic-l1-2026-12-31-tasks-r2",
+    "author_session": "ses_d3290f660ffeAJMF38cjG4SUN1",
+    "critic_session": "ses_d328395d6ffe4hkZ4TH9RcqbAf",
     "isolated": true
   },
   "standards_checked": [
@@ -50,72 +62,145 @@
       "standard": "docs/standards/agent-collaboration-guideline.md",
       "clause": "3.3 自动独立 Critic 复核",
       "verdict": "compliant",
-      "evidence": "由新的独立只读会话 critic-l1-2026-12-31-tasks-r2（isolated=true，不同于作者会话 author-2026-12-31-a1 及上一轮 critic-l1-2026-12-31-tasks-r1）复核；先执行 lint、docpack verify、trace，均 exitCode=0；未复用作者自检结论。"
-    },
-    {
-      "standard": "docs/standards/agent-collaboration-guideline.md",
-      "clause": "3.1 输出标注与依据",
-      "verdict": "compliant",
-      "evidence": "五份文档文首均有“本文档由 Agent 生成，依据：…”标注并列明上游编号；TASK-MENU-01-03 第 44 行、USER v1.1 第 64 行、AUDIT v1.1 第 60 行、MENU-01-01 v1.1 第 54 行、task-list 第 10 行均可核对。"
-    },
-    {
-      "standard": "docs/standards/agent-collaboration-guideline.md",
-      "clause": "3.4 证据分级与可核对",
-      "verdict": "compliant",
-      "evidence": "复核整改后版本未声称已执行代码测试；§6/§8 保留实际命令、退出码与未验证标注；本轮 lint（5 份）exit 0、docpack verify（17 个 TASK 全部 exit 0）与 trace（checkedCount=70，findings=0）均为实际执行结果。"
-    },
-    {
-      "standard": "docs/standards/technical-design-standard.md",
-      "clause": "4.2 限界上下文划分",
-      "verdict": "compliant",
-      "evidence": "复核 USER v1.1 与 AUDIT v1.1 的跨模块约束：仅通过 IF-USER/IF-AUDIT/IF-ROLE 等公开接口协作，不直接读写他模块表；新增 TASK-MENU-01-03 §5 明确仅经 IF-MENU-06/IF-ROLE-09/12/13 协作，不直接读写 role_menu/role_info/user_role。"
+      "evidence": "本轮由独立只读 Critic 会话 ses_d328395d6ffe4hkZ4TH9RcqbAf（与作者会话 ses_d3290f660ffeAJMF38cjG4SUN1 不同，isolated=true）在全新上下文中审查 17 个 TASK 机器刷新；先运行 lint --repo-root .（exit 0）、trace --repo-root .（exit 0）、17 项 docpack verify（均 exit 0、coverage.complete=true）、stage-check G0/G1/G2（exit 0）与 G3（仅 17 条预期 REVIEW-RESULT-STALE）；review pack --files 17 项 exit 0 生成 bundle_hash=sha256:773edf3f28e6d7f3e0711c20654cd57795404b6c1e911dace6f2713a225c036a；未修改任何被审查目标文档。"
     },
     {
       "standard": "docs/standards/technical-design-standard.md",
       "clause": "4.5 架构视图与运行约束",
-      "verdict": "compliant",
-      "evidence": "五份任务均要求模块依赖规则由 ArchUnit 测试校验并记录实际执行命令、退出码与报告路径；TASK-MENU-01-03 §6 还包含 Playwright E2E 及前端/后端命令，均与 allowed_commands 一致。"
+      "verdict": "not-applicable",
+      "evidence": "已读取 docs/standards/technical-design-standard.md:180-188。本次 diff 仅涉及 17 个 TASK §3 生成区与 §2 校验值列、task-list.md 与 traceability-matrix.md，未修改 docs/design 下 TD/ADR 架构视图；TASK §2 仍声明 TD-RBAC-001 §4-8 等上游，§3 manifest 中 TD 片段（如 TASK-AUTH-01-01 的 §4/4.1/4.2/5/5.2/5.3/6/6.1/6.2/8/8.1/8.2）保持在声明范围内且 docpack verify coverage.complete=true。"
     },
     {
       "standard": "docs/standards/iteration-management-standard.md",
       "clause": "5.6 状态变更规则",
       "verdict": "compliant",
-      "evidence": "task-list v1.4 §4 的 173 行状态仍为未开始/未测试，未虚填交付或测试证据；新增 TASK-MENU-01-03 已映射到 AC-MENU-01-07/08，未宣称已完成。"
+      "evidence": "已读取 docs/standards/iteration-management-standard.md:212-219 并核对 task-list.md diff：仅版本 v1.4→v1.5、10 个特性最近更新日期 2026-12-31→2027-01-01、§6 DIFF-TASKLIST-001 与变更记录更新；10 个特性状态均保持「未开始」、开发完成 AC=0、测试通过 AC=0，未出现跳级推进或缺少证据的状态变更。"
     }
   ],
   "verification_runs": [
     {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-user-01-01-user.md,docs/tasks/rbac/rbac-task-audit-01-01-audit-query.md,docs/tasks/rbac/rbac-task-menu-01-01-menu.md,docs/tasks/rbac/rbac-task-menu-01-03-menu-status-nav.md,docs/tasks/rbac/task-list.md",
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --repo-root .",
       "exit_code": 0,
-      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=5 findings=0; errors=0 warnings=0"
+      "summary": "exitCode=0 checked=70 findings=0 errors=0 warnings=0"
     },
     {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --path docs/tasks/rbac/rbac-task-user-01-01-user.md",
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
       "exit_code": 0,
-      "summary": "ok=true tasks=1 exitCode=0; 生成区 175.3KB / 总计 189.2KB，仅 64KB 软告警（最大来源 UIUX-RBAC-001 63.1KB）"
+      "summary": "exitCode=0 checked=70 findings=0 errors=0 warnings=0"
     },
     {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --path docs/tasks/rbac/rbac-task-audit-01-01-audit-query.md",
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --repo-root . --phase G0",
       "exit_code": 0,
-      "summary": "ok=true tasks=1 exitCode=0; 生成区 142.4KB / 总计 156.6KB，仅 64KB 软告警（最大来源 UIUX-RBAC-001 57.2KB）"
+      "summary": "ok=true findings=0 kit 漂移与 Constitution 校验通过"
     },
     {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --path docs/tasks/rbac/rbac-task-menu-01-01-menu.md",
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --repo-root . --phase G1",
       "exit_code": 0,
-      "summary": "ok=true tasks=1 exitCode=0; 生成区 128.9KB / 总计 142.2KB，仅 64KB 软告警（最大来源 UIUX-RBAC-001 56.6KB）"
+      "summary": "ok=true findings=0 PRD/MOD/FEAT 与审查记录通过"
     },
     {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --path docs/tasks/rbac/rbac-task-menu-01-03-menu-status-nav.md",
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --repo-root . --phase G2",
       "exit_code": 0,
-      "summary": "ok=true tasks=1 exitCode=0; 生成区 145.5KB / 总计 157.3KB，仅 64KB 软告警（最大来源 UIUX-RBAC-001 78.9KB）"
+      "summary": "ok=true findings=0 TD/ADR/API/DB/UIUX 与审查记录通过"
     },
     {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --json",
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --path <17 个 TASK 逐一执行> --json",
       "exit_code": 0,
-      "summary": "ok=true checkedCount=70 findings=0; 无 TRACE 规则报错"
+      "summary": "17/17 exit=0 ok=true contextCoverage.complete=true findingCount=0；generatedBytes 95,159–198,272，avg 128,917"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs report --repo-root . --json",
+      "exit_code": 0,
+      "summary": "count=17 averageGeneratedBytes=128917 maxGeneratedBytes=198272 over64KB=17 findings=0"
     }
   ],
   "manual_review": null,
-  "prev_record_hash": "sha256:1494bf8a6e156748a78fd751c3afdb531acccfdc782284dca9c64572dbca5c09",
-  "record_hash": "sha256:7e96cf4d1ba250a80fd962c77bc801bb30f532bbe8fbafc28862784b4ea4a68e"
+  "coverage": {
+    "dimensions": [
+      {
+        "id": "spec-correctness",
+        "status": "checked",
+        "basis": "git diff 归一化核对确认 17 个 TASK 仅 §3 生成区与 §2 校验值列变化，frontmatter/covers_ac/write_scope/doc_scope/§1/正文未变；逐任务 docpack verify exit 0 且 contextCoverage.complete=true。"
+      },
+      {
+        "id": "consistency-traceability",
+        "status": "checked",
+        "basis": "§2 引用表的文档/版本/需读章节与 §3 manifest 一致，doc_hash/slice_hash 已刷新；task-list.md 映射与 traceability-matrix.md v4.21 核对一致，trace --repo-root . exit 0。"
+      },
+      {
+        "id": "api-db-uiux",
+        "status": "checked",
+        "basis": "抽查生成区 API/DB/UIUX 来源均在 §2 声明章节上界内；UIUX 仅含 §1–5（原 §6/§7 不再出现），manifest 来源与字节计入；docpack verify 通过。"
+      },
+      {
+        "id": "implementation-correctness",
+        "status": "not-applicable",
+        "basis": "本次仅 TASK 上下文与校验值机器刷新，无代码/实现/DELIVERY 变更。"
+      },
+      {
+        "id": "tests-evidence",
+        "status": "not-applicable",
+        "basis": "无测试执行、JUnit、TR 变更；G3 阶段尚未执行测试。"
+      },
+      {
+        "id": "security-readability",
+        "status": "checked",
+        "basis": "扫描 17 个生成区：无 U+FFFD/乱码、无空 ctx 块、无 TODO/TBD 占位符，未命中私钥/凭据/连接串模式。"
+      }
+    ],
+    "not_covered": [
+      {
+        "id": "cross-doc-consistency",
+        "status": "covered",
+        "why": "已核对 task-list.md §6 DIFF-TASKLIST-001 与 report 实测（95,159–198,272 字节、17/17 超 64KB、avg 128,917）一致，traceability-matrix.md v4.21 数据表列/16 列/17 项检查未被破坏。"
+      },
+      {
+        "id": "cross-stage-continuity",
+        "status": "covered",
+        "why": "G0/G1/G2 stage-check exit 0；G3 提交前仅有 17 条预期 REVIEW-RESULT-STALE；上游文档哈希与 §2 引用一致。"
+      },
+      {
+        "id": "business-semantics",
+        "status": "not-covered",
+        "why": "本轮仅审查 TASK 上下文机器刷新，未重新评审 FEAT/AC 业务语义，沿用上游已有审查记录。"
+      },
+      {
+        "id": "runtime-behavior",
+        "status": "not-covered",
+        "why": "无运行时代码、测试执行或环境行为验证。"
+      },
+      {
+        "id": "external-dependency",
+        "status": "not-covered",
+        "why": "未涉及外部服务依赖变更或联调。"
+      },
+      {
+        "id": "compliance",
+        "status": "not-covered",
+        "why": "仅执行敏感信息/占位符模式扫描，未开展合规与隐私专项审查。"
+      },
+      {
+        "id": "tests-evidence",
+        "status": "not-covered",
+        "why": "无 JUnit/TR/测试执行证据（属 G5/G6 后续阶段）。"
+      },
+      {
+        "id": "other-doc-types",
+        "status": "not-covered",
+        "why": "审查对象仅 17 个 TASK；task-list 与 traceability-matrix 仅作一致性核对，其余文档类型不在本次范围。"
+      },
+      {
+        "id": "trace-matrix",
+        "status": "covered",
+        "why": "核对 traceability-matrix.md v4.21 版本头与变更记录一致、10 个 FEAT 数据表列均来自 DB-RBAC-001 17 张真实表且与 TASK 覆盖相符、16 列/17 项检查未破坏；trace exit 0。"
+      }
+    ],
+    "docpack_verify": {
+      "exit_code": 0,
+      "coverage_complete": true,
+      "generated_bytes": 114936
+    }
+  },
+  "prev_record_hash": "sha256:9e9617984f8b3ef7b4cb177d2625c31c10b08d777f111e758892a28639c24371",
+  "record_hash": "sha256:ec40ab1cb905896743c070e17aa78b1193457bd9d681c3e9a751257bfc3555a6"
 }

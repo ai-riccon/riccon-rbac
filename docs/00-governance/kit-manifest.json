@@ -3,7 +3,7 @@
   "packVersion": "4.1.0",
   "templateVersion": "v4.0",
   "installedAt": "2026-12-29T22:31:30+08:00",
-  "updatedAt": "2026-12-31T15:23:43+08:00",
+  "updatedAt": "2027-01-01T10:39:13+08:00",
   "replacePrefixes": [
     "contracts/",
     "docs/00-governance/templates/",
@@ -101,7 +101,7 @@
     },
     "contracts/review/review.json": {
       "policy": "replace",
-      "kitSha256": "8d85a8d577488c6dd649427f897eef2c65bcb7913c9e1f28bcf692a8b9296363"
+      "kitSha256": "5a8f0a03bf543be8bdc5d31caaf2bd96d5c0eb7cef5fb73c1c6e9e521ecd3fde"
     },
     "contracts/rules.json": {
       "policy": "replace",
@@ -145,7 +145,7 @@
     },
     "docs/00-governance/scripts/sdlc-gate.cjs": {
       "policy": "replace",
-      "kitSha256": "6a1f5535eca72e56010620c7d542e594abf27f828284706547313e2945f501fb"
+      "kitSha256": "8a408d160157bc2fffc9e78cf4e1b0ccf8e6e2b1c7c0e0a7dd2aaed5f502fb97"
     },
     "docs/00-governance/seed/intent-template.md": {
       "policy": "seed",
@@ -213,7 +213,7 @@
     },
     "docs/00-governance/templates/README.md": {
       "policy": "replace",
-      "kitSha256": "c6e503ae43c445a88d4e72bb5821f2661f6b0d7c5d0a63d1f2ead748c8c83ecd"
+      "kitSha256": "53b001837c3473f02b900406f7b5132b99a49903289bda44710a00f7528fafb6"
     },
     "docs/00-governance/templates/release-plan-template.md": {
       "policy": "replace",
@@ -237,7 +237,7 @@
     },
     "docs/00-governance/templates/task-pack-template.md": {
       "policy": "replace",
-      "kitSha256": "a2fecbfd29c6dfa5ca70ea780cec36eee58abc7a631989dbf957f950d3c6a3dd"
+      "kitSha256": "581c1ee236f71171168588aecb87793fd654d857d2ec99cd83466330b18ff468"
     },
     "docs/00-governance/templates/technical-design-template.md": {
       "policy": "replace",
@@ -277,7 +277,7 @@
     },
     "docs/README.md": {
       "policy": "seed",
-      "kitSha256": "62185ef6c998c2ce1f4ca103256113c5f742c27e41882809a2ef4df5cf9be981"
+      "kitSha256": "44554780bf95a018419414e7985e4bacbee198fe5bc11f493f3bbbbc02cf1d54"
     },
     "docs/requirements/.gitkeep": {
       "policy": "seed",
@@ -341,7 +341,7 @@
     },
     "docs/standards/technical-design-standard.md": {
       "policy": "replace",
-      "kitSha256": "835f3813360b40281b0ff76f24e27e47406f5a4b8a8b9257614d460a7891dca2"
+      "kitSha256": "6548ca71db50ecf1251d2ce7af087d3838d81a454e2f8a3b1ea2331f0c9555cd"
     },
     "docs/standards/testing-standard.md": {
       "policy": "replace",
