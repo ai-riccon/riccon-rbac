@@ -13,7 +13,7 @@ import tools.jackson.databind.JsonNode;
 /**
  * 菜单管理接口集成测试：覆盖 API-RBAC-004-01 至 05 与 TC-MENU-01-001 至 011、014 至 029（TC-012/013 由 TASK-MENU-01-03 承接）。
  */
-class MenuApiIT extends AbstractMenuIntegrationTest {
+class MenuApiIT extends AbstractMenuStatusNavIT {
 
     @Test
     @Tag("AC-MENU-01-01")

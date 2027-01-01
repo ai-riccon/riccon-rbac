@@ -4,6 +4,7 @@ import { useRoute, useRouter, type RouteLocationNormalizedLoaded } from 'vue-rou
 
 import { installPermissionDirective } from '@/directives/permission';
 import AdminHomeView from '@/layout/AdminHomeView.vue';
+import { useMenuStatusAuthorizationRefresh } from '@/layout/menuStatusRefresh';
 import SidebarNav from '@/layout/SidebarNav.vue';
 import { buildBreadcrumb, buildNavItems, firstVisibleLeafRoute } from '@/layout/navigation';
 import { useAuthStore } from '@/stores/auth';
@@ -16,12 +17,20 @@ const FORBIDDEN_ROUTE_NAME = 'Forbidden';
 const PASSWORD_CHANGE_PATH = '/password';
 const SECURITY_POLICY_UPDATE_PERMISSION = 'sys:security-policy:update';
 const SESSION_FORCE_LOGOUT_PERMISSION = 'sys:session:force-logout';
+const MENU_WRITE_PERMISSIONS = [
+  'sys:menu:create',
+  'sys:menu:update',
+  'sys:menu:status',
+  'sys:menu:delete',
+];
 
 const route = useRoute();
 const router = useRouter();
 const authStore = useAuthStore();
 const authzStore = useAuthzStore();
 const isMobileNavOpen = ref(false);
+
+useMenuStatusAuthorizationRefresh();
 
 const instance = getCurrentInstance();
 if (instance) {
@@ -30,6 +39,9 @@ if (instance) {
 
 const navItems = computed(() => buildNavItems(authzStore.menus, authzStore.permissionCodes));
 const firstLeafRoute = computed(() => firstVisibleLeafRoute(authzStore.menus, authzStore.permissionCodes));
+const isMenuReadOnly = computed(
+  () => !MENU_WRITE_PERMISSIONS.some((code) => authzStore.hasPermission(code)),
+);
 const isForbiddenRoute = computed(() => route.name === FORBIDDEN_ROUTE_NAME);
 const isFullScreen = computed(() => isForbiddenRoute.value && navItems.value.length === 0);
 const breadcrumb = computed(() => buildBreadcrumb(
@@ -105,6 +117,7 @@ function routeProps(currentRoute: RouteLocationNormalizedLoaded): Record<string,
         onLogout: handleLogout,
       };
     case 'MenuManagement':
+      return { readOnly: isMenuReadOnly.value, onBack: handleBack, onLogout: handleLogout };
     case 'DeptManagement':
       return { onBack: handleBack, onLogout: handleLogout };
     case 'AuthSessionOnline':

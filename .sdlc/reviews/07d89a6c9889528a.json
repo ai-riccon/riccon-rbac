@@ -1,0 +1,239 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-menu-01-03-delivery.md",
+  "target_hash": "sha256:9cd914b0ed84f035fb8add9cbd44b9c01c16a199c27f5a38a0ae44eb3211ee43",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:9cd914b0ed84f035fb8add9cbd44b9c01c16a199c27f5a38a0ae44eb3211ee43",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T23:54:25.013Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d32ecc0e7ffdoLdcZt3X2ySX9E",
+    "critic_session": "ses_d2c592445ffe6ECeD5IhT3Ym4B",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §5 列出实际命令、退出码与证据路径（docpack verify/lint/trace/stage-check 复跑均 exit 0），§4 将 Playwright E2E、性能压测、真实浏览器/axe 与渗透测试明确标为未执行/未验证；JUnit 506 用例经逐 testcase 核对与 84 个 Surefire 报告一致。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "git status/diff（基线 cb3dfff）实际只有 MenuApiIT.java、AdminLayout.vue、task-list.md 3 个已跟踪修改及 7 个新增代码/测试/文档文件（外加 .sdlc 计划与 JUnit 证据），与 DELIVERY §1 清单、计划 files 及 TASK write_scope/doc_scope 一致，无删除与越界文件。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "5.1 禁止事项",
+      "verdict": "compliant",
+      "evidence": "未发现伪造证据：E2E 命令真实失败（playwright not found）并登记为未验证，未生成 E2E trace/截图/JUnit；JUnit 与 backend/target/surefire-reports/TEST-*.xml 逐用例一致（84 suites/506 testcases/0 failure/error/skipped）；未修改门禁/模板/契约/上游文档/历史 JUnit 基线。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.5 断言要求",
+      "verdict": "compliant",
+      "evidence": "AbstractMenuStatusNavIT 断言具体 HTTP 403/code=100003/message=无操作权限/data=null、200/code=0/message=success、enableStatus=DISABLED/ENABLED、version=1、permissionCodes 含/不含具体权限标识、菜单树唯一子节点为 B1 且 B2 不存在、B2 数据库行 enable_status=2/version=0，无模糊断言。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "10.4 交付说明",
+      "verdict": "compliant",
+      "evidence": "DELIVERY 含 §1 改动摘要、§2 逐章自检结果（覆盖 Java/前端/测试/安全/Mysql/API/UIUX 章节）、§3 偏差与处理（6 项）、§4 遗留清单，满足四部分要求。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "1.4 Agent 生成代码的要求",
+      "verdict": "compliant",
+      "evidence": "改动仅在 frontend/src/layout/**、frontend/tests/unit/menu-nav/**、frontend/e2e/menu/**；未修改 package.json、pnpm-lock.yaml、构建配置、views/stores/router/api；未引入 any/@ts-ignore/eslint-disable；Vitest 70 文件/387 用例日志通过、build（vue-tsc+vite）日志 exit 0。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "2.2 文件规模",
+      "verdict": "compliant",
+      "evidence": "实测行数：AdminLayout.vue 192≤300、menuStatusRefresh.ts 30≤500、testHelpers.ts 170、menuStatusRefresh.spec.ts 134、menuStatusFlow.spec.ts 70、menu-status-nav.spec.ts 323 均≤500；frontend/src/layout 直接文件 5 个、menu-nav 3 个，均≤20。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.6 鉴权与敏感信息",
+      "verdict": "compliant",
+      "evidence": "AdminLayout/menuStatusRefresh 仅通过既有 authzStore.refresh() 实时刷新权限集合与可见菜单，权限只用于显示控制，服务端 @RequiresPermission/PermissionCheckService 仍为安全边界；新增代码/测试与 DELIVERY 中无密码/令牌/密钥明文，E2E 仅读取环境变量 E2E_PASSWORD。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "12.3 模拟对象与断言",
+      "verdict": "compliant",
+      "evidence": "menu-nav 单测仅替换 axios adapter 网络边界，使用真实 Pinia、路由守卫、AdminLayout 与 P03/P05 组件，断言可见导航文本、按钮文本/存在性与公开 authz store 输出；未模拟被测组件内部协作对象，未断言私有实现细节。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.4 接口测试",
+      "verdict": "compliant",
+      "evidence": "TC-MENU-01-012/013 实现于 AbstractMenuStatusNavIT（MenuApiIT 继承执行），使用真实 Testcontainers MySQL/Redis 与 HTTP 调用，覆盖停用后 403/100003/data=null、权限集合与菜单树剔除及重新启用后 B1 允许、B2 拒绝/隐藏、B2 行保持停用；Surefire XML 确认 MenuApiIT 28 用例 0 failure/error/skipped。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "JUnit 文本核对：84 suites/506 testcases/0 failure/error/skipped，与 backend/target/surefire-reports 下 84 个 TEST-*.xml 的 testcase 集合逐条一致（mismatch=0，截图/摘要已核对）；JUnit SHA-256 与 review pack junit_files 一致（0690f4f0...）；未执行 E2E 未计入通过统计。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.2 禁止的操作",
+      "verdict": "compliant",
+      "evidence": "未删除/跳过/禁用失败用例或弱化断言；Playwright 未安装导致 E2E 未执行，DELIVERY §3 偏差1 与 §4 明确标为未验证，未伪造 E2E 证据；JUnit 未改写 testcase 仅由真实 Surefire 报告聚合；测试密码使用随机 newTestPassword，无敏感真实数据。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "EffectiveMenuQueryService.isEffective 沿祖先链实时判定自身及全部祖先启用，PermissionEvaluationService 每次请求实时查询 role/user/menu 且不缓存授权结果，MenuTreeAssembler 仅纳入 effective 节点；集成测试用原 token 验证停用后 403/100003 与重启用后仅启用下级 B1 生效，身份来自认证上下文。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.1 存储",
+      "verdict": "compliant",
+      "evidence": "改动文件与 DELIVERY/计划中无明文凭据、密钥或真实个人信息；后端测试密码由 newTestPassword() 随机生成并以 BCrypt 编码存储，E2E 测试密码仅经环境变量 E2E_PASSWORD 注入且缺失时显式抛错。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.4 Agent 与凭据",
+      "verdict": "compliant",
+      "evidence": "对全部改动文件检索 password/secret/E2E_PASSWORD 仅命中环境变量读取与说明文本，无凭据值；DELIVERY 与测试夹具未包含真实凭据；未新增依赖或外部访问。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-MENU-01-03",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1，exitCode=0；TASK-MENU-01-03 生成区 122.2KB（超 64KB 软告警，与 DELIVERY 记录一致）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-menu-01-03-delivery.md --junit .sdlc/evidence/TASK-MENU-01-03-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-MENU-01-03-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/menu-feat-01-test-cases.md --junit .sdlc/evidence/TASK-MENU-01-03-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0；FEAT-MENU-01 全量 29 条 TC（含 TC-MENU-01-012/013）在 JUnit 中存在且通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G3 --task TASK-MENU-01-03",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0（TASK-MENU-01-03 G3 任务包测试设计与上下文核对通过）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-MENU-01-03",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0（引用切片/生成区哈希/write_scope/lint 核对通过）"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-MENU-01-03",
+    "base_commit": "cb3dfff30f14a5fac298e2e35901d74453efbdc2",
+    "changed_files": [
+      "backend/src/test/java/com/riccon/rbac/menu/AbstractMenuStatusNavIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java",
+      "docs/tasks/rbac/rbac-task-menu-01-03-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/e2e/menu/menu-status-nav.spec.ts",
+      "frontend/src/layout/AdminLayout.vue",
+      "frontend/src/layout/menuStatusRefresh.ts",
+      "frontend/tests/unit/menu-nav/menuStatusFlow.spec.ts",
+      "frontend/tests/unit/menu-nav/menuStatusRefresh.spec.ts",
+      "frontend/tests/unit/menu-nav/testHelpers.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/AbstractMenuStatusNavIT.java",
+        "sha256": "sha256:83d3c1459c6f757a10d39aac1d50734fe1ac0655582f01d6d4f8ac74e8e72341"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java",
+        "sha256": "sha256:dfa90cba9fe58646e60b3d31596bd09d9cb062b864281c06a818cc46da2d9116"
+      },
+      {
+        "path": "frontend/e2e/menu/menu-status-nav.spec.ts",
+        "sha256": "sha256:951fa9917d36adfbe9b35558fe0ecdd1333256d4b2e048781a3d219abb2ac8d8"
+      },
+      {
+        "path": "frontend/src/layout/AdminLayout.vue",
+        "sha256": "sha256:4649e9124885142ab927a740137b910052229f838b967c4d9f56f7f28e3b6ee7"
+      },
+      {
+        "path": "frontend/src/layout/menuStatusRefresh.ts",
+        "sha256": "sha256:9948fcc58d0bead1fb35ee009fcc7a245529337584a7dc7c777465c0c66626fd"
+      },
+      {
+        "path": "frontend/tests/unit/menu-nav/menuStatusFlow.spec.ts",
+        "sha256": "sha256:b6e85a0014ca5d5fa6a94c6e6da4485307d94410b03551b833bc4eb94f683d2a"
+      },
+      {
+        "path": "frontend/tests/unit/menu-nav/menuStatusRefresh.spec.ts",
+        "sha256": "sha256:9ab70d27a3dafe4766e99cee7b40c1a678841242711a861d4e1032e11ff79140"
+      },
+      {
+        "path": "frontend/tests/unit/menu-nav/testHelpers.ts",
+        "sha256": "sha256:ca585cd5c3abeb0d1121991cb06f0d64b5062561f2f06aba88e20468c4c7351f"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-MENU-01-03-junit.xml",
+        "sha256": "sha256:0690f4f02dffa4ac0544a4858b693e5406797174ff74ad3995e0145fd9ecb11e"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-MENU-01-03.json",
+    "plan_hash": "sha256:885c5201b97dfc6094269eafbda061b651868270cac242b69671dd1f3e675674",
+    "plan_files": [
+      "backend/src/test/java/com/riccon/rbac/menu/AbstractMenuStatusNavIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java",
+      "docs/tasks/rbac/rbac-task-menu-01-03-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/e2e/menu/menu-status-nav.spec.ts",
+      "frontend/src/layout/AdminLayout.vue",
+      "frontend/src/layout/menuStatusRefresh.ts",
+      "frontend/tests/unit/menu-nav/menuStatusFlow.spec.ts",
+      "frontend/tests/unit/menu-nav/menuStatusRefresh.spec.ts",
+      "frontend/tests/unit/menu-nav/testHelpers.ts"
+    ]
+  },
+  "evidence_hash": "sha256:8b2f7a1db6b3a2f60af296a51cc608ca8207820f78de90cacb2646f3afe912fc",
+  "prev_record_hash": null,
+  "record_hash": "sha256:df139c668c4f04542cdb69aee8c1f77f4d49e3821882a158c226b039ab7b991a"
+}
