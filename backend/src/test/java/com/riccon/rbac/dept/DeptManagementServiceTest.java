@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.time.Clock;
@@ -40,6 +41,8 @@ import com.riccon.rbac.platform.application.IdempotencyService;
 import com.riccon.rbac.platform.domain.ApiErrorCode;
 import com.riccon.rbac.platform.domain.AuthContext;
 import com.riccon.rbac.platform.domain.BusinessException;
+import com.riccon.rbac.role.api.DeptDataScopeReferenceApi;
+import com.riccon.rbac.user.api.DeptUserQueryApi;
 
 /**
  * 部门管理应用服务编排单元测试：参数/规则失败审计、幂等执行委托、乐观锁冲突与根部门保护。
@@ -61,12 +64,19 @@ class DeptManagementServiceTest {
     @Mock
     private DeptAuditLogger auditLogger;
 
+    @Mock
+    private DeptUserQueryApi deptUserQueryApi;
+
+    @Mock
+    private DeptDataScopeReferenceApi deptDataScopeReferenceApi;
+
     private DeptManagementService service;
 
     @BeforeEach
     void setUp() {
         Clock clock = Clock.fixed(FIXED_INSTANT, ZONE);
-        service = new DeptManagementService(deptNodeRepository, idempotencyService, auditLogger, clock);
+        service = new DeptManagementService(
+                deptNodeRepository, deptUserQueryApi, deptDataScopeReferenceApi, idempotencyService, auditLogger, clock);
         stubIdempotencyExecution();
     }
 
@@ -155,6 +165,67 @@ class DeptManagementServiceTest {
         verify(auditLogger).recordFailure(
                 eq(OPERATOR), eq("127.0.0.1"), eq(AuditConstants.OPERATION_DELETE), eq("1"), eq("根部门"),
                 anyString());
+    }
+
+    @Test
+    @Tag("AC-DEPT-01-07")
+    void deleteDeptWithActiveUsersThrows150007AndRecordsFailureWithoutDelete() {
+        DeptNode deptD = new DeptNode(5L, 1L, "部门D", 1, "", false, 0, BASE_TIME);
+        when(deptNodeRepository.findAllActiveForUpdate()).thenReturn(List.of(rootNode(), deptD));
+        when(deptUserQueryApi.existsActiveUserByDeptId(5L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.deleteDept(
+                OPERATOR, "127.0.0.1", "5", "0", "IDEM-UNIT-DEL-001"))
+                .isInstanceOf(DeptOperationException.class)
+                .extracting(ex -> ((DeptOperationException) ex).getCode())
+                .isEqualTo(150007);
+
+        verify(deptNodeRepository, never()).logicalDelete(anyLong(), any(Integer.class), any());
+        verifyNoInteractions(deptDataScopeReferenceApi);
+        ArgumentCaptor<String> reason = ArgumentCaptor.forClass(String.class);
+        verify(auditLogger).recordFailure(
+                eq(OPERATOR), eq("127.0.0.1"), eq(AuditConstants.OPERATION_DELETE), eq("5"), eq("部门D"),
+                reason.capture());
+        assertThat(reason.getValue()).contains("存在关联用户");
+    }
+
+    @Test
+    @Tag("AC-DEPT-01-07")
+    void deleteDeptReferencedByRoleDataScopeThrows150008AndRecordsFailureWithoutDelete() {
+        DeptNode deptE = new DeptNode(6L, 1L, "部门E", 2, "", false, 0, BASE_TIME);
+        when(deptNodeRepository.findAllActiveForUpdate()).thenReturn(List.of(rootNode(), deptE));
+        when(deptUserQueryApi.existsActiveUserByDeptId(6L)).thenReturn(false);
+        when(deptDataScopeReferenceApi.existsActiveReferenceByDeptId(6L)).thenReturn(true);
+
+        assertThatThrownBy(() -> service.deleteDept(
+                OPERATOR, "127.0.0.1", "6", "0", "IDEM-UNIT-DEL-002"))
+                .isInstanceOf(DeptOperationException.class)
+                .extracting(ex -> ((DeptOperationException) ex).getCode())
+                .isEqualTo(150008);
+
+        verify(deptNodeRepository, never()).logicalDelete(anyLong(), any(Integer.class), any());
+        ArgumentCaptor<String> reason = ArgumentCaptor.forClass(String.class);
+        verify(auditLogger).recordFailure(
+                eq(OPERATOR), eq("127.0.0.1"), eq(AuditConstants.OPERATION_DELETE), eq("6"), eq("部门E"),
+                reason.capture());
+        assertThat(reason.getValue()).contains("被角色数据范围引用");
+    }
+
+    @Test
+    @Tag("AC-DEPT-01-07")
+    void deleteDeptWithChildrenStillThrows150006BeforeReferenceChecks() {
+        DeptNode deptA = new DeptNode(7L, 1L, "部门A", 1, "", false, 0, BASE_TIME);
+        DeptNode childB = new DeptNode(8L, 7L, "部门B", 1, "", false, 0, BASE_TIME);
+        when(deptNodeRepository.findAllActiveForUpdate()).thenReturn(List.of(rootNode(), deptA, childB));
+
+        assertThatThrownBy(() -> service.deleteDept(
+                OPERATOR, "127.0.0.1", "7", "0", "IDEM-UNIT-DEL-003"))
+                .isInstanceOf(DeptOperationException.class)
+                .extracting(ex -> ((DeptOperationException) ex).getCode())
+                .isEqualTo(150006);
+
+        verifyNoInteractions(deptUserQueryApi, deptDataScopeReferenceApi);
+        verify(deptNodeRepository, never()).logicalDelete(anyLong(), any(Integer.class), any());
     }
 
     @Test

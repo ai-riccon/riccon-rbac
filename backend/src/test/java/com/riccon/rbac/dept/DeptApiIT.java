@@ -170,6 +170,39 @@ class DeptApiIT extends AbstractDeptIntegrationTest {
         assertThat(String.valueOf(failureLogs.get(0).get("failure_reason"))).contains("存在下级部门");
     }
     @Test
+    @Tag("AC-DEPT-01-07")
+    void deleteDeptWithUsersRejected() {
+        String token = loginAs("admin_delete_users", PERMISSION_CREATE, PERMISSION_DELETE, PERMISSION_LIST);
+        long deptD = createDeptAndGetId(token, ROOT_DEPT_ID, "部门D", 1, "IDEM-DEL-U-001");
+        DeptDeleteReferenceTestSupport.seedUserRow(jdbcTemplate, "user_dept_d", deptD, 1, false);
+        HttpResult result = deleteDept(token, String.valueOf(deptD), "0", "IDEM-DEL-U-002");
+        assertApiError(result, 409, 150007, "存在关联用户，不可删除");
+        JsonNode tree = getDepts(token).body().path("data").path("depts");
+        assertThat(findNode(tree, String.valueOf(deptD))).isNotNull();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT is_deleted FROM dept_node WHERE id = ?", Integer.class, deptD)).isZero();
+        DeptDeleteReferenceTestSupport.assertFailureAudit(
+                operationLogs(deptD, OP_DELETE), deptD, "部门D", "admin_delete_users", "存在关联用户");
+    }
+
+    @Test
+    @Tag("AC-DEPT-01-07")
+    void deleteDeptUsedByDataScopeRejected() {
+        String token = loginAs("admin_delete_scope_ref", PERMISSION_CREATE, PERMISSION_DELETE, PERMISSION_LIST);
+        long deptE = createDeptAndGetId(token, ROOT_DEPT_ID, "部门E", 1, "IDEM-DEL-R-001");
+        long roleId = DeptDeleteReferenceTestSupport.seedCustomRole(jdbcTemplate, "ROLE_DEPT_SCOPE_ACTIVE", 1);
+        DeptDeleteReferenceTestSupport.seedRoleDataScope(jdbcTemplate, roleId, deptE, false);
+        HttpResult result = deleteDept(token, String.valueOf(deptE), "0", "IDEM-DEL-R-002");
+        assertApiError(result, 409, 150008, "被角色数据范围引用，不可删除");
+        JsonNode tree = getDepts(token).body().path("data").path("depts");
+        assertThat(findNode(tree, String.valueOf(deptE))).isNotNull();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT is_deleted FROM dept_node WHERE id = ?", Integer.class, deptE)).isZero();
+        DeptDeleteReferenceTestSupport.assertFailureAudit(
+                operationLogs(deptE, OP_DELETE), deptE, "部门E", "admin_delete_scope_ref", "被角色数据范围引用");
+    }
+
+    @Test
     @Tag("AC-DEPT-01-08")
     void deleteUnusedDeptSucceedsAndAudits() {
         String token = loginAs("admin_delete", PERMISSION_CREATE, PERMISSION_LIST, PERMISSION_DELETE);

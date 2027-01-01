@@ -1,0 +1,112 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-DEPT-01-02",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs-revised.md",
+    "covers_ac": [
+      "AC-DEPT-01-07"
+    ],
+    "note": "基于 CR-20270102-002 修订的 TASK-DEPT-01-02 v1.3（原 v1.2 已归档，write_scope 扩展至 MOD-USER IF-USER-11 与 MOD-ROLE IF-ROLE-14 最小只读公开应用接口/应用/仓储实现与同包测试路径）；CR 与替代 TASK 已完成门禁与独立 Critic（CR pass、TASK 复检 pass）；实施 TDD 红→绿→重构，JUnit 由真实 Surefire 报告等价聚合至 .sdlc/evidence/TASK-DEPT-01-02-junit.xml（backend/pom.xml 不在 write_scope，DELIVERY §3 登记偏差）。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/user/api/DeptUserQueryApi.java",
+    "backend/src/main/java/com/riccon/rbac/user/application/DeptUserQueryService.java",
+    "backend/src/main/java/com/riccon/rbac/user/infra/DeptUserQueryMapper.java",
+    "backend/src/main/java/com/riccon/rbac/role/api/DeptDataScopeReferenceApi.java",
+    "backend/src/main/java/com/riccon/rbac/role/application/DeptDataScopeReferenceService.java",
+    "backend/src/main/java/com/riccon/rbac/role/domain/DeptDataScopeReferenceRepository.java",
+    "backend/src/main/java/com/riccon/rbac/role/infra/DeptDataScopeReferenceMapper.java",
+    "backend/src/main/java/com/riccon/rbac/role/infra/DeptDataScopeReferenceRepositoryImpl.java",
+    "backend/src/main/java/com/riccon/rbac/dept/application/DeptManagementService.java",
+    "backend/src/test/java/com/riccon/rbac/user/application/DeptUserQueryServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/role/application/DeptDataScopeReferenceServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/dept/DeptManagementServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/dept/DeptApiIT.java",
+    "docs/tasks/rbac/rbac-task-dept-01-02-delivery.md",
+    "docs/tasks/rbac/task-list.md",
+    "backend/src/test/java/com/riccon/rbac/dept/DeptDeleteReferenceIT.java",
+    "backend/src/test/java/com/riccon/rbac/dept/DeptDeleteReferenceTestSupport.java"
+  ],
+  "steps": [
+    "计划确认与准备：向用户提交本计划并获确认后写入 .sdlc/active-task.json（task=TASK-DEPT-01-02，plan=.sdlc/plans/TASK-DEPT-01-02.json）；重新核对 docpack verify --task TASK-DEPT-01-02 exit 0（生成区 60,146 字节/渲染 61.8KB ≤64KB、无超限告警）、change impact 完整、G3/G4 通过；加载并执行 sdlc-test-driven-development（红→绿→重构）。",
+    "红阶段（先写失败测试并实测红）：新增同包纯单元测试 backend/src/test/java/com/riccon/rbac/user/application/DeptUserQueryServiceTest.java（Mockito 隔离 DeptUserQueryMapper：存在归属用户返回 true、不存在返回 false、deptId<=0 返回 false 且不调用 mapper）与 backend/src/test/java/com/riccon/rbac/role/application/DeptDataScopeReferenceServiceTest.java（Mockito 隔离 DeptDataScopeReferenceRepository：存在引用返回 true、不存在返回 false、deptId<=0 返回 false 且不调用仓储）；更新 DeptManagementServiceTest 构造器注入并新增删除有归属用户返回 150007、被角色数据范围引用返回 150008、校验顺序 150004→150006→150007→150008、失败保留部门且不逻辑删除并记录失败审计；在 DeptApiIT 新增 deleteDeptWithUsersRejected（TC-DEPT-01-010，真实写入 user_account.dept_id，覆盖停用未删除用户仍 150007、逻辑删除用户不阻塞）与 deleteDeptUsedByDataScopeRejected（TC-DEPT-01-011，真实写入 role_data_scope_dept，覆盖启用/停用角色未删除引用均 150008、逻辑删除引用不阻塞），保留既有 deleteDeptWithChildrenRejected（009）与 deleteUnusedDeptSucceedsAndAudits（012）回归；执行 ./backend/mvnw -q test，确认因缺少 DeptUserQueryApi/DeptDataScopeReferenceApi 及其实现与 DeptManagementService 接入而编译/断言失败（记录真实红色日志）。",
+    "绿阶段（最小实现至绿）：按 CR-20270102-002 在扩展写域内新增 user/api/DeptUserQueryApi（boolean existsActiveUserByDeptId(long deptId)）、user/application/DeptUserQueryService（@Service、@Transactional(readOnly=true)，deptId<=0 返回 false，调用 mapper count>0）、user/infra/DeptUserQueryMapper（@Select COUNT(*) FROM user_account WHERE dept_id = #{deptId} AND is_deleted = 0）；新增 role/api/DeptDataScopeReferenceApi（boolean existsActiveReferenceByDeptId(long deptId)）、role/application/DeptDataScopeReferenceService（@Service、@Transactional(readOnly=true)，仅依赖 role/domain 仓储接口）、role/domain/DeptDataScopeReferenceRepository、role/infra/DeptDataScopeReferenceMapper（@Select COUNT(*) FROM role_data_scope_dept WHERE dept_id = #{deptId} AND is_deleted = 0）、role/infra/DeptDataScopeReferenceRepositoryImpl；修改 dept/application/DeptManagementService 构造器注入两个公开接口，在既有 executeDelete 的 tree.validateDelete(existing)（保留 150004/150006 领域层校验）之后依次调用 IF-USER-11（存在归属用户抛 DeptRuleException(DeptError.USERS_EXIST) 映射 150007）与 IF-ROLE-14（存在数据范围引用抛 DeptRuleException(DeptError.ROLE_DATA_SCOPE_REFERENCED) 映射 150008），校验与逻辑删除保持同一本地事务，失败经既有 deleteDept catch 走 DeptAuditLogger REQUIRES_NEW 失败审计；执行 ./backend/mvnw -q test 至全绿，并执行 ./backend/mvnw -q verify。",
+    "重构阶段：复查新增类/方法命名、Javadoc、参数化 SQL 限定 is_deleted=0、无越界依赖（dept 仅依赖 user.api/role.api；role.application 不依赖 role.infra；user/role 仅访问各自独占表）、无 SELECT */字符串拼接 SQL、无新增 DDL、无敏感信息日志；必要时拆分/收敛实现后重跑 ./backend/mvnw -q test 与 ./backend/mvnw -q verify 保持全绿。",
+    "前端核对与回归：核对既有 frontend/src/views/dept/**、frontend/src/api/dept.ts、frontend/src/stores/dept.ts 已实现删除二次确认、根部门/存在下级禁用原因、150007/150008 页内持久提示与既有 Vitest 用例（DeptManagementDelete.spec.ts、deptFormat.spec.ts、DeptApiIT 对应前端 API），如无缺口不修改前端文件；执行 pnpm --dir frontend test 与 pnpm --dir frontend build 验证全绿（如发现缺口仅在 write_scope 指定前端路径补齐并补测试）。",
+    "真实证据归档：读取 backend/target/surefire-reports/TEST-*.xml 真实结果，按等价聚合方式生成 .sdlc/evidence/TASK-DEPT-01-02-junit.xml（保留真实 testsuite/testcase、classname/name、0 failure/error/skipped；不虚构/不改写用例结果；不修改 backend/pom.xml 与既有他任务 JUnit）；首次运行前确保 .sdlc/evidence 目录存在。",
+    "文档交付：按交付说明模板编写 docs/tasks/rbac/rbac-task-dept-01-02-delivery.md（任务包/提交范围、改动摘要、逐章自检含 Java/前端/安全/测试规范强制条款与真实命令退出码、偏差与处理：JUnit 聚合偏差/pom 不在写域、前端无改动说明、归档批次偏差引用 CR、遗留清单、验证记录与 JUnit/evidence_hash/独立 Critic/Agent 参与情况）；更新 docs/tasks/rbac/task-list.md：AC-DEPT-01-07 开发状态=开发完成（FEAT-DEPT-01 14/14 开发 AC，特性状态开发中）、§4 说明、§5 TASK-DEPT-01-02 交付说明与 JUnit 证据、§6 同步记录、§3 进度与最近更新、变更记录 v3.2；不修改 TASK §3 生成区、门禁/模板/契约。",
+    "门禁与独立 Critic：执行 docpack verify --task TASK-DEPT-01-02、lint DELIVERY --junit .sdlc/evidence/TASK-DEPT-01-02-junit.xml、lint task-list、trace --junit .sdlc/evidence/TASK-DEPT-01-02-junit.xml、stage-check --phase G5 --task TASK-DEPT-01-02；零 error 后 review pack --file DELIVERY --author-session 当前会话，交全新只读 Critic 子会话按 contracts/review/review.json 出 critic-report/v1（含真实 critic_session/standards_checked/verification_runs/evidence_hash），review submit 记录；按 findings 在预算内整改并复检，通过后复跑 stage-check G5 exit 0；清理 .sdlc/active-task.json。"
+  ],
+  "risks": [
+    {
+      "risk": "上游缺口或越界：IF-USER-11/IF-ROLE-14 原代码缺失，若无 CR 扩展写域无法实现",
+      "mitigation": "CR-20270102-002 已修订 TASK-DEPT-01-02 v1.3 并扩展 write_scope 至 MOD-USER/MOD-ROLE 最小只读公开接口/实现与测试路径，CR 与替代 TASK 已过门禁与独立 Critic；只改计划 files 内且属于 TASK write_scope/doc_scope 的文件。",
+      "rollback": "若实现需超出计划/写域，停止并回到 CR 流程；未确认前不改代码。"
+    },
+    {
+      "risk": "跨模块数据主权/事务一致性：部门删除直接查询他模块表或校验与删除不在同一事务导致部分删除/悬空引用",
+      "mitigation": "部门模块仅经 user.api/role.api 调用；IF-USER-11/IF-ROLE-14 实现仅访问各自模块独占表（user_account/role_data_scope_dept），deptId<=0 返回 false；校验放在既有 IdempotencyService 事务与根部门 FOR UPDATE 锁内，校验失败抛领域规则异常回滚并由既有 REQUIRES_NEW 失败审计记录。",
+      "rollback": "回滚新增公开接口/实现与 DeptManagementService 接入改动，恢复既有删除行为；通过 ArchUnit 与集成测试验证边界。"
+    },
+    {
+      "risk": "边界语义不一致：停用/逻辑删除用户或角色/引用处理错误导致误拒或悬空",
+      "mitigation": "IF-USER-11 仅统计 user_account.is_deleted=0（停用未删除仍计归属，逻辑删除用户不阻塞）；IF-ROLE-14 仅统计 role_data_scope_dept.is_deleted=0（不按角色启用状态过滤，逻辑删除引用不阻塞）；单元测试与 DeptApiIT 集成测试覆盖存在/不存在/停用/逻辑删除边界。",
+      "rollback": "按失败测试修复查询条件；不得删失败用例或改测试迁就实现。"
+    },
+    {
+      "risk": "既有删除测试/前端交互回归：新增校验影响既有 009/012 或 DeptManagementServiceTest 构造器",
+      "mitigation": "保留既有层级/成功路径逻辑，仅在校验链末尾追加 150007/150008；更新构造器注入 mock；回归既有 DeptApiIT 009/012 与全部 Vitest/构建；P06 既有删除确认/禁用原因/150007/150008 提示保持不变。",
+      "rollback": "回退 DeptManagementService 接入与相关测试变更，前端不改动。"
+    },
+    {
+      "risk": "JUnit 证据偏差：backend/pom.xml 不在写域，无法配置独立报告输出",
+      "mitigation": "不修改 pom.xml；每次真实执行 ./backend/mvnw -q test / verify 后基于 backend/target/surefire-reports/TEST-*.xml 真实报告等价聚合 .sdlc/evidence/TASK-DEPT-01-02-junit.xml，仅保留真实 testcase/结果并在 DELIVERY §3 登记偏差，不改写或虚构。",
+      "rollback": "删除聚合失败证据后重新执行测试并聚合，历史他任务证据以 git 为准。"
+    },
+    {
+      "risk": "门禁/Critic 预算与证据哈希：DELIVERY 审查后代码/计划/JUnit 变更导致哈希失效或 Critic 超限",
+      "mitigation": "先完成代码/测试/JUnit/task-list 后写 DELIVERY，门禁零 error 再 review pack/submit；每轮 Critic 使用全新只读子会话，预算内整改（默认 1 全量+1 复检，新引入阻断级联≤3），超限停止上报；审查后至 G5 通过前不改计划/代码/JUnit。",
+      "rollback": "超限或无法通过时保持未通过并如实上报，不伪造通过结论。"
+    }
+  ],
+  "verification": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-02",
+      "expected": "exitCode=0 ok=true，TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH 为零，生成区 ≤64KB 无超限告警，coverage.complete=true"
+    },
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "红阶段按预期失败（记录真实红色输出）；绿/重构阶段全部后端单元/集成/契约/ArchUnit 测试通过，新增用例与既有测试全绿，0 failure/error/skipped"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "后端完整验证通过，产生真实 Surefire 报告 backend/target/surefire-reports/TEST-*.xml，聚合至 TASK-DEPT-01-02-junit.xml",
+      "evidence": ".sdlc/evidence/TASK-DEPT-01-02-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "前端全部 Vitest 用例通过（含 P06 部门删除确认/禁用原因/150007/150008 提示既有用例）"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc 与 Vite 生产构建通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-02-delivery.md --junit .sdlc/evidence/TASK-DEPT-01-02-junit.xml",
+      "expected": "exitCode=0 findings=0（DELIVERY 与 JUnit 证据结构校验通过）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-DEPT-01-02-junit.xml",
+      "expected": "exitCode=0 findings=0（TASKLIST 一致性通过）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence/TASK-DEPT-01-02-junit.xml",
+      "expected": "exitCode=0 findings=0（TC-DEPT-01-009/010/011/012 与 AC-DEPT-01-07 在真实 JUnit 中匹配通过）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-DEPT-01-02",
+      "expected": "exitCode=0（计划/证据哈希/write_scope/DELIVERY 独立 Critic 通过记录全部满足）"
+    }
+  ]
+}

@@ -31,6 +31,8 @@ import com.riccon.rbac.platform.application.IdempotencyService;
 import com.riccon.rbac.platform.domain.ApiErrorCode;
 import com.riccon.rbac.platform.domain.AuthContext;
 import com.riccon.rbac.platform.domain.BusinessException;
+import com.riccon.rbac.role.api.DeptDataScopeReferenceApi;
+import com.riccon.rbac.user.api.DeptUserQueryApi;
 
 /**
  * 部门管理应用服务：编排部门树查询、新增、编辑与删除用例，执行幂等、事务内成功审计与失败审计。
@@ -53,16 +55,22 @@ public class DeptManagementService {
     private static final Pattern VERSION_TEXT_PATTERN = Pattern.compile("^[0-9]+$");
 
     private final DeptNodeRepository deptNodeRepository;
+    private final DeptUserQueryApi deptUserQueryApi;
+    private final DeptDataScopeReferenceApi deptDataScopeReferenceApi;
     private final IdempotencyService idempotencyService;
     private final DeptAuditLogger auditLogger;
     private final Clock clock;
 
     public DeptManagementService(
             DeptNodeRepository deptNodeRepository,
+            DeptUserQueryApi deptUserQueryApi,
+            DeptDataScopeReferenceApi deptDataScopeReferenceApi,
             IdempotencyService idempotencyService,
             DeptAuditLogger auditLogger,
             Clock clock) {
         this.deptNodeRepository = deptNodeRepository;
+        this.deptUserQueryApi = deptUserQueryApi;
+        this.deptDataScopeReferenceApi = deptDataScopeReferenceApi;
         this.idempotencyService = idempotencyService;
         this.auditLogger = auditLogger;
         this.clock = clock;
@@ -270,7 +278,8 @@ public class DeptManagementService {
     }
 
     /**
-     * 删除部门（IF-DEPT-04）：校验根部门与下级部门保护，按 version 乐观锁逻辑删除并写审计。
+     * 删除部门（IF-DEPT-04）：校验根部门、下级部门、归属用户（IF-USER-11）与角色数据范围引用（IF-ROLE-14）保护，
+     * 按 version 乐观锁逻辑删除并写审计；校验与逻辑删除处于同一本地事务。
      *
      * @param operator 操作人认证上下文
      * @param sourceIp 来源地址
@@ -330,6 +339,12 @@ public class DeptManagementService {
                 .orElseThrow(() -> new BusinessException(ApiErrorCode.COMMON_NOT_FOUND));
         targetName[0] = existing.deptName();
         tree.validateDelete(existing);
+        if (deptUserQueryApi.existsActiveUserByDeptId(deptId)) {
+            throw new DeptRuleException(DeptError.USERS_EXIST);
+        }
+        if (deptDataScopeReferenceApi.existsActiveReferenceByDeptId(deptId)) {
+            throw new DeptRuleException(DeptError.ROLE_DATA_SCOPE_REFERENCED);
+        }
         boolean deleted = deptNodeRepository.logicalDelete(deptId, expectedVersion, now);
         if (!deleted) {
             throw new BusinessException(ApiErrorCode.COMMON_CONFLICT);

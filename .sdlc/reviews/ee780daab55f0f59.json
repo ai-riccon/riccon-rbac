@@ -1,0 +1,349 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-dept-01-02-delivery.md",
+  "target_hash": "sha256:ec8fc485ea63976abcda7cdb47b81af67701a48f6b4ac9608ac5c4dc6790bd13",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 1,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "backend/src/test/java/com/riccon/rbac/dept/DeptApiIT.java:8-10",
+      "summary": "DeptApiIT 类级 Javadoc 覆盖范围仍为旧表述，未包含本文件已新增的 AC-DEPT-01-07 与 TC-DEPT-01-009/010/011（对应 deleteDeptWithChildrenRejected、deleteDeptWithUsersRejected、deleteDeptUsedByDataScopeRejected）。该问题为首轮 Critic 已记录的非阻断 minor（.sdlc/reviews/ee780daab55f0f59.json finding 3），本次未修改该文件以保持证据哈希不变，不构成阻断，但注释与测试实际覆盖仍不一致。",
+      "evidence": "DeptApiIT.java:9-10 写「覆盖 … AC-DEPT-01-01 至 06、08 至 14 与 TC-DEPT-01-001 至 008、012 至 019、021 至 026」，而同文件 158-203 行存在 @Tag(\"AC-DEPT-01-07\") 的 TC-DEPT-01-009/010/011 方法；DeptApiIT.java 当前 sha256=85e43b2b4e6caea300bb35e3632d6bdbd16887b478df8edcda467a7813eae6db 与首轮记录一致；trace --path docs/testing/rbac/dept-feat-01-test-cases.md --junit .sdlc/evidence/TASK-DEPT-01-02-junit.xml exit 0 未受注释影响。",
+      "suggestion": "在下一次允许修改代码/测试的变更中同步更新 DeptApiIT 类级 Javadoc 的覆盖范围（加入 AC-DEPT-01-07 与 TC-DEPT-01-009 至 011，可将 TC-DEPT-01-012 注明为回归 AC-DEPT-01-08），并在修订后重新聚合 JUnit 与 pack 绑定证据。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:ec8fc485ea63976abcda7cdb47b81af67701a48f6b4ac9608ac5c4dc6790bd13",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 1
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T22:24:29.699Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2cecf158ffeeDYJrVB7GdJN6E",
+    "critic_session": "ses_d2ca95fbdffeZmXDxR7DpZRsbR",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "2.2 依赖方向",
+      "verdict": "deviation",
+      "evidence": "读 docs/standards/java-backend-coding-standard.md:90-98。DeptUserQueryService.java:7 在 user/application 直接 import user/infra/DeptUserQueryMapper，属 application→infra 依赖，违反 2.2，已在 DELIVERY §2 与 §3 偏差 2 明确登记条款编号、原因（CR-20270102-002 指定最小路径与既有 IF-USER-10 UserRoleQueryService 项目约定）、影响与收口方式；role/application/DeptDataScopeReferenceService.java:6-7 仅依赖 role/domain 接口，role/infra 实现仓储；dept/application/DeptManagementService.java:34-35 仅依赖 user.api/role.api 公开接口；ModuleBoundaryArchTest/RoleModuleBoundaryArchTest/DeptModuleBoundaryArchTest 在 JUnit 中通过。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "4.5 文件与 import",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/java-backend-coding-standard.md:290-297。新增 9 个生产文件与 6 个测试文件无通配符 import；物理行数实测测点：DeptManagementService.java=490 行、DeptApiIT.java=498 行、DeptDeleteReferenceIT.java=99 行、DeptManagementServiceTest.java=279 行，均 ≤500 行（非空行口径 463/496 与 DELIVERY §2 一致）；单方法 ≤80 行、嵌套 ≤4 层。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "7.1 事务边界的位置",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/java-backend-coding-standard.md:452-459。事务只在应用服务用例方法开启：新服务 DeptUserQueryService/DeptDataScopeReferenceService 在 application 层标注 @Transactional(readOnly = true)（各自 22-23 行）；删除校验与逻辑删除在 DeptManagementService.deleteDept→IdempotencyService.execute 的 TransactionTemplate 同一本地事务内执行（DeptManagementService.java:305-351、IdempotencyService.java:100-101）；失败审计由 DeptAuditLogger 以 PROPAGATION_REQUIRES_NEW 写入并在 DeptAuditLogger.java:49-50 注释原因；interfaces/domain 无事务注解。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "9.5 错误响应",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/java-backend-coding-standard.md:652-658。DeptError.java:11-15 集中定义 150004/150006/150007/150008 及 HTTP 409 与统一用户可读消息；DeptOperationException.java:13-17 只暴露错误码/状态/消息；DeptApiIT.java:165/179/196/229 断言 409 + 错误码 + message，失败体 data=null（如 deleteDeptWithUsersRejected 断言 409/150007/存在关联用户，不可删除），无堆栈或 SQL 泄漏。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.2 测试类与测试方法命名",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/java-backend-coding-standard.md:746-754。DeptUserQueryServiceTest 位于 backend/src/test/java/com/riccon/rbac/user/application 与生产类同包并以被测类名+Test 命名；DeptDataScopeReferenceServiceTest 位于 com.riccon.rbac.role.application 与生产类同包；方法名如 existsActiveUserByDeptIdReturnsFalseForZeroDeptIdWithoutQuery、deleteDeptWithActiveUsersThrows150007AndRecordsFailureWithoutDelete 体现前提与预期。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.8 外部依赖处理",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/java-backend-coding-standard.md:804-812。DeptUserQueryServiceTest 与 DeptDataScopeReferenceServiceTest 使用 @ExtendWith(MockitoExtension.class) 与 @Mock 隔离 Mapper/仓储，不启动 Spring 容器、不连接数据库、无固定等待；JUnit XML 中两个测试类各 4 条全部通过；需要真实 MySQL/Redis 的删除引用约束行为由 DeptApiIT/DeptDeleteReferenceIT（Testcontainers）覆盖并在 DELIVERY §2/§5 记录。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.1 单元测试",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/testing-standard.md:136-144。新增两个同包纯单元测试类各 4 用例覆盖存在/不存在/0/负值及非正不委托查询，Mockito 隔离 Mapper/仓储，内存运行无外部服务；JUnit XML 83 suites/496 testcases 0 failure/error/skipped，含 8 条新增单元用例。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.5 集成测试",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/testing-standard.md:177-184。DeptApiIT 与 DeptDeleteReferenceIT 继承 AbstractDeptIntegrationTest，使用 Testcontainers 真实 MySQL 8.4/Redis 7.4（green-verify 日志可见 jdbc:mysql 与 Flyway 校验），覆盖删除拒绝后的回滚状态（部门 is_deleted 保持 0、树中保留）、真实 user_account/role_info/role_data_scope_dept 写入、逻辑删除边界与完整失败审计；JUnit 中对应 16 条 Dept 测试类用例全部通过。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.3 需求追溯",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/testing-standard.md:225-231。AC-DEPT-01-07 在 task-list §4 映射 TC-DEPT-01-009/010/011，TC 文档 dept-feat-01-test-cases.md:27-30 与测试实现方法名一致并带 @Tag(\"AC-DEPT-01-07\")（DeptApiIT.java:159/173/189，DeptDeleteReferenceIT.java:17/33/50/67），TC-DEPT-01-012 对应 AC-DEPT-01-08 回归；trace --path docs/testing/rbac/dept-feat-01-test-cases.md --junit .sdlc/evidence/TASK-DEPT-01-02-junit.xml exit 0 findings=0。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/testing-standard.md:436-442。独立核对 .sdlc/evidence/TASK-DEPT-01-02-junit.xml 与 backend/target/surefire-reports/TEST-*.xml：83 suites、496 tests、0 failures/0 errors/0 skipped，496 个 classname#name 集合完全一致 missing=0/mismatches=0，无 failure/error/skipped 节点；历史 .sdlc/evidence/TASK-AUTH-01-01-junit.xml 相对 HEAD 无 diff；DELIVERY §5 数字与实测一致，未执行项（性能/Playwright/axe/渗透）在 §4 如实标注未验证。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.3 生成测试的要求",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/testing-standard.md:539-545。测试预期来自 TASK v1.3 §4/§6、FEAT-DEPT-01 AC-DEPT-01-07、API-RBAC-005 v1.1（409/150006/150007/150008 与 data=null）及 TC-DEPT-01-009~012，非按实现反推；DELIVERY §6 注明由 Agent 生成与复核方式；断言为具体状态码、错误码、message、部门保留、审计字段与计数值，未弱化。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/secure-development-standard.md:87-93。删除部门 HTTP 入口沿用 DeptController 的 @RequiresPermission(PERMISSION_DELETE) 与 AuthorizationInterceptor 服务端实时鉴权；DeptApiIT#deptCreateAndDeleteForbiddenWithoutPermission（252-266 行）验证无权限删除返回 403/100003 且部门数据保持不变；新增 IF-USER-11/IF-ROLE-14 仅在进程内 API 登记（API-RBAC-002 §1 85 行、API-RBAC-003 §1 90 行），未新增 HTTP 路由或 OpenAPI 路径。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.3 数据归属",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/secure-development-standard.md:95-100。按标识删除部门先经 DeptTree 与 IF-USER-11/IF-ROLE-14 校验且身份仅来自 AuthContext；拒绝与未授权请求均不修改 dept_node（DeptApiIT 断言 is_deleted=0/activeDeptCount 不变）；跨模块不直接读写 user_account/role_data_scope_dept，由各模块 Mapper 仅访问自有表并在部门删除本地事务中只读查询。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "6.3 安全测试",
+      "verdict": "deviation",
+      "evidence": "读 docs/standards/secure-development-standard.md:245-251。独立渗透测试尚未执行，DELIVERY §4 第 47-48 行如实登记为未验证并交由 G6 测试执行阶段/上线前组织；现有自动化覆盖未认证/无权限（既有用例回归）、引用校验错误码、失败审计与参数化 SQL（无注入拼接），但不能替代渗透测试，已在交付说明显式标注偏差。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "9.1 允许的操作",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/secure-development-standard.md:315-320。DELIVERY 第 11 行标注「本文档由 Agent 生成，依据：TASK-DEPT-01-02 v1.3、CR-20270102-002、FEAT/MOD/TD/ADR/API/DB/UIUX 及适用规范」；首轮独立 Critic 记录 .sdlc/reviews/ee780daab55f0f59.json 与本次全新只读会话 ses_d2ca95fbdffeZmXDxR7DpZRsbR 可核对；DELIVERY §5 第 9 项未预填 G5/独立审查通过结论；代码与文档未含真实凭据或敏感数据。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/agent-collaboration-guideline.md:105-111。DELIVERY §5 列出真实命令、退出码与证据：红阶段 TASK-DEPT-01-02-red.log 可见缺失 DeptUserQueryApi/DeptDataScopeReferenceApi/DeptUserQueryService/DeptDataScopeReferenceService/DeptUserQueryMapper/DeptDataScopeReferenceRepository 的编译错误（退出码 1）；green-test2/green-verify 日志与 Surefire/JUnit 83 suites/496 tests 一致；§4 将性能压测、Playwright、axe/浏览器走查与渗透测试标注为未验证；本次复跑 docpack/lint/trace 均 exit 0。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/agent-collaboration-guideline.md:115-121。delivery_evidence.changed_files 17 项与 git status（相对 e910ba7）完全一致：9 个后端主代码/测试类文件、6 个测试文件、delivery 与 task-list；全部属于 TASK v1.3 write_scope/doc_scope 且被 .sdlc/plans/TASK-DEPT-01-02.json files 覆盖（计划增补 DeptDeleteReferenceIT/DeptDeleteReferenceTestSupport 已在 DELIVERY §3 偏差 3 说明）；e910ba7 仅含 CR/TASK/归档/审查记录/task-list，不含实现代码或计划；.sdlc/active-task.json 已清理；pack 中 code_files/junit_files/plan_hash 与当前文件 SHA-256 逐一核对 mismatches=0。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/agent-collaboration-guideline.md:123-130。实现前已通过 CR-20270102-002 修订 TASK-DEPT-01-02 v1.3 并原样归档 v1.2（docs/.archive/20270101/docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md），CR 与本任务审查记录随基线 e910ba7；未反向修改上游需求/设计文档；TASK §3 生成区未被手改，docpack verify --task TASK-DEPT-01-02 exit 0 ok=true tasks=1；DELIVERY 引用上游版本（API-RBAC-002/003/005 v1.1 等）与文件 frontmatter 一致。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/document-knowledge-management-standard.md:199-205。DELIVERY 文首第 11 行含「本文档由 Agent 生成」与依据清单；变更记录含 v1.0/v1.1 且 change-map 存在；首轮阻断/非阻断审查记录位于 .sdlc/reviews/ee780daab55f0f59.json（minor 3 条，pass），v1.1 已修正 Java 自检结论「部分偏离」与物理行数口径 490/498（非空行 463/496）；未伪造评审结论（§5 第 9 项交门禁与 review submit 校验）；lint DELIVERY+JUnit exit 0 findings=0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "deviation",
+      "evidence": "读 docs/standards/document-knowledge-management-standard.md:163-170。原 TASK v1.2 归档至 docs/.archive/20270101/docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md，批次日期为 20270101 而非替代日 20270102；CR-20270102-002 §4 第 60 行与 DELIVERY §3 偏差 5 已登记原因（docs/.archive 属受保护写路径）与原文字节一致证据（git R100），旧文档未删除或原地改写，新 TASK v1.3 标注替代文档并保留 change-map，门禁通过。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "读 docs/standards/document-knowledge-management-standard.md:117-123。task-list.md frontmatter version=v3.2 且变更记录追加 v3.2 行（AC-DEPT-01-07 开发完成、FEAT-DEPT-01 14/14、JUnit 83 suites/496 tests、前端 61/353、遗留见 DELIVERY），未删除历史版本；DELIVERY 变更记录含 v1.0 与 v1.1 及 change-map；v1.1 记录清理 active-task 重绑 evidence_hash 与修正 Java 自检结论/物理行数口径，代码/测试/JUnit/计划确未变化（哈希逐一核对一致）。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-02",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0；TASK-DEPT-01-02 生成区 61.8KB / 总计 82KB，覆盖校验通过。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-02-delivery.md --junit .sdlc/evidence/TASK-DEPT-01-02-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0 duration=15802ms。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-DEPT-01-02-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0 duration=15951ms。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/dept-feat-01-test-cases.md --junit .sdlc/evidence/TASK-DEPT-01-02-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0 duration=15815ms；FEAT-DEPT-01 全部 TC 与真实 JUnit 匹配通过。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "ok=true checked=88 findings=0 errors=0 warnings=0 duration=15631ms；全仓无 JUnit 校验零 error。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-DEPT-01-02",
+    "base_commit": "e910ba77889c7538945fe1e6941fc15d6f19da3d",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/DeptDataScopeReferenceApi.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/DeptDataScopeReferenceService.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/DeptDataScopeReferenceRepository.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/DeptDataScopeReferenceMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/DeptDataScopeReferenceRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/user/api/DeptUserQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/DeptUserQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/DeptUserQueryMapper.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptDeleteReferenceIT.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptDeleteReferenceTestSupport.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptManagementServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/DeptDataScopeReferenceServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/user/application/DeptUserQueryServiceTest.java",
+      "docs/tasks/rbac/rbac-task-dept-01-02-delivery.md",
+      "docs/tasks/rbac/task-list.md"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptManagementService.java",
+        "sha256": "sha256:6de27f36d48c7f8839f76de9d15cfd63f1c67ec2033d078f04360a57267062b8"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/api/DeptDataScopeReferenceApi.java",
+        "sha256": "sha256:614c96902e616bd65b06a383933e69f346e169bb9dc6abf56d549e2c84f8bd16"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/DeptDataScopeReferenceService.java",
+        "sha256": "sha256:c898105bb37ee4a66d03367828f2c702966f8a2a1586f22da936096c7a1a753a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/DeptDataScopeReferenceRepository.java",
+        "sha256": "sha256:011c4fd44033109baaae5c4c4ace0dc7ab2740df5ff91f5817d59c092a7d266c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/DeptDataScopeReferenceMapper.java",
+        "sha256": "sha256:adb44fbee926676256e67912d73629ac12cad6e8d3feffcbc716538ace22d64e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/DeptDataScopeReferenceRepositoryImpl.java",
+        "sha256": "sha256:c8272e2857d4006f97dcb45593fab8e696a10ea74c9d4731f2304d5d2fde1265"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/api/DeptUserQueryApi.java",
+        "sha256": "sha256:9e13b0fb5804adf4016c772b509983c114b149e5f39a89df41f591b0aa2eee34"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/DeptUserQueryService.java",
+        "sha256": "sha256:088e3386d4ee152f251807460c9dddcc127567bcdb530179abe0b847563ee856"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/infra/DeptUserQueryMapper.java",
+        "sha256": "sha256:97021bf7ff1830caab0b7d587e3d56f9e328ebb781059cdf7bded50f1043edb9"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptApiIT.java",
+        "sha256": "sha256:85e43b2b4e6caea300bb35e3632d6bdbd16887b478df8edcda467a7813eae6db"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptDeleteReferenceIT.java",
+        "sha256": "sha256:5dbd2c1fe04edb037f59389989d199cd6c6a6048e7753cfb49120ebde389b74f"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptDeleteReferenceTestSupport.java",
+        "sha256": "sha256:4c82b8b9981dac309ed2271090c0c84f62f7fa03e9caa4e7e648a5258ea57f1d"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptManagementServiceTest.java",
+        "sha256": "sha256:0ebe5f992db69cc69aac863aa3e43d58d3e948a0d9762b3e5637adbe2d671655"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/application/DeptDataScopeReferenceServiceTest.java",
+        "sha256": "sha256:3982e4d36bcbcef49e494a81dd1f63662e7da47883a5f3d21c5d87ff19eb6e73"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/user/application/DeptUserQueryServiceTest.java",
+        "sha256": "sha256:053674648881ed1b9aeb65bde67211af0563280ba4975af563b15d079647a02b"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-DEPT-01-02-junit.xml",
+        "sha256": "sha256:2cc52847f9257e218b8d88fd3078e934bf246ad76126ba4d33310b58c35db67b"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-DEPT-01-02.json",
+    "plan_hash": "sha256:d8f68454be7a936f6f31716646e4d0c9036b4d65e5c50b20195ec8c47df38c92",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/role/api/DeptDataScopeReferenceApi.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/DeptDataScopeReferenceService.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/DeptDataScopeReferenceRepository.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/DeptDataScopeReferenceMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/DeptDataScopeReferenceRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/user/api/DeptUserQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/DeptUserQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/DeptUserQueryMapper.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptDeleteReferenceIT.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptDeleteReferenceTestSupport.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptManagementServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/DeptDataScopeReferenceServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/user/application/DeptUserQueryServiceTest.java",
+      "docs/tasks/rbac/rbac-task-dept-01-02-delivery.md",
+      "docs/tasks/rbac/task-list.md"
+    ]
+  },
+  "evidence_hash": "sha256:2b268ed9dafd15cbd1cfb636ec0775d8cf7b79a2b80336f6370403d007ddfe2b",
+  "coverage": {
+    "summary": "只读独立 Critic 在全新子会话（ses_d2ca95fbdffeZmXDxR7DpZRsbR，不同于作者 ses_d2cecf158ffeeDYJrVB7GdJN6E）完整读取 review pack v11、DELIVERY v1.1、TASK-DEPT-01-02 v1.3、CR-20270102-002、计划、task-list、全部 9 个生产与 6 个测试改动文件、JUnit XML、Surefire 报告、红/绿/前端日志、适用规范与首轮审查记录 ee780daab55f0f59.json；核对 clear active-task 后 evidence_hash=sha256:2b268ed9dafd15cbd1cfb636ec0775d8cf7b79a2b80336f6370403d007ddfe2b 与 target_hash=sha256:ec8fc485ea63976abcda7cdb47b81af67701a48f6b4ac9608ac5c4dc6790bd13 均与当前文件/代码/计划/JUnit 一致（mismatches=0）。首轮 3 条 minor 处理核实：Java 自检结论已改「部分偏离」且物理行数口径 490/498（非空行 463/496）与实测一致；task-list §6 已改为 TC-DEPT-01-009 至 011 覆盖 AC-DEPT-01-07、TC-DEPT-01-012 回归 AC-DEPT-01-08 并与 §4/TC 文档一致；DeptApiIT Javadoc 未改且证据未变，作为已在首轮记录的非阻断 minor 保留，不阻断本版本。实现校验顺序 150004→150006→150007→150008、同一本地事务回滚保留部门、失败审计独立 REQUIRES_NEW 最多重试 3 次、仅读自有表与公开 api 调用、停用/逻辑删除边界、ArchUnit 边界与真实 Surefire 聚合 JUnit 83 suites/496 testcases 0 failure/error/skipped 均通过；未发现 blocker/major。",
+    "dimensions": {
+      "spec-correctness": "pass：AC-DEPT-01-07 的 150006/150007/150008 拒绝与保留部门、失败审计、成功删除与 150004 根部门保护均由 TASK/API-RBAC-005 追溯并可观察判定；预期与错误码/消息与 API-RBAC-005 v1.1 一致，未新增未定义角色/阈值/字段。",
+      "consistency-traceability": "pass with carried-over minor：FR-DEPT-01-04→AC-DEPT-01-07→TC-DEPT-01-009/010/011 与 task-list §4/§5/§6、TC 文档、测试 @Tag 一致，TC-DEPT-01-012 回归 AC-DEPT-01-08 已修正；task-list v3.2、DELIVERY v1.1 与 evidence_hash 同步；仅 DeptApiIT 类级 Javadoc 覆盖列表未更新（已记录非阻断 minor）。",
+      "api-db-uiux": "pass：未改 HTTP 路径/方法/统一信封/幂等/OpenAPI；150004/150006/150007/150008 为既有 409 六位错误码；SQL 参数化且仅访问 user_account/role_data_scope_dept 并过滤 is_deleted=0，无新增 DDL，命中既有 dept_id 相关索引；P06 既有确认/禁用原因/150007/150008 页内持久提示与 Vitest 用例已覆盖。",
+      "implementation-correctness": "pass：9 个生产/测试改动均在 TASK write_scope 与计划 files 内，计划增补 2 个测试文件已登记偏差 3；e910ba7 仅 CR/TASK/归档/审查/task-list，未混入实现代码或计划；active-task 已清理；无占位/TODO/未完成分支或与规格相反默认值；偏差与遗留（JUnit 聚合、user application→infra、计划增补、前端零改动、归档批次、未执行验证）如实。",
+      "tests-evidence": "pass：4+4 单元测试 Mockito 隔离无外部依赖，真实断言存在/不存在/0/负值与不委托；DeptApiIT TC-009/010/011/012 与 DeptDeleteReferenceIT 4 条边界用例基于真实 Testcontainers MySQL 写入并断言 409/错误码/message/data=null/部门保留/失败审计字段；Surefire 83 suites/496 tests 与聚合 JUnit 496 classname#name 完全一致、0 failure/error/skipped；历史 TASK-AUTH-01-01-junit.xml 未改；红阶段编译失败日志真实存在。",
+      "security-readability": "pass：无明文凭据/密钥/敏感数据；删除接口服务端 @RequiresPermission 鉴权且无权限用例断言 403/100003；错误响应不含堆栈/SQL；未执行渗透测试已如实登记为 deviation 交 G6；DELIVERY 无模板占位或模糊结论，证据等级与未验证项标注清楚。"
+    },
+    "evidence_consistency": {
+      "target_hash_verified": "sha256:ec8fc485ea63976abcda7cdb47b81af67701a48f6b4ac9608ac5c4dc6790bd13 与当前 DELIVERY 文件及 pack 完全一致",
+      "delivery_evidence_hashes": "delivery_evidence 中 15 个 code 文件、1 个 junit 文件与 plan_hash 与当前文件 SHA-256 逐一核对 mismatches=0；evidence_hash=sha256:2b268ed9dafd15cbd1cfb636ec0775d8cf7b79a2b80336f6370403d007ddfe2b 与 pack、DELIVERY §5 一致；delta 相对首轮记录仅移除 .sdlc/active-task.json、DELIVERY 文本更新与 task-list §6 修正，代码/JUnit/计划哈希未变",
+      "junit_vs_surefire": "83 个 surefire TEST-*.xml 聚合为 83 suites/496 testcases/0 failures/0 errors/0 skipped；496 个 classname#name 集合完全一致，无重复、缺失或伪造 testcase；DeptDeletion 相关 4 个测试类与 8 条新增单元测试全部在列",
+      "baseline_commit": "e910ba7（docs(dept): CR-20270102-002 补齐 IF-USER-11/IF-ROLE-14 写域基线）仅含 CR、TASK v1.3、原 v1.2 归档 R100、task-list v3.1 与两份审查记录，不含实现代码或计划",
+      "historical_auth_junit": ".sdlc/evidence/TASK-AUTH-01-01-junit.xml 相对 HEAD 无 diff，历史证据未被改写"
+    },
+    "first_round_minors": [
+      "已修复：DELIVERY §2 Java 自检结论改为「部分偏离」并写明 application→infra 偏差见 §3 偏差 2；物理行数改为 490/498 并注明非空行口径 463/496，与实测一致。",
+      "已修复：task-list §6 改为「TC-DEPT-01-009 至 011 覆盖 AC-DEPT-01-07，TC-DEPT-01-012 回归 AC-DEPT-01-08」，与 §4 清单行 188/189 及 dept-feat-01-test-cases.md:27-30 一致。",
+      "保留（本轮重新以 minor 记录）：DeptApiIT 类级 Javadoc 覆盖范围未更新，文件哈希与 JUnit 证据保持不变，属首轮已记录非阻断 minor。"
+    ],
+    "not_covered": [
+      "未运行 ./backend/mvnw -q test/verify 与前端 pnpm 命令（避免改写历史 Surefire/证据并保持只读）；以 JUnit XML 与 Surefire 83 份报告逐一比对、真实红/绿日志与前端日志核对替代。",
+      "未执行性能压测、Playwright 端到端、真实浏览器/axe 人工可访问性与独立渗透测试；DELIVERY §4 已如实标注未验证并交 G6/上线前。",
+      "未运行 review submit、stage-check G5 或修改任何目标/代码/计划/JUnit/门禁文件；仅写入本 critic-report 文件。"
+    ]
+  },
+  "prev_record_hash": "sha256:7de5e7271598350df2100d0b374d2eb57a064c52e588f0f8e60e8102b6ad657b",
+  "record_hash": "sha256:0e045611939f6da4cdc401f72d246f2558303cd9632fae88ba64687605a83566"
+}
