@@ -1,0 +1,216 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/design/rbac/rbac-td-001-architecture-revised-v3.md",
+  "target_hash": "sha256:6e11a10d4fee0d5d29030e6f9217f78283f909fea9624b7bbf18ac17a7584f09",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 3,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "TD-RBAC-001 v1.8 frontmatter 替代文档；CR-20270102-001 §4；docs/.archive/20270101/...",
+      "summary": "2027-01-02 的 CR-20270102-001 替代版 TD v1.8 归档目录沿用 docs/.archive/20270101/ 而非 docs/.archive/20270102/，与《文档与知识管理规范》6.1 的 docs/.archive/YYYYMMDD/原相对路径 日期段不一致；归档内容与 HEAD 原 v1.7 字节一致，CR §4 已说明受保护路径约束无法新建 20270102 目录。",
+      "evidence": "CR:8 提出时间 2027-01-02；TD v1.8:9 替代文档为 docs/.archive/20270101/docs/design/rbac/rbac-td-001-architecture-revised-v2.md；`git cat-file -p HEAD:docs/design/rbac/rbac-td-001-architecture-revised-v2.md | git hash-object --stdin` 与 `git hash-object docs/.archive/20270101/docs/design/rbac/rbac-td-001-architecture-revised-v2.md` 均为 7acdebe1f0fc994ae7b8134c0b735702ee25aade；CR:92 记录“受保护路径约束无法新建 docs/.archive/20270102/…该 minor 按现有批次目录说明保留”。",
+      "suggestion": "在归档权限允许时迁移为 docs/.archive/20270102/docs/design/rbac/rbac-td-001-architecture-revised-v2.md 并同步 CR/TD/TASK 的替代文档与归档引用；若项目决定沿用既有 20270101 批次，则在项目约定或 CR 中明确该归档日期批次例外可作为门禁接受的正式口径，避免后续替代版本继续累积路径歧义。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/design/rbac/rbac-api-003-role-revised.md:92-93、docs/design/rbac/rbac-api-005-dept-revised.md:72（关联 TD v1.8 §7、CR §2、grilling Q-USER-CR-01）",
+      "summary": "TD v1.8 扩充了 IF-ROLE-16 批量角色摘要查询与调用方去重、IF-ROLE-17 内置角色固定属性/唯一识别/失败关闭/幂等语义、IF-DEPT-05 未删除部门名称批量查询，但 API-RBAC-003/005 §1 内部应用接口登记表摘要仍为旧能力描述；grilling Q-USER-CR-01 写“并同步 API-RBAC-003/005 内部接口登记”，而 CR §2 处置为“核对无需修改，详细语义以 TD v1.8 §7 为准”，证据记录口径不一致。",
+      "evidence": ".sdlc/grilling/2027-01-02-rbac-user-internal-api-upstream.json:13 明确“并同步 API-RBAC-005 内部接口登记”“并同步 API-RBAC-003 内部接口登记”；CR:45/:47 将 API-RBAC-003/005 处置为“核对无需修改：…仅登记内部接口项摘要…详细语义以 TD v1.8 §7 为准”；API-RBAC-003:92 IF-ROLE-16 仍写“角色存在性与启用状态校验（用户分配角色前置校验）”、:93 IF-ROLE-17 仍写“幂等创建或校验内置超级管理员角色及其固定属性”；API-RBAC-005:72 IF-DEPT-05 仍写“部门存在性、父子层级校验与部门子树查询（含本部门与全部下级），用于用户归属校验与数据范围展开”，未含部门名称批量查询。上述摘要均未与 TD v1.8 §7 直接矛盾，但未反映新增能力且与 grilling 记录不一致。",
+      "suggestion": "通过新的轻量 CR（或在本 CR 放行前补齐）同步 API-RBAC-003/005 §1 内部应用接口登记表的 IF-ROLE-16/17 与 IF-DEPT-05 能力摘要使其与 TD v1.8 §7 一致；若确认内部接口详细语义只以 TD §7 为准，则修正 grilling 记录 Q-USER-CR-01 的“同步 API 内部接口登记”表述并在 CR 中明确摘要表不再维护，避免后续复核出现口径冲突。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/tasks/rbac/rbac-task-user-01-01-user-revised.md:89、:108、:129（引用 TD-RBAC-001 v1.8 §4.2 与 §7）",
+      "summary": "TASK-USER-01-01 v1.2 第 2 节说明与生成区 manifest 将 TD-RBAC-001 v1.8 需读章节声明为 4.2，却在第 2 节首段括号中把 IF-ROLE-16/17 与 IF-DEPT-05 能力语义及内置超级管理员角色固定属性的来源写成“TD-RBAC-001 v1.8 第 4.2 节”；这些语义实际位于 TD v1.8 §7，§4.2 仅为模块数据主权表。TASK 正文 §4/§6 已完整重述固定属性与行为，不影响本轮实现口径，但引用位置不准。",
+      "evidence": "TASK:89 写“TD-RBAC-001 v1.8 第 4.2 节（CR-20270102-001 明确 IF-ROLE-16/17 与 IF-DEPT-05 能力语义及内置超级管理员角色固定属性）”；TASK:108 task-refs 行声明 TD-RBAC-001 v1.8 需读章节 4.2、校验值 d1eff987e6a5；TASK:129 manifest 为 `doc=TD-RBAC-001 … v=v1.8 decl=4.2 sections=4.2 omitted=…7… bytes=1631`；实际 IF-ROLE-16/17 语义在 TD v1.8:326-327、IF-DEPT-05 在 TD v1.8:338（§7），TD v1.8:192-200 的 §4.2 仅含模块到部署单元映射与数据主权。",
+      "suggestion": "将 TASK §2 首段括号中的“第 4.2 节”更正为“第 7 节”，并明确 IF-ROLE-16/17 与 IF-DEPT-05 的语义来源为 TD-RBAC-001 v1.8 §7；若任务上下文需直接展示 §7 摘要，可在不突破 64KB 生成区预算（当前 62006/65536 字节）的前提下评估将 §7 相关行纳入 docpack 或保持 TASK 正文 §4/§6 的完整重述作为执行口径，并重新执行 docpack verify。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:6e11a10d4fee0d5d29030e6f9217f78283f909fea9624b7bbf18ac17a7584f09",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 3
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T17:55:26.322Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2de18d02ffejsO4Hk5OhDABVQ",
+    "critic_session": "ses_d2db039a2ffdHpLlV4Fo9mS5NG",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.4 接口清单",
+      "verdict": "compliant",
+      "evidence": "TD v1.8 §7 IF 登记表共 78 个接口项（AUTH 13、USER 12、ROLE 17、MENU 6、DEPT 6、CONFIG 17、AUDIT 7）；IF-ROLE-16/17、IF-DEPT-05 修改均保持稳定 IF 编号并写明用途、提供方、调用方；未提前填写 API 编号、契约文件名、字段与错误码明细；diff 显示 §7 仅修改 3 行接口项定义。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.6 服务边界、部署单元与 TD/DB 拆分",
+      "verdict": "compliant",
+      "evidence": "TD v1.8 为新文件 docs/design/rbac/rbac-td-001-architecture-revised-v3.md（与 v1.7 同目录、保留编号段），原 v1.7 归档于 docs/.archive/20270101/docs/design/rbac/rbac-td-001-architecture-revised-v2.md 且 git blob hash 7acdebe1f0fc994ae7b8134c0b735702ee25aade 与 HEAD 原文件一致；frontmatter 含 version=v1.8、原文档版本=v1.7、变更来源=CR-20270102-001、替代文档；§15 变更记录追加 v1.8；change-map 表含 78 条 IF 条目（与登记表 78 项一一对应），其中 IF-ROLE-16/17、IF-DEPT-05 标“修改”并说明，其余标“沿用”，原归属版本均为 v1.7。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.3 数据模型",
+      "verdict": "compliant",
+      "evidence": "TD v1.8 §6 表清单与数据架构基线未改动（与 v1.7 diff 无 §6 变更）；未在 TD 中展开字段表、索引定义或建表语句；IF-ROLE-17“逻辑删除角色不占用名称/编码唯一性”与既有 §6.2 逻辑删除/delete_token 基线一致，未引入表结构、数据主权或容量/保留基线变更。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "变更流为 CR-20270102-001 → 上游 TD v1.8（原 v1.7 归档）→ 下游 TASK-USER-01-01 v1.2（原 v1.1 归档，git blob hash 87fc4e5be61b6f6c57c931ba7a05a7c504362669 与 HEAD 原文件一致）→ task-list v2.8 活文档更新；`change impact --file CR --json` exit 0、complete=true，登记 2 份变更文档与 45 份关联文档、missing=[]、findings=[]；`trace --repo-root .` exit 0、checked=84、findings=0；未发现直接改写上游或旧 CR 延续追溯。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "CR §4 处置结论未预填门禁/Critic 通过结论，并如实登记遗留项（TASK-USER-01-01 实现、测试、JUnit 证据、DELIVERY 与 G5 尚未开始）；本次实际执行 lint(TD/TASK/CR/task-list)、docpack verify、trace、change impact 均 exit 0，输出与退出码见 verification_runs。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "TD frontmatter version=v1.8、原文档版本=v1.7、变更来源=CR-20270102-001、替代文档=归档 v1.7 路径；§15 变更记录连续追加 v1.8（日期 2027-01-02），历史 v1.0–v1.7 条目完整保留；归档 v1.7 文件 version 仍为 v1.7，版本链 v1.6→v1.7→v1.8 连续且无回退。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "CR change-impact 表评估全部 45 份关联文档并逐项给出关系/处置/依据，与 git 基线实际 diff 自洽（changed 仅 TD v1.8 与 TASK v1.2；task-list 为活文档更新；其余核对无需修改且未被改写）；TD change-map 完整标注 78 个 IF 条目版本归属，旧定义无说明消失；`change impact` 与 `trace` 均 exit 0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "deviation",
+      "evidence": "TD v1.7 原文档原样归档于 docs/.archive/20270101/docs/design/rbac/rbac-td-001-architecture-revised-v2.md，内容与 HEAD 原文件 git blob hash 一致（7acdebe1f0fc994ae7b8134c0b735702ee25aade），原活动路径已不存在、新替代文档保留编号段与 code；但归档目录日期沿用 20270101 而 CR/TD 变更日期为 2027-01-02，与“docs/.archive/YYYYMMDD/原相对路径”字面不一致，已作为 minor finding 记录（CR §4 说明受保护路径约束）。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "8.1 接口文档",
+      "verdict": "compliant",
+      "evidence": "API-RBAC-003 关联接口项列出 IF-ROLE-01 至 IF-ROLE-17、API-RBAC-005 列出 IF-DEPT-01 至 IF-DEPT-06，HTTP 接口在 §1 接口总览给出 IF 编号→API 编号+operationId 映射，内部 IF 仅在内部应用接口登记表声明不建 HTTP/OpenAPI 路径；TD v1.8 未改变 HTTP 接口能力范围、路径、字段、错误码与 OpenAPI 文件（git status 显示 API 文档与 .openapi.yaml 均未修改）。内部登记表摘要滞后作为 minor finding 记录。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "6.2 兼容性规则",
+      "verdict": "compliant",
+      "evidence": "TD v1.8 仅细化进程内公开应用接口 IF-ROLE-16/17 与 IF-DEPT-05 语义，不修改任何 HTTP 接口的请求/响应结构、字段、枚举、路径、错误码或公开放行规则；与 v1.7 的完整 diff 仅涉及 frontmatter/说明行、§7 三行、§15 v1.8 变更记录与 change-map 版本归属表，无破坏性变更。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.2 唯一性约束",
+      "verdict": "compliant",
+      "evidence": "TD v1.8 IF-ROLE-17 明确“逻辑删除角色不占用名称/编码唯一性”，与 DB-RBAC-001 v1.10 role_info 的 uk_role_info_role_name_delete_token、uk_role_info_role_code_delete_token（含 delete_token）及 TD §6.2 A-delete-token 基线一致；内置角色“未删除记录中 is_builtin=1 至多一条”由 IF-ROLE-17 检测多条/属性不符时失败关闭保护，CR 明确不改变 DDL，TD v1.8 未修改 §6 与 DB 文档。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.4 逻辑删除",
+      "verdict": "compliant",
+      "evidence": "TD v1.8 IF-ROLE-17 明确逻辑删除角色不占用名称/编码唯一性、仅以未删除角色参与唯一识别且不存在时校验未删除角色未占用名称/编码后创建；未改变 §6.2 逻辑删除（is_deleted+delete_token）与数据表清单基线，未新增/修改表结构或 DDL。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "2.2 依赖方向",
+      "verdict": "compliant",
+      "evidence": "TD v1.8 §4.2/§4.3 保持数据主权与模块依赖规则不变：MOD-USER 仅可经 MOD-ROLE/MOD-DEPT 公开 api 接口调用 IF-ROLE-10/11/16/17 与 IF-DEPT-05，禁止访问其他模块 domain/infra/interfaces 与表；§7 明确 IF-ROLE-16/17 为 MOD-ROLE 提供给 MOD-USER 的内部公开应用接口、IF-DEPT-05 为 MOD-DEPT 提供给 MOD-USER/MOD-ROLE，与 TASK write_scope 将接口置于 role/api、dept/api 且实现置于 application、infra 的布局一致。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "2.1 分层与目录",
+      "verdict": "compliant",
+      "evidence": "TD v1.8 §4.3 保持各模块按 interfaces、application、domain、infra、shared 分层；TASK v1.2 write_scope 新增的内部接口实现位于 role/application、auth/application、dept/application，公开契约位于各模块 api 包，仓储接口位于 auth/domain、实现位于 auth/infra，未新增跨层或大杂烩包结构。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-td-001-architecture-revised-v3.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-user-01-01-user-revised.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20270102-001-user-internal-api-scope.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-USER-01-01",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1；TASK-USER-01-01 生成区 63.3KB / 总计 89.4KB，manifest mode=focused complete=true total_bytes=62006 budget=65536；TD 切片 doc_hash=6e11a10d4fee0d5d 与 target_hash 前缀一致"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "ok=true checked=84 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-001-user-internal-api-scope.md --json",
+      "exit_code": 0,
+      "summary": "ok=true complete=true；changed=2（TD-RBAC-001、TASK-USER-01-01 已同步），related=45（ADR 9、API 7、DB 1、TASK 16、TC/TP 11、task-list 1），missing=[] findings=[]；message 记录已登记全部 2 份变更文档与 45 份关联文档"
+    },
+    {
+      "command": "git cat-file -p HEAD:docs/design/rbac/rbac-td-001-architecture-revised-v2.md | git hash-object --stdin; git hash-object docs/.archive/20270101/docs/design/rbac/rbac-td-001-architecture-revised-v2.md; git cat-file -p HEAD:docs/tasks/rbac/rbac-task-user-01-01-user.md | git hash-object --stdin; git hash-object docs/.archive/20270101/docs/tasks/rbac/rbac-task-user-01-01-user.md",
+      "exit_code": 0,
+      "summary": "HEAD 原 TD v1.7 与归档 TD blob hash 均为 7acdebe1f0fc994ae7b8134c0b735702ee25aade；HEAD 原 TASK v1.1 与归档 TASK blob hash 均为 87fc4e5be61b6f6c57c931ba7a05a7c504362669；原活动路径 Test-Path 均为 False"
+    },
+    {
+      "command": "LF-normalized SHA-256 of docs/design/rbac/rbac-td-001-architecture-revised-v3.md",
+      "exit_code": 0,
+      "summary": "sha256:6e11a10d4fee0d5d29030e6f9217f78283f909fea9624b7bbf18ac17a7584f09，与 pack target_hash 完全一致（raw CRLF hash 为 8ef27b21…，仅换行差异）"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "已核对 TD v1.8 §7 IF-ROLE-16（按角色标识集合批量查询未删除角色 roleId/roleName/roleCode/enableStatus/isBuiltin，调用方先对重复角色标识去重再校验全部存在且启用，不返回逻辑删除角色）、IF-ROLE-17（固定属性 超级管理员/SUPER_ADMIN/启用/数据范围全部/is_builtin=1/说明为空；未删除角色 is_builtin=1 且至多一条；不存在时先校验未删除角色未占用名称/编码后创建；属性不符/多条/名称或编码被其他未删除角色占用失败关闭；重复执行不新增不改写；逻辑删除角色不占用名称/编码唯一性）、IF-DEPT-05（部门存在性、父子层级、子树与按部门标识批量查询未删除部门名称）；语义完整、可测试，与上游 BR-ROLE-01-02、GBR-06、BR-USER-01-04/07 一致。",
+      "consistency-traceability": "已核对 v1.7→v1.8 完整 diff 仅涉及 frontmatter/依据说明/§7 三行/§15 v1.8 变更记录/change-map 版本归属；change-map 78 个 IF 条目与原归属版本 v1.7 一致，3 项修改标注准确；归档 TD/TASK 与 HEAD 原文件 git blob hash 一致；TASK §2 与 task-list v2.8 链接同步；存在 3 项 minor（归档目录日期批次、API-RBAC-003/005 内部接口摘要滞后与 grilling 记录表述不一致、TASK §2 将 TD §7 语义误引为 §4.2）。",
+      "api-db-uiux": "已核对 API/OpenAPI/DB/UIUX 文件均未被本次 CR 修改（git status 仅 TD/TASK/CR 新增、v1.7/v1.1 归档重命名、task-list 修改）；IF-ROLE-16/17 与 IF-DEPT-05 为内部应用接口不变更 HTTP 路径/信封/字段/错误码/幂等规则；IF-ROLE-17 固定属性与 DB-RBAC-001 v1.10 role_info 字段（is_builtin、enable_status、data_scope_type、remark 默认空串、名称/编码含 delete_token 唯一键）匹配；未触碰 UIUX 十状态与字段映射。",
+      "implementation-correctness": "已核对 TASK-USER-01-01 v1.2 write_scope 含 role/auth/dept 的公开 api/实现/同包单元测试路径与既有 user/front 路径，TASK §4/§6 完整重述内部接口行为与失败关闭测试口径；本轮仅设计层审查，未执行代码实现或编译测试（尚未开始）。",
+      "tests-evidence": "已核对 TASK v1.2 docpack verify 生成区 63.3KB（62006/65536 字节）complete=true；TASK §6 覆盖 IF-ROLE-16 去重/过滤、IF-ROLE-17 固定属性/冲突失败关闭/幂等/逻辑删除重建、IF-DEPT-05 未删除过滤与单测/集成测试边界；本轮未执行 JUnit/前端测试（实现尚未开始）。",
+      "security-readability": "已核对 TD v1.8 未引入明文凭据或敏感数据；IF-ROLE-17 失败关闭语义避免属性漂移的内置角色被静默复用、IF-ROLE-16 不返回逻辑删除角色；新增文字无模板占位符、无模糊判定词，接口项登记表与 change-map 结构完整。"
+    },
+    "not_covered": [
+      "TASK-USER-01-01 的代码实现、编译、JUnit/前端测试、DELIVERY 与 G5 证据（尚未开始，本轮不适用）",
+      "45 份关联文档的全文语义复核（仅核对 git 未改写、变更影响清单覆盖与 TD v1.8 直接相关的 API-RBAC-003/005 内部接口登记、DB-RBAC-001 role_info 约束、ADR/需求引用一致性）",
+      "OpenAPI 文件逐字段语义审查（git status 确认未修改，且本次变更不涉及 OpenAPI 契约字段）"
+    ],
+    "machine_gates": "lint(TD/TASK/CR/task-list) 全部 exit 0 errors=0 warnings=0；docpack verify TASK-USER-01-01 exit 0（63.3KB/65536B，complete=true）；trace exit 0 checked=84 findings=0；change impact exit 0 complete=true missing=[]；归档 git blob hash 与 HEAD 原文件一致"
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:0a343c44e106aa80aab6141249896bf585872ccd3fd5e2496201002efa1edb16"
+}

@@ -1,0 +1,216 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/00-governance/changes/cr-20270102-001-user-internal-api-scope.md",
+  "target_hash": "sha256:0d3f2112e0a9b7f67c72f87d92be52cf8883394c2655c033c405876106aa7718",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 3,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "CR §4 处置结论（cr-20270102-001-user-internal-api-scope.md:92）；对照 TASK §2 引用区（rbac-task-user-01-01-user-revised.md:111）与 §3 manifest（:132）",
+      "summary": "CR §4 记载 TASK §2 收窄为“UIUX §2.3/4.2/5.6”，但 TASK §2 实际声明且经 docpack 验证的需读章节仅为 UIUX §2.3、4.2（不含 5.6），处置说明与产物不一致。",
+      "evidence": "CR:92 原文“TASK §2 收窄为 PRD §5、MOD §7、FEAT §4/§6、TD §4.2、API §2、DB §2、UIUX §2.3/4.2/5.6”；TASK:111 task-refs 表“UIUX-RBAC-001 | v1.4 | 2.3、4.2”，TASK:89 与 TASK:655 风险行同样只列 2.3、4.2；TASK §3 manifest（TASK:132）为 decl=2.3,4.2、sections=2.3,4.2、omitted 含 5.5,5.6,5.7。docpack verify exit 0 且 required sections 仅 UIUX-RBAC-001#2.3 与 #4.2。",
+      "suggestion": "将 CR §4 的 UIUX 子节说明改为“2.3/4.2”与 TASK 保持一致；若确需 UIUX §5.6，则在 TASK §2 增补该子节并重跑 docpack refresh/verify 确认生成区仍 ≤64KB。属不影响正确性的 minor。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/tasks/rbac/task-list.md:271（CR §2 影响表 task-list 行关联更新）",
+      "summary": "CR 将 task-list 作为活文档更新并升级 v2.8，但 task-list §6 的 DIFF-TASKLIST-001 仍声称 17 个 TASK 生成区全部超过 64KB 且范围为 95,159–198,272 字节，与整改后 TASK-USER-01-01 实测生成区 64,839 字节（63.3KB）矛盾，属遗留的过期差异登记。",
+      "evidence": "task-list.md:271 原文“17 个 TASK 的 docpack 生成区刷新后实测 95,159 至 198,272 字节（约 93KB 至 194KB，合计约 2.09MB），17 个均超过 64KB 软预算”；实际执行 `node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-USER-01-01 --json` 输出 generatedBytes=64839、generatedKB=63.3、sizeWarning=null、contextCoverage.complete=true；TASK v1.2:655 已声明生成区控制在 65536 字节内。",
+      "suggestion": "同步更新 task-list §6 DIFF-TASKLIST-001 的超限任务数量、字节范围与关闭进度（至少登记 TASK-USER-01-01 已 ≤64KB 并相应调整下限/计数），保持活文档与真实验证输出一致。不影响 CR/TASK 正确性，不阻断。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "CR §4（:92）与归档路径 docs/.archive/20270101/...",
+      "summary": "2027-01-02 的 CR/TASK 替代归档仍沿用 docs/.archive/20270101/ 批次目录而非按变更日期的新批次目录；CR §4 已如实登记原因（docs/.archive 受 guard 保护无法新建目录）且归档文件与 HEAD 原文件字节一致，属已知且已披露的 minor。",
+      "evidence": "docs/.archive/20270101/docs/design/rbac/rbac-td-001-architecture-revised-v2.md 与 HEAD 原路径 blob 均为 7acdebe1f0fc994ae7b8134c0b735702ee25aade；docs/.archive/20270101/docs/tasks/rbac/rbac-task-user-01-01-user.md 与 HEAD 原路径 blob 均为 87fc4e5be61b6f6c57c931ba7a05a7c504362669；.opencode/plugins/sdlc-guard.js:23 DEFAULT_PROTECTED_WRITE 含 'docs/.archive'；CR:92 已登记沿用批次说明。归档路径格式仍符合 docs/.archive/YYYYMMDD/原相对路径。",
+      "suggestion": "保留 CR §4 的偏离说明与字节一致验证记录；后续若由项目负责人人工整理归档批次可迁移至 docs/.archive/20270102/ 并同步 frontmatter 替代文档路径，不作为本次阻断项。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:4577514d3827a3995c409d50f6211076fc9c89974b3cf9dad02a8893bdb0104b",
+      "verdict": "revise",
+      "blocking_count": 1,
+      "finding_count": 2
+    },
+    {
+      "target_hash": "sha256:0d3f2112e0a9b7f67c72f87d92be52cf8883394c2655c033c405876106aa7718",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 3
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T17:55:29.028Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2de18d02ffejsO4Hk5OhDABVQ",
+    "critic_session": "ses_d2db039a2ffeLPQy5zYkB5yJvg",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "CR §1 问题 6、§3 方案 A 与 §4 将 TD-RBAC-001 列入目标并按替代版本修订为 v1.8（归档 v1.7、change-map 完整）后再同步 TASK v1.2；change impact --file 输出 complete=true，2 份变更文档（TD-RBAC-001、TASK-USER-01-01）处置均为“已同步”，missing=[]；TD v1.8 与原 v1.7 逐行差异仅 frontmatter、§7 三个 IF 行、变更记录与 change-map。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TD v1.8（docs/design/rbac/rbac-td-001-architecture-revised-v3.md）frontmatter version v1.8、原文档版本 v1.7、变更来源 CR-20270102-001、替代文档 docs/.archive/20270101/docs/design/rbac/rbac-td-001-architecture-revised-v2.md；change-map 覆盖 78 个 IF（78 行唯一，修改 IF-ROLE-16/17 与 IF-DEPT-05，其余 75 沿用）；原 v1.7 归档 blob 与 HEAD 相同 7acdebe1f0fc994ae7b8134c0b735702ee25aade；TASK v1.2 同链路归档 blob 87fc4e5be61b6f6c57c931ba7a05a7c504362669；CR §2 覆盖 2 变更 + 45 关联文档，change impact complete=true。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "CR frontmatter version v1.1 与变更记录末行 v1.1 一致，保留 v1.0 历史；TD v1.8 与 TASK v1.2 变更记录均追加新版本且未删除历史条目。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "deviation",
+      "evidence": "归档路径为 docs/.archive/20270101/原相对路径（镜像保留原相对路径且原文完整、blob 与 HEAD 一致），但归档批次日期 20270101 与本次变更/提出日期 2027-01-02 不一致；CR §4 已登记沿用既有批次及受保护路径原因（.opencode/plugins/sdlc-guard.js:23 将 docs/.archive 列入 DEFAULT_PROTECTED_WRITE）。属已披露的非阻断 minor（见 findings 第 3 条）。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "6.2 变更申请",
+      "verdict": "compliant",
+      "evidence": "CR 包含变更内容（§1 问题 1–6）、影响范围（§2 全部 2 变更 + 45 关联文档）、建议方案与取舍（§3）、优先级 P1 与提出时间 2027-01-02；未口头变更。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "6.4 变更通知与同步",
+      "verdict": "compliant",
+      "evidence": "受影响下游 TASK v1.2、TD v1.8 与 task-list v2.8 已同步：TASK §2 引用 TD-RBAC-001 v1.8（校验值由 docpack verify 校验通过 exit 0）；task-list 链接已更新为 rbac-task-user-01-01-user-revised.md；CR §2 已逐项登记 TP/TC 核对无需修改。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.4 接口清单",
+      "verdict": "compliant",
+      "evidence": "TD v1.8 §7 已更新 IF-ROLE-16（角色摘要批量查询与调用方去重校验）、IF-ROLE-17（内置超级管理员角色固定属性/唯一识别/冲突失败关闭/幂等/逻辑删除后重建）与 IF-DEPT-05（批量未删除部门名称查询），保留提供方/调用方列；未引入 API 编号或字段/错误码明细；change-map 明确 3 项修改。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.2 限界上下文划分",
+      "verdict": "compliant",
+      "evidence": "TD §4.2 数据主权要求跨模块仅调用公开 api；CR §1/§3 明确 MOD-USER 不得直读 role_info/auth_credential/auth_session/dept_node，补齐能力以各模块 api+application 内部实现提供；核查仓库现有 RoleRepository.findActivePage/findActiveByIds、SessionRepository.findActiveByUserIdForUpdate/updateStatus、SessionCleanupService.cleanupAfterCommit、PasswordPolicyApi、DeptNodeRepository.findById/findAllActive 均可被新增同模块实现复用。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.2 测试类与测试方法命名",
+      "verdict": "compliant",
+      "evidence": "TASK v1.2 write_scope 增补同包测试路径 backend/src/test/java/com/riccon/rbac/{role,auth}/application/*ServiceTest.java 与 dept/application/DeptQueryServiceNameLookupTest.java（被测类 DeptQueryService+主题+Test，符合 11.2 同主题拆分命名），均与被测类包路径一致。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.8 外部依赖处理",
+      "verdict": "compliant",
+      "evidence": "TASK §4 第 3 项与 §6 明确 role/auth/dept 同包测试为 Mockito 隔离仓储/网关的纯单元测试，不启动容器、不连接数据库/Redis；真实事务回滚与 Redis 清理/回滚不清理改由 user/** 基于真实 MySQL/Redis Testcontainers 的集成测试验证。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.6 服务边界、部署单元与 TD/DB 拆分",
+      "verdict": "compliant",
+      "evidence": "TASK-USER-01-01 docpack verify --task 输出生成区 63.3KB（generatedBytes=64839 ≤65536）且 contextCoverage.complete=true、findings=0；§2 需读章节收窄为 PRD §5、MOD §7、FEAT §4/§6、TD §4.2、API §2、DB §2、UIUX §2.3/4.2；write_scope 保持同服务同功能前后端与测试同一垂直切片。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "CR §4 未预填机器门禁/Critic 通过结论，明确遗留实现代码、测试、JUnit 证据、DELIVERY 与 G5 待后续阶段；变更记录写明整改事实；本次实际门禁与哈希比对结果记录于 verification_runs。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20270102-001-user-internal-api-scope.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-td-001-architecture-revised-v3.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-001-user-internal-api-scope.md --json",
+      "exit_code": 0,
+      "summary": "ok=true; complete=true; targets=TD-RBAC-001(v3 v1.8)+TASK-USER-01-01(revised v1.2); changed 两份 disposition=已同步; related 45 份汇总; missing=[]; message=CR CR-20270102-001 已登记全部 2 份变更文档与 45 份关联文档的影响评估"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true exitCode=0 checked=84 findings=0 duration=11231ms errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-USER-01-01 --json",
+      "exit_code": 0,
+      "summary": "ok=true; 生成区 63.3KB / 总计 89.4KB; generatedBytes=64839; generatedKB=63.3; sizeWarning=null; contextCoverage.mode=focused complete=true; findings=[]"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "git hash-object docs/.archive/20270101/docs/design/rbac/rbac-td-001-architecture-revised-v2.md; git rev-parse HEAD:docs/design/rbac/rbac-td-001-architecture-revised-v2.md; git hash-object docs/.archive/20270101/docs/tasks/rbac/rbac-task-user-01-01-user.md; git rev-parse HEAD:docs/tasks/rbac/rbac-task-user-01-01-user.md",
+      "exit_code": 0,
+      "summary": "TD v1.7 archive/HEAD blob 均为 7acdebe1f0fc994ae7b8134c0b735702ee25aade；TASK v1.1 archive/HEAD blob 均为 87fc4e5be61b6f6c57c931ba7a05a7c504362669；原文件字节一致"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "pass - CR 问题/影响/建议/处置自洽，TD v1.8 §7 已补齐 IF 语义与固定属性，未引入业务口径变更",
+      "consistency-traceability": "pass with minor - 原 major finding 已关闭；发现 3 项非阻断 minor（CR §4 UIUX 5.6 表述、task-list DIFF 过期、归档批次日期沿用并已披露）",
+      "api-db-uiux": "pass - 未改变 HTTP/OpenAPI/DB/UI 契约，TD §7 接口项与 change-map 覆盖 78 项完整",
+      "implementation-correctness": "pass - 所需接口实现路径与既有仓储/领域规则可行性已核对；实现待 sdlc-implement",
+      "tests-evidence": "pass - TASK 同包单元测试与用户模块 Testcontainers 集成测试边界明确；本次未涉及实现证据",
+      "security-readability": "pass - 未发现凭据/敏感数据泄漏，内部接口保持仅经公开 api 访问"
+    },
+    "previous_findings_recheck": [
+      {
+        "previous_summary": "CR 断言本次仅补齐既有设计已登记的公开内部接口且无需修订上游，但 TASK v1.2 实际扩展了 TD-RBAC-001 v1.7 §7 未登记的 IF-ROLE-16/IF-DEPT-05 语义，违反变更自上而下纪律。",
+        "status": "closed",
+        "evidence": "CR §1 问题 6 与 §2 影响表已登记 TD-RBAC-001 为“本CR修订/已同步”，§3 方案 A 明确先修订 TD v1.8 再同步 TASK v1.2；TD v1.8 §7 第 326/327/338 行已登记 IF-ROLE-16 角色摘要批量查询与去重校验、IF-ROLE-17 固定属性与幂等/失败关闭语义、IF-DEPT-05 批量未删除部门名称查询；TD change-map 78 行唯一且 3 项标修改；原 v1.7 归档 blob 与 HEAD 一致；TASK §2 引用 TD v1.8 路径与 v1.8 且 docpack verify exit 0；change impact complete=true, missing=[]。"
+      }
+    ],
+    "not_covered": [
+      "TASK-USER-01-01 实现代码、测试、JUnit 证据、DELIVERY 与 G5 实现一致性（尚未进入 sdlc-implement）",
+      "TD-RBAC-001 v1.8 的独立 Critic 报告（由本次并行 TD 审查单独产出，不在本 CR pack 目标内）",
+      "未重新执行后端/前端测试（本次仅文档与门禁审查，目标不含代码变更）"
+    ],
+    "machine_gates": {
+      "lint_cr": "exit 0",
+      "lint_td": "exit 0",
+      "lint_task_list": "exit 0",
+      "change_impact": "exit 0 complete=true missing=[]",
+      "trace": "exit 0 checked=84 findings=0",
+      "docpack_verify_task": "exit 0 generatedBytes=64839 complete=true",
+      "stage_check_g3": "exit 1，唯一 finding 为本 TASK 当前哈希的 REVIEW-RESULT-STALE（旧审查记录 sha256:621b...，待本次复检提交后刷新），非文档缺陷"
+    },
+    "notes": "目标文件当前内容与你提供的 review pack target_hash 经 SHA-256 实测一致（CR 0d3f2112...，TASK f56c09d4...）；TD v1.8 在 change impact 与 lint 中均通过，且与归档 v1.7 的差异仅为 frontmatter、§7 三个 IF 行、变更记录与 change-map 78 行，不改动 HTTP/OpenAPI/DDL/需求口径。"
+  },
+  "prev_record_hash": "sha256:d1a09d9955f3687b0113b725cf8b5b0a06f3f0e2ef0e17d56513167f8baa767f",
+  "record_hash": "sha256:bfcfce2dd92994902d77902859e013b29e695d94c3689a92227676bc66b98c40"
+}

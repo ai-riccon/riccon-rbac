@@ -1,0 +1,52 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-change-request",
+  "project": "riccon-rbac",
+  "round": 1,
+  "date": "2027-01-02",
+  "source": "TASK-USER-01-01 实现前上游缺口核对与独立 Critic 首轮整改：确认通过 CR-20270102-001 补齐 TD-RBAC-001 §7 内部接口语义与固定属性，并同步 TASK-USER-01-01 v1.2 写域/测试/调度/上下文预算",
+  "decisions": [
+    {
+      "question_id": "Q-USER-CR-01",
+      "skill": "sdlc-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "通过 CR-20270102-001 将 TD-RBAC-001 修订为 v1.8 替代版本（原 v1.7 原样归档）：在 §7 扩充 IF-DEPT-05 为部门存在性、父子层级、子树与按标识批量名称查询，并同步 API-RBAC-005 内部接口登记；扩充 IF-ROLE-16 为角色存在性、启用状态校验与角色摘要批量查询（含去重校验）；明确 IF-ROLE-17 内置超级管理员角色固定属性（roleName=超级管理员、roleCode=SUPER_ADMIN、remark 为空、enableStatus=ENABLED、dataScopeType=ALL、is_builtin=1）、唯一识别（未删除角色 is_builtin=1 且至多一条）、属性不符/多条/占用冲突失败关闭与重复执行不新增不改写语义，并同步 API-RBAC-003 内部接口登记；不改变 HTTP 接口、OpenAPI、DDL 与业务 AC/FR。",
+      "decider": "用户（CR 授权）与 Agent（按独立 Critic 整改建议）",
+      "decided_at": "2027-01-02",
+      "evidence_refs": [
+        "docs/00-governance/changes/cr-20270102-001-user-internal-api-scope.md",
+        ".sdlc/review-packs/cr-20270102-001-cr-task-bundle-report.json",
+        "docs/design/rbac/rbac-td-001-architecture-revised-v2.md#7",
+        "docs/design/rbac/rbac-api-003-role-revised.md#1",
+        "docs/design/rbac/rbac-api-005-dept-revised.md#1"
+      ]
+    },
+    {
+      "question_id": "Q-USER-CR-02",
+      "skill": "sdlc-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "内部公开接口测试按 Java 后端编码规范 11.2 放置于对应模块测试包（role/application、auth/application、dept/application 与被测类同包），真实事务/Redis 协作验证作为集成测试复用平台 Testcontainers 设施置于 user 集成测试；为消除与同顺序 TASK-MENU-01-02 的 role 测试写域重叠，task-list 将 TASK-USER-01-01 调整到执行顺序 6 串行，后续执行顺序顺延且 blocked_by 不变。",
+      "decider": "用户（CR 授权）与 Agent（按独立 Critic 整改建议）",
+      "decided_at": "2027-01-02",
+      "evidence_refs": [
+        "docs/standards/java-backend-coding-standard.md#11.2",
+        "docs/standards/java-backend-coding-standard.md#11.8",
+        ".sdlc/review-packs/cr-20270102-001-cr-task-bundle-report.json",
+        "docs/tasks/rbac/task-list.md#2"
+      ]
+    },
+    {
+      "question_id": "Q-USER-CR-03",
+      "skill": "sdlc-tech-design",
+      "answer": "adopt_recommended",
+      "decision": "收窄 TASK-USER-01-01 §2 上游需读章节至任务必需的子节（保留 AC/FR/规则/接口/表/页面/10 状态与关键约束覆盖，不删除必需上下文），执行 docpack refresh 使生成区满足 ≤64KB；若仍超限则按同一 FEAT 内聚 AC 子集拆分并同步 task-list/追溯；归档继续使用可用的 docs/.archive/20270101 目录以保持原文与门禁链路不变。",
+      "decider": "用户（CR 授权）与 Agent（按独立 Critic 整改建议）",
+      "decided_at": "2027-01-02",
+      "evidence_refs": [
+        "docs/standards/technical-design-standard.md#4.6",
+        "docs/standards/requirements-design-standard.md#2.4",
+        ".sdlc/review-packs/cr-20270102-001-cr-task-bundle-report.json"
+      ]
+    }
+  ]
+}

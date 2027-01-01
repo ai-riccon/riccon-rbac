@@ -1,6 +1,6 @@
 ---
 template_version: v4.0
-version: v2.6
+version: v2.8
 title: 任务开发与测试清单
 清单模式: 明细
 ---
@@ -28,16 +28,16 @@ title: 任务开发与测试清单
 | 3 | [TASK-AUTH-02-01](rbac-task-auth-02-01-security-policy.md) | TASK-AUTH-01-02 | TASK-ROLE-01-01 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
 | 3 | [TASK-ROLE-01-01](rbac-task-role-01-01-role-revised.md) | TASK-MENU-01-01、TASK-DEPT-01-01、TASK-AUTH-01-02 | TASK-AUTH-02-01 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
 | 4 | [TASK-ROLE-02-01](rbac-task-role-02-01-authorization-revised.md) | TASK-ROLE-01-01、TASK-MENU-01-01、TASK-DEPT-01-01、TASK-AUTH-01-02 | 无 | 待依赖任务完成后启动；本执行顺序仅此任务，串行执行；按 CR-20270101-003 与 TASK-MENU-01-02 共享 MOD-ROLE 写域，二者不再并行；按 CR-20270101-004 增补 MOD-MENU IF-MENU-06 全量节点查询公开接口补齐写域 |
-| 5 | [TASK-MENU-01-02](rbac-task-menu-01-02-menu-role-cleanup-revised.md) | TASK-MENU-01-01、TASK-ROLE-01-01、TASK-AUTH-01-02 | TASK-USER-01-01 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行；按 CR-20270101-003 扩展 MOD-ROLE IF-ROLE-15 写域并与 TASK-ROLE-02-01 串行 |
-| 5 | [TASK-USER-01-01](rbac-task-user-01-01-user.md) | TASK-ROLE-01-01、TASK-ROLE-02-01、TASK-DEPT-01-01、TASK-AUTH-02-01、TASK-AUTH-01-02 | TASK-MENU-01-02 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
-| 6 | [TASK-AUTH-02-02](rbac-task-auth-02-02-password-policy.md) | TASK-AUTH-02-01、TASK-USER-01-01、TASK-AUTH-01-02 | TASK-DEPT-01-02、TASK-ROLE-02-02 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
-| 6 | [TASK-DEPT-01-02](rbac-task-dept-01-02-dept-delete-refs.md) | TASK-DEPT-01-01、TASK-USER-01-01、TASK-ROLE-01-01、TASK-AUTH-01-02 | TASK-AUTH-02-02、TASK-ROLE-02-02 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
-| 6 | [TASK-ROLE-02-02](rbac-task-role-02-02-console-enforcement.md) | TASK-ROLE-02-01、TASK-USER-01-01、TASK-MENU-01-01、TASK-AUTH-01-02 | TASK-AUTH-02-02、TASK-DEPT-01-02 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
-| 7 | [TASK-AUDIT-01-01](rbac-task-audit-01-01-audit-query.md) | TASK-AUTH-01-02、TASK-USER-01-01、TASK-ROLE-01-01、TASK-ROLE-02-01、TASK-DEPT-01-01、TASK-MENU-01-01、TASK-AUTH-02-01、TASK-AUTH-02-02 | TASK-MENU-01-03 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
-| 7 | [TASK-MENU-01-03](rbac-task-menu-01-03-menu-status-nav.md) | TASK-MENU-01-01、TASK-ROLE-01-01、TASK-ROLE-02-01、TASK-ROLE-02-02、TASK-AUTH-01-02 | TASK-AUDIT-01-01 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
-| 8 | [TASK-CONFIG-01-01](rbac-task-config-01-01-dictionary.md) | TASK-AUDIT-01-01、TASK-ROLE-02-01、TASK-AUTH-01-02 | TASK-CONFIG-02-01 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
-| 8 | [TASK-CONFIG-02-01](rbac-task-config-02-01-parameter.md) | TASK-AUDIT-01-01、TASK-ROLE-02-01、TASK-AUTH-01-02 | TASK-CONFIG-01-01 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
-| 9 | [TASK-AUDIT-01-02](rbac-task-audit-01-02-export-retention.md) | TASK-AUDIT-01-01、TASK-CONFIG-01-01、TASK-CONFIG-02-01 | 无 | 待依赖任务完成后启动；本执行顺序仅此任务，串行执行以免共享模块写域冲突 |
+| 5 | [TASK-MENU-01-02](rbac-task-menu-01-02-menu-role-cleanup-revised.md) | TASK-MENU-01-01、TASK-ROLE-01-01、TASK-AUTH-01-02 | 无 | 待依赖任务完成后启动；按 CR-20270101-003 扩展 MOD-ROLE IF-ROLE-15 写域并与 TASK-ROLE-02-01 串行；按 CR-20270102-001 与 TASK-USER-01-01 测试写域存在重叠，改为本执行顺序串行单独执行 |
+| 6 | [TASK-USER-01-01](rbac-task-user-01-01-user-revised.md) | TASK-ROLE-01-01、TASK-ROLE-02-01、TASK-DEPT-01-01、TASK-AUTH-02-01、TASK-AUTH-01-02 | 无 | 待依赖任务完成后启动；按 CR-20270102-001 增补 MOD-ROLE/MOD-AUTH/MOD-DEPT 内部公开应用接口补齐写域与同包模块测试路径，与 TASK-MENU-01-02 串行以消除角色测试写域重叠 |
+| 7 | [TASK-AUTH-02-02](rbac-task-auth-02-02-password-policy.md) | TASK-AUTH-02-01、TASK-USER-01-01、TASK-AUTH-01-02 | TASK-DEPT-01-02、TASK-ROLE-02-02 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
+| 7 | [TASK-DEPT-01-02](rbac-task-dept-01-02-dept-delete-refs.md) | TASK-DEPT-01-01、TASK-USER-01-01、TASK-ROLE-01-01、TASK-AUTH-01-02 | TASK-AUTH-02-02、TASK-ROLE-02-02 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
+| 7 | [TASK-ROLE-02-02](rbac-task-role-02-02-console-enforcement.md) | TASK-ROLE-02-01、TASK-USER-01-01、TASK-MENU-01-01、TASK-AUTH-01-02 | TASK-AUTH-02-02、TASK-DEPT-01-02 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
+| 8 | [TASK-AUDIT-01-01](rbac-task-audit-01-01-audit-query.md) | TASK-AUTH-01-02、TASK-USER-01-01、TASK-ROLE-01-01、TASK-ROLE-02-01、TASK-DEPT-01-01、TASK-MENU-01-01、TASK-AUTH-02-01、TASK-AUTH-02-02 | TASK-MENU-01-03 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
+| 8 | [TASK-MENU-01-03](rbac-task-menu-01-03-menu-status-nav.md) | TASK-MENU-01-01、TASK-ROLE-01-01、TASK-ROLE-02-01、TASK-ROLE-02-02、TASK-AUTH-01-02 | TASK-AUDIT-01-01 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
+| 9 | [TASK-CONFIG-01-01](rbac-task-config-01-01-dictionary.md) | TASK-AUDIT-01-01、TASK-ROLE-02-01、TASK-AUTH-01-02 | TASK-CONFIG-02-01 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
+| 9 | [TASK-CONFIG-02-01](rbac-task-config-02-01-parameter.md) | TASK-AUDIT-01-01、TASK-ROLE-02-01、TASK-AUTH-01-02 | TASK-CONFIG-01-01 | 待依赖任务完成后启动；与同执行顺序任务写域互不重叠，可并行调度多个 Agent 执行 |
+| 10 | [TASK-AUDIT-01-02](rbac-task-audit-01-02-export-retention.md) | TASK-AUDIT-01-01、TASK-CONFIG-01-01、TASK-CONFIG-02-01 | 无 | 待依赖任务完成后启动；本执行顺序仅此任务，串行执行以免共享模块写域冲突 |
 
 ## 3. 进度总览
 
@@ -291,6 +291,8 @@ title: 任务开发与测试清单
 | v2.4 | 2027-01-01 | Agent | TASK-MENU-01-02 交付：AC-MENU-01-10 标记开发完成并回填交付说明与 JUnit 证据，FEAT-MENU-01 进度更新为 15/17 AC 开发完成（AC-MENU-01-07/08 待 TASK-MENU-01-03）；IF-ROLE-15 公开应用接口与菜单删除联动测试通过，证据由真实 Surefire 报告聚合（59 suites/339 testcases） |
 | v2.5 | 2027-01-01 | Agent（用户确认） | 响应 CR-20270101-004：TASK-ROLE-02-01 采用 v1.2 替代版本并同步任务包链接为 rbac-task-role-02-01-authorization-revised.md（write_scope 增补 MOD-MENU IF-MENU-06 全量节点查询公开接口补齐路径与菜单模块测试），原 v1.1 原样归档 docs/.archive/20270101/docs/tasks/rbac/rbac-task-role-02-01-authorization.md；AC/TC/进度计数、blocked_by 与执行顺序不变 |
 | v2.6 | 2027-01-02 | Agent | TASK-ROLE-02-01 交付：FEAT-ROLE-02 的 14 条 AC 标记开发完成并回填交付说明与 JUnit 证据，进度更新为 14/21 AC 开发完成（AC-ROLE-02-01、03、04、05、16、17、20 由 TASK-ROLE-02-02 承接）；交付 API-RBAC-003-09 至 13、IF-MENU-06 全量节点查询、权限拒绝指标、P12 页面/路由与接入规范，全特性 trace 仍待 TASK-ROLE-02-02 清零 |
+| v2.7 | 2027-01-02 | Agent（用户确认） | 响应 CR-20270102-001：TASK-USER-01-01 采用 v1.2 替代版本并同步任务包链接为 rbac-task-user-01-01-user-revised.md（write_scope 增补 MOD-ROLE IF-ROLE-10/11/16/17、MOD-AUTH IF-AUTH-11/12/13 与 MOD-DEPT IF-DEPT-05 批量名称查询内部公开应用接口补齐路径），原 v1.1 原样归档 docs/.archive/20270101/docs/tasks/rbac/rbac-task-user-01-01-user.md |
+| v2.8 | 2027-01-02 | Agent（用户确认） | 响应 CR-20270102-001 首轮独立 Critic 整改：TASK-USER-01-01 v1.2 增补 role/auth/dept 同包测试写域并同步 TD-RBAC-001 v1.8 引用/固定属性与按需 §2 子节；因与 TASK-MENU-01-02 角色测试写域重叠，调整 TASK-USER-01-01 至执行顺序 6 串行，TASK-MENU-01-02 执行顺序 5 单独执行，后续执行顺序 7–10 顺延；AC/TC/进度计数与 blocked_by 不变 |
 
 <!-- table:change-map -->
 

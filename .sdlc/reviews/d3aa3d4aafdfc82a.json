@@ -1,0 +1,201 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-user-01-01-user-revised.md",
+  "target_hash": "sha256:f56c09d4c2d19c255284ef1078b0798c0cebe5b86c702b7cde2d5e158d5698b4",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 2,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "spec-correctness",
+      "location": "TASK §4 第 3 项（rbac-task-user-01-01-user-revised.md:586）、§6 自测要求（:641）；TD-RBAC-001 v1.8 §7 IF-ROLE-17（rbac-td-001-architecture-revised-v3.md:327）",
+      "summary": "IF-ROLE-17 选用现有 RoleRepository.findActivePage(null, null, null, 0, 1000) 单页扫描识别内置角色，但未定义未删除角色超过 1,000 条时的分页/截断处理；若第二条内置角色或属性被改写的内置角色位于第一页之外，可能漏检重复/属性不符，与 TD “未删除角色中 is_builtin=1 识别且至多一条、多条内置角色失败关闭”的要求存在边界缺口。",
+      "evidence": "TASK:586 原文“以未删除角色中 is_builtin=1 识别且至多一条（复用既有 RoleRepository.findActivePage(null, null, null, 0, 1000) 扫描，不修改 role/domain/infra 仓储与 Mapper）”；已核对 backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java:16-17 签名为 findActivePage(String roleName, String roleCode, RoleEnableStatus enableStatus, int offset, int limit)，RoleMapper.java:24-42 空条件为 is_deleted=0，ORDER BY create_time DESC, id DESC，单次 LIMIT 1000 无全量分页；TD:327 要求“存在多条内置角色……失败关闭”。在常规 ≤1,000 角色场景下正确，名称/编码占用校验（existsActiveByName/Code）仍对已占用场景失败关闭，故列为非阻断 minor。",
+      "suggestion": "在该步骤明确使用现有 findActivePage 以 offset 递增分页扫描直至返回不足 1,000 条（仍无需改动 role/domain/infra），或显式声明活跃角色数量上限并从数据库/校验层失败关闭；补充超过一页场景的单元测试。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "spec-correctness",
+      "location": "TASK §4 第 3 项（:586）、§5 写域表 RoleAssignmentApiServiceTest 行（:616）、§6（:641）",
+      "summary": "IF-ROLE-16 的职责表述与测试位置存在轻微歧义：§4 写“调用方对重复角色标识先去重再校验全部角色存在且启用”，将校验/拒绝归于调用方（MOD-USER）；§6 与 §5 又要求 role/application 同包单元测试覆盖“重复角色标识去重后再校验、停用/不存在拒绝”，若 RoleAssignmentApiService 仅提供批量查询摘要，则“拒绝”行为不在该层，测试归属需明确。",
+      "evidence": "TASK:586 原文“IF-ROLE-16 按角色标识集合批量查询未删除角色 roleId/roleName/roleCode/enableStatus/isBuiltin，调用方对重复角色标识先去重再校验全部角色存在且启用且不返回逻辑删除角色”；TASK:641 原文“同包单元测试……覆盖……IF-ROLE-16 角色摘要批量查询、重复角色标识去重后再校验、停用/不存在拒绝与逻辑删除角色不返回”；TASK:616 RoleAssignmentApiServiceTest 说明“角色查询/去重校验/内置角色固定属性、冲突失败关闭与重复幂等”。无论校验发生在 RoleAssignmentApiService 还是 MOD-USER 均可满足 BR-USER-01-04 与 API-RBAC-002 错误码 120008/120009，不影响最终行为正确性。",
+      "suggestion": "明确二选一并对齐 §4/§5/§6：由 RoleAssignmentApiService 提供校验方法（对缺失/停用/重复后不满足抛出或返回失败）并在其单元测试验证拒绝；或限定其仅返回未删除角色摘要、由 MOD-USER 映射 120008/120009，并将“停用/不存在拒绝”移至用户模块集成测试描述。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:621b857830da94a9cd38224ba1c3b2a9605b29b0bae8e13716c8340f193e1e81",
+      "verdict": "revise",
+      "blocking_count": 3,
+      "finding_count": 4
+    },
+    {
+      "target_hash": "sha256:f56c09d4c2d19c255284ef1078b0798c0cebe5b86c702b7cde2d5e158d5698b4",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 2
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T17:55:31.478Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2de18d02ffejsO4Hk5OhDABVQ",
+    "critic_session": "ses_d2db039a2ffeLPQy5zYkB5yJvg",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.2 上游依据",
+      "verdict": "compliant",
+      "evidence": "TASK v1.2 §2 引用 TD-RBAC-001 v1.8（docs/design/rbac/rbac-td-001-architecture-revised-v3.md，校验值 d1eff987e6a5，docpack verify exit 0 校验通过）及 PRD-100 v1.0 §5、MOD-USER v1.0 §7、FEAT-USER-01 v1.0 §4/§6、API-RBAC-002 v1.1 §2、DB-RBAC-001 v1.10 §2、UIUX-RBAC-001 v1.4 §2.3/4.2；TD v1.8 §7 已补齐 IF-ROLE-16/17 与 IF-DEPT-05 语义，未自行补造规则。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TASK v1.2 由 CR-20270102-001 修订，frontmatter 含 version v1.2、原文档版本 v1.1、变更来源 CR-20270102-001、替代文档归档路径；change-map 登记 TASK-USER-01-01 v1.1→v1.2 修改；原 v1.1 归档 blob 与 HEAD 相同 87fc4e5be61b6f6c57c931ba7a05a7c504362669；上游 TD v1.8 已先修订并归档 v1.7（blob 7acdebe1f0fc994ae7b8134c0b735702ee25aade）。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TASK v1.2 为替代版本新文件（未原地改写 v1.1），frontmatter 四要素齐全；change-map 保留原 TASK v1.1 归属与说明；变更记录追加 v1.2 且保留 v1.0/v1.1；task-list 链接同步为 rbac-task-user-01-01-user-revised.md（task-list:32）。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "2.4 拆分粒度与多服务映射",
+      "verdict": "compliant",
+      "evidence": "TASK 保持同一 FEAT 垂直切片（write_scope 30 项同时含后端、前端视图/接口/状态/路由与测试路径，frontmatter 与 §5 表逐项一致）；§2 收窄为 PRD §5、MOD §7、FEAT §4/§6、TD §4.2、API §2、DB §2、UIUX §2.3/4.2，docpack verify --json 输出 generatedBytes=64839（63.3KB）≤65536、sizeWarning=null、contextCoverage.complete=true，未拆分且未删必需上下文。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.4 接口清单",
+      "verdict": "compliant",
+      "evidence": "TASK §4 第 3 项交付范围与 TD v1.8 §7 接口项对应：IF-ROLE-10/11（DataScopeApi）、IF-ROLE-16/17（RoleAssignmentApi，固定属性与去重口径一致）、IF-AUTH-11/12/13（SessionInvalidationApi/CredentialAdminApi）、IF-DEPT-05 批量未删除部门名称查询；未新造 IF 编号或变更 HTTP/OpenAPI。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.2 限界上下文划分",
+      "verdict": "compliant",
+      "evidence": "TASK §4/§5 要求跨模块仅经公开 api 接口协作，新增 Mapper/仓储仅访问本模块独占表；已核对仓库 RoleRepository.findActivePage/findActiveByIds/existsActiveByName/Code/insert、SessionRepository.findActiveByUserIdForUpdate/updateStatus、SessionCleanupService.cleanupAfterCommit、PasswordPolicyApi.validatePassword/hashPassword、DeptNodeRepository.findById/findAllActive 均可复用，无需改写其他模块表或越界。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.2 测试类与测试方法命名",
+      "verdict": "compliant",
+      "evidence": "TASK v1.2 write_scope 增补同包测试：role/application/UserDataScopeApiServiceTest.java、RoleAssignmentApiServiceTest.java；auth/application/SessionInvalidationServiceTest.java、CredentialAdminServiceTest.java；dept/application/DeptQueryServiceNameLookupTest.java（被测类 DeptQueryService 按主题 NameLookup 拆分为“被测类名+主题+Test”，符合 11.2）；均位于与被测类一致的测试包目录，原写入 user/** 的错误安排已移除。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.8 外部依赖处理",
+      "verdict": "compliant",
+      "evidence": "TASK §4 第 3 项（:586）与 §6（:641）明确同包测试为 Mockito 隔离仓储/网关的纯单元测试，不启动容器、不连接数据库/Redis；真实事务回滚与 Redis 清理验证归入 backend/src/test/java/com/riccon/rbac/user/** 的 Testcontainers 集成测试，不再标称单元测试，无需偏离记录。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.5 集成测试",
+      "verdict": "compliant",
+      "evidence": "TASK §5 写域表 :606 与 §6 :641 将真实 MySQL/Redis 的事务回滚、提交后 Redis 清理/回滚不清理验证放入 user/** 基于 AbstractIntegrationTest/Testcontainers 的集成测试，符合 3.5 对事务与缓存协作必须集成测试的要求。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.3 需求追溯",
+      "verdict": "compliant",
+      "evidence": "covers_ac 20 条 AC-USER-01-01 至 20 与归档 v1.1 逐项相同，blocked_by 5 项不变；docpack verify --json 输出 required/included 含全部 20 AC、8 FR、12 规则（9 BR+3 GBR）、8 接口、9 表、P03 与 10 种 UI 状态，contextCoverage.complete=true。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-USER-01-01 --json",
+      "exit_code": 0,
+      "summary": "ok=true; findings=[]; contextCoverage.mode=focused scope_source=covers_ac complete=true; required 20 AC / 8 FR / 12 rules / 8 endpoints / 9 tables / P03 / 10 ui_states 全部 included; generatedBytes=64839; generatedKB=63.3; sizeWarning=null; totalBytes=91590"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-user-01-01-user-revised.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true exitCode=0 checked=84 findings=0 duration=11231ms errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-001-user-internal-api-scope.md --json",
+      "exit_code": 0,
+      "summary": "ok=true; complete=true; targets 含本 TASK 活动文档 docs/tasks/rbac/rbac-task-user-01-01-user-revised.md (TASK-USER-01-01, active=true)；changed 处置=已同步；missing=[]"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/design/rbac/rbac-td-001-architecture-revised-v3.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "pass with minor - 三个原 major 对应的固定属性/查询可行性、同包测试与单元/集成边界、64KB 预算均已闭环；新增 2 项非阻断 minor（1000 条单页扫描边界、IF-ROLE-16 校验层与测试措辞歧义）",
+      "consistency-traceability": "pass - TASK v1.2 引用 TD v1.8/API v1.1/DB v1.10，docpack verify 与 trace 零 error；task-list v2.8 执行顺序 5/6 串行与写域重叠消除已核对",
+      "api-db-uiux": "pass - 未改 HTTP/OpenAPI/DB/UI 契约，内部接口语义与 TD v1.8 §7 一致；IF-ROLE-17 复用现有仓储方法可行（RoleRepository.findActivePage 签名与 RoleMapper 空条件过滤已核对）",
+      "implementation-correctness": "pass - 写域 30 项 frontmatter 与 §5 表逐项一致（0 缺失/0 多余），未越界纳入 role/domain 或 role/infra 需改文件；复用 SessionRepository/SessionCleanupService/PasswordPolicyApi/DeptNodeRepository 已核对存在",
+      "tests-evidence": "pass - 无本次实现测试证据要求；测试设计区分纯单元与 Testcontainers 集成测试",
+      "security-readability": "pass - 保持仅经公开 api 跨模块访问，无凭据/敏感数据泄漏，未残留模板占位"
+    },
+    "previous_findings_recheck": [
+      {
+        "previous_summary": "IF-ROLE-17 规范固定属性取值与幂等识别/冲突处理语义未定义；RoleRepository 缺少按内置标记或编码查询方法，所需 role/domain 与 role/infra 文件未纳入 write_scope 且与 TASK-MENU-01-02 同序写域冲突。",
+        "status": "closed",
+        "evidence": "TD v1.8 §7:327 与 TASK:586/641 已明确固定属性（角色名称「超级管理员」、编码「SUPER_ADMIN」、启用、数据范围全部、is_builtin=1、说明为空）、未删除 is_builtin=1 且至多一条识别、属性不符/多条/名称或编码被其他未删除角色占用失败关闭、重复不新增不改写、逻辑删除不占用名称/编码；TASK:586 明确复用现有 RoleRepository.findActivePage(null, null, null, 0, 1000) 扫描且不修改 role/domain/infra；write_scope 未纳入 role/domain 与 role/infra 文件，仅新增 role/api 与 role/application 及同包测试；task-list v2.8 将 TASK-MENU-01-02 设为执行顺序 5、TASK-USER-01-01 执行顺序 6 串行以消除角色测试写域重叠；lint task-list exit 0。"
+      },
+      {
+        "previous_summary": "TASK 强制把 MOD-ROLE/MOD-AUTH/MOD-DEPT 应用服务测试写入 user/**，违反《Java 后端编码规范》11.2 同包测试要求，并把真实事务/Redis 协作验证称为单元测试，违反 11.8。",
+        "status": "closed",
+        "evidence": "TASK v1.2 write_scope（frontmatter:22-36 与 §5 表:615-629）增补 role/application/{UserDataScopeApiServiceTest,RoleAssignmentApiServiceTest}.java、auth/application/{SessionInvalidationServiceTest,CredentialAdminServiceTest}.java、dept/application/DeptQueryServiceNameLookupTest.java（同包，命名符合 11.2）；TASK:586/641 明确其为 Mockito 隔离纯单元测试、不启动容器/不连库/不连 Redis；真实事务回滚与 Redis 清理/回滚不清理归入 user/** Testcontainers 集成测试（TASK:606/641），符合 11.8 与测试规范 3.5。"
+      },
+      {
+        "previous_summary": "TASK v1.2 生成区 167.9KB（总计 190.8KB）远超单 TASK 64KB 硬性预算，且仅登记为软预算风险，未收窄或拆分。",
+        "status": "closed",
+        "evidence": "TASK §2:105-111 收窄需读章节为 PRD §5、MOD §7、FEAT §4/§6、TD §4.2、API §2、DB §2、UIUX §2.3/4.2；实际执行 `node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-USER-01-01 --json`（exit 0）输出 generatedBytes=64839（63.3KB）≤65536、sizeWarning=null、contextCoverage.complete=true，required/included 覆盖 20 AC、8 FR、12 规则、8 接口、9 表、P03 与 10 种 UI 状态；§7 风险行 :655 已改为记录控制措施与 ≤65536 验证口径。"
+      }
+    ],
+    "not_covered": [
+      "实现代码、测试代码、JUnit 证据与 DELIVERY（尚未进入 sdlc-implement 阶段）",
+      "TD-RBAC-001 v1.8 的独立 Critic 通过结论（由并行 TD 审查产出，不在本 TASK pack 目标内）",
+      "未重新执行后端/前端测试（本次仅文档与门禁审查）"
+    ],
+    "machine_gates": {
+      "docpack_verify_task": "exit 0 generatedBytes=64839 generatedKB=63.3 complete=true sizeWarning=null findings=[]",
+      "lint_task": "exit 0",
+      "lint_task_list": "exit 0",
+      "trace": "exit 0 checked=84 findings=0",
+      "change_impact": "exit 0 complete=true missing=[]",
+      "lint_td": "exit 0",
+      "stage_check_g3": "exit 1，唯一 finding 为本 TASK 当前哈希的 REVIEW-RESULT-STALE（记录哈希 sha256:621b8578... 为旧版，当前 sha256:f56c09d4...；待 review submit 本次复检记录后消除），非文档缺陷"
+    },
+    "notes": "目标文件当前内容与 review pack target_hash 经 SHA-256 实测一致（f56c09d4c2d19c255284ef1078b0798c0cebe5b86c702b7cde2d5e158d5698b4）；归档 TASK v1.1 与 HEAD blob 一致（87fc4e5b...）；TASK v1.2 相对 v1.1 保持 covers_ac/blocked_by/doc_scope/allowed_commands/denied_actions/environment/slice_focus 不变，write_scope 8→30 项与 §5 表逐项一致，无遗漏或多余。"
+  },
+  "prev_record_hash": "sha256:0a18670b31265d471936b032ffd903534b7a4b02f29c4366eb1e538752f121ea",
+  "record_hash": "sha256:7c94036eb505397bafcc61ec6f711cfccbff03a01ffd2118dca343224e854fbd"
+}
