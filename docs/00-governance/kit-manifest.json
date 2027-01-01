@@ -3,7 +3,7 @@
   "packVersion": "4.1.0",
   "templateVersion": "v4.0",
   "installedAt": "2026-12-29T22:31:30+08:00",
-  "updatedAt": "2027-01-01T13:24:28+08:00",
+  "updatedAt": "2027-01-01T14:24:13+08:00",
   "replacePrefixes": [
     "contracts/",
     "docs/00-governance/templates/",
@@ -81,7 +81,7 @@
     },
     "contracts/docs/section-specs.json": {
       "policy": "replace",
-      "kitSha256": "03ab49c18ee85ecbbc0c5451b4bc92dc02bd5d350d0ac64f2fdd88a6f242de65"
+      "kitSha256": "fe9f7540d712b9086d50c7e77a102f3c259194caabf5b9be7a2b0de69ed716fc"
     },
     "contracts/docs/types.json": {
       "policy": "replace",
@@ -185,7 +185,7 @@
     },
     "docs/00-governance/templates/delivery-note-template.md": {
       "policy": "replace",
-      "kitSha256": "40b34f2ee52cb67cfabee9a66ecdd79ccddbc7f597b816e754590169118425d2"
+      "kitSha256": "4a946b65619ec9af822bb39e8873286a66034907b4be71a5b72d45e84546339c"
     },
     "docs/00-governance/templates/feature-card-template.md": {
       "policy": "replace",
@@ -237,7 +237,7 @@
     },
     "docs/00-governance/templates/task-pack-template.md": {
       "policy": "replace",
-      "kitSha256": "581c1ee236f71171168588aecb87793fd654d857d2ec99cd83466330b18ff468"
+      "kitSha256": "a55fcfc387b8481935f494cf124b1c2d80eb2f59c71c0649b1efcf10c3ccc7d4"
     },
     "docs/00-governance/templates/technical-design-template.md": {
       "policy": "replace",
