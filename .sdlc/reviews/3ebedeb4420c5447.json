@@ -1,0 +1,655 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-auth-02-01-delivery.md",
+  "target_hash": "sha256:a31b32b30784e7dec767edf25f4008e592bf0d2140453da8bb6a040b1c5b3812",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 1,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "tests-evidence",
+      "location": "docs/tasks/rbac/rbac-task-auth-02-01-delivery.md:44",
+      "summary": "DELIVERY §3 偏差 6 声称组件测试已覆盖确认框「Tab 焦点陷阱/Escape/焦点返回」，但实际 7 个前端规格文件中没有 Tab 键焦点陷阱或关闭后焦点返回的断言，仅覆盖默认焦点/Escape/确认与取消；证据描述略有夸大（实现代码本身已包含该逻辑）。",
+      "evidence": "DELIVERY:44 原文「以组件测试覆盖…确认框默认焦点继续编辑/Tab 焦点陷阱/Escape/焦点返回…」；frontend/tests/unit/security-policy/SecurityPolicyDiscardDialog.spec.ts 仅 2 个用例（:11-26 默认焦点+确认、:28-39 Escape/继续编辑取消），SecurityPolicyPage.spec.ts:452-509 仅断言默认焦点、Escape 取消与放弃修改，检索全部 7 个 security-policy 规格文件无 Tab keydown 或 returnFocus/卸载后 activeElement 断言；对应实现位于 SecurityPolicyDiscardDialog.vue:46-49（卸载焦点返回）与 :51-79（Tab 陷阱）。",
+      "suggestion": "二选一：在 SecurityPolicyDiscardDialog.spec.ts 增加 Tab/Shift+Tab 焦点循环与卸载后焦点返回触发元素的断言；或将 DELIVERY:44 改为如实表述「代码实现 Tab 焦点陷阱与焦点返回，组件测试当前覆盖默认焦点/Escape/确认与取消，Tab 焦点陷阱与焦点返回待补测」，不影响已标注的可访问性人工验证未完成结论。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:a31b32b30784e7dec767edf25f4008e592bf0d2140453da8bb6a040b1c5b3812",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 1
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "9cd683d8fe0d61e2d73f12b47441acb3a239f370f7cbe174b50c3a1dd3c13dd3",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T10:24:37.589Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2f755104ffeNk7q7HStrI6kzT",
+    "critic_session": "ses_d2f4204d9ffekfSP218LqSrlib",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §5 记录真实命令、退出码与未执行项；本轮实际复跑 docpack verify、lint DELIVERY+JUnit、lint task-list、pnpm --dir frontend test、stage-check G3/G4 均 exit 0；核实 .sdlc/evidence/TASK-AUTH-02-01-junit.xml 与 backend/target/surefire-reports/TEST-*.xml 为 49 suites/276 testcase、0 failure/error/skipped 且 testcase 集合完全一致；trace exit 1 已如实登记为 TASK-AUTH-02-02 缺口。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.3 超出范围的处理",
+      "verdict": "compliant",
+      "evidence": "git status 展开共 53 个文件，与 pack.delivery_evidence.changed_files（53）及 plan.files（53）集合完全一致，无 .sdlc/active-task.json；逐个匹配均在 TASK write_scope/doc_scope 内；platform/**、audit/**、backend/pom.xml、frontend/src/api/http.ts、frontend/src/router/index.ts、frontend/src/layout/**、docs/00-governance/**、contracts/** 无改动。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.3 生成物与契约保护",
+      "verdict": "compliant",
+      "evidence": "TASK-AUTH-02-01 §3 生成区未修改（TASK 文件不在 git 改动列表）；docpack verify --task TASK-AUTH-02-01 返回 ok=true tasks=1 exit 0，113.3KB 超 64KB 软告警沿用任务 §7 与 task-list §6 登记；模板/脚本/契约未修改。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §1 列出 53 个文件（23 后端主代码 + 10 后端测试 + 11 前端 + 7 前端测试 + 2 文档），与实际 git 改动（46 新增 + 7 修改）及计划 files 一致；DELIVERY §3 登记 6 条偏差，§4 登记后续 AC/trace/共享集成/未执行验证/渗透测试遗留。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "2.2 依赖方向",
+      "verdict": "compliant",
+      "evidence": "domain（SecurityPolicy/SavedSecurityPolicy/SecurityPolicyRepository/PasswordHasher/SecurityPolicyRuleException）无框架/ORM 依赖；application 仅依赖 domain 与 platform/audit api；interfaces 依赖 application 与 platform，未引用 infra 或领域对象签名；infra（AuthSecurityPolicyMapper/Record、SecurityPolicyRepositoryImpl、BCryptPasswordHasher）实现 domain 端口；ModuleBoundaryArchTest 4 条规则在 JUnit 中通过。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "9.2 禁止吞异常",
+      "verdict": "compliant",
+      "evidence": "SecurityPolicyService.java:145-149 translate 使用 new SecurityPolicyOperationException(ruleException.getMessage(), ruleException) 保留原始 cause；SecurityPolicyOperationException.java:15-17 提供 (String, Throwable) 构造器；SecurityPolicyServiceTest.java:15-27 断言 hasCause(cause) 与 110013/400，JUnit 通过；SecurityPolicyAuditLogger.recordFailure 捕获审计写失败时记录 warn/error(P1-ALERT) 后继续按策略返回，不吞业务异常（原异常在 Service catch 后重新抛出）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "7.7 事务传播与读取一致性",
+      "verdict": "compliant",
+      "evidence": "SecurityPolicyAuditLogger.java:46-48 显式设置 TransactionTemplate PROPAGATION_REQUIRES_NEW 并注释原因（失败审计须在业务回滚后保留），:98-114 最多重试 3 次，仍失败记录 ERROR 与 P1-ALERT；成功审计经 AuditWriterImpl.writeOperationLog @Transactional(REQUIRED) 加入 IdempotencyService.execute 的 TransactionTemplate 同一事务；AuthPolicyAuditIT 真实 MySQL/Redis 注入成功审计失败，断言策略行/幂等记录/审计行均回滚（0 行）、响应 500/100500 且日志含 P1-ALERT，JUnit 通过。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "5.8 身份与归属校验",
+      "verdict": "compliant",
+      "evidence": "SecurityPolicyController.java:65 通过 @RequestAttribute(AuthContext.REQUEST_ATTRIBUTE) 获取操作者；SecurityPolicyAuthorizationInterceptor.java:63,94-96 使用认证上下文 userId 调用 PermissionCheckService 实时求值；SecurityPolicyService.java:61-67,71-75 从 AuthContext 取 userId/loginAccount，未从请求参数读取身份。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "6.7 读改写与先查后改",
+      "verdict": "compliant",
+      "evidence": "AuthSecurityPolicyMapper.java:20-25 UPDATE ... WHERE policy_key = #{policyKey} AND version = #{expectedVersion} 并以影响行数判断；SecurityPolicyRepositoryImpl.java:56-63 仅返回影响行数==1；SecurityPolicyService.java:94-117 读取集合版本、校验命令 version==currentVersion、逐项更新/插入并在任一项失败或 DuplicateKeyException 时抛 100005 使事务整体回滚。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.5 断言要求",
+      "verdict": "compliant",
+      "evidence": "新增 8 个测试类 34 用例均含具体断言：AuthPolicyApiIT 对状态码/code/data/DB 行/审计 JSON/失败原因/计数逐项断言；PasswordPolicyServiceTest 对 110008/110009/110010 具体码与消息、Unicode 分类断言；SecurityPolicyValidationTest 对字段名消息与 9 项映射断言；SecurityPolicyAuditLoggerTest 捕获 OperationLogCommand 断言字段与重试次数；JUnit 34 用例全部通过。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.6 鉴权与敏感信息",
+      "verdict": "compliant",
+      "evidence": "frontend/src/api/security-policy.ts:131-142 在 envelope.code===100002 时清理内存令牌后抛出未认证异常；useSecurityPolicyPage.ts:88-108 与 :193-205 在加载/保存失败 100002 时执行 authStore.signOut()、allowLeaveOnce 绕过离开确认并 router.replace({path:'/login', query:{redirect: route.fullPath}})；SecurityPolicyPage.spec.ts:394-450 断言 authStore.isAuthenticated=false、内存令牌为空、跳转 /login?redirect=/security-policy 且无离开确认框；页面/代码无凭据或敏感信息输出。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.4 写操作",
+      "verdict": "compliant",
+      "evidence": "security-policy.ts:137-167 save() 在 pendingSave.payload 与当前请求一致时转调 retrySave() 复用同一幂等键，updateField(:125-136) 修改输入即清除 pendingSave；提交中按钮/输入禁用；成功/重放/失败保留输入均有处理；securityPolicyStore.spec.ts:214-267 与 SecurityPolicyPage.spec.ts:362-392 断言网络失败后主保存按钮与重试按钮发送相同 Idempotency-Key；页面成功反馈与 100005 刷新数据已实现并测试。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.6 可访问性验证",
+      "verdict": "deviation",
+      "evidence": "DELIVERY §3 偏差 6 与 §4 明确真实浏览器键盘全流程与 axe/读屏自动检查未执行，仅以组件测试覆盖部分 aria 语义并保持未验证标注；本轮核实组件测试确未覆盖 Tab 焦点陷阱与关闭后焦点返回（见 minor finding），但偏差本身已如实登记不阻断交付。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "7.4 外部数据的校验与转换",
+      "verdict": "compliant",
+      "evidence": "frontend/src/api/security-policy.ts:15-28 建立 Zod securityPolicySchema 并由 createEnvelopeSchema 校验信封（data 允许 null）；GET 经统一 request()，PUT 局部封装经 apiClient 并在 :120-152 用同一信封 Schema 校验、按 code 抛 SdlcApiError；字段原样 camelCase 直通，无全局命名转换；securityPolicyApi.spec.ts 8 用例覆盖非法响应 100500、业务错误码、100002、网络 -1。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "5.7 表单状态",
+      "verdict": "compliant",
+      "evidence": "securityPolicyFormat.ts:211-282 校验函数可脱离组件运行（整数/9 项范围/最小不大于最大）；useSecurityPolicyPage.ts:133-175 失焦单字段校验、提交全量校验并聚焦错误摘要；store.submitting 防重复提交且页面按钮/输入禁用；失败保留输入；securityPolicyFormat.spec.ts 6 用例与 SecurityPolicyPage.spec.ts 相关用例通过。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "12.3 模拟对象与断言",
+      "verdict": "compliant",
+      "evidence": "前端 7 个规格文件 43 用例仅通过 apiClient.defaults.adapter 模拟网络，页面/组件/store/格式化函数均为真实实现；断言针对用户可见文案、DOM 属性/角色、store 状态与请求头/请求体等公开输出，无真实网络与浏览器存储依赖；pnpm --dir frontend test 实跑 32 文件 213 用例全部通过。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "SecurityPolicyAuthorizationInterceptor.java:53-105 以 HIGHEST_PRECEDENCE 挂载于 /v1/auth/security-policy，GET/PUT 分别实时校验 sys:security-policy:view/update，权限求值异常按默认拒绝；无权限先写失败审计再返回 403/100003（operationType=9、targetType=8、change 前后为空）；SecurityPolicyController.java:51,61 保留具体 @RequiresPermission 纵深防御；AuthPolicyApiIT 覆盖修改与查询无权限 403 及失败审计、查询成功不写操作审计，JUnit 通过。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.2 存储保护",
+      "verdict": "compliant",
+      "evidence": "BCryptPasswordHasher 复用 SecurityConfig 的 BCryptPasswordEncoder(BCRYPT_STRENGTH=10)（ADR-0004 要求 cost>=10）；AuthPasswordPolicyIT 断言散列非明文、以 $2 开头、长度 60、匹配/不匹配正确；PasswordPolicyService 不记录密码值；成功/失败策略审计仅记录 9 项数值与版本或失败原因，不含任何密码/验证码/令牌。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.1 存储",
+      "verdict": "compliant",
+      "evidence": "本轮扫描新增/修改代码、测试与 DELIVERY 未发现真实凭据、密钥或令牌；测试账号密码由 AbstractIntegrationTest.newTestPassword() 随机生成，测试 HMAC 密钥由 UUID 随机生成，生产配置通过环境变量引用。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "6.3 安全测试",
+      "verdict": "not-applicable",
+      "evidence": "当前为 G5 开发交付审查而非上线前安全测试/发布；DELIVERY §4 已登记渗透测试未执行，责任阶段 G6、责任角色、关闭条件（报告+Bug 回归关闭+安全评审归档）明确，并声明现有自动化测试不替代渗透测试且不得作为上线放行依据。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.5 集成测试",
+      "verdict": "compliant",
+      "evidence": "AuthPolicyApiIT/AuthPolicyAuditIT/AuthPasswordPolicyIT 在真实 MySQL 8.4 + Redis 7.4 Testcontainers 上运行并在 @BeforeEach 清理表与 Redis；覆盖保存默认/边界/非法回滚、版本冲突、幂等矩阵、权限拒绝失败审计、审计成功失败回滚与 P1-ALERT、IF-AUTH-10 实时策略与 BCrypt；AC-AUTH-02-19 两项集成用例验证阈值 4 后第 5 次锁定与空闲 21 分钟后会话 EXPIRED 401。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "7.4 执行稳定性",
+      "verdict": "compliant",
+      "evidence": "JUnit XML 49 testsuite/276 testcase、0 failure/error/skipped，与 backend/target/surefire-reports 49 文件/276 tests/0 failure/error/skipped 及 testcase 集合逐一比对零差异；7 个前端规格文件无 skip/todo，实跑 32 文件 213 用例全部通过；测试代码未发现 @Disabled 或跳过逻辑，新增 8 类 34 用例与前端 7 文件 43 用例计数一致。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "5.3 敏感数据",
+      "verdict": "compliant",
+      "evidence": "集成测试账号为 admin/admin2/lisi/usera/userb 等合成值，账号密码由 newTestPassword() 随机生成；未出现真实手机号、证件号、银行卡号或真实凭据；单元测试中的 Abcd1234 等仅为策略校验输入样本，未作为账号凭据写入数据库或报告。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.2 设计方法",
+      "verdict": "compliant",
+      "evidence": "AuthPolicyApiIT 覆盖全部 9 项边界值（6/8/2/1/5/1/1/3/1 与 20/32/4/365/120/24/10/10/60）、非法范围与最小>最大、版本冲突、缺幂等键/缺字段/错类型、幂等同参/异参/跨用户矩阵、无权限读写；PasswordPolicyServiceTest 覆盖 Unicode 字母/数字/空白/格式分类；AuthPolicyAuditIT 为审计失败故障注入；SecurityPolicyAuditLoggerTest 覆盖 3 次重试与耗尽不抛异常。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.3 需求追溯",
+      "verdict": "compliant",
+      "evidence": "AuthPolicyApiIT 12 个用例均标注 @Tag（AC-AUTH-02-01 至 04、19），其中 10 个方法名与 docs/testing/rbac/auth-feat-02-test-cases.md 的自动化测试标识逐一一致；JUnit 中 10 条本任务 TC 标识全部存在且通过；全特性 trace 仅 16 条属于 TASK-AUTH-02-02 的 TC-AUTH-02-005 至 018、021、022 缺失，已在 §4/§5 如实登记。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "3.1 统一响应结构",
+      "verdict": "compliant",
+      "evidence": "SecurityPolicyController GET/PUT 使用 ApiResponse.success 输出 code/message/data/traceId；SecurityPolicyExceptionHandler 输出 110013/100001 信封含 code/message/data=null/traceId；AuthPolicyApiIT 断言成功与错误响应的 code/message/data 字段，JUnit 通过。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "5.4 幂等键的处理",
+      "verdict": "compliant",
+      "evidence": "SecurityPolicyService.java:61-68,130-143 以无敏感词别名组装 9 项+version 指纹并保存快照；IdempotencyService 同键同参重放首次结果、同键异参/跨用户 100006；SecurityPolicyController.java:90-95 仅重放时设置 Idempotent-Replay: true；AuthPolicyApiIT#securityPolicyIdempotencyMatrix 断言 200+首次 data+响应头、409/100006（异参与跨用户）、成功审计仅 1 条，JUnit 通过。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "4.1 状态码与错误码的分工",
+      "verdict": "compliant",
+      "evidence": "实现与测试覆盖：成功 200/code=0；缺字段/错类型/缺幂等键 400/100001；非法策略 400/110013（docs/00-governance/error-codes.yaml:140 已登记，API-RBAC-001 错误表含 110013）；无权限 403/100003；版本冲突 409/100005；幂等异参/跨用户 409/100006；失败 data=null；无 200 伪装失败。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "2.3 幂等声明",
+      "verdict": "compliant",
+      "evidence": "PUT /v1/auth/security-policy 声明并要求 Idempotency-Key（IdempotencyService.validateIdempotencyKey 缺失/长度非法抛 100001，仅幂等重放返回 Idempotent-Replay: true）；GET 查询不要求幂等键；路径 /v1/auth/security-policy 符合契约正则与命名。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.1 参数化",
+      "verdict": "compliant",
+      "evidence": "AuthSecurityPolicyMapper.java:17-32 全部 SQL 使用 #{}/@Param 参数绑定，SELECT 显式列出 policy_key/policy_value/version 无星号，无字符串拼接；本任务未新增/修改 DDL 或迁移脚本。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "7.4 行锁与并发控制",
+      "verdict": "compliant",
+      "evidence": "AuthSecurityPolicyMapper.updateValue 以 WHERE policy_key = #{policyKey} AND version = #{expectedVersion}（policy_key 有唯一索引 uk_auth_security_policy_policy_key）做乐观锁更新并检查影响行数；SecurityPolicyService 任一行返回 false 或唯一键冲突均抛 100005 回滚；AuthPolicyApiIT#securityPolicyStaleVersionConflict 验证 409/100005 且原值/版本保持不变。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.2 查询列",
+      "verdict": "compliant",
+      "evidence": "AuthSecurityPolicyMapper.selectAllRows 显式选择 policy_key、policy_value、version 三列并映射 AuthSecurityPolicyRecord，无 SELECT *；持久化对象无内部大字段。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUTH-02-01",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0；TASK-CONTEXT-INCOMPLETE/TASK-SLICE-SET-MATCH 为零；生成区 113.3KB 超 64KB 软告警沿用 TASK §7 与 task-list §6 登记。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-auth-02-01-delivery.md --junit .sdlc/evidence/TASK-AUTH-02-01-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0 duration=10434ms。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0 duration=10233ms。"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "exit_code": 0,
+      "summary": "Vitest v5.1.2：Test Files 32 passed (32)，Tests 213 passed (213)，Duration 9.03s。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G3 --task TASK-AUTH-02-01",
+      "exit_code": 0,
+      "summary": "G3（测试设计与任务拆解）ok=true findings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-AUTH-02-01",
+      "exit_code": 0,
+      "summary": "G4（任务就绪与执行边界确认）ok=true findings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-auth-02-01-security-policy.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0；TASK §3 生成区与 task-refs 结构校验通过。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-AUTH-02-01",
+    "base_commit": "0779bdb131f9367a3091dde8abb615f19a7b832e",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/auth/api/PasswordPolicyApi.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/PasswordPolicyService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyIdempotentSnapshot.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyProvider.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyView.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/PasswordHasher.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/SavedSecurityPolicy.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicy.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicyRepository.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicyRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSecurityPolicyMapper.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSecurityPolicyRecord.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/BCryptPasswordHasher.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/SecurityPolicyRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyAuthorizationInterceptor.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyController.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyResponse.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyWebConfig.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/UpdateSecurityPolicyRequest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthPolicyIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthPasswordPolicyIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyAuditIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/PasswordPolicyServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyAuditLoggerTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyProviderTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/domain/SecurityPolicyValidationTest.java",
+      "docs/tasks/rbac/rbac-task-auth-02-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/security-policy.ts",
+      "frontend/src/router/modules/security-policy.ts",
+      "frontend/src/stores/security-policy.ts",
+      "frontend/src/views/security-policy/SecurityPolicyDiscardDialog.scss",
+      "frontend/src/views/security-policy/SecurityPolicyDiscardDialog.vue",
+      "frontend/src/views/security-policy/SecurityPolicyGroupCard.scss",
+      "frontend/src/views/security-policy/SecurityPolicyGroupCard.vue",
+      "frontend/src/views/security-policy/SecurityPolicyPage.scss",
+      "frontend/src/views/security-policy/SecurityPolicyPage.vue",
+      "frontend/src/views/security-policy/securityPolicyFormat.ts",
+      "frontend/src/views/security-policy/useSecurityPolicyPage.ts",
+      "frontend/tests/unit/security-policy/SecurityPolicyDiscardDialog.spec.ts",
+      "frontend/tests/unit/security-policy/SecurityPolicyGroupCard.spec.ts",
+      "frontend/tests/unit/security-policy/SecurityPolicyPage.spec.ts",
+      "frontend/tests/unit/security-policy/securityPolicyApi.spec.ts",
+      "frontend/tests/unit/security-policy/securityPolicyFormat.spec.ts",
+      "frontend/tests/unit/security-policy/securityPolicyRouter.spec.ts",
+      "frontend/tests/unit/security-policy/securityPolicyStore.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/api/PasswordPolicyApi.java",
+        "sha256": "sha256:1f2cbcc0ec8d1331b7860b7e933c7ac8b3fda013ea1246160023b699bffbe395"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/PasswordPolicyService.java",
+        "sha256": "sha256:87e912cdaa20cea7660139eb1068dfa5a3f7fe4b8151f09999a3e3dd879fb48e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyAuditLogger.java",
+        "sha256": "sha256:f4bc3db2fb2a8ae6c6306a3ea035a9bb30d017ca0884d396488998d8d20c9080"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyIdempotentSnapshot.java",
+        "sha256": "sha256:8ea4ed9e36516899a8f01d37157a96644c2f4a7ee454c418033b0cd0718dfb13"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyOperationException.java",
+        "sha256": "sha256:90c0743e7aa0759c54ad7f81df792728af45636dc187058da06e0d7a637eda44"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyProvider.java",
+        "sha256": "sha256:3ee1107db4dbabe5abed37d9f786fabd2937d2a8801d0b43ce6fad37e2f82b9e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyService.java",
+        "sha256": "sha256:ba675f86164f8703a97b54260ed42cebb52acd1eaf92ce130db1407577ccb0e3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyView.java",
+        "sha256": "sha256:ddd9f11dee81d2d9a979ca7b5542917bcd3a9f5ef2dd1977a353e4c4281f4218"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/domain/PasswordHasher.java",
+        "sha256": "sha256:2fb26cd2767e1f06496c7cd50bcb1d932c8660ba6db52bb3eea9eda9b9a4d544"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/domain/SavedSecurityPolicy.java",
+        "sha256": "sha256:d762a20cb23d720fdcb810f1eb89a208559e9970deb3da6074ddc35186213bd0"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicy.java",
+        "sha256": "sha256:30f38d77a70ca96ed36d78aaca5726ec758c4fb214c6b8b60a84bd5a4c45b54d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicyRepository.java",
+        "sha256": "sha256:d60511ec521dfcab8198cc700fc912baa057da2667393c9543c62b8886f4740d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicyRuleException.java",
+        "sha256": "sha256:c541bffa1403541200bdbb3c186ef4babdd1248fbfb0da6755c3f41dc1812e5e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSecurityPolicyMapper.java",
+        "sha256": "sha256:4e631d939aa399d171ba55ef14bc80c05d09a026d8f23bfc2abcfaf6a22f856b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSecurityPolicyRecord.java",
+        "sha256": "sha256:4ffd0c878f542288e74cb383aaff7566968dc03fd12426492908aa638c7f5ded"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/infra/BCryptPasswordHasher.java",
+        "sha256": "sha256:16f3f82db0ace8d3ee3e9e499a1b913338290ae51aca565e9a9ec25a66101680"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/infra/SecurityPolicyRepositoryImpl.java",
+        "sha256": "sha256:f12e5cca2caaf9e8ccf5dd7108fdb50049d47be50e075c02118d0fff295ebd8f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyAuthorizationInterceptor.java",
+        "sha256": "sha256:2ae68f6b127b87d45889b298d66fb679bca73bdb0edfe66c1b32786c85774d60"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyController.java",
+        "sha256": "sha256:34d2e399b710fbd22937b5f6767083289151a137219f52da7e1fdc278e323671"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyExceptionHandler.java",
+        "sha256": "sha256:baf3f45962884779d804907380124d6ee9f88a880cee5185ff72da187b9d068a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyResponse.java",
+        "sha256": "sha256:898638eb536f3fcc459e413f38a79bfee406d6471fd2bf4f92d6fd5839f62cd9"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyWebConfig.java",
+        "sha256": "sha256:acd27fd4f77071dc268e377d29368806e5a725cab051cf2691786347a1c714a4"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/UpdateSecurityPolicyRequest.java",
+        "sha256": "sha256:9f8865dfab555a7fb70d7d8d661566f592937aefffedaa367822bfc01c2c37ae"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthPolicyIntegrationTest.java",
+        "sha256": "sha256:32d4e6b4be7602bd9ee2f5ff4cfe148edad5d29ab346b42d91187b07b70094b6"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AuthPasswordPolicyIT.java",
+        "sha256": "sha256:b8e7298c750ccefdded8961bbce60f065103f53ae5e385fedf4909edef940c9c"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyApiIT.java",
+        "sha256": "sha256:61bc322f78b178adbb408511873ab4ecbf38fbad8cb2c8c1ae540cbd896dd88a"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyAuditIT.java",
+        "sha256": "sha256:c4bdbbf0567f958f50c2a911143796afcccb57a173807e01fa70221859ed4bff"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+        "sha256": "sha256:ca8568f9a52f1eeb410f8c199098328906107c22e62aec71b94ba751e9af71fa"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/PasswordPolicyServiceTest.java",
+        "sha256": "sha256:0c7bb3a87dac8e1df80183c24a3534492ce1cbc498cc9e6cee8fb22795d67de1"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyAuditLoggerTest.java",
+        "sha256": "sha256:919be476fe9543bf5a6f87535166e28e6f74f63ae56f784b53574b5a407ea52f"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyProviderTest.java",
+        "sha256": "sha256:ca378b36b698f8cce76d64775f306ec6903eb375eabd5c521d4b70fa2c951b9b"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyServiceTest.java",
+        "sha256": "sha256:d91102da1ffa48d424bc96782bb20ad2cc8fae3d8967684f6410f3ac0e6f7d2c"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/domain/SecurityPolicyValidationTest.java",
+        "sha256": "sha256:a1a98b17878d812ba8856431ad6e02065fe97cd2ef8b404357e98a3c1a08265c"
+      },
+      {
+        "path": "frontend/src/api/security-policy.ts",
+        "sha256": "sha256:cbbbde9a55cf9f949871036b7bb3c9c5a1827028d0773ddcbab5a7c57f4a6657"
+      },
+      {
+        "path": "frontend/src/router/modules/security-policy.ts",
+        "sha256": "sha256:7ef3311e957c64fcddd5f9ec26a39fb14f5db1dd9f207f72fb144689b5207b7b"
+      },
+      {
+        "path": "frontend/src/stores/security-policy.ts",
+        "sha256": "sha256:362ac3f025d7d58f0ec160e78fce4cf658cbd17558cca1197f268e7f75b0dc70"
+      },
+      {
+        "path": "frontend/src/views/security-policy/SecurityPolicyDiscardDialog.scss",
+        "sha256": "sha256:9fea3cc9bd708c224ae5cc4f0b83a242fceb17c4ddea655174123e08e318dcfa"
+      },
+      {
+        "path": "frontend/src/views/security-policy/SecurityPolicyDiscardDialog.vue",
+        "sha256": "sha256:6449539582fdb2d83c76845b2af896a19699127eafa6e891b8dfe0b7028d3f48"
+      },
+      {
+        "path": "frontend/src/views/security-policy/SecurityPolicyGroupCard.scss",
+        "sha256": "sha256:6536b5ec900cb31928920055a47e5131d90eede83abbe3328ea5781f887c08f5"
+      },
+      {
+        "path": "frontend/src/views/security-policy/SecurityPolicyGroupCard.vue",
+        "sha256": "sha256:36328a3b9b7c0e0cefa72a95c7332b2325dcc37d5f656db787b13561081afc9b"
+      },
+      {
+        "path": "frontend/src/views/security-policy/SecurityPolicyPage.scss",
+        "sha256": "sha256:9f1cea2a33a0cb438a4cfbc3ac84587c18c60e5fb3c5fbfc875d518c6ba87880"
+      },
+      {
+        "path": "frontend/src/views/security-policy/SecurityPolicyPage.vue",
+        "sha256": "sha256:bcc603e2fa439028b6dcb6b1a06a361de805fe20dc7592c2995475e28845e4ea"
+      },
+      {
+        "path": "frontend/src/views/security-policy/securityPolicyFormat.ts",
+        "sha256": "sha256:223f71e2e10d3e3fcaf687c1529d67d18112d56c84600ca5be2104cb7c870c7e"
+      },
+      {
+        "path": "frontend/src/views/security-policy/useSecurityPolicyPage.ts",
+        "sha256": "sha256:3f5937cc1541b781881412c3bd537c2ca2849dc5830077f6449c0bd611cd14f1"
+      },
+      {
+        "path": "frontend/tests/unit/security-policy/SecurityPolicyDiscardDialog.spec.ts",
+        "sha256": "sha256:549e760668001be6ab6d8ccbc99b339b893fd7a7f2948c248973b7af1f138840"
+      },
+      {
+        "path": "frontend/tests/unit/security-policy/SecurityPolicyGroupCard.spec.ts",
+        "sha256": "sha256:66f3050d917f011975a4d8e07fd419fcdfff685df40b603e1a63dc04556834c8"
+      },
+      {
+        "path": "frontend/tests/unit/security-policy/SecurityPolicyPage.spec.ts",
+        "sha256": "sha256:d1a49b292321517784faeb0db5d6dfdc59329d5ce04f8ecac9a9170d98479e28"
+      },
+      {
+        "path": "frontend/tests/unit/security-policy/securityPolicyApi.spec.ts",
+        "sha256": "sha256:c62099e908e127e70fdea5c55f9d8e81bc315abf7bd2237b40e5adffcff68ccf"
+      },
+      {
+        "path": "frontend/tests/unit/security-policy/securityPolicyFormat.spec.ts",
+        "sha256": "sha256:c4c8e461946a34714ac6cc3fbd761c5dba8250361b11f7af4c3714a35c907fea"
+      },
+      {
+        "path": "frontend/tests/unit/security-policy/securityPolicyRouter.spec.ts",
+        "sha256": "sha256:bd9038a942e1557d4d8ca8d6ba400b01439a8df5b9f4d82ec3fc15a9f87b3509"
+      },
+      {
+        "path": "frontend/tests/unit/security-policy/securityPolicyStore.spec.ts",
+        "sha256": "sha256:05d75f159c5000ec6a169d672bb2b3ad9c2339cf1c480951d80c75e1d11f43aa"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-AUTH-02-01-junit.xml",
+        "sha256": "sha256:e455723f50c7e2aa0a9920121ba700400e3c085cc7a29b7c0ac8df3624bd946f"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-AUTH-02-01.json",
+    "plan_hash": "sha256:d6849ff1ab0c588cdf957cfb3a67ec70daa39984ac87f208cab869d4a47daa11",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/auth/api/PasswordPolicyApi.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/PasswordPolicyService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyIdempotentSnapshot.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyProvider.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyView.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/PasswordHasher.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/SavedSecurityPolicy.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicy.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicyRepository.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicyRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSecurityPolicyMapper.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSecurityPolicyRecord.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/BCryptPasswordHasher.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/SecurityPolicyRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyAuthorizationInterceptor.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyController.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyResponse.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyWebConfig.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/UpdateSecurityPolicyRequest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthPolicyIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthPasswordPolicyIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyAuditIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/PasswordPolicyServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyAuditLoggerTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyProviderTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/domain/SecurityPolicyValidationTest.java",
+      "docs/tasks/rbac/rbac-task-auth-02-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/security-policy.ts",
+      "frontend/src/router/modules/security-policy.ts",
+      "frontend/src/stores/security-policy.ts",
+      "frontend/src/views/security-policy/SecurityPolicyDiscardDialog.scss",
+      "frontend/src/views/security-policy/SecurityPolicyDiscardDialog.vue",
+      "frontend/src/views/security-policy/SecurityPolicyGroupCard.scss",
+      "frontend/src/views/security-policy/SecurityPolicyGroupCard.vue",
+      "frontend/src/views/security-policy/SecurityPolicyPage.scss",
+      "frontend/src/views/security-policy/SecurityPolicyPage.vue",
+      "frontend/src/views/security-policy/securityPolicyFormat.ts",
+      "frontend/src/views/security-policy/useSecurityPolicyPage.ts",
+      "frontend/tests/unit/security-policy/SecurityPolicyDiscardDialog.spec.ts",
+      "frontend/tests/unit/security-policy/SecurityPolicyGroupCard.spec.ts",
+      "frontend/tests/unit/security-policy/SecurityPolicyPage.spec.ts",
+      "frontend/tests/unit/security-policy/securityPolicyApi.spec.ts",
+      "frontend/tests/unit/security-policy/securityPolicyFormat.spec.ts",
+      "frontend/tests/unit/security-policy/securityPolicyRouter.spec.ts",
+      "frontend/tests/unit/security-policy/securityPolicyStore.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:7ad2d096dd3899c4ae4ae6dbc85597226a1522df45a66f83ef9d3ddba1e7a0a3",
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "AC-AUTH-02-01 至 04、19 均有后端实现、集成测试与 AC 标签绑定：默认值查询（version=0、不写操作审计）、全量保存+9 项边界+版本递增+前后值审计、非法参数 400/110013 原值不变+失败审计、无权限 403/100003+失败审计、阈值 4 后第 5 次锁定 110004、空闲 20 分钟后 21 分钟访问 401/100002 且会话 EXPIRED；IF-AUTH-10 密码长度按 codePointCount、必需类别按 Java Unicode 分类（大写/标题字母、小写、Unicode 十进制数字、特殊字符排除字母/数字/空白/不换行空格/控制/格式字符），9 项范围与默认值严格符合 BR-AUTH-01-07/12，错误码 110008/110009/110010 正确。",
+      "consistency-traceability": "target_hash 与 evidence_hash 与 pack/DELIVERY 一致；53 个改动文件=plan.files=delivery_evidence.changed_files 且全部在 write_scope/doc_scope 内，不含已清理 active-task；51 个 code_files 哈希逐一复核匹配；task-list.md v2.0 更新 5 条 AC/进度/索引/§6/变更记录与 DELIVERY 一致；trace 缺失 16 条均为 TASK-AUTH-02-02 承接 TC；仅发现 §3 偏差 6 测试覆盖描述一处 minor 不准确。",
+      "api-db-uiux": "GET/PUT /v1/auth/security-policy 契约与 API-RBAC-001-06/07 一致：统一四字段信封、camelCase、成功 200/code=0、110013 在 error-codes.yaml 登记、100001/100002/100003/100005/100006 映射正确、重放 200+首次 data+Idempotent-Replay: true；幂等指纹与响应快照经无敏感词别名完整保留 9 项+version；DB 使用既有 auth_security_policy 表、参数化 SQL、显式列、policy_key+version 乐观锁与唯一键兜底；P08 页面覆盖 10 状态、3 组 9 项字段、范围/默认值提示、失焦/提交校验、110013 字段映射、100005 刷新、只读模式（含版本展示）、403/加载失败/骨架、离开确认框与 beforeunload。",
+      "implementation-correctness": "改动均在写域/doc_scope 内，未越界修改 platform/audit/pom/http.ts/router/index/layout/模板/契约/TASK §3；未发现 TODO/占位/未完成分支；成功审计与业务写同事务、失败审计 REQUIRES_NEW 重试 3 次且 P1-ALERT、权限求值异常默认拒绝；SecurityPolicyProvider 每次读库无缓存，Login/Captcha/Session/Password 链路均调用 currentPolicy() 即时生效；DELIVERY §3 六项偏差与 §4 遗留如实登记。",
+      "tests-evidence": "JUnit XML 49 suites/276 testcases 与 backend/target/surefire-reports 完全一致（testcase 集合逐一比对零差异），0 failure/error/skipped；新增 8 类 34 用例实际计数与 DELIVERY §1/§5 一致；前端 7 规格文件 43 用例（8/6/9/1/3/2/14）与 §1 一致，实跑 32 文件 213 用例全通过；10 条本任务 TC 自动化标识均在 AuthPolicyApiIT 中且通过；无 skip/禁用；仅 §3 偏差 6 对 Tab 焦点陷阱/焦点返回的测试覆盖表述不准确（minor）。",
+      "security-readability": "权限实时求值/默认拒绝/403 前失败审计、BCrypt cost=10 散列与匹配、审计仅含策略数值与版本或失败原因、不记录密码/验证码/令牌；代码与测试无真实凭据/密钥；DELIVERY 无模板填充句/占位符；未执行项（性能压测、Playwright E2E、真实浏览器/axe/读屏人工走查、渗透测试）均标注未验证并登记责任阶段与关闭条件；全特性 trace exit 1 与 G5 待审查状态表述与事实一致。"
+    },
+    "previous_findings_closure": {
+      "major_1_unicode_categories": "保持关闭：PasswordPolicyService.java:65-100 使用 isUpperCase/isTitleCase→upper、isLowerCase→lower、isDigit→digit，特殊字符要求 !isLetter && !isWhitespace && !isSpaceChar && !isISOControl && getType != FORMAT；PasswordPolicyServiceTest.java:70-94 覆盖汉字/全角数字/NBSP/零宽空格，AuthPasswordPolicyIT.java:41-43 断言 Abcdefghi密 触发 110010；JUnit 9+1 用例通过。",
+      "major_2_100002_cleanup_redirect": "保持关闭：security-policy.ts:139-141 清理内存令牌；useSecurityPolicyPage.ts:88-108,193-205 对加载/保存 100002 执行 authStore.signOut()、allowLeaveOnce 与 router.replace({path:'/login', query:{redirect: route.fullPath}})；SecurityPolicyPage.spec.ts:394-450 断言认证状态清理、令牌为空、/login?redirect=/security-policy 且无确认框，实跑通过。",
+      "minor_1_task_list_version": "保持关闭：task-list.md frontmatter version: v2.0 与变更记录 v2.0 一致；lint task-list exit 0。",
+      "minor_2_plan_annotation": "保持关闭：.sdlc/plans/TASK-AUTH-02-01.json:14 与 :85 已改为保留具体 @RequiresPermission 注解做纵深防御并说明平台拦截器再次校验一次，与 SecurityPolicyController.java:51,61 及 DELIVERY §3 偏差 1 一致；plan_hash 与 pack 一致 d6849ff1。",
+      "minor_3_readonly_version": "保持关闭：SecurityPolicyPage.vue:66-79 policy-version 不再受 !isReadOnly 限制；SecurityPolicyPage.spec.ts:120-135 只读用例断言「策略版本 v0」可见且保存按钮隐藏、字段 readonly 非 disabled，实跑通过。",
+      "minor_4_main_save_idempotency": "保持关闭：security-policy.ts:137-167 save() 对 pendingSave 同载荷转 retrySave()，updateField(:125-136) 修改输入清除 pendingSave；securityPolicyStore.spec.ts:214-267 与 SecurityPolicyPage.spec.ts:362-392 覆盖同键复键与修改后换键，实跑通过。",
+      "minor_5_cause_preserved": "保持关闭：SecurityPolicyService.java:147 传入 ruleException；SecurityPolicyOperationException.java:15-17 保留 cause；SecurityPolicyServiceTest.java:15-27 断言 hasCause，JUnit 通过。",
+      "minor_6_delivery_residual_sentence": "保持关闭：DELIVERY:35 已改为「第 1–7、9–10 项退出码 0 且均实测；第 8 项全特性 trace 真实退出码 1，缺口属 TASK-AUTH-02-02…第 11 项 G5 待独立审查通过并 review submit 后由门禁实测」，与 §5 表格一致。",
+      "recheck_minor_1_junit_count": "保持关闭：DELIVERY §3 偏差 3（:41）已改为 49 个 testsuite、276 个 testcase，与 §1/:20、§2/:31、§5/:57,:63,:73 及实际 JUnit/Surefire 一致。",
+      "recheck_minor_2_section2_wording": "保持关闭：DELIVERY §2 末行（:35）计数/退出码/第 11 项表述与 §5 一致，无「第 10 项输出后执行」残留。"
+    },
+    "not_covered": [
+      "未运行 ./backend/mvnw -q test 或 verify：backend/pom.xml 的 maven-antrun-plugin 在 test 阶段会覆盖 .sdlc/evidence/TASK-AUTH-01-01-junit.xml，Critic 只读约束下通过核对 backend/target/surefire-reports/TEST-*.xml（49 文件、276 tests、0 failure/error/skipped，时间 18:05 晚于后端源码最后修改 18:01）与 .sdlc/evidence/TASK-AUTH-02-01-junit.xml（49 testsuite/276 testcase，testcase 集合零差异）及哈希 e455723f 验证证据一致性。",
+      "未运行 pnpm --dir frontend build，以免写入 frontend/dist 等构建产物；已实际运行 pnpm --dir frontend test 通过 32 文件 213 用例。",
+      "TDD 红阶段（exit 1）为历史过程证据，无法在当前工作区独立复现，仅核对 DELIVERY §5/计划记录与当前绿灯执行及应答历史。",
+      "性能压测（50 并发登录）、Playwright 端到端、真实浏览器键盘/axe/读屏人工走查与渗透测试未执行，DELIVERY §3 偏差 6 与 §4 已如实标注未验证并登记 G6/上线前关闭条件。",
+      "全特性 trace 实际执行 exit 1（16 条 TRACE-COVERAGE-JUNIT error，均为 TC-AUTH-02-005 至 018、021、022，属 TASK-AUTH-02-02 尚未实现范围），未写入 verification_runs 的 exit_code=0 清单。",
+      "stage-check --phase G5 当前 exit 1 的 2 条 finding 均为「旧审查记录 evidence_hash/target_hash 过期」预期状态（旧记录对应清理 active-task 前证据 5447a6c8 与旧文档 dd7fb036）；本轮 review pack 计算当前 evidence_hash=7ad2d096 与 pack 一致，待 report 提交生成新审查记录后由门禁复验，非交付物缺陷。"
+    ],
+    "gates": {
+      "docpack_verify": "exit 0；ok=true tasks=1；生成区 113.3KB 超 64KB 软告警（已在 TASK §7 与 task-list §6 登记），TASK-CONTEXT-INCOMPLETE/TASK-SLICE-SET-MATCH 为零。",
+      "lint_delivery_junit": "exit 0；ok=true checked=1 findings=0 errors=0 warnings=0。",
+      "lint_task_list": "exit 0；ok=true checked=1 findings=0 errors=0 warnings=0。",
+      "lint_task": "exit 0；ok=true checked=1 findings=0 errors=0 warnings=0。",
+      "frontend_test": "exit 0；32 test files / 213 tests passed；新增 7 规格文件 43 用例与 DELIVERY 一致。",
+      "stage_check_g3": "exit 0；ok=true findings=0。",
+      "stage_check_g4": "exit 0；ok=true findings=0。",
+      "trace_auth_feat_02": "exit 1；16 条 TRACE-COVERAGE-JUNIT error，行号 23-36 对应 TC-AUTH-02-005～018、行号 39-40 对应 TC-AUTH-02-021/022，均为 TASK-AUTH-02-02 范围；本任务 10 条 TC 全部存在且通过，与 DELIVERY §4/§5 一致。",
+      "stage_check_g5": "exit 1（仅 G5-EVIDENCE-STALE 与 REVIEW-RESULT-STALE 两条旧审查记录过期告警；计划/写域/受保护路径/证据绑定其余检查无 finding）；等 review submit 新记录后应清零。",
+      "hashes_and_scope": "target_hash=a31b32b30784e7dec767edf25f4008e592bf0d2140453da8bb6a040b1c5b3812（一致）；evidence_hash=7ad2d096dd3899c4ae4ae6dbc85597226a1522df45a66f83ef9d3ddba1e7a0a3（fresh review pack 与 pack 文件一致）；JUnit sha256=e455723f...；plan sha256=d6849ff1...；changed_files=53=plan_files，51 code_files 哈希全匹配，无 .sdlc/active-task.json；JUnit 49 suites/276 testcase/0 failure,error,skipped，与 Surefire 逐用例集合零差异；新增 8 类 34 用例、前端 7 文件 43 用例。"
+    }
+  },
+  "prev_record_hash": "sha256:283d7901c59615cdfd3f2f78b9413aac91f8578e5b0d55d84baf1309b2cc9dea",
+  "record_hash": "sha256:fe19f34da34e11d5f1cce5859441a7909575fd5c44a9d125fff2b24162520c08"
+}

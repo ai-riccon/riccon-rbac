@@ -1,0 +1,88 @@
+.policy-group-card {
+  padding: var(--ric-space-24);
+  border: var(--ric-border-width) solid var(--ric-color-border-subtle);
+  border-radius: var(--ric-radius-md);
+  background: var(--ric-color-bg-surface);
+  box-shadow: var(--ric-shadow-sm);
+}
+
+.group-title {
+  margin: 0 0 var(--ric-space-16);
+  color: var(--ric-color-text-primary);
+  font-size: var(--ric-font-size-16);
+  font-weight: var(--ric-font-weight-semibold);
+  line-height: var(--ric-line-height-heading);
+}
+
+.field-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ric-space-16) var(--ric-space-24);
+}
+
+.policy-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-4);
+  min-width: 0;
+}
+
+.field-label {
+  color: var(--ric-color-text-primary);
+  font-size: var(--ric-font-size-14);
+  font-weight: var(--ric-font-weight-medium);
+}
+
+.field-input {
+  width: 100%;
+  min-height: var(--ric-control-height);
+  padding: 0 var(--ric-space-12);
+  border: var(--ric-border-width) solid var(--ric-color-border-control);
+  border-radius: var(--ric-radius-sm);
+  background: var(--ric-color-bg-surface);
+  color: var(--ric-color-text-primary);
+  font-size: var(--ric-font-size-14);
+  line-height: var(--ric-line-height-control);
+  font-variant-numeric: tabular-nums;
+
+  &:focus-visible {
+    outline: var(--ric-focus-width) solid var(--ric-color-focus-ring);
+    outline-offset: var(--ric-focus-offset);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--ric-color-danger-default);
+  }
+
+  &[readonly] {
+    border-color: var(--ric-color-border-subtle);
+    background: var(--ric-color-bg-subtle);
+    color: var(--ric-color-text-primary);
+  }
+
+  &:disabled {
+    border-color: var(--ric-color-border-subtle);
+    background: var(--ric-color-bg-disabled);
+    color: var(--ric-color-text-disabled);
+  }
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--ric-color-text-muted);
+  font-size: var(--ric-font-size-12);
+  overflow-wrap: anywhere;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--ric-color-danger-text);
+  font-size: var(--ric-font-size-12);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .field-list {
+    grid-template-columns: 1fr;
+  }
+}

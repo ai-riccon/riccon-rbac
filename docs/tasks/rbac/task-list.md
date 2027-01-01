@@ -1,6 +1,6 @@
 ---
 template_version: v4.0
-version: v1.9
+version: v2.0
 title: 任务开发与测试清单
 清单模式: 明细
 ---
@@ -41,14 +41,14 @@ title: 任务开发与测试清单
 
 ## 3. 进度总览
 
-按活动特性汇总需求与测试进度：FR 数与 AC 总数等于该特性当前有效数量，开发完成 AC 数只统计开发状态为开发完成的 AC 行，测试通过 AC 数只统计测试状态为测试通过的 AC 行；当前 TASK-AUTH-01-01 与 TASK-AUTH-01-02 已交付 FEAT-AUTH-01 全部 20 条 AC 开发，TASK-DEPT-01-01 已交付 FEAT-DEPT-01 的 13 条 AC 开发（AC-DEPT-01-07 待 TASK-DEPT-01-02），TASK-MENU-01-01 已交付 FEAT-MENU-01 的 14 条 AC 开发（AC-MENU-01-07/08 待 TASK-MENU-01-03，AC-MENU-01-10 待 TASK-MENU-01-02），其余任务未开始，测试执行尚未开始。
+按活动特性汇总需求与测试进度：FR 数与 AC 总数等于该特性当前有效数量，开发完成 AC 数只统计开发状态为开发完成的 AC 行，测试通过 AC 数只统计测试状态为测试通过的 AC 行；当前 TASK-AUTH-01-01 与 TASK-AUTH-01-02 已交付 FEAT-AUTH-01 全部 20 条 AC 开发，TASK-DEPT-01-01 已交付 FEAT-DEPT-01 的 13 条 AC 开发（AC-DEPT-01-07 待 TASK-DEPT-01-02），TASK-MENU-01-01 已交付 FEAT-MENU-01 的 14 条 AC 开发（AC-MENU-01-07/08 待 TASK-MENU-01-03，AC-MENU-01-10 待 TASK-MENU-01-02），TASK-AUTH-02-01 已交付 FEAT-AUTH-02 的 5 条 AC 开发（AC-AUTH-02-01 至 04、19；AC-AUTH-02-05 至 18 待 TASK-AUTH-02-02），其余任务未开始，测试执行尚未开始。
 
 <!-- table:task-progress -->
 
 | 模块 | 特性 | FR 数 | AC 总数 | 开发完成 AC 数 | 测试通过 AC 数 | 特性状态 | 最近更新 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | MOD-AUTH | FEAT-AUTH-01 | 7 | 20 | 20 | 0 | 开发中 | 2027-01-01 |
-| MOD-AUTH | FEAT-AUTH-02 | 5 | 19 | 0 | 0 | 未开始 | 2027-01-01 |
+| MOD-AUTH | FEAT-AUTH-02 | 5 | 19 | 5 | 0 | 开发中 | 2027-01-01 |
 | MOD-USER | FEAT-USER-01 | 8 | 20 | 0 | 0 | 未开始 | 2027-01-01 |
 | MOD-ROLE | FEAT-ROLE-01 | 6 | 16 | 0 | 0 | 未开始 | 2027-01-01 |
 | MOD-ROLE | FEAT-ROLE-02 | 6 | 21 | 0 | 0 | 未开始 | 2027-01-01 |
@@ -60,7 +60,7 @@ title: 任务开发与测试清单
 
 ## 4. 需求开发与测试清单
 
-逐条列出全部活动特性的全部有效验收标准，开发任务列填写覆盖该 AC 的全部 TASK 编号，测试用例列绑定现有 TC 用例集的真实 TC 编号；TASK-AUTH-01-01 与 TASK-AUTH-01-02 已标记 FEAT-AUTH-01 全部 20 条 AC 开发完成并回填 JUnit 证据，TASK-DEPT-01-01 已标记 FEAT-DEPT-01 的 13 条 AC 开发完成并回填 JUnit 证据（AC-DEPT-01-07 由 TASK-DEPT-01-02 承接），TASK-MENU-01-01 已标记 FEAT-MENU-01 的 14 条 AC 开发完成并回填 JUnit 证据（AC-MENU-01-07/08 由 TASK-MENU-01-03 承接、AC-MENU-01-10 由 TASK-MENU-01-02 承接），其余任务开发未开始，测试均未开始，测试报告证据待 G6 阶段回填。
+逐条列出全部活动特性的全部有效验收标准，开发任务列填写覆盖该 AC 的全部 TASK 编号，测试用例列绑定现有 TC 用例集的真实 TC 编号；TASK-AUTH-01-01 与 TASK-AUTH-01-02 已标记 FEAT-AUTH-01 全部 20 条 AC 开发完成并回填 JUnit 证据，TASK-DEPT-01-01 已标记 FEAT-DEPT-01 的 13 条 AC 开发完成并回填 JUnit 证据（AC-DEPT-01-07 由 TASK-DEPT-01-02 承接），TASK-MENU-01-01 已标记 FEAT-MENU-01 的 14 条 AC 开发完成并回填 JUnit 证据（AC-MENU-01-07/08 由 TASK-MENU-01-03 承接、AC-MENU-01-10 由 TASK-MENU-01-02 承接），TASK-AUTH-02-01 已标记 FEAT-AUTH-02 的 5 条 AC（AC-AUTH-02-01 至 04、19）开发完成并回填 JUnit 证据（AC-AUTH-02-05 至 18 由 TASK-AUTH-02-02 承接），其余任务开发未开始，测试均未开始，测试报告证据待 G6 阶段回填。
 
 <!-- table:task-checklist -->
 
@@ -86,10 +86,10 @@ title: 任务开发与测试清单
 | MOD-AUTH | FEAT-AUTH-01 | FR-AUTH-01-06 | AC-AUTH-01-18 | TASK-AUTH-01-02 | 开发完成 | TC-AUTH-01-018 | 未测试 | .sdlc/evidence/TASK-AUTH-01-02-junit.xml |
 | MOD-AUTH | FEAT-AUTH-01 | FR-AUTH-01-07 | AC-AUTH-01-19 | TASK-AUTH-01-01 | 开发完成 | TC-AUTH-01-019 | 未测试 | .sdlc/evidence/TASK-AUTH-01-01-junit.xml |
 | MOD-AUTH | FEAT-AUTH-01 | FR-AUTH-01-07 | AC-AUTH-01-20 | TASK-AUTH-01-01 | 开发完成 | TC-AUTH-01-020 | 未测试 | .sdlc/evidence/TASK-AUTH-01-01-junit.xml |
-| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 | AC-AUTH-02-01 | TASK-AUTH-02-01 | 未开始 | TC-AUTH-02-001、TC-AUTH-02-023、TC-AUTH-02-024、TC-AUTH-02-025、TC-AUTH-02-026 | 未测试 | — |
-| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 | AC-AUTH-02-02 | TASK-AUTH-02-01 | 未开始 | TC-AUTH-02-002 | 未测试 | — |
-| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 | AC-AUTH-02-03 | TASK-AUTH-02-01 | 未开始 | TC-AUTH-02-003 | 未测试 | — |
-| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 | AC-AUTH-02-04 | TASK-AUTH-02-01 | 未开始 | TC-AUTH-02-004 | 未测试 | — |
+| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 | AC-AUTH-02-01 | TASK-AUTH-02-01 | 开发完成 | TC-AUTH-02-001、TC-AUTH-02-023、TC-AUTH-02-024、TC-AUTH-02-025、TC-AUTH-02-026 | 未测试 | .sdlc/evidence/TASK-AUTH-02-01-junit.xml |
+| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 | AC-AUTH-02-02 | TASK-AUTH-02-01 | 开发完成 | TC-AUTH-02-002 | 未测试 | .sdlc/evidence/TASK-AUTH-02-01-junit.xml |
+| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 | AC-AUTH-02-03 | TASK-AUTH-02-01 | 开发完成 | TC-AUTH-02-003 | 未测试 | .sdlc/evidence/TASK-AUTH-02-01-junit.xml |
+| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 | AC-AUTH-02-04 | TASK-AUTH-02-01 | 开发完成 | TC-AUTH-02-004 | 未测试 | .sdlc/evidence/TASK-AUTH-02-01-junit.xml |
 | MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-02 | AC-AUTH-02-05 | TASK-AUTH-02-02 | 未开始 | TC-AUTH-02-005 | 未测试 | — |
 | MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-02 | AC-AUTH-02-06 | TASK-AUTH-02-02 | 未开始 | TC-AUTH-02-006 | 未测试 | — |
 | MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-02 | AC-AUTH-02-07 | TASK-AUTH-02-02 | 未开始 | TC-AUTH-02-007 | 未测试 | — |
@@ -104,7 +104,7 @@ title: 任务开发与测试清单
 | MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-05 | AC-AUTH-02-16 | TASK-AUTH-02-02 | 未开始 | TC-AUTH-02-016 | 未测试 | — |
 | MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-05 | AC-AUTH-02-17 | TASK-AUTH-02-02 | 未开始 | TC-AUTH-02-017 | 未测试 | — |
 | MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-05 | AC-AUTH-02-18 | TASK-AUTH-02-02 | 未开始 | TC-AUTH-02-018 | 未测试 | — |
-| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 | AC-AUTH-02-19 | TASK-AUTH-02-01 | 未开始 | TC-AUTH-02-019、TC-AUTH-02-020 | 未测试 | — |
+| MOD-AUTH | FEAT-AUTH-02 | FR-AUTH-02-01 | AC-AUTH-02-19 | TASK-AUTH-02-01 | 开发完成 | TC-AUTH-02-019、TC-AUTH-02-020 | 未测试 | .sdlc/evidence/TASK-AUTH-02-01-junit.xml |
 | MOD-USER | FEAT-USER-01 | FR-USER-01-01 | AC-USER-01-01 | TASK-USER-01-01 | 未开始 | TC-USER-01-001 | 未测试 | — |
 | MOD-USER | FEAT-USER-01 | FR-USER-01-01 | AC-USER-01-02 | TASK-USER-01-01 | 未开始 | TC-USER-01-002 | 未测试 | — |
 | MOD-USER | FEAT-USER-01 | FR-USER-01-02 | AC-USER-01-03 | TASK-USER-01-01 | 未开始 | TC-USER-01-003、TC-USER-01-027、TC-USER-01-028、TC-USER-01-029、TC-USER-01-030、TC-USER-01-031、TC-USER-01-033、TC-USER-01-038 | 未测试 | — |
@@ -252,7 +252,7 @@ title: 任务开发与测试清单
 | TASK-AUDIT-01-02 | — | AC-AUDIT-01-05、AC-AUDIT-01-08、AC-AUDIT-01-12、AC-AUDIT-01-13、AC-AUDIT-01-14 | FR-AUDIT-01-02、FR-AUDIT-01-04、FR-AUDIT-01-05 | FEAT-AUDIT-01 | MOD-AUDIT | — |
 | TASK-AUTH-01-01 | docs/tasks/rbac/rbac-task-auth-01-01-delivery.md | AC-AUTH-01-01、AC-AUTH-01-02、AC-AUTH-01-03、AC-AUTH-01-04、AC-AUTH-01-05、AC-AUTH-01-06、AC-AUTH-01-07、AC-AUTH-01-08、AC-AUTH-01-09、AC-AUTH-01-10、AC-AUTH-01-11、AC-AUTH-01-19、AC-AUTH-01-20 | FR-AUTH-01-01、FR-AUTH-01-02、FR-AUTH-01-03、FR-AUTH-01-07 | FEAT-AUTH-01 | MOD-AUTH | .sdlc/evidence/TASK-AUTH-01-01-junit.xml |
 | TASK-AUTH-01-02 | docs/tasks/rbac/rbac-task-auth-01-02-delivery.md | AC-AUTH-01-12、AC-AUTH-01-13、AC-AUTH-01-14、AC-AUTH-01-15、AC-AUTH-01-16、AC-AUTH-01-17、AC-AUTH-01-18 | FR-AUTH-01-04、FR-AUTH-01-05、FR-AUTH-01-06 | FEAT-AUTH-01 | MOD-AUTH | .sdlc/evidence/TASK-AUTH-01-02-junit.xml |
-| TASK-AUTH-02-01 | — | AC-AUTH-02-01、AC-AUTH-02-02、AC-AUTH-02-03、AC-AUTH-02-04、AC-AUTH-02-19 | FR-AUTH-02-01 | FEAT-AUTH-02 | MOD-AUTH | — |
+| TASK-AUTH-02-01 | docs/tasks/rbac/rbac-task-auth-02-01-delivery.md | AC-AUTH-02-01、AC-AUTH-02-02、AC-AUTH-02-03、AC-AUTH-02-04、AC-AUTH-02-19 | FR-AUTH-02-01 | FEAT-AUTH-02 | MOD-AUTH | .sdlc/evidence/TASK-AUTH-02-01-junit.xml |
 | TASK-AUTH-02-02 | — | AC-AUTH-02-05、AC-AUTH-02-06、AC-AUTH-02-07、AC-AUTH-02-08、AC-AUTH-02-09、AC-AUTH-02-10、AC-AUTH-02-11、AC-AUTH-02-12、AC-AUTH-02-13、AC-AUTH-02-14、AC-AUTH-02-15、AC-AUTH-02-16、AC-AUTH-02-17、AC-AUTH-02-18 | FR-AUTH-02-02、FR-AUTH-02-03、FR-AUTH-02-04、FR-AUTH-02-05 | FEAT-AUTH-02 | MOD-AUTH | — |
 | TASK-CONFIG-01-01 | — | AC-CONFIG-01-01、AC-CONFIG-01-02、AC-CONFIG-01-03、AC-CONFIG-01-04、AC-CONFIG-01-05、AC-CONFIG-01-06、AC-CONFIG-01-07、AC-CONFIG-01-08、AC-CONFIG-01-09、AC-CONFIG-01-10、AC-CONFIG-01-11、AC-CONFIG-01-12、AC-CONFIG-01-13、AC-CONFIG-01-14、AC-CONFIG-01-15、AC-CONFIG-01-16 | FR-CONFIG-01-01、FR-CONFIG-01-02、FR-CONFIG-01-03、FR-CONFIG-01-04、FR-CONFIG-01-05 | FEAT-CONFIG-01 | MOD-CONFIG | — |
 | TASK-CONFIG-02-01 | — | AC-CONFIG-02-01、AC-CONFIG-02-02、AC-CONFIG-02-03、AC-CONFIG-02-04、AC-CONFIG-02-05、AC-CONFIG-02-06、AC-CONFIG-02-07、AC-CONFIG-02-08、AC-CONFIG-02-09、AC-CONFIG-02-10、AC-CONFIG-02-11、AC-CONFIG-02-12 | FR-CONFIG-02-01、FR-CONFIG-02-02、FR-CONFIG-02-03、FR-CONFIG-02-04、FR-CONFIG-02-05 | FEAT-CONFIG-02 | MOD-CONFIG | — |
@@ -268,7 +268,7 @@ title: 任务开发与测试清单
 
 ## 6. 遗漏与差异
 
-无遗漏：全部 10 个特性、173 条 AC 已由 17 个 TASK 完整覆盖且无重复，TC 映射取自既有 TP-RBAC-001 与 10 份 TC 用例集（本会话未修改 TP/TC）。TASK-AUTH-01-01、TASK-AUTH-01-02、TASK-DEPT-01-01 与 TASK-MENU-01-01 已交付 DELIVERY 与 JUnit 证据；其余任务尚未存在 DELIVERY，TR 与 BUG 属于 G6 后续阶段产物，测试均未测试。TASK-AUTH-01-02、TASK-DEPT-01-01 与 TASK-MENU-01-01 的 JUnit 证据由真实 Surefire 报告经 Maven 聚合生成（backend/pom.xml 不在写域未修改），P07/P05 路由/布局共享集成边界与 JUnit 聚合方式见各自任务 DELIVERY §3。差异 DIFF-TASKLIST-001：17 个 TASK 的 docpack 生成区刷新后实测 95,159 至 198,272 字节（约 93KB 至 194KB，合计约 2.09MB），17 个均超过 64KB 软预算；原因为新投影已严格遵循 TASK §2 需读章节硬上界并支持 §N.M 小数子节，但当前各 TASK §2 需读章节仍为宽范围声明（如 UIUX-RBAC-001 的 1-5、TD-RBAC-001 的 4-8、DB-RBAC-001 的 2-4 与 6-9），必需上游投影仍超限；影响范围为体积软告警与单任务阅读成本，不影响 TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH（均为 0、coverage.complete=true）；处理结论：不删除必需上下文、不降低覆盖，保留全部必需上游引用并在各 TASK 第 7 节登记风险，关闭条件为后续通过 CR 收窄 §2 需读章节（支持 §N.M 小数子节）或拆分任务后重新 docpack refresh/verify 使单 TASK 生成区≤64KB。
+无遗漏：全部 10 个特性、173 条 AC 已由 17 个 TASK 完整覆盖且无重复，TC 映射取自既有 TP-RBAC-001 与 10 份 TC 用例集（本会话未修改 TP/TC）。TASK-AUTH-01-01、TASK-AUTH-01-02、TASK-DEPT-01-01、TASK-MENU-01-01 与 TASK-AUTH-02-01 已交付 DELIVERY 与 JUnit 证据；其余任务尚未存在 DELIVERY，TR 与 BUG 属于 G6 后续阶段产物，测试均未测试。TASK-AUTH-01-02、TASK-DEPT-01-01、TASK-MENU-01-01 与 TASK-AUTH-02-01 的 JUnit 证据由真实 Surefire 报告经等价聚合生成（backend/pom.xml 不在写域未修改），P07/P05/P08 路由/布局共享集成边界与 JUnit 聚合方式见各自任务 DELIVERY §3。TASK-AUTH-02-01 交付后 FEAT-AUTH-02 的 TC-AUTH-02-005 至 018、021、022 对应 TASK-AUTH-02-02 尚未实现，故全特性 trace 仍返回 exit 1，待 TASK-AUTH-02-02 交付后清零。差异 DIFF-TASKLIST-001：17 个 TASK 的 docpack 生成区刷新后实测 95,159 至 198,272 字节（约 93KB 至 194KB，合计约 2.09MB），17 个均超过 64KB 软预算；原因为新投影已严格遵循 TASK §2 需读章节硬上界并支持 §N.M 小数子节，但当前各 TASK §2 需读章节仍为宽范围声明（如 UIUX-RBAC-001 的 1-5、TD-RBAC-001 的 4-8、DB-RBAC-001 的 2-4 与 6-9），必需上游投影仍超限；影响范围为体积软告警与单任务阅读成本，不影响 TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH（均为 0、coverage.complete=true）；处理结论：不删除必需上下文、不降低覆盖，保留全部必需上游引用并在各 TASK 第 7 节登记风险，关闭条件为后续通过 CR 收窄 §2 需读章节（支持 §N.M 小数子节）或拆分任务后重新 docpack refresh/verify 使单 TASK 生成区≤64KB。
 
 ## 变更记录
 
@@ -284,6 +284,7 @@ title: 任务开发与测试清单
 | v1.7 | 2027-01-01 | Agent | TASK-AUTH-01-02 交付：7 条 AC 标记开发完成并回填交付说明与 JUnit 证据，FEAT-AUTH-01 进度更新为 20/20 AC 开发完成 |
 | v1.8 | 2027-01-01 | Agent | TASK-DEPT-01-01 交付：13 条 AC 标记开发完成并回填交付说明与 JUnit 证据，FEAT-DEPT-01 进度更新为 13/14 AC 开发完成（AC-DEPT-01-07 由 TASK-DEPT-01-02 承接） |
 | v1.9 | 2027-01-01 | Agent | TASK-MENU-01-01 交付：14 条 AC 标记开发完成并回填交付说明与 JUnit 证据，FEAT-MENU-01 进度更新为 14/17 AC 开发完成（AC-MENU-01-07/08 由 TASK-MENU-01-03 承接、AC-MENU-01-10 由 TASK-MENU-01-02 承接） |
+| v2.0 | 2027-01-01 | Agent | TASK-AUTH-02-01 交付：AC-AUTH-02-01 至 04、19 共 5 条 AC 标记开发完成并回填交付说明与 JUnit 证据，FEAT-AUTH-02 进度更新为 5/19 AC 开发完成（AC-AUTH-02-05 至 18 由 TASK-AUTH-02-02 承接），记录全特性 trace 仍待 TASK-AUTH-02-02 清零 |
 
 <!-- table:change-map -->
 

@@ -28,6 +28,7 @@ import com.riccon.rbac.auth.domain.CredentialRepository;
 import com.riccon.rbac.auth.domain.LoginRateLimiter;
 import com.riccon.rbac.auth.domain.PasswordVerifier;
 import com.riccon.rbac.auth.domain.RateLimiter;
+import com.riccon.rbac.auth.domain.SavedSecurityPolicy;
 import com.riccon.rbac.auth.domain.SecurityPolicyRepository;
 import com.riccon.rbac.auth.domain.TokenGenerator;
 import com.riccon.rbac.platform.domain.ApiErrorCode;
@@ -208,14 +209,51 @@ final class AuthTestDoubles {
 
     static final class InMemorySecurityPolicyRepository implements SecurityPolicyRepository {
         private final Map<String, Integer> values = new LinkedHashMap<>();
+        private final Map<String, Integer> rowVersions = new LinkedHashMap<>();
 
         void put(String key, int value) {
             values.put(key, value);
+            rowVersions.putIfAbsent(key, 0);
+        }
+
+        void setVersion(int version) {
+            for (String key : values.keySet()) {
+                rowVersions.put(key, version);
+            }
         }
 
         @Override
         public Map<String, Integer> loadPolicyValues() {
-            return values;
+            return loadSavedState().values();
+        }
+
+        @Override
+        public SavedSecurityPolicy loadSavedState() {
+            if (values.isEmpty()) {
+                return SavedSecurityPolicy.empty();
+            }
+            int version = rowVersions.values().stream().findFirst().orElse(0);
+            return new SavedSecurityPolicy(values, version);
+        }
+
+        @Override
+        public boolean updateValue(String policyKey, int policyValue, int expectedVersion) {
+            if (!values.containsKey(policyKey) || rowVersions.get(policyKey) != expectedVersion) {
+                return false;
+            }
+            values.put(policyKey, policyValue);
+            rowVersions.put(policyKey, expectedVersion + 1);
+            return true;
+        }
+
+        @Override
+        public boolean insertValue(String policyKey, int policyValue, int version) {
+            if (values.containsKey(policyKey)) {
+                return false;
+            }
+            values.put(policyKey, policyValue);
+            rowVersions.put(policyKey, version);
+            return true;
         }
     }
 

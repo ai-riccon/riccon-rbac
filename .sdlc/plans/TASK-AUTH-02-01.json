@@ -1,0 +1,174 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-AUTH-02-01",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-auth-02-01-security-policy.md",
+    "covers_ac": [
+      "AC-AUTH-02-01",
+      "AC-AUTH-02-02",
+      "AC-AUTH-02-03",
+      "AC-AUTH-02-04",
+      "AC-AUTH-02-19"
+    ],
+    "note": "docpack verify 已通过（ok=true；生成区 113.3KB 超 64KB 软预算告警沿用 TASK §7 与 task-list §6 已登记风险，不删引用或降覆盖）；G4 stage-check 通过且无未关闭开放问题。仅修改 TASK write_scope/doc_scope 内文件。write_scope 不含 platform/ApiErrorCode.java、platform/AuthorizationInterceptor.java，故在 auth 写域内新增局部 110013 异常/异常处理器与安全策略权限+失败审计拦截器（调用 role.api.PermissionCheckService 以最高优先级校验 sys:security-policy:view/update 并在 403/100003 前写失败审计；控制器保留具体 @RequiresPermission 注解做纵深防御，因平台拦截器不写失败审计而允许该单接口低流量请求重复一次权限求值）；平台 IdempotencyService 的敏感键过滤器会剔除含 password/captcha 的键，故在 auth 服务内以无冲突逻辑别名组装全量 9 项+version 的请求指纹与响应快照并映射回 SecurityPolicy 视图，保证同键同参重放与同键异参/跨用户 100006 语义。backend/pom.xml 不在写域（anrun 固定覆盖 TASK-AUTH-01-01-junit.xml），以真实 Surefire XML 聚合 .sdlc/evidence/TASK-AUTH-02-01-junit.xml 并恢复历史证据。frontend/src/api/http.ts 不在写域，security-policy.ts 内局部封装写请求读取 Idempotent-Replay；router/index.ts 与 layout 不在写域，交付独立路由模块与可传 canUpdate 的 P08 页面，DELIVERY §3/§4 登记偏差与交接。TDD 严格执行红→绿→重构；后端 JUnit 5 + Testcontainers MySQL 8.4/Redis 7.4 + ArchUnit，前端 Vitest。AuthPolicyApiIT 方法名与 TC-AUTH-02-001/002/003/004/019/020/023/024/025/026 自动化测试标识完全一致。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/auth/api/PasswordPolicyApi.java",
+    "backend/src/main/java/com/riccon/rbac/auth/domain/SavedSecurityPolicy.java",
+    "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicy.java",
+    "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicyRepository.java",
+    "backend/src/main/java/com/riccon/rbac/auth/domain/SecurityPolicyRuleException.java",
+    "backend/src/main/java/com/riccon/rbac/auth/domain/PasswordHasher.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyProvider.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyView.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyOperationException.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyAuditLogger.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyService.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/SecurityPolicyIdempotentSnapshot.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/PasswordPolicyService.java",
+    "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSecurityPolicyRecord.java",
+    "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSecurityPolicyMapper.java",
+    "backend/src/main/java/com/riccon/rbac/auth/infra/SecurityPolicyRepositoryImpl.java",
+    "backend/src/main/java/com/riccon/rbac/auth/infra/BCryptPasswordHasher.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyController.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyResponse.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/UpdateSecurityPolicyRequest.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyExceptionHandler.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyAuthorizationInterceptor.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/SecurityPolicyWebConfig.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+    "backend/src/test/java/com/riccon/rbac/auth/domain/SecurityPolicyValidationTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyProviderTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/PasswordPolicyServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/SecurityPolicyAuditLoggerTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthPolicyIntegrationTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyApiIT.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AuthPolicyAuditIT.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AuthPasswordPolicyIT.java",
+    "frontend/src/api/security-policy.ts",
+    "frontend/src/stores/security-policy.ts",
+    "frontend/src/router/modules/security-policy.ts",
+    "frontend/src/views/security-policy/securityPolicyFormat.ts",
+    "frontend/src/views/security-policy/useSecurityPolicyPage.ts",
+    "frontend/src/views/security-policy/SecurityPolicyPage.vue",
+    "frontend/src/views/security-policy/SecurityPolicyPage.scss",
+    "frontend/src/views/security-policy/SecurityPolicyGroupCard.vue",
+    "frontend/src/views/security-policy/SecurityPolicyGroupCard.scss",
+    "frontend/src/views/security-policy/SecurityPolicyDiscardDialog.vue",
+    "frontend/src/views/security-policy/SecurityPolicyDiscardDialog.scss",
+    "frontend/tests/unit/security-policy/securityPolicyApi.spec.ts",
+    "frontend/tests/unit/security-policy/securityPolicyFormat.spec.ts",
+    "frontend/tests/unit/security-policy/securityPolicyStore.spec.ts",
+    "frontend/tests/unit/security-policy/securityPolicyRouter.spec.ts",
+    "frontend/tests/unit/security-policy/SecurityPolicyGroupCard.spec.ts",
+    "frontend/tests/unit/security-policy/SecurityPolicyDiscardDialog.spec.ts",
+    "frontend/tests/unit/security-policy/SecurityPolicyPage.spec.ts",
+    "docs/tasks/rbac/rbac-task-auth-02-01-delivery.md",
+    "docs/tasks/rbac/task-list.md"
+  ],
+  "steps": [
+    "核对上游与上下文：docpack verify 已通过（ok=true，113.3KB 软告警登记）、G4 stage-check 通过、无未关闭开放问题；加载 sdlc-implement 与 sdlc-test-driven-development 并读取适用规范（Agent 协作与交付规约、Java 后端编码、前端编码、接口设计、MySQL 数据库设计、安全开发、测试规范）。",
+    "计划经人类确认后写入 .sdlc/active-task.json（task=TASK-AUTH-02-01，plan=.sdlc/plans/TASK-AUTH-02-01.json），并确认 Maven Wrapper、pnpm、Docker/Testcontainers 可用。",
+    "红阶段（后端）：先新增 SecurityPolicyValidationTest、SecurityPolicyProviderTest、PasswordPolicyServiceTest、SecurityPolicyAuditLoggerTest、AbstractAuthPolicyIntegrationTest、AuthPolicyApiIT（方法名严格匹配 TC-AUTH-02-001/002/003/004/019/020/023/024/025/026 的自动化标识）、AuthPolicyAuditIT、AuthPasswordPolicyIT，并同步扩展 AuthTestDoubles 的内存策略仓储接口；实跑 ./backend/mvnw -q test，保留因缺 110013 异常/策略读写接口/密码复杂度 API 导致的编译或断言失败红灯证据。",
+    "红阶段（前端）：先新增 securityPolicyApi/Format/Store/Router/SecurityPolicyGroupCard/SecurityPolicyDiscardDialog/SecurityPolicyPage 共 7 个 Vitest 规格文件，覆盖 P08 9 项字段与三组卡片、范围与最小/最大长度联动校验、错误摘要与字段 aria 关联、只读/403/加载/失败/100005/110013 状态、保存成功轻提示、幂等键网络重试复用、重放提示、未保存离开确认与焦点；实跑 pnpm --dir frontend test，保留因缺模块失败红灯证据。",
+    "绿阶段（后端最小实现）：扩展 SecurityPolicy 领域校验（9 项范围、最小不大于最大、非法字段具体消息）与 key/value/快照映射；仓储端口/MyBatis Mapper/RepositoryImpl 实现默认回退读取与按 policy_key 的 version 乐观锁更新/插入；SecurityPolicyService 在 IdempotencyService 事务内执行候选校验、版本一致校验、9 项原子写入与成功审计（变更前后 JSON），事务回滚后 REQUIRES_NEW 重试 3 次写失败审计（不记录变更前后值）；SecurityPolicyController 提供 GET/PUT /v1/auth/security-policy 与 Idempotent-Replay 头；局部 SecurityPolicyExceptionHandler 输出 110013 并处理参数校验 100001 的失败审计；SecurityPolicyAuthorizationInterceptor 校验 sys:security-policy:view/update 并写权限失败审计；PasswordPolicyService 实现 auth.api.PasswordPolicyApi（IF-AUTH-10 当前策略长度/类别校验与 BCrypt 散列/匹配），确保登录/会话/验证码实时读取当前策略。",
+    "绿阶段（前端最小实现）：实现 security-policy API（zod 边界与 camelCase 直通、读取 Idempotent-Replay 响应头、幂等键与错误码透传）、Pinia store（加载请求序号防乱序、表单基线与脏检查、保存/网络失败同键重试/重放处理）、P08 页面与分组卡片/离开确认框（页头文案与策略版本、信息条、三组表单与字段范围/默认值提示、失焦/提交校验、错误摘要聚焦、字段级 110013 映射与保留输入、100005 刷新数据、只读模式可复制字段、加载/失败/403 状态、4 秒成功提示、beforeunload 与路由离开确认）、独立 security-policy 路由模块。",
+    "重构并验证：保持后端/前端全部测试全绿；执行 ./backend/mvnw -q test、./backend/mvnw -q verify、pnpm --dir frontend test、pnpm --dir frontend build；运行后以 git 恢复被 pom antrun 覆盖的 TASK-AUTH-01-01-junit.xml 基线，并从 backend/target/surefire-reports 真实 Surefire XML 聚合生成 .sdlc/evidence/TASK-AUTH-02-01-junit.xml（0 failure/error/skipped）。",
+    "交付：按 delivery-note-template 编写 docs/tasks/rbac/rbac-task-auth-02-01-delivery.md（改动摘要、逐章自检含适用规范强制条款与真实命令/退出码、偏差与处理含平台写域局部适配/幂等键别名/JUnit 聚合/前端局部封装与路由未挂载、遗留清单含其他 AC 由 TASK-AUTH-02-02 承接与未执行验证、验证记录与证据哈希、Agent 参与）；更新 docs/tasks/rbac/task-list.md 5 条 AC 标开发完成、FEAT-AUTH-02 进度、任务索引、变更记录并保持 TASKLIST-CONSISTENCY。",
+    "门禁与独立 Critic：运行 docpack verify、lint DELIVERY --junit、lint task-list、trace 适用路径、stage-check G5；执行 review pack --file DELIVERY --author-session <当前会话>，派生全新只读 Critic 子会话输出 critic-report/v1（critic_session isolated、standards_checked 真实条款、verification_runs 真实复跑、evidence_hash），review submit 记录；如有阻断按预算整改并复检通过后清理 .sdlc/active-task.json。"
+  ],
+  "risks": [
+    {
+      "risk": "write_scope 不含 platform/domain/ApiErrorCode.java 与 platform/interfaces/AuthorizationInterceptor.java，缺少 110013 错误码且平台拦截器不写权限失败审计",
+      "mitigation": "在 auth/domain 定义 SecurityPolicyRuleException、auth/application 定义 SecurityPolicyOperationException(110013,400)、auth/interfaces 定义仅作用于 SecurityPolicyController 的高优先级 SecurityPolicyExceptionHandler；在 auth/interfaces 注册最高优先级 SecurityPolicyAuthorizationInterceptor，调用 role.api.PermissionCheckService 校验 sys:security-policy:view/update 并在 403/100003 前以 REQUIRES_NEW 重试 3 次写失败审计；控制器方法保留具体 @RequiresPermission 注解做纵深防御（平台拦截器随后会再次校验一次，换取平台默认拒绝防线不丢失）；未修改 platform 文件，DELIVERY §3 登记",
+      "rollback": "移除 auth 局部异常/拦截器并回退 SecurityPolicyController 与 WebConfig，等待平台统一扩展错误码与审计能力"
+    },
+    {
+      "risk": "平台 IdempotencyService 敏感键过滤器会剔除含 password/captcha 的字段，导致策略指纹与响应快照缺失业务字段，重放返回错误值或同键异参漏判",
+      "mitigation": "在 SecurityPolicyService 内将 9 项策略与 version 映射为无敏感关键字的逻辑别名（如 minLength/maxLength/requiredCategories/expireDays/idleMinutes/absoluteHours/codeExpireMinutes/failThreshold/lockMinutes/version）组成请求指纹并按 SecurityPolicyIdempotentSnapshot 存储/反序列化后映射回 SecurityPolicyView；测试覆盖全量指纹、同键同参重放、同键异参与跨用户 100006",
+      "rollback": "回退 SecurityPolicyService 的指纹/快照别名映射并等待平台支持白名单键"
+    },
+    {
+      "risk": "非法策略写入破坏约束或并发版本冲突导致部分行更新",
+      "mitigation": "领域层统一校验 9 项范围与最小/最大交叉并返回具体字段消息；保存事务内按 policy_key 以 version 条件逐项更新缺失则插入，任一项影响行数为 0 或唯一键竞争即抛 100005 使事务整体回滚；非法值先于写库返回 110013，审计仅成功路径记录变更前后值",
+      "rollback": "回退 SecurityPolicy 校验、Repository/Mapper 更新插入方法与 SecurityPolicyService 保存流程"
+    },
+    {
+      "risk": "成功审计失败未回滚策略写入，或失败审计随业务事务回滚丢失",
+      "mitigation": "成功审计通过 AuditWriter REQUIRED 加入 IdempotencyService 同一本地事务；失败审计在业务异常抛出、事务回滚后由 SecurityPolicyAuditLogger 以 REQUIRES_NEW 独立事务最多重试 3 次写 resultStatus=FAILURE 且 changeBefore/changeAfter 为空，仍失败记录 ERROR 与 P1-ALERT；AuthPolicyAuditIT 故障注入验证回滚与告警日志",
+      "rollback": "回退 SecurityPolicyAuditLogger 与 SecurityPolicyService 审计接线"
+    },
+    {
+      "risk": "AC-AUTH-02-19 策略变更未即时影响登录阈值与空闲有效期",
+      "mitigation": "SecurityPolicyProvider 每次实时查询数据库（无缓存）；LoginService/SessionValidationService 已有 currentPolicy 调用改为读取带版本快照的最新策略；集成测试保存阈值 4/空闲 20 后分别验证第 5 次登录锁定与空闲 21 分钟会话过期",
+      "rollback": "回退 SecurityPolicyProvider 与相关服务策略读取实现"
+    },
+    {
+      "risk": "backend/pom.xml 不在 write_scope，anrun 固定覆盖 .sdlc/evidence/TASK-AUTH-01-01-junit.xml，无法直接产出本任务独立 JUnit",
+      "mitigation": "不修改 pom.xml；每次 Maven 执行后以 git 恢复 TASK-AUTH-01-01-junit.xml 历史基线，并从真实 backend/target/surefire-reports/TEST-*.xml 聚合生成 .sdlc/evidence/TASK-AUTH-02-01-junit.xml，不虚构 testcase 或结果；DELIVERY §3 登记聚合口径与真实计数",
+      "rollback": "删除生成的本任务 XML 并恢复历史证据文件后重新运行真实测试"
+    },
+    {
+      "risk": "frontend/src/api/http.ts 不在 write_scope，统一 request() 不暴露 Idempotent-Replay 响应头",
+      "mitigation": "仿既有 menu/dept 写域内封装，在 frontend/src/api/security-policy.ts 复用 apiClient/createEnvelopeSchema/unwrapEnvelope/SdlcApiError/createIdempotencyKey 等导出件实现 PUT 封装并读取 Idempotent-Replay；100002 清理内存令牌；DELIVERY §3 登记",
+      "rollback": "回退 security-policy.ts 局部写封装，待 http.ts 统一支持重放头接入"
+    },
+    {
+      "risk": "frontend/src/router/index.ts 与 layout 不在 write_scope，P08 路由未全局挂载且页面无法从实时权限集合判断 canUpdate",
+      "mitigation": "交付独立 frontend/src/router/modules/security-policy.ts（/security-policy，requiresAuth，permissionCode=sys:security-policy:view）与支持 canUpdate prop 的 P08 页面；DELIVERY §3/§4 登记共享集成边界与交接清单（后续 ROLE-02-02/路由集成任务挂载路由并按 sys:security-policy:update 传入 canUpdate、接入导航与退出登录事件）",
+      "rollback": "移除 security-policy 路由模块、API/store 与页面，不影响既有路由"
+    },
+    {
+      "risk": "测试容器或 pnpm 环境不可用导致无法实测",
+      "mitigation": "已验证 Maven 3.9.9/Java 21、pnpm 12.31.0、Node 24、Docker 29.10.2 可用；若测试执行中环境失败即停止并如实上报，不跳过或伪造证据",
+      "rollback": "保留红/绿证据边界，回退未验证实现等待环境修复"
+    },
+    {
+      "risk": "DELIVERY/证据哈希与独立 Critic 记录绑定失效或 Critic 预算耗尽",
+      "mitigation": "先完成并冻结代码、JUnit 与计划，再生成审查材料；按预算派生全新只读 Critic 子会话、复检与 submit，不修改 .sdlc/reviews 与 .sdlc/evidence 原始生成物；超限如实上报",
+      "rollback": "按预算重新生成 pack/submit 并如实上报未关闭阻断"
+    }
+  ],
+  "verification": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUTH-02-01",
+      "expected": "ok=true，TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH 为零（113.3KB 软告警已登记）"
+    },
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "后端全部单元/集成/契约/架构测试通过（含 AC-AUTH-02-01 至 04、19 与 TC-AUTH-02-001/002/003/004/019/020/023/024/025/026 新增用例）",
+      "evidence": ".sdlc/evidence/TASK-AUTH-02-01-junit.xml"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "后端完整构建、测试与打包通过并产出 Surefire 报告",
+      "evidence": ".sdlc/evidence/TASK-AUTH-02-01-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "前端 Vitest 全部通过（含 P08 页面、校验、store、API、路由、确认框用例）"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 与 Vite 生产构建通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-auth-02-01-delivery.md --junit .sdlc/evidence/TASK-AUTH-02-01-junit.xml",
+      "expected": "DELIVERY 与 JUnit 证据结构校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "expected": "任务清单结构校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/auth-feat-02-test-cases.md --junit .sdlc/evidence/TASK-AUTH-02-01-junit.xml",
+      "expected": "本任务覆盖的 AC-AUTH-02-01 至 04、19 对应 TC 在 JUnit 中存在且通过；其余 AC-AUTH-02-05 至 18 由 TASK-AUTH-02-02 承接，缺失按预期在 DELIVERY 如实登记"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-AUTH-02-01",
+      "expected": "exitCode=0，计划/证据哈希/独立 Critic 记录与改动范围校验通过"
+    }
+  ]
+}
