@@ -1,0 +1,143 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/00-governance/changes/cr-20270101-002-if-menu-06-metadata-query-scope.md",
+  "target_hash": "sha256:b62bd5729b54c679f61b848e731446bc942ef803e38d48569bfe110968fbcf0d",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:b62bd5729b54c679f61b848e731446bc942ef803e38d48569bfe110968fbcf0d",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "9cd683d8fe0d61e2d73f12b47441acb3a239f370f7cbe174b50c3a1dd3c13dd3",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T10:54:01.184Z"
+  },
+  "bundle_hash": "sha256:475f2758eaa71c95296154a3492aa2182c718b5b27e9d2577a2850310db97e75",
+  "bundle_size": 2,
+  "bundle_targets": [
+    "docs/00-governance/changes/cr-20270101-002-if-menu-06-metadata-query-scope.md",
+    "docs/tasks/rbac/rbac-task-role-01-01-role-revised.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2f36c0ddffe1DF8164XPmJvFo",
+    "critic_session": "ses_d2f2513b3ffeVgzCiw7ngt4jZp",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "实际核对：CR-20270101-002 §2 change-impact 已登记 TASK-ROLE-01-01（已同步）、task-list（活文档更新）及 6 份下游 TASK（核对无需修改）；运行 change impact --file CR --json 退出码 0，complete=true、changed=1、related=7、missing=0；git status 显示无上游 TD/API/DB 文档改写，旧 TASK 归档 blob 与 HEAD 基线一致（d1fd2ba292a4cdcbe1909e9301d373bbdb49a70d）。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "实际核对：CR §2/§4 记录的命令与结果已复核，lint --path CR、docpack verify --task TASK-ROLE-01-01、lint --path revised TASK/task-list、lint --repo-root .、trace --repo-root . 均实测 exit 0；CR §4 如实标注 stage-check G3/G4 在 Critic 记录提交前 exit 1 不宣称通过，遗留项写明实现/测试未开始。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "实际核对：原 docs/tasks/rbac/rbac-task-role-01-01-role.md 已原样归档至 docs/.archive/20270101/docs/tasks/rbac/rbac-task-role-01-01-role.md（镜像原相对路径）；git hash-object 归档文件 = git rev-parse HEAD:docs/tasks/rbac/rbac-task-role-01-01-role.md = d1fd2ba292a4cdcbe1909e9301d373bbdb49a70d；替代文件保留原编号段、code=TASK-ROLE-01-01 并含替代文档/change-map；task-list.md 链接已同步。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "实际核对：替代 TASK frontmatter version=v1.2（高于 v1.1），含 原文档版本: v1.1、变更来源: CR-20270101-002、替代文档: docs/.archive/20270101/docs/tasks/rbac/rbac-task-role-01-01-role.md；变更记录追加 v1.2 并保留 v1.0/v1.1；CR 变更记录 v1.0 与 frontmatter version=v1.0 一致。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.2 限界上下文划分",
+      "verdict": "compliant",
+      "evidence": "实际核对：TASK v1.2 §4 第3/5/7项、§5 write_scope 表与 §6 自测要求规定角色模块仅经 menu/api 的 MenuQueryApi/MenuPermissionNode 获取菜单元数据与生效性，禁止直接读写 menu_node 或依赖 menu 内部层；write_scope 仅增补 menu/api/**、EffectiveMenuQueryService.java 与菜单模块测试，未允许角色模块访问 menu 其他层或 Mapper；§6 要求 ArchUnit 边界校验。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "3.4 接口清单",
+      "verdict": "compliant",
+      "evidence": "实际核对：TD-RBAC-001 v1.7 §7 第333行已登记 IF-MENU-06（MOD-MENU 提供、MOD-ROLE 调用，能力为判定节点及全部上级启用状态、返回可分配/生效权限项集合），API-RBAC-004 v1.1 §1 同步登记该内部应用接口；CR §1.4/§3 论证现有能力描述覆盖本次元数据查询补齐并经用户确认方案A不修订上游，TASK 在原 IF-MENU-06 下新增 MenuQueryApi.findPermissionNodesByIds/MenuPermissionNode，未新增 IF 编号或 HTTP 契约。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "4.3 错误码登记",
+      "verdict": "compliant",
+      "evidence": "实际核对：CR/TASK 未新增或修改错误码；TASK v1.2 §4 第3/5项引用的 130009 已在 docs/00-governance/error-codes.yaml 登记（http_status=400，仅可分配生效状态的权限项）且与 API-RBAC-003 v1.1 §1 及 API-RBAC-003-03/05 行为说明一致（目录/停用/非生效/不存在节点返回 130009）。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20270101-002-if-menu-06-metadata-query-scope.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270101-002-if-menu-06-metadata-query-scope.md --json",
+      "exit_code": 0,
+      "summary": "ok=true complete=true cr_code=CR-20270101-002; targets=1 (TASK-ROLE-01-01 revised); changed=1 (已同步); related=7 (6 份下游 TASK 核对无需修改 + task-list 活文档更新); missing=[]; findings=[]"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-ROLE-01-01",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] docpack verify ok=true tasks=1 exitCode=0; OK docs/tasks/rbac/rbac-task-role-01-01-role-revised.md [生成区 132.3KB / 总计 152KB]; 告警：生成区 132KB 超过建议上限 64KB（既有登记软预算告警）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-role-01-01-role-revised.md --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true checked=2 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --repo-root .",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true checked=77 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true checked=77 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "git hash-object docs/.archive/20270101/docs/tasks/rbac/rbac-task-role-01-01-role.md; git rev-parse HEAD:docs/tasks/rbac/rbac-task-role-01-01-role.md",
+      "exit_code": 0,
+      "summary": "archive_blob=d1fd2ba292a4cdcbe1909e9301d373bbdb49a70d; baseline_blob=d1fd2ba292a4cdcbe1909e9301d373bbdb49a70d; MATCH=True（原 TASK v1.1 原样归档）"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "dimensions": [
+      "spec-correctness",
+      "consistency-traceability",
+      "api-db-uiux",
+      "implementation-correctness",
+      "tests-evidence",
+      "security-readability"
+    ],
+    "not_covered": [
+      "未执行实现代码测试（TASK-ROLE-01-01 尚未开始实现，CR §4 已如实登记为遗留项）",
+      "按用户确认方案A，TD-RBAC-001/API-RBAC-004 文档本身不作为修改目标复审其全文"
+    ]
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:d2aaa10202505072c26200526d79c78453b694e7597794f7d54ab1ce170438c7"
+}
