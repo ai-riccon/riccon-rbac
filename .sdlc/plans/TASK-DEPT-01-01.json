@@ -1,0 +1,169 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-DEPT-01-01",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-dept-01-01-department.md",
+    "covers_ac": [
+      "AC-DEPT-01-01",
+      "AC-DEPT-01-02",
+      "AC-DEPT-01-03",
+      "AC-DEPT-01-04",
+      "AC-DEPT-01-05",
+      "AC-DEPT-01-06",
+      "AC-DEPT-01-08",
+      "AC-DEPT-01-09",
+      "AC-DEPT-01-10",
+      "AC-DEPT-01-11",
+      "AC-DEPT-01-12",
+      "AC-DEPT-01-13",
+      "AC-DEPT-01-14"
+    ],
+    "note": "docpack verify 已通过（ok=true，生成区 108.4KB 超 64KB 软预算告警已登记，不删必需上下文）。仅修改 TASK write_scope/doc_scope 内文件。后端按 interfaces/application/domain/infra/api 分层实现 API-RBAC-005-01 至 04、IF-DEPT-05/06 与 IF-AUDIT-07 调用；因 platform/domain/ApiErrorCode.java、audit/api/AuditConstants.java、backend/pom.xml、frontend/src/api/http.ts、frontend/src/router/index.ts 不在 write_scope，采用任务写域内的局部错误码/异常处理器、局部审计常量与 Surefire 真实报告聚合生成 JUnit 证据、DELETE data=null 的写域内信封解包封装、独立部门路由模块，并在 DELIVERY §3 如实登记偏差与交接。前端交付 P06 部门管理页面、API、store 与路由模块；TDD 红→绿→重构，后端 JUnit 5 + Testcontainers MySQL/Redis，前端 Vitest。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/dept/api/DeptQueryApi.java",
+    "backend/src/main/java/com/riccon/rbac/dept/api/DeptRootApi.java",
+    "backend/src/main/java/com/riccon/rbac/dept/api/DeptRootInfo.java",
+    "backend/src/main/java/com/riccon/rbac/dept/domain/DeptError.java",
+    "backend/src/main/java/com/riccon/rbac/dept/domain/DeptRuleException.java",
+    "backend/src/main/java/com/riccon/rbac/dept/domain/DeptNode.java",
+    "backend/src/main/java/com/riccon/rbac/dept/domain/DeptTreeNode.java",
+    "backend/src/main/java/com/riccon/rbac/dept/domain/DeptTree.java",
+    "backend/src/main/java/com/riccon/rbac/dept/domain/DeptNodeRepository.java",
+    "backend/src/main/java/com/riccon/rbac/dept/application/DeptTreeNodeView.java",
+    "backend/src/main/java/com/riccon/rbac/dept/application/DeptTreeView.java",
+    "backend/src/main/java/com/riccon/rbac/dept/application/DeptIdVersionView.java",
+    "backend/src/main/java/com/riccon/rbac/dept/application/DeptAuditLogger.java",
+    "backend/src/main/java/com/riccon/rbac/dept/application/DeptManagementService.java",
+    "backend/src/main/java/com/riccon/rbac/dept/application/DeptQueryService.java",
+    "backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java",
+    "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeRecord.java",
+    "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeMapper.java",
+    "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeRepositoryImpl.java",
+    "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptController.java",
+    "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptExceptionHandler.java",
+    "backend/src/main/java/com/riccon/rbac/dept/interfaces/CreateDeptRequest.java",
+    "backend/src/main/java/com/riccon/rbac/dept/interfaces/UpdateDeptRequest.java",
+    "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptIdVersionResponse.java",
+    "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptTreeNodeResponse.java",
+    "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptTreeResultResponse.java",
+    "backend/src/test/java/com/riccon/rbac/dept/domain/DeptTreeTest.java",
+    "backend/src/test/java/com/riccon/rbac/dept/AbstractDeptIntegrationTest.java",
+    "backend/src/test/java/com/riccon/rbac/dept/DeptApiIT.java",
+    "backend/src/test/java/com/riccon/rbac/dept/DeptInternalApiIT.java",
+    "backend/src/test/java/com/riccon/rbac/dept/DeptDatabaseConstraintIT.java",
+    "backend/src/test/java/com/riccon/rbac/dept/DeptManagementServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/contract/Api005DeptContractTest.java",
+    "frontend/src/api/dept.ts",
+    "frontend/src/stores/dept.ts",
+    "frontend/src/router/modules/dept.ts",
+    "frontend/src/views/dept/deptFormat.ts",
+    "frontend/src/views/dept/DeptManagementPage.vue",
+    "frontend/src/views/dept/DeptTreeTable.vue",
+    "frontend/src/views/dept/DeptFormDrawer.vue",
+    "frontend/src/views/dept/DeptConfirmDialog.vue",
+    "frontend/tests/unit/dept/deptApi.spec.ts",
+    "frontend/tests/unit/dept/deptStore.spec.ts",
+    "frontend/tests/unit/dept/deptFormat.spec.ts",
+    "frontend/tests/unit/dept/deptRouter.spec.ts",
+    "frontend/tests/unit/dept/DeptManagementPage.spec.ts",
+    "frontend/tests/unit/dept/DeptFormDrawer.spec.ts",
+    "docs/tasks/rbac/rbac-task-dept-01-01-delivery.md",
+    "docs/tasks/rbac/task-list.md"
+  ],
+  "steps": [
+    "核对上游门禁：docpack verify 已通过（ok=true；生成区软预算告警登记），G3/G4 stage-check 通过、无未关闭开放问题；加载 sdlc-test-driven-development 与适用规范（Java 后端编码、前端编码、接口设计、MySQL 数据库设计、安全开发、测试规范及 Agent 协作规约）。",
+    "计划经人类确认后写入 .sdlc/active-task.json（task=TASK-DEPT-01-01，plan=.sdlc/plans/TASK-DEPT-01-01.json），并确认 Docker/Testcontainers、Maven Wrapper、pnpm 可执行环境。",
+    "红阶段（后端）：先编写 DeptApiIT（TC-DEPT-01-001/002/003/004/005/006/007/008/012/013/014/015/016/017/018/019/021/022/023/024/025/026，方法名与 TC 自动化测试标识一致）、DeptInternalApiIT（IF-DEPT-05/06 自测）、DeptDatabaseConstraintIT（唯一索引与逻辑删除重建）、DeptTreeTest、DeptManagementServiceTest 与 Api005DeptContractTest；实跑 ./backend/mvnw -q test 保留因缺 dept 模块/接口失败的红灯证据。",
+    "红阶段（前端）：先编写 deptApi/deptStore/deptFormat/deptRouter/DeptFormDrawer/DeptManagementPage 的 Vitest 用例，覆盖 P06 树展示排序、搜索保留祖先、新增/编辑/删除抽屉与确认框、根部门禁用原因、循环上级/同级重名校验映射、幂等键网络重试复用、10 状态与 100002/100003/100005/100006 文案；实跑 pnpm --dir frontend test 保留红灯证据。",
+    "绿阶段（后端最小实现）：按 DB-RBAC-001 既有 dept_node 表实现 domain（DeptNode/DeptTree 校验同级重名、正整数顺序、上级存在、根部门保护、移动不成环、子树查询；DeptError/DeptRuleException 承载 150001-150009）、application（DeptManagementService 编排幂等执行与事务内成功审计、独立事务失败审计最多 3 次重试并记录 P1-ALERT、DeptQueryService 实现 IF-DEPT-05、DeptRootService 实现 IF-DEPT-06 幂等根部门）、infra（MyBatis Mapper/Repository 参数化 SQL、显式列、逻辑删除 delete_token=id、乐观锁 version 条件）与 interfaces（DeptController 映射 API-RBAC-005-01 至 04、权限注解 sys:dept:list/create/update/delete、Idempotency-Replay 头、局部 DeptExceptionHandler 输出 150001-150009 统一信封与 data=null）。",
+    "绿阶段（前端最小实现）：实现 dept API（zod 边界校验与 camelCase 直通、DELETE data=null 写域内封装）、Pinia store（树加载/请求序号防乱序/本地搜索/展开收起/写操作 pending 幂等键网络失败复用）、P06 页面与树表/抽屉/确认框组件（页头与主操作、搜索、排序说明、6 行骨架、空态/失败/403/只读、根部门禁用与原因、上级选择排除自身及下级、未保存 beforeunload、删除确认默认焦点取消与焦点陷阱、错误码映射与 4 秒轻提示）、独立 dept 路由模块。",
+    "重构与验证：保持全部后端/前端测试全绿；执行 ./backend/mvnw -q test、./backend/mvnw -q verify、pnpm --dir frontend test、pnpm --dir frontend build；运行后恢复被 pom antrun 覆盖的 TASK-AUTH-01-01-junit.xml 基线，并从 backend/target/surefire-reports 真实 Surefire XML 聚合生成 .sdlc/evidence/TASK-DEPT-01-01-junit.xml（0 failure/error/skipped）。",
+    "交付：按 delivery-note-template 编写 docs/tasks/rbac/rbac-task-dept-01-01-delivery.md（改动摘要、逐章自检含适用规范强制条款与实际命令退出码、偏差与处理含局部错误处理器/局部审计常量/JUnit 聚合/DELETE data=null 封装/路由未全局挂载、遗留清单含未执行性能与渗透/可访问性人工验证、验证记录、Agent 参与）；更新 docs/tasks/rbac/task-list.md 对应 13 条 AC 标开发完成、进度总览计数、任务索引交付说明与证据、变更记录。",
+    "门禁与独立 Critic：运行 docpack verify、lint 交付说明与 JUnit、trace 适用范围、stage-check G5；执行 review pack --file DELIVERY --author-session <当前会话>，交独立只读新子会话 Critic 输出 critic-report/v1（含 critic_session isolated、standards_checked 真实条款、verification_runs 复跑记录、evidence_hash），review submit 记录；如有阻断按预算整改并复检通过；完成后清理 .sdlc/active-task.json。"
+  ],
+  "risks": [
+    {
+      "risk": "platform/domain/ApiErrorCode.java 与 platform/interfaces/GlobalExceptionHandler.java 不在 write_scope，150001-150009 业务错误码无法直接加入平台枚举",
+      "mitigation": "在 dept/domain 定义 DeptError(150001-150009, HTTP 状态与消息) 与 DeptRuleException，在 dept/interfaces 定义高优先级 DeptExceptionHandler 仅处理该异常并输出统一响应信封（code/message/data=null/traceId），不修改平台文件；在 DELIVERY §3 登记偏差与设计依据",
+      "rollback": "移除 dept 局部错误类型与异常处理器，回到平台统一错误码扩展前的基线"
+    },
+    {
+      "risk": "audit/api/AuditConstants.java 不在 write_scope，缺少 MODULE_DEPT=5 常量",
+      "mitigation": "在 dept/application DeptAuditLogger 内定义模块常量 MODULE_DEPT=5 并复用现有 AuditConstants 的操作/目标/结果常量，经 AuditWriter IF-AUDIT-07 写入审计，不直接写审计表、不修改 AuditConstants；DELIVERY §3 登记",
+      "rollback": "移除 DeptAuditLogger 中常量与审计调用，回退部门写操作实现"
+    },
+    {
+      "risk": "backend/pom.xml 不在 write_scope，anrun 固定覆盖 .sdlc/evidence/TASK-AUTH-01-01-junit.xml，无法直接输出本任务 JUnit 证据",
+      "mitigation": "不修改 pom.xml；每次 Maven 测试后以真实 backend/target/surefire-reports/TEST-*.xml 聚合生成 .sdlc/evidence/TASK-DEPT-01-01-junit.xml 并恢复 TASK-AUTH-01-01-junit.xml 至 git 基线，不伪造 testcase；DELIVERY §3 登记偏差与真实计数",
+      "rollback": "删除生成的本任务 XML 并恢复历史证据文件，重新运行测试生成"
+    },
+    {
+      "risk": "frontend/src/api/http.ts 不在 write_scope，其 request() 对成功但 data=null 的响应（DELETE /v1/depts/{deptId}）抛出 100500",
+      "mitigation": "在 frontend/src/api/dept.ts 复用 http.ts 导出的 apiClient、getMemoryToken、createEnvelopeSchema、unwrapEnvelope、SdlcApiError、createIdempotencyKey 等实现 DELETE data=null 的写域内封装，统一处理信封、trace、Authorization、Idempotency-Key 与网络异常；100002 清理内存令牌并抛出业务异常；在 DELIVERY §3 登记偏差及后续 http.ts 支持 data=null 的收口建议",
+      "rollback": "回退 dept.ts 中该封装与 deleteDept 调用，前端删除功能随 http.ts 统一扩展后再接"
+    },
+    {
+      "risk": "frontend/src/router/index.ts 与全局布局不在 write_scope，P06 路由模块无法在当前任务全局挂载",
+      "mitigation": "交付独立 frontend/src/router/modules/dept.ts（/depts，sys:dept:list）与完整页面，DELIVERY §3/§4 登记共享集成边界与交接清单（后续 ROLE-02-02 或路由集成任务在 router/index.ts 挂载并接入权限/导航/退出登录事件）",
+      "rollback": "移除 dept 路由模块与页面，不影响现有路由"
+    },
+    {
+      "risk": "部门同名唯一索引并发竞争或逻辑删除重建失败",
+      "mitigation": "插入/更新捕获 DuplicateKeyException 映射 150001；逻辑删除同时写入 delete_token=id 并递增 version；新增 DeptDatabaseConstraintIT 验证唯一索引与删除后同名重建",
+      "rollback": "回退 Mapper/Repository 对应 SQL 改动并重新生成测试证据"
+    },
+    {
+      "risk": "审计失败路径或写操作失败事务回滚后丢失失败审计",
+      "mitigation": "成功审计加入 IdempotencyService 业务事务（任一步失败整体回滚）；失败审计在业务事务回滚后由独立 REQUIRES_NEW 事务最多重试 3 次写入，仍失败记录 ERROR 与 P1-ALERT 且不改变原业务异常响应；集成测试断言拒绝场景的 FAILURE 审计持久化",
+      "rollback": "回退 DeptAuditLogger 与 DeptManagementService 异常审计调用"
+    },
+    {
+      "risk": "测试容器或 pnpm 环境不可用导致无法实测",
+      "mitigation": "实现前确认 Docker/Testcontainers、./backend/mvnw、pnpm 可用；不可用即停止并上报，不跳过或伪造证据",
+      "rollback": "保留红/绿证据边界，回退未验证实现等待环境修复"
+    },
+    {
+      "risk": "DELIVERY/证据哈希与 Critic 记录绑定失效或 Critic 预算耗尽",
+      "mitigation": "先完成并冻结代码/JUnit 再生成审查材料；按预算执行独立只读新子会话 Critic、复检与 submit，不改 .sdlc/reviews 与 .sdlc/evidence 原始生成物",
+      "rollback": "按预算重新生成 pack/submit 并如实上报未关闭阻断"
+    }
+  ],
+  "verification": [
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "后端全部单元/集成/契约/架构测试通过（含 AC-DEPT-01-01..06、08..14、IF-DEPT-05/06 与数据库约束新增用例）",
+      "evidence": ".sdlc/evidence/TASK-DEPT-01-01-junit.xml"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "后端完整构建、测试与打包通过并产出 Surefire 报告",
+      "evidence": ".sdlc/evidence/TASK-DEPT-01-01-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "前端 Vitest 全部通过（含 P06 页面、树表、抽屉、确认框、API、store、格式化与路由模块用例）"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 与 Vite 生产构建通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-01",
+      "expected": "ok=true，TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH 为零"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-01-delivery.md --junit .sdlc/evidence/TASK-DEPT-01-01-junit.xml",
+      "expected": "DELIVERY 与 JUnit 证据结构校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/dept-feat-01-test-cases.md --junit .sdlc/evidence/TASK-DEPT-01-01-junit.xml",
+      "expected": "本任务已实现 TC 与 AC 追溯清零；AC-DEPT-01-07 的归属用户/角色数据范围引用用例留给 TASK-DEPT-01-02"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-DEPT-01-01",
+      "expected": "exitCode=0，计划/证据哈希/独立 Critic 记录与改动范围校验通过"
+    }
+  ]
+}

@@ -1,0 +1,181 @@
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: flex-end;
+  background: var(--ric-color-overlay);
+  z-index: 15;
+}
+
+.dept-drawer {
+  width: min(var(--ric-layout-drawer-width), 100%);
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--ric-space-24);
+  background: var(--ric-color-bg-surface);
+  box-shadow: var(--ric-shadow-overlay);
+}
+
+.drawer-header,
+.drawer-actions {
+  display: flex;
+  align-items: center;
+}
+
+.drawer-header {
+  justify-content: space-between;
+  gap: var(--ric-space-12);
+  margin-bottom: var(--ric-space-16);
+}
+
+.drawer-title {
+  margin: 0;
+  font-size: var(--ric-font-size-20);
+  font-weight: var(--ric-font-weight-semibold);
+  line-height: var(--ric-line-height-heading);
+  overflow-wrap: anywhere;
+}
+
+.close-button {
+  min-width: var(--ric-hit-target-min);
+  min-height: var(--ric-hit-target-min);
+  border: 0;
+  background: transparent;
+  color: var(--ric-color-text-secondary);
+  font-size: var(--ric-font-size-20);
+  cursor: pointer;
+}
+
+.dept-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-16);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-4);
+}
+
+.form-field label {
+  color: var(--ric-color-text-primary);
+  font-size: var(--ric-font-size-14);
+  font-weight: var(--ric-font-weight-medium);
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  min-height: var(--ric-control-height);
+  padding: var(--ric-space-8);
+  border: var(--ric-border-width) solid var(--ric-color-border-control);
+  border-radius: var(--ric-radius-sm);
+  background: var(--ric-color-bg-surface);
+  color: var(--ric-color-text-primary);
+  font-size: var(--ric-font-size-14);
+  font-family: var(--ric-font-family-sans);
+}
+
+.form-field textarea {
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--ric-color-text-muted);
+  font-size: var(--ric-font-size-12);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--ric-color-danger-text);
+  font-size: var(--ric-font-size-12);
+}
+
+.form-error-summary {
+  padding: var(--ric-space-12);
+  border: var(--ric-border-width) solid var(--ric-color-danger-default);
+  border-radius: var(--ric-radius-sm);
+  background: var(--ric-color-danger-subtle);
+  color: var(--ric-color-danger-text);
+  font-size: var(--ric-font-size-14);
+}
+
+.summary-title,
+.dialog-body {
+  margin: 0 0 var(--ric-space-8);
+}
+
+.summary-list {
+  margin: 0;
+  padding-left: var(--ric-space-16);
+}
+
+.dialog-body {
+  color: var(--ric-color-text-secondary);
+  font-size: var(--ric-font-size-14);
+}
+
+.drawer-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--ric-space-12);
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+  min-height: var(--ric-control-height);
+  padding: 0 var(--ric-space-16);
+  border-radius: var(--ric-radius-sm);
+  font-size: var(--ric-font-size-14);
+  cursor: pointer;
+}
+
+.primary-button {
+  border: var(--ric-border-width) solid var(--ric-color-primary-default);
+  background: var(--ric-color-primary-default);
+  color: var(--ric-color-on-primary);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--ric-color-primary-hover);
+}
+
+.secondary-button {
+  border: var(--ric-border-width) solid var(--ric-color-border-control);
+  background: var(--ric-color-bg-surface);
+  color: var(--ric-color-text-primary);
+}
+
+.danger-button {
+  border: var(--ric-border-width) solid var(--ric-color-danger-default);
+  background: var(--ric-color-danger-default);
+  color: var(--ric-color-on-danger);
+}
+
+.discard-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ric-space-16);
+  background: var(--ric-color-overlay);
+  z-index: 25;
+}
+
+.discard-dialog {
+  width: min(var(--ric-layout-dialog-width), 100%);
+  padding: var(--ric-space-24);
+  border-radius: var(--ric-radius-md);
+  background: var(--ric-color-bg-surface);
+  box-shadow: var(--ric-shadow-overlay);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

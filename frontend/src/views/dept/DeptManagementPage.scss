@@ -1,0 +1,168 @@
+.dept-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-16);
+  color: var(--ric-color-text-primary);
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ric-space-16);
+}
+
+.page-title {
+  margin: 0 0 var(--ric-space-4);
+  font-size: var(--ric-font-size-24);
+  font-weight: var(--ric-font-weight-semibold);
+  line-height: var(--ric-line-height-heading);
+}
+
+.page-description {
+  margin: 0;
+  color: var(--ric-color-text-secondary);
+  font-size: var(--ric-font-size-14);
+}
+
+.readonly-banner {
+  margin: 0;
+  padding: var(--ric-space-8) var(--ric-space-12);
+  border: var(--ric-border-width) solid var(--ric-color-border-default);
+  border-radius: var(--ric-radius-sm);
+  background: var(--ric-color-bg-subtle);
+  color: var(--ric-color-text-secondary);
+  font-size: var(--ric-font-size-14);
+}
+
+.status-message {
+  margin: 0;
+  padding: var(--ric-space-8) var(--ric-space-12);
+  border-radius: var(--ric-radius-sm);
+  background: var(--ric-color-success-subtle);
+  color: var(--ric-color-success-text);
+  font-size: var(--ric-font-size-14);
+}
+
+.page-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ric-space-12);
+  padding: var(--ric-space-12);
+  border: var(--ric-border-width) solid var(--ric-color-danger-default);
+  border-radius: var(--ric-radius-sm);
+  background: var(--ric-color-danger-subtle);
+  color: var(--ric-color-danger-text);
+  font-size: var(--ric-font-size-14);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ric-space-12);
+  padding: var(--ric-space-12);
+  border: var(--ric-border-width) solid var(--ric-color-border-subtle);
+  border-radius: var(--ric-radius-md);
+  background: var(--ric-color-bg-surface);
+}
+
+.filter-label {
+  color: var(--ric-color-text-secondary);
+  font-size: var(--ric-font-size-14);
+}
+
+.search-input {
+  min-height: var(--ric-control-height);
+  min-width: 220px;
+  padding: 0 var(--ric-space-8);
+  border: var(--ric-border-width) solid var(--ric-color-border-control);
+  border-radius: var(--ric-radius-sm);
+  background: var(--ric-color-bg-surface);
+  color: var(--ric-color-text-primary);
+  font-size: var(--ric-font-size-14);
+}
+
+.sort-description,
+.dept-count {
+  color: var(--ric-color-text-muted);
+  font-size: var(--ric-font-size-12);
+}
+
+.state-card {
+  padding: var(--ric-space-24);
+  border: var(--ric-border-width) solid var(--ric-color-border-subtle);
+  border-radius: var(--ric-radius-md);
+  background: var(--ric-color-bg-surface);
+  text-align: center;
+}
+
+.state-title {
+  margin: 0 0 var(--ric-space-8);
+  font-size: var(--ric-font-size-16);
+  font-weight: var(--ric-font-weight-semibold);
+}
+
+.state-text {
+  margin: 0 0 var(--ric-space-12);
+  color: var(--ric-color-text-secondary);
+  font-size: var(--ric-font-size-14);
+  overflow-wrap: anywhere;
+}
+
+.state-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--ric-space-12);
+}
+
+.skeleton-table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-8);
+  margin-top: var(--ric-space-12);
+}
+
+.skeleton-row {
+  height: var(--ric-control-height);
+  border-radius: var(--ric-radius-sm);
+  background: var(--ric-color-bg-sunken);
+}
+
+.primary-button,
+.secondary-button {
+  min-height: var(--ric-control-height);
+  padding: 0 var(--ric-space-16);
+  border-radius: var(--ric-radius-sm);
+  font-size: var(--ric-font-size-14);
+  cursor: pointer;
+}
+
+.primary-button {
+  border: var(--ric-border-width) solid var(--ric-color-primary-default);
+  background: var(--ric-color-primary-default);
+  color: var(--ric-color-on-primary);
+}
+
+.primary-button:hover:not(:disabled) {
+  background: var(--ric-color-primary-hover);
+}
+
+.secondary-button {
+  border: var(--ric-border-width) solid var(--ric-color-border-control);
+  background: var(--ric-color-bg-surface);
+  color: var(--ric-color-text-primary);
+}
+
+@media (max-width: 767px) {
+  .page-header {
+    flex-direction: column;
+  }
+
+  .search-input {
+    min-width: 0;
+    width: 100%;
+  }
+}

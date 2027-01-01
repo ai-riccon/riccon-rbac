@@ -1,0 +1,787 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-dept-01-01-delivery.md",
+  "target_hash": "sha256:a97718f21ac84ba2f9f88a7332caf597609ad31b3a7cf3ad44808565c1b14315",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 7,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/tasks/rbac/rbac-task-dept-01-01-delivery.md:19,27,29,66；backend/src/test/java/com/riccon/rbac/dept/DeptApiIT.java:8-10",
+      "summary": "DELIVERY 前端测试统计与实测不一致：3 处将新增部门测试写为 50 个用例，实际 7 个 dept spec 共 47 个 it 用例；§2 所列 8 个文件行数均比实测多 1 行；DeptApiIT 类注释仍写旧 TC 范围（漏 009/020）。",
+      "evidence": "pnpm --dir frontend test 实测 18 files / 115 tests 全部通过；按文件统计 it()：deptApi.spec.ts 9、deptFormat.spec.ts 6、DeptFormDrawer.spec.ts 7、DeptManagementDelete.spec.ts 3、DeptManagementPage.spec.ts 12、deptRouter.spec.ts 1、deptStore.spec.ts 9，合计 47（DELIVERY:19、29、66 写 50）。实测行数：DeptFormDrawer.vue 246（DELIVERY 写 247）、DeptManagementPage.vue 212（写 213）、DeptTreeTable.vue 276（写 277）、DeptConfirmDialog.vue 201（写 202）、useDeptManagement.ts 350（写 351）、useDeptFormDrawer.ts 268（写 269）、DeptManagementPage.spec.ts 476（写 477）、DeptManagementDelete.spec.ts 174（写 175）。DeptApiIT.java:8-10 注释写 TC-DEPT-01-001 至 008、012 至 019、021 至 026，但本类已实现 TC-DEPT-01-009（deleteDeptWithChildrenRejected），Api005DeptContractTest 已实现 TC-DEPT-01-020。",
+      "suggestion": "将三处 50 更正为 47，按实测更正 §2 行数并将 DeptApiIT 注释同步为 TC-DEPT-01-001 至 009、012 至 026（010/011 由 TASK-DEPT-01-02 承接）；总计 18 文件/115 用例不变。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "tests-evidence",
+      "location": "backend/src/main/java/com/riccon/rbac/dept/application/DeptManagementService.java:410-431；backend/src/test/java/com/riccon/rbac/dept/DeptManagementServiceTest.java:55-203；backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java:39-72",
+      "summary": "新增并发锁/重试路径缺少直接测试且单测依赖 Mockito 默认返回值：executeWithLockRetry 的 PessimisticLockingFailureException 重试与耗尽失败审计分支未覆盖；DeptManagementServiceTest 未 stub/verify lockRootForUpdate（默认返回 Optional.empty，违反 Java 11.7 不依赖默认返回值）；DeptRootService 默认名称/超长名称/不变量异常分支未覆盖。",
+      "evidence": "DeptManagementService.java:146,243,327 调用 lockRootForUpdate()，:410-431 为重试循环与 sleepBeforeRetry；backend/src/test/java/com/riccon/rbac 下检索 lockRootForUpdate、PessimisticLockingFailureException、sleepBeforeRetry 无测试命中；DeptManagementServiceTest 仅 stub idempotencyService、findAllActiveForUpdate、insert、updateInfo、logicalDelete；DeptConcurrencyIT.java:40-109 只覆盖正常并发路径；DeptRootService.java:39-72 的 resolveRootName 默认/超长分支与 validateRootInvariant 异常分支无单测；50 个部门 JUnit 用例均通过但未触发重试分支。",
+      "suggestion": "补充重试后成功（前两次抛 PessimisticLockingFailureException 第三次成功，断言复用幂等键且成功审计仅一次）与三次耗尽的失败审计测试；在 DeptManagementServiceTest 显式 stub 并 verify lockRootForUpdate；补充 DeptRootService 默认名称/超长名称/不变量异常测试。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeMapper.java:27-46；docs/tasks/rbac/rbac-task-dept-01-01-delivery.md:30,46,55",
+      "summary": "并发锁的 MySQL 7.4/7.6 与 Java 6.7/9.9 说明仍不完整：FOR UPDATE 在未建索引的 is_root/is_deleted 列上过滤，注释/交付声明“根部门单行、全部未删除行”未说明扫描行/间隙锁与锁超时降级；selectAllActiveForUpdate 按二级索引 (parent_id,display_order,create_time,id) 顺序加锁而非主键升序；锁重试未定义显式总耗时上限及耗尽后的业务降级映射。",
+      "evidence": "TASK dept_node DDL（rbac-task-dept-01-01-department.md:451-466）仅有 PK(id)、uk_dept_node_parent_id_dept_name_delete_token、idx_dept_node_parent_id_display_order_create_time_id，无 is_root/is_deleted 索引；DeptNodeMapper.java:31-33 为 WHERE is_deleted = 0 ORDER BY parent_id, display_order, create_time, id FOR UPDATE，:45 为 WHERE is_root = 1 AND is_deleted = 0 ORDER BY id LIMIT 1 FOR UPDATE；DELIVERY §3.9 仅写“最多 3 次递增退避重试（退避 20ms/40ms）”，未登记总耗时上限与耗尽后的错误码/降级；DeptManagementService.java:415-416 耗尽后直接抛出 PessimisticLockingFailureException，由 GlobalExceptionHandler 映射 100500；并发测试验证不变量通过，但未验证锁范围/超时/重试耗尽。",
+      "suggestion": "在交付说明或设计文档补充实际锁定记录范围（含扫描行/间隙锁与根部门锚点假设）、单次与总耗时上限及耗尽后的降级/错误码（如 100007/100500 与重试提示）；可调整为按主键升序加锁或说明统一锚点串行化下二级索引顺序的安全性，并补充 EXPLAIN/锁等待或重试耗尽验证。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "frontend/src/views/dept/DeptTreeTable.vue:72-74；frontend/src/views/dept/deptFormat.ts:202-213；frontend/src/views/dept/useDeptManagement.ts:43-53",
+      "summary": "搜索过滤时树表“下级 n 个”基于裁剪后的节点 children.length 计算，隐藏后代被过滤后数量错误（与 P06 要求的真实 children.length 不一致）。",
+      "evidence": "filterNode 在节点自身不命中但有后代命中时返回 {...node, children: 过滤后的 children}；rows 来自 filteredTree；DeptTreeTable.vue:73 渲染“下级 {{ row.node.children.length }} 个”。以 DeptManagementPage.spec.ts:25-70 的 sampleTree 为例，根部门真实下级为 部门A、部门B，搜索“部门A”后根节点 children 仅剩 部门A，界面显示“下级 1 个”而非 2；DeptManagementPage.spec.ts:311-339 的隐藏后代测试只断言编辑候选值，未断言计数。",
+      "suggestion": "为行模型保存完整树中的真实子节点数（如按 deptId 从 store.tree 读取真实节点，或在 DeptTreeRow 增加 childCount），删除禁用判断与编辑候选继续使用完整节点；补充搜索态下“下级 n 个”计数断言。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "implementation-correctness",
+      "location": "frontend/src/views/dept/useDeptManagement.ts:26-350；frontend/src/views/dept/useDeptFormDrawer.ts:32-268；docs/tasks/rbac/rbac-task-dept-01-01-delivery.md:27",
+      "summary": "前端文件行数均达标，但两个导出组合式函数分别约 325 行与 237 行，超过《前端编码规范》2.2“单个函数不超过 80 行”；DELIVERY §2 自检只列文件行数，未登记函数规模偏离。",
+      "evidence": "Get-Content 实测 useDeptManagement.ts 350 行（export function useDeptManagement 自第 26 行至第 350 行，约 325 行）、useDeptFormDrawer.ts 268 行（export function useDeptFormDrawer 自第 32 行至第 268 行，约 237 行）；docs/standards/frontend-coding-standard.md:102 要求“单个函数不超过 80 行”；DELIVERY:27 仅列组件/文件行数并标为部分偏离，未提及函数行数。",
+      "suggestion": "将两个组合式函数按职责拆分为更小的函数或子组合式函数（如搜索/行计算、表单提交/焦点管理分开），或在 §3 偏差中如实登记 frontend 2.2 函数规模偏离及理由。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "frontend/src/views/dept/deptFormat.ts:128-131；frontend/src/views/dept/useDeptManagement.ts:60-62,268-287；docs/tasks/rbac/rbac-task-dept-01-01-department.md:523,710",
+      "summary": "删除确认操作返回 100005 时文案为“请刷新数据后重试”，未按 TASK §2.1/§5.5 要求去掉“你的输入已保留”并提示“刷新列表确认最新状态”，页面也未提供刷新列表入口（仅网络失败有重试），用户无法通过界面刷新获取最新 version 后再操作。",
+      "evidence": "TASK:523 要求无编辑输入的确认类操作（删除、停用等）去掉“你的输入已保留”并提示刷新列表确认最新状态；TASK:710 的 100005 文案口径一致；deptFormat.ts:129-130 的 isDelete 分支返回“数据状态已变化、当前状态不允许该操作或请求正在处理中，本次操作未生效。请刷新数据后重试。”；useDeptManagement.ts:60-62 仅在 pendingWrite.type === 'delete'（网络失败保留）时显示“重试”，confirmDelete catch 对 100005 只设置 pageError，无刷新列表按钮；DeptManagementDelete.spec.ts 未覆盖删除 100005 场景。",
+      "suggestion": "将 isDelete 的 100005 文案改为契约口径（如“……本次操作未生效。请刷新列表确认最新状态后重试。”），并在页内错误提供“刷新列表”动作调用 store.loadTree() 后再让用户重试；补充删除 100005 组件测试。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java:40-56；backend/src/test/java/com/riccon/rbac/dept/DeptConcurrencyIT.java:93-109；docs/tasks/rbac/rbac-task-dept-01-01-delivery.md:55",
+      "summary": "IF-DEPT-06 仅对同名并发创建依赖唯一键冲突重查；并发调用不同 rootDeptName 时 findRoot 均可能为空且两个 INSERT 不触发 uk(parent_id,dept_name,delete_token)，可产生多条 is_root=1 根部门，违反“唯一根部门”语义。",
+      "evidence": "DeptRootService.java:40-56 先 findRoot 再 insert，仅捕获 DuplicateKeyException 后 lockRootForUpdate 重查；dept_node 唯一键 uk_dept_node_parent_id_dept_name_delete_token 含 dept_name，不同名称不冲突，且无 is_root 唯一约束；DeptConcurrencyIT.java:93-109 仅并发调用两次相同“根部门”；DeptInternalApiIT.java:80-87 仅验证顺序调用不同名称返回既有根；DELIVERY:55 已披露该依赖但接口参数仍允许任意名称。",
+      "suggestion": "对 ensureRootDepartment 统一串行化（固定根锚点/初始化标记锁）或限制只接受默认根名称/与既有根名称一致时返回既有根，否则拒绝；补充并发不同名称根部门用例并确保最多一行 is_root=1。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:a97718f21ac84ba2f9f88a7332caf597609ad31b3a7cf3ad44808565c1b14315",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 7
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "9cd683d8fe0d61e2d73f12b47441acb3a239f370f7cbe174b50c3a1dd3c13dd3",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T07:53:58.155Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3019b2cfffeehf8uxZ5cjnebe",
+    "critic_session": "ses_d2fce0e82ffeIJ3LMRQRPQJOhB",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.4 证据分级与可核对",
+      "verdict": "deviation",
+      "evidence": "已读 agent-collaboration-guideline.md:105-112。本次实际复跑 docpack verify、DELIVERY/JUnit lint、task-list lint、pnpm --dir frontend test、trace --repo-root . 均 exit 0，DELIVERY §5 第 1-7 项有命令与退出码、未执行项已标注；但 DELIVERY 3 处把新增前端部门用例写成 50 而实测为 47（见 findings 第 1 条），统计口径与执行记录不一致。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 4.3 生成物与契约保护",
+      "verdict": "compliant",
+      "evidence": "已读 agent-collaboration-guideline.md:132-138。git status 仅见 task-list.md 修改与 write_scope/doc_scope 内新增文件；未修改 docs/00-governance/templates/、sdlc-gate.cjs、contracts/、TASK §3 生成区、platform/**、audit/**、backend/pom.xml、frontend/src/api/http.ts、router/index.ts、layout/**；docpack verify exit 0；58 个变更文件与计划 49 文件差集恰为 §3 偏差 6 登记的 9 个写域内文件。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 2.2 依赖方向",
+      "verdict": "compliant",
+      "evidence": "已读 java-backend-coding-standard.md:90-98。dept/domain 不依赖 Spring/MyBatis/Jackson；application 不依赖 infra/interfaces；interfaces 不依赖 domain/infra；infra 实现 domain 的 DeptNodeRepository；DeptModuleBoundaryArchTest 三条 ArchUnit 规则在 JUnit 证据中通过（3 tests/0 failures）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 5.6 幂等记录与业务操作的一致性",
+      "verdict": "compliant",
+      "evidence": "已读 java-backend-coding-standard.md:351-357。IdempotencyService.java:100-136 在 TransactionTemplate 内执行 action 并插入 platform_idempotency_record，业务失败事务整体回滚；DeptManagementService 重试复用同一幂等键；DeptApiIT 重放/同键异参/跨用户矩阵测试通过（JUnit DeptApiIT 23 tests/0 failures）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 6.7 读改写与先查后改",
+      "verdict": "deviation",
+      "evidence": "已读 java-backend-coding-standard.md:441-448。DeptManagementService 在事务内 lockRootForUpdate + findAllActiveForUpdate 当前读后按 version 条件更新/删除并检查影响行数，DeptNodeMapper:56-75 满足条件更新与影响行数要求；但“锁范围与降级方案”的说明仍不完整（降级/总耗时上限缺失，锁查询过滤列无索引，见 findings 第 3 条）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 9.9 重试策略",
+      "verdict": "deviation",
+      "evidence": "已读 java-backend-coding-standard.md:683-690。executeWithLockRetry 对 PessimisticLockingFailureException 最多 3 次尝试、退避 20ms/40ms 递增且复用幂等键，符合次数/间隔/幂等前提；但未定义显式“总耗时上限”，且重试路径无测试覆盖（见 findings 第 2、3 条）；DeptAuditLogger 失败审计 3 次重试也未见递增间隔记录。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 11.4 覆盖目标",
+      "verdict": "deviation",
+      "evidence": "已读 java-backend-coding-standard.md:765-774。100004 与更新 displayOrder 0/-1 已由 Api005DeptContractTest 覆盖（269-274、289-290）；但新增 executeWithLockRetry 重试/耗尽分支、DeptRootService 默认名称/超长名称/不变量异常分支无测试，条件分支双向覆盖不足（见 findings 第 2 条）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 11.7 模拟对象的使用边界",
+      "verdict": "deviation",
+      "evidence": "已读 java-backend-coding-standard.md:794-802。DeptManagementServiceTest 使用 @Mock DeptNodeRepository，但新代码调用的 lockRootForUpdate() 未声明返回值，依赖 Mockito 对 Optional 的默认 Optional.empty；也未 verify 锁调用（见 findings 第 2 条）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 5.2 唯一性约束",
+      "verdict": "compliant",
+      "evidence": "已读 mysql-database-design-standard.md:242-249。既有 dept_node 唯一键 uk_dept_node_parent_id_dept_name_delete_token 含 delete_token；DeptNodeMapper:69-75 逻辑删除写 delete_token=id 且 version+1；DeptDatabaseConstraintIT 3 tests 通过（重复未删除同级拒绝、删除后可同名重建、索引存在）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 7.4 行锁与并发控制",
+      "verdict": "deviation",
+      "evidence": "已读 mysql-database-design-standard.md:361-368。更新/删除语句以主键 id + version + is_deleted 为条件并检查影响行数，优先版本乐观锁；但 FOR UPDATE 查询 selectActiveRootForUpdate/selectAllActiveForUpdate 的过滤列 is_root/is_deleted 无索引、锁范围“根部门单行/未删除行”说明未涵盖扫描/间隙锁，且未说明降级方案（见 findings 第 3 条）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 7.6 死锁预防",
+      "verdict": "deviation",
+      "evidence": "已读 mysql-database-design-standard.md:379-386。已捕获 PessimisticLockingFailureException 做有限次数重试且操作幂等；各写流程都先锁根部门锚点再读全树，顺序一致；但 selectAllActiveForUpdate 按 parent_id,display_order,create_time,id 二级索引序锁定多条记录而非主键升序，且缺少死锁/重试分支测试（见 findings 第 2、3 条）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 8.1 参数化",
+      "verdict": "compliant",
+      "evidence": "已读 mysql-database-design-standard.md:390-396。DeptNodeMapper.java:19-75 全部 SQL 使用显式列清单与 MyBatis #{} 绑定，无外部输入拼接；测试夹具 SQL 亦参数绑定；未修改迁移脚本或新增 DDL。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 2.2 文件规模",
+      "verdict": "deviation",
+      "evidence": "已读 frontend-coding-standard.md:100-108。四个组件文件实测 246/212/276/201 行均≤300，其他源文件与测试文件均≤500；但 useDeptManagement（约 325 行）、useDeptFormDrawer（约 237 行）单个函数超过 80 行（见 findings 第 5 条）。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 8.4 写操作",
+      "verdict": "compliant",
+      "evidence": "已读 frontend-coding-standard.md:472-481。DeptFormDrawer/DeptConfirmDialog 提交中禁用按钮并带 aria-busy；不可逆删除有确认框；成功后 showStatus 并 loadTree 刷新；失败保留输入；网络失败同键重试由 stores/dept.ts 与 deptStore.spec.ts:203-311 覆盖；写请求透传 Idempotent-Replay 并由 useDeptManagement 展示 C-G-11 并刷新。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 8.6 鉴权与敏感信息",
+      "verdict": "compliant",
+      "evidence": "已读 frontend-coding-standard.md:493-501。dept.ts:181-184 遇 100002 清内存令牌；useDeptManagement.ts:82-101 调用 useAuthStore().signOut() 并 router.replace({path:'/login', query:{redirect: route.fullPath}})，watch errorCode 及写失败路径均处理；DeptManagementPage.spec.ts:392-427 验证认证状态清除、路径/redirect 与文案；代码/日志未输出令牌或敏感数据；脱离 router/Pinia 的 API 边界已在 DELIVERY 偏差 4 披露。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 11.2 键盘操作与焦点",
+      "verdict": "compliant",
+      "evidence": "已读 frontend-coding-standard.md:626-634。抽屉实现打开焦点进入、Esc/Tab 焦点循环、错误摘要 ref+tabindex=-1 并在校验/服务端失败后 nextTick 聚焦（useDeptFormDrawer.ts:233-241）、放弃确认默认焦点继续编辑且继续编辑/Esc 关闭后返回触发元素（:143-151）；删除确认框默认焦点取消并支持 Esc/Tab；DeptFormDrawer.spec.ts:45-70,123-181 与 DeptManagementDelete.spec.ts:85-124 断言覆盖。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 11.6 可访问性验证",
+      "verdict": "deviation",
+      "evidence": "已读 frontend-coding-standard.md:666-673。DELIVERY §4 第 53 行明确真实浏览器键盘走查与 axe/读屏人工验证未执行（allowed_commands 与依赖限制），仅完成组件测试；未留存该条要求的键盘全流程与自动可访问性检查结果。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 2.2 授权",
+      "verdict": "compliant",
+      "evidence": "已读 secure-development-standard.md:87-93。DeptController 四个接口分别以 @RequiresPermission 声明 sys:dept:list/create/update/delete；AuthContext 从请求属性取得；Api005DeptContractTest 覆盖四接口无 token 401/100002 与无权限 token 403/100003 且 data=null；DeptManagementService 身份/操作人仅取 AuthContext。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 2.3 数据归属",
+      "verdict": "not-applicable",
+      "evidence": "已读 secure-development-standard.md:95-100。MOD-DEPT 权限矩阵（TASK:120-125）授予具备部门管理权限者全部部门数据范围，无用户/租户归属维度；服务端以权限标识校验，操作者身份取自 AuthContext，无多租户字段。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 4.4 Agent 与凭据",
+      "verdict": "compliant",
+      "evidence": "已读 secure-development-standard.md:188-193。新增/修改文件未包含真实凭据、密钥或令牌；测试 HMAC 使用运行时 test-hmac-UUID（AbstractIntegrationTest.java:51），测试密码由 newTestPassword()/UUID 生成（:160-162）；SQL 全部参数化；响应/审计不输出密码或令牌。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 6.3 安全测试",
+      "verdict": "deviation",
+      "evidence": "已读 secure-development-standard.md:245-251。自动化测试覆盖未认证/无权限、参数负向、幂等冲突、并发不变量与审计断言，但 DELIVERY §4 第 54 行明确渗透测试未执行并交接 G6；对新增对外接口未留存渗透测试报告与问题处理记录。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 3.4 接口测试",
+      "verdict": "compliant",
+      "evidence": "已读 testing-standard.md:167-175。DeptApiIT 23 tests 与 Api005DeptContractTest 1 test 覆盖四接口成功、参数违反（含 100004 与 displayOrder 0/-1→150003）、未认证/无权限、写接口重复调用（幂等矩阵）并断言状态码与业务错误码；JUnit 全部通过。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 9.2 数据真实性",
+      "verdict": "deviation",
+      "evidence": "已读 testing-standard.md:436-442。只读解析 JUnit XML 与 backend/target/surefire-reports 33 个 TEST-*.xml 的 testsuite/testcase 集合逐一比对 diff=0（33 suites/187 testcases/0 failure/0 error/0 skipped；部门 9 suites/50 testcases），AUTH 证据 hash 与 git HEAD 一致，前端实测 18 文件/115 用例；但 DELIVERY 将新增部门组用例数误写为 50（实际 47），报告统计数字与执行记录不一致（见 findings 第 1 条）。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 7.4 执行稳定性",
+      "verdict": "compliant",
+      "evidence": "已读 testing-standard.md:365-372。JUnit XML 0 failure/error/skipped，无跳过/禁用用例；DeptConcurrencyIT 3 条并发用例在证据中通过（不改写证据，未复跑 Maven）；本次复跑 pnpm --dir frontend test 18 文件/115 用例稳定通过，duration 8.61s。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 3.1 统一响应结构",
+      "verdict": "compliant",
+      "evidence": "已读 api-design-standard.md:141-148。DeptController 成功返回 ApiResponse.success(data, trace)（DELETE data=null）；DeptExceptionHandler 与 GlobalExceptionHandler 错误信封含 code/message/data=null/traceId；Api005DeptContractTest 断言 envelope 字段、错误 data=null 及 HTTP/业务码。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 5.4 幂等键的处理",
+      "verdict": "compliant",
+      "evidence": "已读 api-design-standard.md:244-249。DeptController 写接口首次不返回重放头、重放返回 Idempotent-Replay: true、同键异参/跨用户 409/100006、并发冲突 100005 由平台幂等处理；DeptApiIT 第 300-316、319-347、379-449 行断言重放头/状态/冲突不重放且仅一次副作用；前端 dept.ts 消费响应头并在页面展示重放提示。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "### 6.3 确认与不可逆操作",
+      "verdict": "compliant",
+      "evidence": "已读 ui-ux-design-standard.md:273-280。DeptConfirmDialog.vue:100-122 标题含对象名、正文说明不可撤销与引用限制、确认按钮“删除部门”、取消按钮“取消”；onMounted 默认聚焦取消；DeptManagementDelete.spec.ts 验证文案、默认焦点与 Esc 不删除。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "### 6.4 页面状态",
+      "verdict": "compliant",
+      "evidence": "已读 ui-ux-design-standard.md:282-289。P06 已实现初始启动态“正在校验会话并加载权限…”（DeptManagementPage.vue:105-112、stores/dept.ts:65）、加载 6 行骨架与筛选禁用（:148-153）、空态（:155-167）、失败重试/返回（:115-121）、403 返回/退出（:96-103）、只读提示与入口隐藏（:81,169-177）；DeptManagementPage.spec.ts 156-219 覆盖加载/失败/403/初始态/只读。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "### 6.5 消息提示",
+      "verdict": "compliant",
+      "evidence": "已读 ui-ux-design-standard.md:291-297。成功提示 4 秒自动消失 role=status（useDeptManagement.ts:113-122；DeptManagementPage.vue:82），失败为页内/抽屉持久 role=alert（:83-94；DeptFormDrawer.vue:95-106），重放展示 C-G-11 文案（deptFormat.ts:49；useDeptManagement.ts:182,189,226,277,299）并有对应测试。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "### 6.6 键盘与焦点",
+      "verdict": "compliant",
+      "evidence": "已读 ui-ux-design-standard.md:299-305。抽屉与确认框实现焦点进入、Esc、Tab 循环与关闭后返回触发元素；表单提交失败焦点移至错误摘要；放弃未保存确认默认焦点“继续编辑”并在关闭后返回触发元素；DeptFormDrawer.spec.ts:45-70,123-181 及 DeptManagementDelete.spec.ts:85-124 覆盖主要焦点路径。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-01",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1；TASK §3 生成区 108.4KB 超 64KB 软预算告警（来源 UIUX-RBAC-001 43.7KB、DB-RBAC-001 21.6KB、TD-RBAC-001 17.5KB、API-RBAC-005 9.1KB），已登记于 TASK §7 与 task-list DIFF-TASKLIST-001。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-01-delivery.md --junit .sdlc/evidence/TASK-DEPT-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "exit_code": 0,
+      "summary": "Vitest 5.1.2：18 个测试文件、115 个用例全部通过（其中 dept 7 文件实际 47 个 it 用例）；Duration 8.61s。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=74 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-DEPT-01-01",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0；开放问题、TASK 就绪与上下文切片核对通过。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-DEPT-01-01",
+    "base_commit": "8fc7693327e9b7e71ea45a5973b08cff7f174274",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/dept/api/DeptQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/dept/api/DeptRootApi.java",
+      "backend/src/main/java/com/riccon/rbac/dept/api/DeptRootInfo.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptTreeNodeView.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptTreeView.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptError.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptNode.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptNodeRepository.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptTree.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptTreeNode.java",
+      "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeMapper.java",
+      "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeRecord.java",
+      "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/CreateDeptRequest.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptController.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptTreeNodeResponse.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptTreeResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/UpdateDeptRequest.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api005DeptContractTest.java",
+      "backend/src/test/java/com/riccon/rbac/dept/AbstractDeptIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptConcurrencyIT.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptDatabaseConstraintIT.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptInternalApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptManagementServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptModuleBoundaryArchTest.java",
+      "backend/src/test/java/com/riccon/rbac/dept/application/DeptAuditLoggerTest.java",
+      "backend/src/test/java/com/riccon/rbac/dept/domain/DeptTreeTest.java",
+      "docs/tasks/rbac/rbac-task-dept-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/dept.ts",
+      "frontend/src/router/modules/dept.ts",
+      "frontend/src/stores/dept.ts",
+      "frontend/src/views/dept/DeptConfirmDialog.vue",
+      "frontend/src/views/dept/DeptFormDrawer.scss",
+      "frontend/src/views/dept/DeptFormDrawer.vue",
+      "frontend/src/views/dept/DeptManagementPage.scss",
+      "frontend/src/views/dept/DeptManagementPage.vue",
+      "frontend/src/views/dept/DeptTreeTable.vue",
+      "frontend/src/views/dept/deptFormat.ts",
+      "frontend/src/views/dept/useDeptFormDrawer.ts",
+      "frontend/src/views/dept/useDeptManagement.ts",
+      "frontend/tests/unit/dept/DeptFormDrawer.spec.ts",
+      "frontend/tests/unit/dept/DeptManagementDelete.spec.ts",
+      "frontend/tests/unit/dept/DeptManagementPage.spec.ts",
+      "frontend/tests/unit/dept/deptApi.spec.ts",
+      "frontend/tests/unit/dept/deptFormat.spec.ts",
+      "frontend/tests/unit/dept/deptRouter.spec.ts",
+      "frontend/tests/unit/dept/deptStore.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/api/DeptQueryApi.java",
+        "sha256": "sha256:3166f7a3c82442aac0efebc9a5749a8ef0701cbe02cf2cdc5678a27a8d4fc4dc"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/api/DeptRootApi.java",
+        "sha256": "sha256:611e61fe6b55d42a6c3fcec39f16f865ca3a898fcbd140aa0b5891c1781e9082"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/api/DeptRootInfo.java",
+        "sha256": "sha256:0df1ce2485845075cf9653d4d7e9ee875ddc48829b40dc543e2bb99d72c47067"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptAuditLogger.java",
+        "sha256": "sha256:f8b7e9f735d6624c96cb7de1dd03522b77a3210c475dae6ef6fd98592df541c3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptIdVersionView.java",
+        "sha256": "sha256:b172fee0306250ab0b54fc97164eeb78285cb1a08dd25596c34aca171870f721"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptManagementService.java",
+        "sha256": "sha256:b163cf6b99c5ec4e6c71a4937b36408be1193e01a4c4f47a48c708ccf81cc5f2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptOperationException.java",
+        "sha256": "sha256:4017fc8710b7242eb6abb4cb8774c081bc5a40f3efea51a996c79e9aae58330b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptQueryService.java",
+        "sha256": "sha256:f9152ddf5aeba24fe240b0d75b4364332c6ab70c3cb7e13d74f1b77d4fb7a98b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java",
+        "sha256": "sha256:9555d22c8423c2341c1ed85ddca6b8abfbc388e4b2bb27d61d4d7c6561dbf0d1"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptTreeNodeView.java",
+        "sha256": "sha256:83a0ff13164ea52ddc5bb5ba2bb8c673fe7fd37996fb0b625a562eee2c8da956"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptTreeView.java",
+        "sha256": "sha256:9f97ba7610c3010b5b8ec3d7434258af6fd53e2bf3a56069be5775343c9863a1"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/domain/DeptError.java",
+        "sha256": "sha256:80fae7a89ede0de5a8c4583663d52dcb3302668f71ef51a3e84f4835e5f8cb8c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/domain/DeptNode.java",
+        "sha256": "sha256:215cfcaf6474d6cee97ab39e855de249e8b0cf658b1929d770e4fa10d09e1065"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/domain/DeptNodeRepository.java",
+        "sha256": "sha256:2aecec6a2a4bb29878d6b2ada5cc3f8bc84d8be4eb621e516548a717007ee9e3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/domain/DeptRuleException.java",
+        "sha256": "sha256:9dff622e29cb02636b99c5ae3cbac297dfd26f0845e02defdb16227311cde76b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/domain/DeptTree.java",
+        "sha256": "sha256:ea963278c7bfe3291a3ab0ba5a5fc519afd21ac928ae7d59d0744451906ab824"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/domain/DeptTreeNode.java",
+        "sha256": "sha256:1503ffae022048931f8241c9e43740f503f4a2f813682fbe97b63d69737eafc1"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeMapper.java",
+        "sha256": "sha256:8ef76c1fcb72909656654b9a132bfc2afc4bafbd41f184e5a34e7c03545b3314"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeRecord.java",
+        "sha256": "sha256:d84a84cd7b2d97b671aa444e2e806837afac6d677d19dd8a3c10d1c11f29572d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeRepositoryImpl.java",
+        "sha256": "sha256:88057eaad0b62eded5c3ee9af1c21cb7ae374d7a5278ad298d1912f2c45ad1eb"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/interfaces/CreateDeptRequest.java",
+        "sha256": "sha256:90cafeb5e1633c27bbad1a871a8f79c6687216c70a9f57b43348b151fbdfbca0"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptController.java",
+        "sha256": "sha256:891fc3dfa21ecfcb3c6c10b13bc1d3aba3102f061fac440f3e59b24c22bb4816"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptExceptionHandler.java",
+        "sha256": "sha256:2401ac6d119250beaf8b36eb3f269ec12445e861c5fe67c6d9b83329dcc3a22d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptIdVersionResponse.java",
+        "sha256": "sha256:85766a7ca0de4ee6ab5d7a2a21d73741bce7fb93ac5fa1887c4bff1ae70cb5b1"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptTreeNodeResponse.java",
+        "sha256": "sha256:de092d386b673d03f0501d32f8f00228bfd441267ac2b73045c2675484763743"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptTreeResultResponse.java",
+        "sha256": "sha256:206582b49ee46fa252e4fd6e98efa614b4156af72a0a955241365f2a0330d04e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/interfaces/UpdateDeptRequest.java",
+        "sha256": "sha256:897717d1d3a53af0b7d87c95492fe4f244c86ec51b2cd3e8af288db098107046"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/contract/Api005DeptContractTest.java",
+        "sha256": "sha256:2ec44e9cb94ec6d4be65ea817ff2172c60c71497c5f110aba54533aa32363590"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/AbstractDeptIntegrationTest.java",
+        "sha256": "sha256:7ba566fa596e8332c96780b2bb33b13908696a2142d46ca96a8007e2f26e46a4"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptApiIT.java",
+        "sha256": "sha256:7fcea13c809bd9d4711bb287dd26288e00e0b7fba4a7de6c5f6ee20371ce1a17"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptConcurrencyIT.java",
+        "sha256": "sha256:e5c8bd16632897441e9e67bb581634d22677aa9bdb0e056a8e6e1c5a8726df53"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptDatabaseConstraintIT.java",
+        "sha256": "sha256:d18b773de15f079e3ead635ab29c4a7976ad59e3d4735b8b731f925bb6c11460"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptInternalApiIT.java",
+        "sha256": "sha256:b67713a3a25862e6166b95c9c8dc262f471df34453394a525a1707fafebb6554"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptManagementServiceTest.java",
+        "sha256": "sha256:09c288287720d146bf4a28cb2b662639ed5196ab1eb5b94ddb8ea2d3d80ea4a9"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptModuleBoundaryArchTest.java",
+        "sha256": "sha256:9001164095b8c15a34922939c967936e1399e641e8b129aa6347effaaf2cb4b7"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/application/DeptAuditLoggerTest.java",
+        "sha256": "sha256:439d3cd8ce25c4f817091081de11c4c97b1c6c32ea90646a4824cf0bcf17b16c"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/domain/DeptTreeTest.java",
+        "sha256": "sha256:2c8f77da9c9f61333a75b6a31b1d86cb8b1d237e344d8d6b3df1b37bae3908d5"
+      },
+      {
+        "path": "frontend/src/api/dept.ts",
+        "sha256": "sha256:c465dd16bbaf5b07fe984d3adbeca18e523ba04deebbdb09b946666a12863fa6"
+      },
+      {
+        "path": "frontend/src/router/modules/dept.ts",
+        "sha256": "sha256:839cae8d927b5ed03ae3873cbc9927b48dc39a75f38149f3d918867b05ef6ecb"
+      },
+      {
+        "path": "frontend/src/stores/dept.ts",
+        "sha256": "sha256:454b973862ee21ee46efbf42e9df10d520d8b7069b08261a6ab86d81076b2e7f"
+      },
+      {
+        "path": "frontend/src/views/dept/DeptConfirmDialog.vue",
+        "sha256": "sha256:8d223a5987efa7758fed161c8103c89f87e8a073ec0f7aa446a411a62416d1f9"
+      },
+      {
+        "path": "frontend/src/views/dept/DeptFormDrawer.scss",
+        "sha256": "sha256:2e1be2e9b69c188a35a8ca2ad1a500e89640bd19ec63272514064ac5a057d989"
+      },
+      {
+        "path": "frontend/src/views/dept/DeptFormDrawer.vue",
+        "sha256": "sha256:8811484674a5853102b9622da533cee9d6db1dcc6cd6350fb0896c64c99d2aa2"
+      },
+      {
+        "path": "frontend/src/views/dept/DeptManagementPage.scss",
+        "sha256": "sha256:cf99c4e2f5d512206cf9d1ec930f41ae8067cc2ad044be8ae856ee79c81a98d7"
+      },
+      {
+        "path": "frontend/src/views/dept/DeptManagementPage.vue",
+        "sha256": "sha256:c8d701281ec842647b3541f858dea5e197aee294c6f17e9ba2e6533a0c23fb79"
+      },
+      {
+        "path": "frontend/src/views/dept/DeptTreeTable.vue",
+        "sha256": "sha256:69ec5c1710c45968b10a2685a96cc03cd888f40f34e4958f2f54c2da0b1751a2"
+      },
+      {
+        "path": "frontend/src/views/dept/deptFormat.ts",
+        "sha256": "sha256:1233694184163d80ed33cad860ba635d45cfbfd7842cf404ad98d81d69a4e470"
+      },
+      {
+        "path": "frontend/src/views/dept/useDeptFormDrawer.ts",
+        "sha256": "sha256:febb7ed323d59c79ee26ea2753a9fe1715763915daa61b1b1ed26fbaa22f69ce"
+      },
+      {
+        "path": "frontend/src/views/dept/useDeptManagement.ts",
+        "sha256": "sha256:04bbd9d2fba3ec88abf958360e54099f2905bb0cf766c960ff86960cbe6f0804"
+      },
+      {
+        "path": "frontend/tests/unit/dept/DeptFormDrawer.spec.ts",
+        "sha256": "sha256:5daef03766c9443469600eb9abb1eb84b217a21cda7ec4fb648c90e7f0cd4139"
+      },
+      {
+        "path": "frontend/tests/unit/dept/DeptManagementDelete.spec.ts",
+        "sha256": "sha256:c5843f943a0c7080155ed6cb55515bb3041fdcc9aeb8860777aa713d7d11fb56"
+      },
+      {
+        "path": "frontend/tests/unit/dept/DeptManagementPage.spec.ts",
+        "sha256": "sha256:fc066085bc00a507341357c8237730d37fe1b85de897675f825124cbbb767521"
+      },
+      {
+        "path": "frontend/tests/unit/dept/deptApi.spec.ts",
+        "sha256": "sha256:eec551aa45c2d6c0f72500114a075987169b4886548f86f3c1833aa48e84f428"
+      },
+      {
+        "path": "frontend/tests/unit/dept/deptFormat.spec.ts",
+        "sha256": "sha256:af8d5471307dcd2b88ed04453cf7961eba9b3d020b136cb7d2c2acc7047ceaf6"
+      },
+      {
+        "path": "frontend/tests/unit/dept/deptRouter.spec.ts",
+        "sha256": "sha256:a0de40776eb3d9d409c19c1fbead1dd7f09a59d1df8e68f5d6aa692628c59b34"
+      },
+      {
+        "path": "frontend/tests/unit/dept/deptStore.spec.ts",
+        "sha256": "sha256:2ce19b54a06b9a91b66574de0a8047ede10f848ff6073ba403a3e214a962845b"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-DEPT-01-01-junit.xml",
+        "sha256": "sha256:5698a33931ceacccabdfed8dd2173f02160dd2d12ec1b8d52e7d44a2fc6774f7"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-DEPT-01-01.json",
+    "plan_hash": "sha256:9b66bc6afbdc80d896616d9d47c09dc1d16ea74abe017b3e352734d25ad08d3a",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/dept/api/DeptQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/dept/api/DeptRootApi.java",
+      "backend/src/main/java/com/riccon/rbac/dept/api/DeptRootInfo.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptTreeNodeView.java",
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptTreeView.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptError.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptNode.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptNodeRepository.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptTree.java",
+      "backend/src/main/java/com/riccon/rbac/dept/domain/DeptTreeNode.java",
+      "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeMapper.java",
+      "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeRecord.java",
+      "backend/src/main/java/com/riccon/rbac/dept/infra/DeptNodeRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/CreateDeptRequest.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptController.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptTreeNodeResponse.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/DeptTreeResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/dept/interfaces/UpdateDeptRequest.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api005DeptContractTest.java",
+      "backend/src/test/java/com/riccon/rbac/dept/AbstractDeptIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptDatabaseConstraintIT.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptInternalApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptManagementServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/dept/domain/DeptTreeTest.java",
+      "docs/tasks/rbac/rbac-task-dept-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/dept.ts",
+      "frontend/src/router/modules/dept.ts",
+      "frontend/src/stores/dept.ts",
+      "frontend/src/views/dept/DeptConfirmDialog.vue",
+      "frontend/src/views/dept/DeptFormDrawer.vue",
+      "frontend/src/views/dept/DeptManagementPage.vue",
+      "frontend/src/views/dept/DeptTreeTable.vue",
+      "frontend/src/views/dept/deptFormat.ts",
+      "frontend/tests/unit/dept/DeptFormDrawer.spec.ts",
+      "frontend/tests/unit/dept/DeptManagementPage.spec.ts",
+      "frontend/tests/unit/dept/deptApi.spec.ts",
+      "frontend/tests/unit/dept/deptFormat.spec.ts",
+      "frontend/tests/unit/dept/deptRouter.spec.ts",
+      "frontend/tests/unit/dept/deptStore.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:85786818f03217271799ac6f76fa91ca4aba1f21f29f80bbd3190c55ddc3ff72",
+  "coverage": {
+    "dimensions": [
+      {
+        "id": "spec-correctness",
+        "status": "checked",
+        "basis": "逐条核对 TASK covers_ac 13 条 AC、FEAT-DEPT-01 §4/§6、MOD-DEPT §7/§9/§11、API-RBAC-005 v1.1 与 DB-RBAC-001 v1.10 dept_node；AC-DEPT-01-07 交接 TASK-DEPT-01-02 已在 TASK/DELIVERY 一致声明，本任务覆盖其余 13 条 AC，未发现未接入 AC 或新增未定义角色/阈值。"
+      },
+      {
+        "id": "consistency-traceability",
+        "status": "checked",
+        "basis": "核对 DELIVERY v1.1、TASK v1.1、task-list v1.8 diff、dept-feat-01-test-cases.md 与 JUnit 标识；首轮 10 项 finding 已关闭或如实登记；发现 DELIVERY 前端用例数 50 vs 47、文件行数 +1、DeptApiIT 注释旧 TC 范围（minor finding 1）。"
+      },
+      {
+        "id": "api-db-uiux",
+        "status": "checked",
+        "basis": "核对四接口信封/错误码/幂等/权限、OpenAPI 契约、dept_node DDL/索引/逻辑删除 SQL、P06 十态/文案/焦点/重放/100002；首轮前端与并发 blocker 已关闭；剩余 minor：锁说明/顺序/降级、搜索计数、删除 100005 文案与刷新入口、IF-DEPT-06 不同名称并发根、DELIVERY 统计口径。"
+      },
+      {
+        "id": "implementation-correctness",
+        "status": "checked",
+        "basis": "完整阅读后端 dept 生产/测试与前端 dept 源码/测试；git status 与 changed_files 均在 write_scope/doc_scope（58 文件 = 计划 49 + §3 偏差 6 的 9 个写域内文件），未改平台/审计/pom/http.ts/router 入口/layout/模板/契约；新增并发锁实现逻辑正确、并发测试通过；剩余函数规模超 80 行与 minor 1/6 等。"
+      },
+      {
+        "id": "tests-evidence",
+        "status": "checked",
+        "basis": "只读比对 .sdlc/evidence/TASK-DEPT-01-01-junit.xml 与 backend/target/surefire-reports 33 个 TEST-*.xml 的 testsuite/testcase 集合 diff=0（187 testcases、0 failure/error/skipped，部门 9 suites/50 tests）；复跑 pnpm --dir frontend test 18 files/115 tests pass；AUTH 证据 hash 与 git HEAD 一致；未运行 Maven 以避免改写 AUTH 证据；发现重试/根服务分支测试缺口与前端用例数口径错误。"
+      },
+      {
+        "id": "security-readability",
+        "status": "checked",
+        "basis": "核对 @RequiresPermission 四权限、拦截器默认拒绝、AuthContext 身份、SQL 参数化、审计成功/失败与无凭据；前端 100002 清理 authStore 并 router.replace 登录保留 redirect 且有测试；DELIVERY 对 401/403 失败审计缺口、渗透未执行、真实浏览器/axe 未验证如实披露；无占位符/TODO/调试输出。"
+      }
+    ],
+    "prior_findings_closure": [
+      {
+        "id": 1,
+        "original_severity": "major",
+        "status": "closed",
+        "evidence": "DeptManagementPage.vue:100,119 已为失败/403 的“返回上一个可用页面”绑定 emit('back')；DeptManagementPage.spec.ts:181-182,190-191 断言 back 事件；布局绑定由 TASK-ROLE-02-02 承接已在 DELIVERY §3 偏差 5/§4 登记。"
+      },
+      {
+        "id": 2,
+        "original_severity": "major",
+        "status": "closed",
+        "evidence": "frontend/src/api/dept.ts:106-199 写请求封装读取 Idempotent-Replay 并返回 {data,replay}，支持 DELETE data=null；stores/dept.ts:180-205 透传；useDeptManagement.ts:182,189,226-230,277,299-302 展示 C-G-11 并 loadTree 刷新；deptApi.spec.ts:135-160、deptStore.spec.ts:234-252、DeptManagementPage.spec.ts:340-391 覆盖创建/编辑/删除重放。"
+      },
+      {
+        "id": 3,
+        "original_severity": "major",
+        "status": "closed",
+        "evidence": "dept.ts:181-184 遇 100002 clearMemoryToken；useDeptManagement.ts:82-101,200-202,282-284,306-308 调用 useAuthStore().signOut() 并 router.replace('/login?redirect='+fullPath)，watch errorCode 覆盖加载路径；DeptManagementPage.spec.ts:392-427 断言 isAuthenticated=false、/login、redirect=/depts 与提示文案；脱离 router/Pinia 的 API 边界已在 DELIVERY §3 偏差 4 如实登记；deptFormat.ts:122-123 补充 100002 文案。"
+      },
+      {
+        "id": 4,
+        "original_severity": "major",
+        "status": "closed",
+        "evidence": "useDeptManagement.ts:154-162 openEdit 通过 store.findNode(node.deptId) 取完整树节点；:67-74 drawerParentOptions 再以 store.findNode 权威节点对完整 store.tree 调用 buildParentOptions 排除 collectSubtreeIds 全部后代；DeptManagementPage.spec.ts:311-339 搜索“部门A1”含隐藏部门A2 时候选仅 ['1','3']，排除 2/4/5。"
+      },
+      {
+        "id": 5,
+        "original_severity": "major",
+        "status": "closed",
+        "evidence": "DeptManagementService.java:146-147,243-244,327-328 在幂等事务内先 lockRootForUpdate 再 findAllActiveForUpdate 当前读并校验；:410-431 对 PessimisticLockingFailureException 有限重试；DeptRootService.java:48-56 捕获 DuplicateKeyException 后 lockRootForUpdate 重查返回既有根；DeptNodeMapper.java:27-46 参数化 FOR UPDATE；DeptConcurrencyIT.java 3 条并发用例通过（互移防环、删增互斥、并发根部门仅 1 条）；残留 minor 见 findings 2/3/7。"
+      },
+      {
+        "id": 6,
+        "original_severity": "minor",
+        "status": "closed",
+        "evidence": "stores/dept.ts:65 initializing 初始 true、:91 loadTree 开始置 false 并 loading=true；DeptManagementPage.vue:105-112 渲染启动态文案“正在校验会话并加载权限…”；DeptManagementPage.spec.ts:196-211 断言首帧启动态随后进入 6 行骨架；loadTree:114 结束 loading。"
+      },
+      {
+        "id": 7,
+        "original_severity": "minor",
+        "status": "closed",
+        "evidence": "deptFormat.ts:121-164 新增 100002/100004/110006/110007 专用文案分支（100004“目标资源不存在或已被删除，请刷新列表后重试。”）；deptFormat.spec.ts:107-110 断言 100002/100004/110006/110007；DeptManagementPage.spec.ts:425 断言删除 100002 文案。"
+      },
+      {
+        "id": 8,
+        "original_severity": "minor",
+        "status": "closed",
+        "evidence": "useDeptFormDrawer.ts:42,233-241 错误摘要 ref 与 watch 聚焦；DeptFormDrawer.vue:95-106 摘要 tabindex=-1 role=alert；useDeptFormDrawer.ts:124-151,173-176 记录触发元素并在继续编辑/Esc 关闭后恢复焦点；DeptFormDrawer.spec.ts:45-70,123-181 断言校验/服务端错误聚焦摘要与放弃确认默认焦点/返回取消按钮。"
+      },
+      {
+        "id": 9,
+        "original_severity": "minor",
+        "status": "closed",
+        "evidence": "DELIVERY:34,59,76 已改为第 9 项交付后由独立审查/门禁校验；:19,29,64,70 已写 TC-DEPT-01-001 至 009、012 至 026（含 020），010/011 归 TASK-DEPT-01-02；本次复跑 trace --path dept-feat-01-test-cases.md 仅报 TC-010/011 缺失（exit 1，未在 verification_runs 计为通过）；残留文档计数 minor 见 finding 1。"
+      },
+      {
+        "id": 10,
+        "original_severity": "minor",
+        "status": "closed",
+        "evidence": "Api005DeptContractTest.java:269-274 覆盖更新 displayOrder 0/-1 返回 400/150003 与 PUT /v1/depts/999999 返回 404/100004；:289-290 覆盖 DELETE /v1/depts/999999 返回 404/100004；JUnit 契约测试通过且 assertRuntimeAuthAndParameterConstraints 末尾断言 activeDeptCount=1（数据未变）。"
+      }
+    ],
+    "not_covered": [
+      {
+        "id": "maven-tests-rerun",
+        "status": "not-covered",
+        "why": "遵守只读审查约束，未运行 ./backend/mvnw 测试/构建/verify，避免 pom antrun 改写 .sdlc/evidence/TASK-AUTH-01-01-junit.xml；以后端 target/surefire-reports 与 JUnit XML 全量 testcase 集合 diff=0（33 suites/187 tests，0 failure/error/skipped）及部门 50 用例全通过替代。"
+      },
+      {
+        "id": "frontend-build-rerun",
+        "status": "not-covered",
+        "why": "遵守只读审查约束，未运行会写 dist 的 pnpm --dir frontend build；已复跑 pnpm --dir frontend test exit 0（18 文件/115 用例）。"
+      },
+      {
+        "id": "performance-e2e-penetration-a11y-manual",
+        "status": "not-covered",
+        "why": "性能压测、Playwright E2E、真实浏览器键盘/axe/读屏人工走查与渗透测试均在 DELIVERY §4 如实标注未执行；本次只读 Critic 未执行这些环境/人工活动。"
+      }
+    ],
+    "machine_gates": {
+      "docpack_verify": "exit 0; generatedBytes=108.4KB soft-budget warning registered",
+      "delivery_lint": "exit 0; errors=0 warnings=0",
+      "task_list_lint": "exit 0; errors=0 warnings=0",
+      "frontend_tests": "exit 0; 18 files / 115 tests passed (dept 7 files / 47 tests)",
+      "trace_probe_per_doc": "exit 1; only TC-DEPT-01-010 and TC-DEPT-01-011 missing from JUnit (assigned AC-DEPT-01-07 -> TASK-DEPT-01-02), matches DELIVERY §5 step 8",
+      "trace_repo_wide": "exit 0; ok=true checked=74 findings=0",
+      "junit_evidence": "33 suites / 187 testcases / 0 failure / 0 error / 0 skipped; dept 9 suites / 50 tests; exact testcase-set diff vs surefire-reports = 0; AUTH evidence hash matches git HEAD f3bbe2332e2a018dbf325db07d3e4c9bd9135576"
+    }
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:3c847a1f66df2d63038a0a252caed8785bdbdda0e387d2d1e7e75fed07d7408a"
+}
