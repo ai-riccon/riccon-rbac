@@ -54,6 +54,31 @@ public interface AuthSessionMapper {
             + "last_active_time AS lastActiveTime, source_ip AS sourceIp, "
             + "absolute_expire_time AS absoluteExpireTime, session_status AS sessionStatus, "
             + "invalid_time AS invalidTime, is_redis_cleanup_pending AS redisCleanupPending, version "
+            + "FROM auth_session WHERE user_id = #{userId} AND session_status = 1 AND invalid_time IS NULL "
+            + "ORDER BY id FOR UPDATE")
+    List<AuthSessionRecord> selectActiveByUserIdForUpdate(@Param("userId") long userId);
+
+    @Update("UPDATE auth_session SET session_status = #{sessionStatus}, invalid_time = #{invalidTime}, "
+            + "version = version + 1 WHERE id = #{id} AND version = #{version} AND session_status = 1")
+    int updateStatus(
+            @Param("id") long id,
+            @Param("version") int version,
+            @Param("sessionStatus") int sessionStatus,
+            @Param("invalidTime") LocalDateTime invalidTime);
+
+    @Update("UPDATE auth_session SET is_redis_cleanup_pending = 1, version = version + 1 WHERE id = #{id}")
+    int markRedisCleanupPending(@Param("id") long id);
+
+    @Update("<script>UPDATE auth_session SET is_redis_cleanup_pending = 1, version = version + 1 "
+            + "WHERE id IN "
+            + "<foreach collection='sessionIds' item='id' open='(' separator=',' close=')'>#{id}</foreach>"
+            + "</script>")
+    int markRedisCleanupPendingBatch(@Param("sessionIds") List<Long> sessionIds);
+
+    @Select("SELECT id, user_id AS userId, token_digest AS tokenDigest, login_time AS loginTime, "
+            + "last_active_time AS lastActiveTime, source_ip AS sourceIp, "
+            + "absolute_expire_time AS absoluteExpireTime, session_status AS sessionStatus, "
+            + "invalid_time AS invalidTime, is_redis_cleanup_pending AS redisCleanupPending, version "
             + "FROM auth_session WHERE session_status = 1 AND invalid_time IS NULL "
             + "AND absolute_expire_time > #{now} ORDER BY absolute_expire_time, id LIMIT #{limit}")
     List<AuthSessionRecord> selectActiveForRebuild(

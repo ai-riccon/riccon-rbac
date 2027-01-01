@@ -26,6 +26,8 @@ public class AuthenticationFilter extends OncePerRequestFilter {
 
     private static final String BEARER_PREFIX = "Bearer ";
     private static final Set<String> PUBLIC_PATHS = Set.of("/v1/auth/captcha", "/v1/auth/login");
+    private static final Set<String> PASSWORD_FLAG_EXEMPT_PATHS =
+            Set.of("/v1/auth/session", "/v1/auth/logout");
 
     private final SessionValidator sessionValidator;
     private final JsonResponseWriter responseWriter;
@@ -60,6 +62,24 @@ public class AuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
             AuthContext context = contextOptional.get();
+            if (!PASSWORD_FLAG_EXEMPT_PATHS.contains(request.getRequestURI())) {
+                if (context.passwordExpired()) {
+                    responseWriter.writeError(
+                            request,
+                            response,
+                            ApiErrorCode.AUTH_PASSWORD_EXPIRED,
+                            ApiErrorCode.AUTH_PASSWORD_EXPIRED.getMessage());
+                    return;
+                }
+                if (context.passwordChangeRequired()) {
+                    responseWriter.writeError(
+                            request,
+                            response,
+                            ApiErrorCode.AUTH_PASSWORD_CHANGE_REQUIRED,
+                            ApiErrorCode.AUTH_PASSWORD_CHANGE_REQUIRED.getMessage());
+                    return;
+                }
+            }
             request.setAttribute(AuthContext.REQUEST_ATTRIBUTE, context);
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(context, null, List.of());

@@ -1,5 +1,6 @@
 package com.riccon.rbac.auth.domain;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -16,6 +17,11 @@ public interface ActiveSessionStore {
      * 读取活跃会话索引，未命中返回空。
      */
     Optional<SessionCacheValue> find(String tokenDigest);
+
+    /**
+     * 分批扫描全部活跃会话索引，键为令牌摘要，值为会话索引字段。
+     */
+    Map<String, SessionCacheValue> findAll();
 
     /**
      * 删除活跃会话索引。

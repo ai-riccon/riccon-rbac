@@ -12,11 +12,11 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.riccon.rbac.auth.application.AuthTestDoubles.InMemoryActiveSessionStore;
+import com.riccon.rbac.auth.application.AuthTestDoubles.InMemoryCredentialRepository;
 import com.riccon.rbac.auth.application.AuthTestDoubles.InMemorySecurityPolicyRepository;
-import com.riccon.rbac.auth.application.AuthTestDoubles.InMemorySessionRepository;
 import com.riccon.rbac.auth.application.AuthTestDoubles.InMemoryUserQueryApi;
 import com.riccon.rbac.auth.domain.AuthSession;
+import com.riccon.rbac.auth.domain.Credential;
 import com.riccon.rbac.auth.domain.SessionCacheValue;
 import com.riccon.rbac.auth.domain.TokenDigest;
 import com.riccon.rbac.platform.MutableClock;
@@ -50,6 +50,7 @@ class SessionValidationServiceTest {
                 activeSessionStore,
                 sessionRepository,
                 userQueryApi,
+                new InMemoryCredentialRepository(null),
                 new SecurityPolicyProvider(new InMemorySecurityPolicyRepository()),
                 clock);
     }
@@ -128,6 +129,7 @@ class SessionValidationServiceTest {
                 activeSessionStore,
                 sessionRepository,
                 userQueryApi,
+                new InMemoryCredentialRepository(null),
                 new SecurityPolicyProvider(new InMemorySecurityPolicyRepository()),
                 clock);
         seedSession(now().minusMinutes(1), now().plusHours(7), 1, null);
@@ -150,6 +152,63 @@ class SessionValidationServiceTest {
     void blankOrNullTokenReturnsEmptyWithoutRedisAccess() {
         assertThat(service.validate(null)).isEmpty();
         assertThat(service.validate(" ")).isEmpty();
+    }
+
+    @Test
+    void idleExpiredCacheHitMarksDatabaseSessionExpiredAndRemovesIndex() {
+        seedSession(now().minusMinutes(31), now().plusHours(7), 1, null);
+        seedCache(now().minusMinutes(31), now().plusHours(7));
+
+        assertThat(service.validate(TOKEN)).isEmpty();
+
+        AuthSession session = sessionRepository.sessions().get(0);
+        assertThat(session.sessionStatus()).isEqualTo(2);
+        assertThat(session.invalidTime()).isEqualTo(now());
+        assertThat(activeSessionStore.values()).doesNotContainKey(DIGEST);
+    }
+
+    @Test
+    void absoluteExpiredCacheHitMarksDatabaseSessionExpired() {
+        seedSession(now().minusMinutes(1), now().minusSeconds(1), 1, null);
+        seedCache(now().minusMinutes(1), now().minusSeconds(1));
+
+        assertThat(service.validate(TOKEN)).isEmpty();
+
+        AuthSession session = sessionRepository.sessions().get(0);
+        assertThat(session.sessionStatus()).isEqualTo(2);
+        assertThat(session.invalidTime()).isEqualTo(now());
+    }
+
+    @Test
+    void redisMissWithIdleExpiredDatabaseSessionMarksExpiredWithoutAllowingAccess() {
+        seedSession(now().minusMinutes(31), now().plusHours(7), 1, null);
+
+        assertThat(service.validate(TOKEN)).isEmpty();
+
+        AuthSession session = sessionRepository.sessions().get(0);
+        assertThat(session.sessionStatus()).isEqualTo(2);
+        assertThat(session.invalidTime()).isEqualTo(now());
+        assertThat(userQueryApi.findAccessCalls()).isZero();
+    }
+
+    @Test
+    void passwordFlagsArePopulatedFromCredentialAndPolicy() {
+        Credential credential = new Credential(
+                1L, 10L, "hash", now().minusDays(91), 0, null, true, 0);
+        service = new SessionValidationService(
+                activeSessionStore,
+                sessionRepository,
+                userQueryApi,
+                new InMemoryCredentialRepository(credential),
+                new SecurityPolicyProvider(new InMemorySecurityPolicyRepository()),
+                clock);
+        seedSession(now().minusMinutes(1), now().plusHours(7), 1, null);
+        seedCache(now().minusMinutes(1), now().plusHours(7));
+
+        AuthContext context = service.validate(TOKEN).orElseThrow();
+
+        assertThat(context.passwordChangeRequired()).isTrue();
+        assertThat(context.passwordExpired()).isTrue();
     }
 
     private void seedSession(

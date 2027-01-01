@@ -15,6 +15,9 @@ public @interface RequiresPermission {
     /** 公开接口标识，仅用于登录与验证码等显式匿名入口。 */
     String PUBLIC = "PUBLIC";
 
+    /** 已认证即可访问的接口标识，仅要求存在有效认证上下文。 */
+    String AUTHENTICATED = "AUTHENTICATED";
+
     /**
      * 所需权限标识或 PUBLIC。
      */

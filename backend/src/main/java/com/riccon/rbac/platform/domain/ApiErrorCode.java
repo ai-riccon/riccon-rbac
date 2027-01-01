@@ -23,6 +23,8 @@ public enum ApiErrorCode {
     AUTH_PASSWORD_TOO_SHORT(110008, 400, "密码长度不满足要求"),
     AUTH_PASSWORD_TOO_LONG(110009, 400, "密码长度超出上限"),
     AUTH_PASSWORD_CATEGORY_INSUFFICIENT(110010, 400, "密码字符类别数量不足"),
+    AUTH_PASSWORD_EXPIRED(110006, 403, "密码已过期，请先修改密码"),
+    AUTH_PASSWORD_CHANGE_REQUIRED(110007, 403, "须先修改密码"),
     CONFIG_PARAM_DISABLED(160013, 400, "参数已停用，不返回参数值");
 
     private final int code;

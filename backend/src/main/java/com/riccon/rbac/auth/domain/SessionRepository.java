@@ -37,6 +37,26 @@ public interface SessionRepository {
     void markExpired(long id, int version, LocalDateTime invalidTime);
 
     /**
+     * 事务内查询并锁定指定用户的全部 ACTIVE 会话记录。
+     */
+    List<AuthSession> findActiveByUserIdForUpdate(long userId);
+
+    /**
+     * 按乐观锁条件将会话从 ACTIVE 迁移到目标状态并记录失效时间，返回更新行数。
+     */
+    int updateStatus(long id, int version, int sessionStatus, LocalDateTime invalidTime);
+
+    /**
+     * 标记单条会话的 Redis 活跃索引待补偿。
+     */
+    void markRedisCleanupPending(long id);
+
+    /**
+     * 批量标记多条会话的 Redis 活跃索引待补偿。
+     */
+    void markRedisCleanupPendingBatch(List<Long> sessionIds);
+
+    /**
      * 查询未失效且在绝对有效期内、用于重建 Redis 活跃索引的会话候选记录。
      */
     List<AuthSession> findActiveForRebuild(LocalDateTime now, int limit);

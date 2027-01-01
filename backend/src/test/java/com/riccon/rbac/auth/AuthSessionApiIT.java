@@ -1,446 +1,481 @@
 package com.riccon.rbac.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.reset;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
-import java.util.List;
 import java.util.Map;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
-import tools.jackson.databind.JsonNode;
-import com.riccon.rbac.platform.AbstractIntegrationTest;
+import com.riccon.rbac.audit.api.LoginLogCommand;
+import com.riccon.rbac.audit.application.writer.AuditWriterImpl;
+import com.riccon.rbac.auth.domain.TokenDigest;
 
 /**
- * 认证登录链路接口集成测试，覆盖 AC-AUTH-01-01 至 AC-AUTH-01-11、19、20 与 Redis 失败关闭。
+ * 会话生命周期、退出登录、在线会话列表与按用户强制下线接口集成测试，
+ * 覆盖 AC-AUTH-01-12 至 AC-AUTH-01-18 及强制下线幂等与事务回滚（TC-AUTH-01-012 至 027）。
  */
-class AuthSessionApiIT extends AbstractIntegrationTest {
+class AuthSessionApiIT extends AbstractAuthSessionApiIT {
 
-    private static final String VALID_ACCOUNT = "zhangsan";
-    private static final String VALID_REAL_NAME = "张三";
-    private static final String DISABLED_ACCOUNT = "lisi";
-    private static final String MISSING_ACCOUNT = "test_missing";
+    private static final String ADMIN_ACCOUNT = "admin";
+    private static final String ADMIN_REAL_NAME = "管理员A";
+    private static final String TARGET_ACCOUNT = "zhangsan";
+    private static final String TARGET_REAL_NAME = "张三";
+    private static final String SECOND_ACCOUNT = "lisi";
+    private static final String SECOND_REAL_NAME = "李四";
 
-    @Test
-    @Tag("AC-AUTH-01-01")
-    void captchaWithinTtlLoginSucceedsAndReuseDenied() {
-        String validPassword = newTestPassword();
-        long userId = seedEnabledUser(VALID_ACCOUNT, VALID_REAL_NAME, validPassword);
-        JsonNode captcha = issueCaptchaData();
-        String captchaId = captcha.path("captchaId").asText();
-        assertThat(captcha.path("imageBase64").asText()).isNotBlank();
-        assertThat(captcha.path("expireSeconds").asInt()).isEqualTo(300);
+    @MockitoSpyBean
+    private AuditWriterImpl auditWriter;
 
-        clock.advance(Duration.ofMinutes(4));
-        HttpResult first = login(VALID_ACCOUNT, validPassword, captchaId, FIXED_CAPTCHA_CODE);
-
-        assertThat(first.status()).isEqualTo(200);
-        assertThat(first.body().path("code").asInt()).isZero();
-        assertThat(first.body().path("data").path("token").asText()).isNotBlank();
-        assertThat(OffsetDateTime.parse(first.body().path("data").path("expiresAt").asText()).toInstant())
-                .isEqualTo(clock.instant().plus(Duration.ofHours(8)));
-        assertThat(first.body().path("data").path("passwordChangeRequired").asBoolean()).isFalse();
-        assertThat(first.body().path("data").path("passwordExpired").asBoolean()).isFalse();
-        assertThat(first.body().path("data").path("user").path("loginAccount").asText()).isEqualTo("z***n");
-        assertThat(first.body().path("data").path("user").path("realName").asText()).isEqualTo("张*");
-        assertThat(first.body().path("data").path("user").path("userId").asText()).isEqualTo(String.valueOf(userId));
-        assertThat(sessionCount(userId, 1)).isEqualTo(1);
-        assertThat(loginSuccessLogCount(VALID_ACCOUNT)).isEqualTo(1);
-
-        HttpResult reuse = login(VALID_ACCOUNT, validPassword, captchaId, FIXED_CAPTCHA_CODE);
-
-        assertThat(reuse.status()).isEqualTo(400);
-        assertThat(reuse.body().path("code").asInt()).isEqualTo(110001);
-        assertThat(reuse.body().path("message").asText()).isEqualTo("验证码无效或已过期");
-        assertThat(reuse.body().path("data").isNull()).isTrue();
-        assertThat(sessionCount(userId, 1)).isEqualTo(1);
-        assertThat(lastFailureReason()).isEqualTo("验证码无效或已过期");
+    @BeforeEach
+    void resetAuditFault() {
+        reset(auditWriter);
     }
 
     @Test
-    @Tag("AC-AUTH-01-02")
-    void captchaExpiredAfterSixMinutesRejected() {
-        String validPassword = newTestPassword();
-        long userId = seedEnabledUser(VALID_ACCOUNT, VALID_REAL_NAME, validPassword);
-        String captchaId = issueCaptchaData().path("captchaId").asText();
+    @Tag("AC-AUTH-01-12")
+    void idleThirtyMinutesInvalidatesSession() {
+        String password = newTestPassword();
+        long userId = seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, password);
+        grantPermissions(userId, "ROLE_IDLE_RBAC", "sys:test:query");
+        String token = loginAndGetToken(TARGET_ACCOUNT, password);
+        String digest = TokenDigest.sha256Hex(token);
 
-        clock.advance(Duration.ofMinutes(6));
-        HttpResult result = login(VALID_ACCOUNT, validPassword, captchaId, FIXED_CAPTCHA_CODE);
+        clock.advance(Duration.ofMinutes(30));
+        HttpResult protectedResult = getJson("/v1/platform-probe/query", token, null);
+        HttpResult sessionResult = getJson("/v1/auth/session", token, null);
 
-        assertThat(result.status()).isEqualTo(400);
-        assertThat(result.body().path("code").asInt()).isEqualTo(110001);
-        assertThat(result.body().path("message").asText()).isEqualTo("验证码无效或已过期");
-        assertThat(result.body().path("data").isNull()).isTrue();
-        assertThat(sessionCount(userId, null)).isZero();
-        assertThat(loginSuccessLogCount(VALID_ACCOUNT)).isZero();
-        assertThat(lastFailureReason()).isEqualTo("验证码无效或已过期");
-        assertThat(loginFailureLogCount()).isEqualTo(1);
+        assertThat(protectedResult.status()).isEqualTo(401);
+        assertThat(protectedResult.body().path("code").asInt()).isEqualTo(100002);
+        assertThat(protectedResult.body().path("message").asText()).isEqualTo("未认证或凭证已过期");
+        assertThat(protectedResult.body().path("data").isNull()).isTrue();
+        assertThat(sessionResult.status()).isEqualTo(401);
+        assertThat(sessionResult.body().path("code").asInt()).isEqualTo(100002);
+        Map<String, Object> row = jdbcTemplate.queryForMap(
+                "SELECT session_status, invalid_time FROM auth_session WHERE user_id = ?", userId);
+        assertThat(((Number) row.get("session_status")).intValue()).isEqualTo(2);
+        assertThat(row.get("invalid_time")).isNotNull();
+        assertThat(redisTemplate.hasKey("rbac:auth:session:" + digest)).isFalse();
     }
 
     @Test
-    @Tag("AC-AUTH-01-03")
-    void usedCaptchaReuseRejected() {
-        String validPassword = newTestPassword();
-        long userId = seedEnabledUser(VALID_ACCOUNT, VALID_REAL_NAME, validPassword);
-        String captchaId = issueCaptchaData().path("captchaId").asText();
+    @Tag("AC-AUTH-01-13")
+    void absoluteEightHoursInvalidatesEvenWithActivity() {
+        String password = newTestPassword();
+        seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, password);
+        String token = loginAndGetToken(TARGET_ACCOUNT, password);
 
-        HttpResult first = login(VALID_ACCOUNT, validPassword, captchaId, FIXED_CAPTCHA_CODE);
-        HttpResult second = login(VALID_ACCOUNT, validPassword, captchaId, FIXED_CAPTCHA_CODE);
+        for (int minute = 10; minute <= 470; minute += 10) {
+            clock.advance(Duration.ofMinutes(10));
+            HttpResult active = getJson("/v1/auth/session", token, null);
+            assertThat(active.status()).as("第 %d 分钟会话仍应有效", minute).isEqualTo(200);
+            assertThat(active.body().path("code").asInt()).isZero();
+        }
+        clock.advance(Duration.ofMinutes(10));
+        HttpResult rejected = getJson("/v1/platform-probe/query", token, null);
+        HttpResult sessionRejected = getJson("/v1/auth/session", token, null);
 
-        assertThat(first.status()).isEqualTo(200);
-        assertThat(first.body().path("code").asInt()).isZero();
-        assertThat(second.status()).isEqualTo(400);
-        assertThat(second.body().path("code").asInt()).isEqualTo(110001);
-        assertThat(second.body().path("message").asText()).isEqualTo("验证码无效或已过期");
-        assertThat(second.body().path("data").isNull()).isTrue();
-        assertThat(sessionCount(userId, 1)).isEqualTo(1);
-        assertThat(loginFailureLogCount()).isEqualTo(1);
+        assertThat(rejected.status()).isEqualTo(401);
+        assertThat(rejected.body().path("code").asInt()).isEqualTo(100002);
+        assertThat(rejected.body().path("message").asText()).isEqualTo("未认证或凭证已过期");
+        assertThat(rejected.body().path("data").isNull()).isTrue();
+        assertThat(sessionRejected.status()).isEqualTo(401);
+        assertThat(sessionRejected.body().path("code").asInt()).isEqualTo(100002);
     }
 
     @Test
-    @Tag("AC-AUTH-01-04")
-    void mismatchedOrMissingCaptchaRejectedWithoutFailCount() {
-        String validPassword = newTestPassword();
-        long userId = seedEnabledUser(VALID_ACCOUNT, VALID_REAL_NAME, validPassword);
-        String captchaId = issueCaptchaData().path("captchaId").asText();
+    @Tag("AC-AUTH-01-14")
+    void withinTenMinutesAuthorizedRequestSucceeds() {
+        String password = newTestPassword();
+        long userId = seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, password);
+        grantPermissions(userId, "ROLE_ACTIVE_RBAC", "sys:test:query");
+        String token = loginAndGetToken(TARGET_ACCOUNT, password);
 
-        HttpResult mismatched = login(VALID_ACCOUNT, validPassword, captchaId, WRONG_CAPTCHA_CODE);
-        String secondCaptchaId = issueCaptchaData().path("captchaId").asText();
-        HttpResult missing = login(VALID_ACCOUNT, validPassword, null, null);
-        assertThat(secondCaptchaId).isNotBlank();
-
-        assertThat(mismatched.status()).isEqualTo(400);
-        assertThat(mismatched.body().path("code").asInt()).isEqualTo(110001);
-        assertThat(mismatched.body().path("message").asText()).isEqualTo("验证码无效或已过期");
-        assertThat(mismatched.body().path("data").isNull()).isTrue();
-        assertThat(missing.status()).isEqualTo(400);
-        assertThat(missing.body().path("code").asInt()).isEqualTo(110001);
-        assertThat(missing.body().path("message").asText()).isEqualTo("验证码无效或已过期");
-        assertThat(missing.body().path("data").isNull()).isTrue();
-        assertThat(sessionCount(userId, null)).isZero();
-        assertThat(loginSuccessLogCount(VALID_ACCOUNT)).isZero();
-        assertThat(loginFailureLogCount()).isEqualTo(2);
-        assertThat(failedAttemptCount(userId)).isZero();
-        assertThat(loginLogColumnCount("login_account", VALID_ACCOUNT)).isEqualTo(2);
-    }
-
-    @Test
-    @Tag("AC-AUTH-01-05")
-    void validCredentialsLoginSuccessWritesLoginLog() {
-        String validPassword = newTestPassword();
-        long userId = seedEnabledUser(VALID_ACCOUNT, VALID_REAL_NAME, validPassword);
-        String captchaId = issueCaptchaData().path("captchaId").asText();
-
-        HttpResult result = login(VALID_ACCOUNT, validPassword, captchaId, FIXED_CAPTCHA_CODE);
+        clock.advance(Duration.ofMinutes(10));
+        HttpResult result = getJson("/v1/platform-probe/query", token, null);
+        HttpResult sessionContext = getJson("/v1/auth/session", token, null);
 
         assertThat(result.status()).isEqualTo(200);
         assertThat(result.body().path("code").asInt()).isZero();
-        assertThat(result.body().path("data").path("token").asText()).isNotBlank();
-        assertThat(result.body().path("data").path("user").path("loginAccount").asText()).isEqualTo("z***n");
-        assertThat(result.body().path("data").path("user").path("realName").asText()).isEqualTo("张*");
-        assertThat(sessionCount(userId, 1)).isEqualTo(1);
+        assertThat(result.body().path("data").path("userId").asText()).isEqualTo(String.valueOf(userId));
+        assertThat(result.rawBody()).doesNotContainIgnoringCase("password");
+        LocalDateTime lastActive = jdbcTemplate.queryForObject(
+                "SELECT last_active_time FROM auth_session WHERE user_id = ?", LocalDateTime.class, userId);
+        assertThat(lastActive).isEqualTo(nowLocal());
+        assertThat(sessionContext.status()).isEqualTo(200);
+        assertThat(sessionContext.body().path("data").path("userId").asText()).isEqualTo(String.valueOf(userId));
+        assertThat(sessionContext.body().path("data").path("loginAccount").asText()).isEqualTo("z***n");
+        assertThat(sessionContext.body().path("data").path("realName").asText()).isEqualTo("张*");
+        assertThat(sessionContext.body().path("data").path("deptId").asText()).isEqualTo("1");
+        assertThat(sessionContext.body().path("data").path("passwordChangeRequired").asBoolean()).isFalse();
+        assertThat(sessionContext.body().path("data").path("passwordExpired").asBoolean()).isFalse();
+    }
+
+    @Test
+    @Tag("AC-AUTH-01-15")
+    void logoutInvalidatesSessionAndWritesLogoutLog() {
+        String password = newTestPassword();
+        long userId = seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, password);
+        grantPermissions(userId, "ROLE_LOGOUT_RBAC", "sys:test:query");
+        String token = loginAndGetToken(TARGET_ACCOUNT, password);
+        String digest = TokenDigest.sha256Hex(token);
+
+        HttpResult logout = postJson("/v1/auth/logout", null, token, null);
+        HttpResult afterLogout = getJson("/v1/platform-probe/query", token, null);
+        HttpResult sessionAfterLogout = getJson("/v1/auth/session", token, null);
+
+        assertThat(logout.status()).isEqualTo(200);
+        assertThat(logout.body().path("code").asInt()).isZero();
+        assertThat(logout.body().path("message").asText()).isEqualTo("success");
+        assertThat(logout.body().path("data").isNull()).isTrue();
+        assertThat(afterLogout.status()).isEqualTo(401);
+        assertThat(afterLogout.body().path("code").asInt()).isEqualTo(100002);
+        assertThat(sessionAfterLogout.status()).isEqualTo(401);
+        assertThat(sessionAfterLogout.body().path("code").asInt()).isEqualTo(100002);
+        Map<String, Object> row = jdbcTemplate.queryForMap(
+                "SELECT session_status, invalid_time FROM auth_session WHERE user_id = ?", userId);
+        assertThat(((Number) row.get("session_status")).intValue()).isEqualTo(3);
+        assertThat(row.get("invalid_time")).isNotNull();
+        assertThat(redisTemplate.hasKey("rbac:auth:session:" + digest)).isFalse();
         Map<String, Object> log = jdbcTemplate.queryForMap(
-                "SELECT login_account, event_type, result_status, failure_reason, source_ip, operate_time "
-                        + "FROM audit_login_log WHERE login_account = ? ORDER BY id DESC LIMIT 1",
-                VALID_ACCOUNT);
-        assertThat(((Number) log.get("event_type")).intValue()).isEqualTo(1);
+                "SELECT login_account, result_status FROM audit_login_log "
+                        + "WHERE event_type = 3 ORDER BY id DESC LIMIT 1");
+        assertThat(String.valueOf(log.get("login_account"))).isEqualTo(TARGET_ACCOUNT);
         assertThat(((Number) log.get("result_status")).intValue()).isEqualTo(1);
-        assertThat(String.valueOf(log.get("failure_reason"))).isEmpty();
-        assertThat(String.valueOf(log.get("source_ip"))).isNotBlank();
-        assertThat(log.get("operate_time")).isNotNull();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_login_log WHERE event_type = 3", Integer.class)).isEqualTo(1);
     }
 
     @Test
-    @Tag("AC-AUTH-01-06")
-    void wrongPasswordLoginFailsIncrementsFailCount() {
-        String validPassword = newTestPassword();
-        String wrongPassword = newTestPassword();
-        long userId = seedEnabledUser(VALID_ACCOUNT, VALID_REAL_NAME, validPassword);
-        String captchaId = issueCaptchaData().path("captchaId").asText();
+    @Tag("AC-AUTH-01-16")
+    void onlineSessionsListReturnsFieldsAndOrder() {
+        String adminPassword = newTestPassword();
+        long adminId = seedEnabledUser(ADMIN_ACCOUNT, ADMIN_REAL_NAME, adminPassword);
+        grantPermissions(adminId, "ROLE_ONLINE_LIST", "sys:session:list");
+        String targetPassword = newTestPassword();
+        long targetId = seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, targetPassword);
+        String secondPassword = newTestPassword();
+        long secondId = seedEnabledUser(SECOND_ACCOUNT, SECOND_REAL_NAME, secondPassword);
+        String targetToken = loginAndGetToken(TARGET_ACCOUNT, targetPassword);
+        String secondToken = loginAndGetTokenAt(SECOND_ACCOUNT, secondPassword, Duration.ofMinutes(1));
+        String adminToken = loginAndGetTokenAt(ADMIN_ACCOUNT, adminPassword, Duration.ofMinutes(1));
 
-        HttpResult result = login(VALID_ACCOUNT, wrongPassword, captchaId, FIXED_CAPTCHA_CODE);
+        HttpResult result = getJson("/v1/auth/online-sessions?pageNum=1&pageSize=20", adminToken, null);
 
-        assertThat(result.status()).isEqualTo(401);
-        assertThat(result.body().path("code").asInt()).isEqualTo(110002);
-        assertThat(result.body().path("message").asText()).isEqualTo("账号或密码错误");
-        assertThat(result.body().path("data").isNull()).isTrue();
-        assertThat(sessionCount(userId, null)).isZero();
-        assertThat(lastFailureReason()).isEqualTo("密码错误");
-        assertThat(failedAttemptCount(userId)).isEqualTo(1);
-    }
-
-    @Test
-    @Tag("AC-AUTH-01-07")
-    void disabledUserLoginRejected() {
-        String validPassword = newTestPassword();
-        long userId = seedUser(DISABLED_ACCOUNT, "李四", 2, validPassword);
-        String captchaId = issueCaptchaData().path("captchaId").asText();
-
-        HttpResult result = login(DISABLED_ACCOUNT, validPassword, captchaId, FIXED_CAPTCHA_CODE);
-
-        assertThat(result.status()).isEqualTo(401);
-        assertThat(result.body().path("code").asInt()).isEqualTo(110003);
-        assertThat(result.body().path("message").asText()).isEqualTo("账号已停用");
-        assertThat(result.body().path("data").isNull()).isTrue();
-        assertThat(sessionCount(userId, null)).isZero();
-        assertThat(lastFailureReason()).isEqualTo("账号已停用");
-        assertThat(failedAttemptCount(userId)).isZero();
-    }
-
-    @Test
-    @Tag("AC-AUTH-01-08")
-    void missingAccountLoginRejectedWithGenericCredentialError() {
-        String captchaId = issueCaptchaData().path("captchaId").asText();
-
-        HttpResult result = login(MISSING_ACCOUNT, newTestPassword(), captchaId, FIXED_CAPTCHA_CODE);
-
-        assertThat(result.status()).isEqualTo(401);
-        assertThat(result.body().path("code").asInt()).isEqualTo(110002);
-        assertThat(result.body().path("message").asText()).isEqualTo("账号或密码错误");
-        assertThat(result.body().path("message").asText()).doesNotContain("不存在");
-        assertThat(result.body().path("data").isNull()).isTrue();
-        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM auth_session", Integer.class)).isZero();
-        assertThat(lastFailureReason()).isNotBlank();
-    }
-
-    @Test
-    @Tag("AC-AUTH-01-09")
-    void lockedAfterFiveFailuresRejectsSixthCorrectPassword() {
-        String validPassword = newTestPassword();
-        String wrongPassword = newTestPassword();
-        long userId = seedEnabledUser(VALID_ACCOUNT, VALID_REAL_NAME, validPassword);
-
-        for (int attempt = 1; attempt <= 5; attempt++) {
-            String captchaId = issueCaptchaData().path("captchaId").asText();
-            HttpResult failure = login(VALID_ACCOUNT, wrongPassword, captchaId, FIXED_CAPTCHA_CODE);
-            assertThat(failure.status()).isEqualTo(401);
-            assertThat(failure.body().path("code").asInt()).isEqualTo(110002);
-            assertThat(failedAttemptCount(userId)).isEqualTo(attempt);
+        assertThat(result.status()).isEqualTo(200);
+        assertThat(result.body().path("code").asInt()).isZero();
+        assertThat(result.body().path("data").path("total").asInt()).isEqualTo(3);
+        var list = result.body().path("data").path("list");
+        assertThat(list.size()).isEqualTo(3);
+        assertThat(list.get(0).path("userId").asText()).isEqualTo(String.valueOf(adminId));
+        assertThat(list.get(0).path("loginAccount").asText()).isEqualTo("a***n");
+        assertThat(list.get(1).path("userId").asText()).isEqualTo(String.valueOf(secondId));
+        assertThat(list.get(1).path("loginAccount").asText()).isEqualTo("l***i");
+        assertThat(list.get(2).path("userId").asText()).isEqualTo(String.valueOf(targetId));
+        assertThat(list.get(2).path("loginAccount").asText()).isEqualTo("z***n");
+        for (int index = 0; index < list.size(); index++) {
+            assertThat(list.get(index).path("loginTime").asText()).isNotBlank();
+            assertThat(OffsetDateTime.parse(list.get(index).path("loginTime").asText())).isNotNull();
+            assertThat(list.get(index).path("lastActiveTime").asText()).isNotBlank();
+            assertThat(list.get(index).path("sourceIp").asText()).isNotBlank();
         }
-        LocalDateTime expectedLockUntil = nowLocal().plusMinutes(15);
-        LocalDateTime lockUntil = lockUntil(userId);
-        assertThat(lockUntil).isEqualTo(expectedLockUntil);
-
-        String sixthCaptchaId = issueCaptchaData().path("captchaId").asText();
-        HttpResult sixth = login(VALID_ACCOUNT, validPassword, sixthCaptchaId, FIXED_CAPTCHA_CODE);
-
-        assertThat(sixth.status()).isEqualTo(401);
-        assertThat(sixth.body().path("code").asInt()).isEqualTo(110004);
-        assertThat(sixth.body().path("message").asText()).matches("账号已锁定，剩余 \\d+ 分钟");
-        assertThat(sixth.body().path("message").asText()).contains("15");
-        assertThat(sixth.body().path("data").isNull()).isTrue();
-        assertThat(sessionCount(userId, null)).isZero();
-        assertThat(lockUntil(userId)).isEqualTo(expectedLockUntil);
-        assertThat(lastFailureReason()).isEqualTo("账号已锁定");
+        assertThat(result.rawBody())
+                .doesNotContain(targetToken)
+                .doesNotContain(secondToken)
+                .doesNotContain(adminToken);
     }
 
     @Test
-    @Tag("AC-AUTH-01-10")
-    void lockedRetryDoesNotExtendThenUnlocksAfterFifteenMinutes() {
-        String validPassword = newTestPassword();
-        String wrongPassword = newTestPassword();
-        long userId = seedEnabledUser(VALID_ACCOUNT, VALID_REAL_NAME, validPassword);
-        lockAccountByFiveFailures(VALID_ACCOUNT, wrongPassword);
-        LocalDateTime originalLockUntil = lockUntil(userId);
+    @Tag("AC-AUTH-01-16")
+    void onlineSessionsListFiltersAndValidatesPagination() {
+        String adminPassword = newTestPassword();
+        long adminId = seedEnabledUser(ADMIN_ACCOUNT, ADMIN_REAL_NAME, adminPassword);
+        grantPermissions(adminId, "ROLE_ONLINE_FILTER", "sys:session:list");
+        String targetPassword = newTestPassword();
+        seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, targetPassword);
+        String secondPassword = newTestPassword();
+        seedEnabledUser(SECOND_ACCOUNT, SECOND_REAL_NAME, secondPassword);
+        loginAndGetToken(TARGET_ACCOUNT, targetPassword);
+        loginAndGetTokenAt(SECOND_ACCOUNT, secondPassword, Duration.ofMinutes(1));
+        String adminToken = loginAndGetTokenAt(ADMIN_ACCOUNT, adminPassword, Duration.ofMinutes(1));
 
-        clock.advance(Duration.ofMinutes(5));
-        String captchaId = issueCaptchaData().path("captchaId").asText();
-        HttpResult locked = login(VALID_ACCOUNT, validPassword, captchaId, FIXED_CAPTCHA_CODE);
+        HttpResult byAccount = getJson(
+                "/v1/auth/online-sessions?loginAccount=zhang&pageNum=1&pageSize=20", adminToken, null);
+        HttpResult bySourceIp = getJson(
+                "/v1/auth/online-sessions?sourceIp=127.0.0.1&loginAccount=lisi", adminToken, null);
+        HttpResult secondPage = getJson(
+                "/v1/auth/online-sessions?pageNum=2&pageSize=1", adminToken, null);
+        HttpResult pageSizeTooLarge = getJson(
+                "/v1/auth/online-sessions?pageNum=1&pageSize=201", adminToken, null);
+        HttpResult offsetTooLarge = getJson(
+                "/v1/auth/online-sessions?pageNum=502&pageSize=20", adminToken, null);
+        String longFilter = "x".repeat(65);
+        HttpResult filterTooLong = getJson(
+                "/v1/auth/online-sessions?loginAccount=" + longFilter, adminToken, null);
 
-        assertThat(locked.status()).isEqualTo(401);
-        assertThat(locked.body().path("code").asInt()).isEqualTo(110004);
-        assertThat(locked.body().path("message").asText()).isEqualTo("账号已锁定，剩余 10 分钟");
-        assertThat(locked.body().path("data").isNull()).isTrue();
-        assertThat(lockUntil(userId)).isEqualTo(originalLockUntil);
-        assertThat(sessionCount(userId, null)).isZero();
-
-        clock.advance(Duration.ofMinutes(10));
-        String secondCaptchaId = issueCaptchaData().path("captchaId").asText();
-        HttpResult unlocked = login(VALID_ACCOUNT, validPassword, secondCaptchaId, FIXED_CAPTCHA_CODE);
-
-        assertThat(unlocked.status()).isEqualTo(200);
-        assertThat(unlocked.body().path("code").asInt()).isZero();
-        assertThat(unlocked.body().path("data").path("token").asText()).isNotBlank();
-        assertThat(failedAttemptCount(userId)).isZero();
-        assertThat(sessionCount(userId, 1)).isEqualTo(1);
+        assertThat(byAccount.status()).isEqualTo(200);
+        assertThat(byAccount.body().path("data").path("total").asInt()).isEqualTo(1);
+        assertThat(byAccount.body().path("data").path("list").get(0).path("loginAccount").asText())
+                .isEqualTo("z***n");
+        assertThat(bySourceIp.status()).isEqualTo(200);
+        assertThat(bySourceIp.body().path("data").path("total").asInt()).isEqualTo(1);
+        assertThat(bySourceIp.body().path("data").path("list").get(0).path("loginAccount").asText())
+                .isEqualTo("l***i");
+        assertThat(secondPage.status()).isEqualTo(200);
+        assertThat(secondPage.body().path("data").path("total").asInt()).isEqualTo(3);
+        assertThat(secondPage.body().path("data").path("list").size()).isEqualTo(1);
+        assertThat(secondPage.body().path("data").path("list").get(0).path("loginAccount").asText())
+                .isEqualTo("l***i");
+        assertThat(pageSizeTooLarge.status()).isEqualTo(400);
+        assertThat(pageSizeTooLarge.body().path("code").asInt()).isEqualTo(100001);
+        assertThat(offsetTooLarge.status()).isEqualTo(400);
+        assertThat(offsetTooLarge.body().path("code").asInt()).isEqualTo(100001);
+        assertThat(filterTooLong.status()).isEqualTo(400);
+        assertThat(filterTooLong.body().path("code").asInt()).isEqualTo(100001);
     }
 
     @Test
-    @Tag("AC-AUTH-01-11")
-    void fourFailuresThenCorrectLoginSucceedsAndResetsCount() {
-        String validPassword = newTestPassword();
-        String wrongPassword = newTestPassword();
-        long userId = seedEnabledUser(VALID_ACCOUNT, VALID_REAL_NAME, validPassword);
+    @Tag("AC-AUTH-01-17")
+    void forceOfflineInvalidatesAllTargetSessionsAndWritesLogs() {
+        String adminPassword = newTestPassword();
+        long adminId = seedEnabledUser(ADMIN_ACCOUNT, ADMIN_REAL_NAME, adminPassword);
+        grantPermissions(adminId, "ROLE_FORCE_OFFLINE", "sys:session:force-logout");
+        String targetPassword = newTestPassword();
+        long targetId = seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, targetPassword);
+        grantPermissions(targetId, "ROLE_FORCE_TARGET", "sys:test:query");
+        String token1 = loginAndGetToken(TARGET_ACCOUNT, targetPassword);
+        String token2 = loginAndGetTokenAt(TARGET_ACCOUNT, targetPassword, Duration.ofMinutes(1));
+        String adminToken = loginAndGetTokenAt(ADMIN_ACCOUNT, adminPassword, Duration.ofMinutes(1));
 
-        for (int attempt = 1; attempt <= 4; attempt++) {
-            String captchaId = issueCaptchaData().path("captchaId").asText();
-            HttpResult failure = login(VALID_ACCOUNT, wrongPassword, captchaId, FIXED_CAPTCHA_CODE);
-            assertThat(failure.status()).isEqualTo(401);
-            assertThat(failure.body().path("code").asInt()).isEqualTo(110002);
-            assertThat(failedAttemptCount(userId)).isEqualTo(attempt);
-        }
-        String fifthCaptchaId = issueCaptchaData().path("captchaId").asText();
-        HttpResult fifth = login(VALID_ACCOUNT, validPassword, fifthCaptchaId, FIXED_CAPTCHA_CODE);
-        assertThat(fifth.status()).isEqualTo(200);
-        assertThat(fifth.body().path("code").asInt()).isZero();
-        assertThat(fifth.body().path("data").path("token").asText()).isNotBlank();
-        assertThat(failedAttemptCount(userId)).isZero();
+        HttpResult result = forceOffline(adminToken, "IDEM-FO-017-KEY", String.valueOf(targetId));
 
-        String sixthCaptchaId = issueCaptchaData().path("captchaId").asText();
-        HttpResult next = login(VALID_ACCOUNT, wrongPassword, sixthCaptchaId, FIXED_CAPTCHA_CODE);
-
-        assertThat(next.status()).isEqualTo(401);
-        assertThat(next.body().path("code").asInt()).isEqualTo(110002);
-        assertThat(failedAttemptCount(userId)).isEqualTo(1);
-        assertThat(lockUntil(userId)).isNull();
+        assertThat(result.status()).isEqualTo(200);
+        assertThat(result.body().path("code").asInt()).isZero();
+        assertThat(result.body().path("data").path("userId").asText()).isEqualTo(String.valueOf(targetId));
+        assertThat(result.body().path("data").path("invalidatedSessionCount").asInt()).isEqualTo(2);
+        assertThat(getJson("/v1/platform-probe/query", token1, null).status()).isEqualTo(401);
+        assertThat(getJson("/v1/platform-probe/query", token2, null).body().path("code").asInt()).isEqualTo(100002);
+        assertThat(sessionCount(targetId, 4)).isEqualTo(2);
+        assertThat(redisTemplate.hasKey("rbac:auth:session:" + TokenDigest.sha256Hex(token1))).isFalse();
+        assertThat(redisTemplate.hasKey("rbac:auth:session:" + TokenDigest.sha256Hex(token2))).isFalse();
+        Map<String, Object> loginLog = jdbcTemplate.queryForMap(
+                "SELECT login_account, result_status, operator_id, operator_account, source_ip, operate_time "
+                        + "FROM audit_login_log WHERE event_type = 4 ORDER BY id DESC LIMIT 1");
+        assertThat(String.valueOf(loginLog.get("login_account"))).isEqualTo(TARGET_ACCOUNT);
+        assertThat(((Number) loginLog.get("result_status")).intValue()).isEqualTo(1);
+        assertThat(((Number) loginLog.get("operator_id")).longValue()).isEqualTo(adminId);
+        assertThat(String.valueOf(loginLog.get("operator_account"))).isEqualTo(ADMIN_ACCOUNT);
+        assertThat(String.valueOf(loginLog.get("source_ip"))).isNotBlank();
+        assertThat(loginLog.get("operate_time")).isNotNull();
+        Map<String, Object> operationLog = jdbcTemplate.queryForMap(
+                "SELECT module_type, operation_type, target_type, target_id, result_status, operator_id, "
+                        + "operator_account, source_ip, operate_time FROM audit_operation_log "
+                        + "WHERE operation_type = 10 ORDER BY id DESC LIMIT 1");
+        assertThat(((Number) operationLog.get("module_type")).intValue()).isEqualTo(1);
+        assertThat(((Number) operationLog.get("target_type")).intValue()).isEqualTo(1);
+        assertThat(String.valueOf(operationLog.get("target_id"))).isEqualTo(String.valueOf(targetId));
+        assertThat(((Number) operationLog.get("result_status")).intValue()).isEqualTo(1);
+        assertThat(((Number) operationLog.get("operator_id")).longValue()).isEqualTo(adminId);
+        assertThat(String.valueOf(operationLog.get("operator_account"))).isEqualTo(ADMIN_ACCOUNT);
+        assertThat(String.valueOf(operationLog.get("source_ip"))).isNotBlank();
+        assertThat(operationLog.get("operate_time")).isNotNull();
     }
 
     @Test
-    @Tag("AC-AUTH-01-19")
-    void accountRateLimitEleventhRejectedAndWindowRecovers() {
-        String validPassword = newTestPassword();
-        long userId = seedEnabledUser(VALID_ACCOUNT, VALID_REAL_NAME, validPassword);
-        for (int attempt = 1; attempt <= 10; attempt++) {
-            String captchaId = issueCaptchaData().path("captchaId").asText();
-            HttpResult result = login(VALID_ACCOUNT, validPassword, captchaId, WRONG_CAPTCHA_CODE);
+    @Tag("AC-AUTH-01-18")
+    void onlineSessionListAndForceOfflineForbiddenWithoutPermission() {
+        String targetPassword = newTestPassword();
+        long targetId = seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, targetPassword);
+        String targetToken = loginAndGetToken(TARGET_ACCOUNT, targetPassword);
+        String normalPassword = newTestPassword();
+        seedEnabledUser(SECOND_ACCOUNT, SECOND_REAL_NAME, normalPassword);
+        String normalToken = loginAndGetToken(SECOND_ACCOUNT, normalPassword);
+
+        HttpResult listResult = getJson("/v1/auth/online-sessions", normalToken, null);
+        HttpResult forceResult = forceOffline(normalToken, "IDEM-FO-018-FORBID", String.valueOf(targetId));
+        HttpResult targetSession = getJson("/v1/auth/session", targetToken, null);
+
+        assertThat(listResult.status()).isEqualTo(403);
+        assertThat(listResult.body().path("code").asInt()).isEqualTo(100003);
+        assertThat(listResult.body().path("message").asText()).isEqualTo("无操作权限");
+        assertThat(listResult.body().path("data").isNull()).isTrue();
+        assertThat(forceResult.status()).isEqualTo(403);
+        assertThat(forceResult.body().path("code").asInt()).isEqualTo(100003);
+        assertThat(forceResult.body().path("data").isNull()).isTrue();
+        assertThat(targetSession.status()).isEqualTo(200);
+        assertThat(targetSession.body().path("code").asInt()).isZero();
+        assertThat(sessionCount(targetId, 1)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_login_log WHERE event_type = 4", Integer.class)).isZero();
+    }
+
+    @Test
+    @Tag("AC-AUTH-01-17")
+    void forceOfflineMissingOrInvalidIdempotencyKeyRejected() {
+        String adminPassword = newTestPassword();
+        long adminId = seedEnabledUser(ADMIN_ACCOUNT, ADMIN_REAL_NAME, adminPassword);
+        grantPermissions(adminId, "ROLE_FORCE_KEY", "sys:session:force-logout");
+        String targetPassword = newTestPassword();
+        long targetId = seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, targetPassword);
+        String targetToken = loginAndGetToken(TARGET_ACCOUNT, targetPassword);
+        String adminToken = loginAndGetToken(ADMIN_ACCOUNT, adminPassword);
+
+        HttpResult missing = forceOffline(adminToken, null, String.valueOf(targetId));
+        HttpResult tooShort = forceOffline(adminToken, "key007x", String.valueOf(targetId));
+        HttpResult tooLong = forceOffline(adminToken, "k".repeat(65), String.valueOf(targetId));
+
+        for (HttpResult result : new HttpResult[] {missing, tooShort, tooLong}) {
             assertThat(result.status()).isEqualTo(400);
-            assertThat(result.body().path("code").asInt()).isEqualTo(110001);
+            assertThat(result.body().path("code").asInt()).isEqualTo(100001);
+            assertThat(result.body().path("message").asText()).isEqualTo("请求参数不合法");
+            assertThat(result.body().path("data").isNull()).isTrue();
         }
-
-        String eleventhCaptchaId = issueCaptchaData().path("captchaId").asText();
-        HttpResult eleventh = login(VALID_ACCOUNT, validPassword, eleventhCaptchaId, FIXED_CAPTCHA_CODE);
-
-        assertThat(eleventh.status()).isEqualTo(429);
-        assertThat(eleventh.body().path("code").asInt()).isEqualTo(110005);
-        assertThat(eleventh.body().path("message").asText()).isEqualTo("请求过于频繁，请稍后重试");
-        assertThat(eleventh.body().path("data").isNull()).isTrue();
-        assertThat(sessionCount(userId, null)).isZero();
-        assertThat(lastFailureReason()).isEqualTo("请求过于频繁");
-        assertThat(failedAttemptCount(userId)).isZero();
-
-        clock.advance(Duration.ofSeconds(61));
-        String afterWindowCaptchaId = issueCaptchaData().path("captchaId").asText();
-        HttpResult recovered = login(VALID_ACCOUNT, validPassword, afterWindowCaptchaId, FIXED_CAPTCHA_CODE);
-
-        assertThat(recovered.status()).isEqualTo(200);
-        assertThat(recovered.body().path("code").asInt()).isZero();
-        assertThat(recovered.body().path("data").path("token").asText()).isNotBlank();
-        assertThat(sessionCount(userId, 1)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_login_log WHERE event_type = 4", Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_operation_log WHERE operation_type = 10", Integer.class)).isZero();
+        HttpResult targetSession = getJson("/v1/auth/session", targetToken, null);
+        assertThat(targetSession.status()).isEqualTo(200);
+        assertThat(sessionCount(targetId, 1)).isEqualTo(1);
     }
 
     @Test
-    @Tag("AC-AUTH-01-20")
-    void sourceIpRateLimitTwentyFirstRejectedAcrossAccounts() {
-        String sharedPassword = newTestPassword();
-        String wrongPassword = newTestPassword();
-        for (int index = 1; index <= 21; index++) {
-            seedEnabledUser("ipuser" + index, "用户" + index, sharedPassword);
-        }
-        for (int index = 1; index <= 20; index++) {
-            String captchaId = issueCaptchaData().path("captchaId").asText();
-            HttpResult failed = login("ipuser" + index, wrongPassword, captchaId, FIXED_CAPTCHA_CODE);
-            assertThat(failed.status()).isEqualTo(401);
-            assertThat(failed.body().path("code").asInt()).isEqualTo(110002);
-        }
+    @Tag("AC-AUTH-01-17")
+    void forceOfflineSameKeyReplayReturnsFirstResponseWithReplayHeader() {
+        String adminPassword = newTestPassword();
+        long adminId = seedEnabledUser(ADMIN_ACCOUNT, ADMIN_REAL_NAME, adminPassword);
+        grantPermissions(adminId, "ROLE_FORCE_REPLAY", "sys:session:force-logout");
+        String targetPassword = newTestPassword();
+        long targetId = seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, targetPassword);
+        loginAndGetToken(TARGET_ACCOUNT, targetPassword);
+        loginAndGetTokenAt(TARGET_ACCOUNT, targetPassword, Duration.ofMinutes(1));
+        String adminToken = loginAndGetTokenAt(ADMIN_ACCOUNT, adminPassword, Duration.ofMinutes(1));
+        String key = "IDEM-FO-023-REPLAY";
 
-        String captchaId = issueCaptchaData().path("captchaId").asText();
-        HttpResult twentyFirst = login("ipuser21", sharedPassword, captchaId, FIXED_CAPTCHA_CODE);
+        HttpResult first = forceOffline(adminToken, key, String.valueOf(targetId));
+        HttpResult second = forceOffline(adminToken, key, String.valueOf(targetId));
 
-        assertThat(twentyFirst.status()).isEqualTo(429);
-        assertThat(twentyFirst.body().path("code").asInt()).isEqualTo(110005);
-        assertThat(twentyFirst.body().path("message").asText()).isEqualTo("请求过于频繁，请稍后重试");
-        assertThat(twentyFirst.body().path("data").isNull()).isTrue();
-        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM auth_session", Integer.class)).isZero();
-        assertThat(lastFailureReason()).isEqualTo("请求过于频繁");
+        assertThat(first.status()).isEqualTo(200);
+        assertThat(second.status()).isEqualTo(200);
+        assertThat(header(first, "Idempotent-Replay")).isIn(null, "false");
+        assertThat(header(second, "Idempotent-Replay")).isEqualTo("true");
+        assertThat(second.body().path("data").path("userId").asText()).isEqualTo(String.valueOf(targetId));
+        assertThat(second.body().path("data").path("invalidatedSessionCount").asInt()).isEqualTo(2);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_login_log WHERE event_type = 4", Integer.class)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_operation_log WHERE operation_type = 10", Integer.class)).isEqualTo(1);
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM platform_idempotency_record WHERE idempotency_key = ?",
+                Integer.class, key)).isEqualTo(1);
     }
 
     @Test
-    @Tag("AC-AUTH-01-05")
-    void redisUnavailableFailsClosedWith100007() {
-        String validPassword = newTestPassword();
-        seedEnabledUser(VALID_ACCOUNT, VALID_REAL_NAME, validPassword);
-        String captchaId = issueCaptchaData().path("captchaId").asText();
-        HttpResult success = login(VALID_ACCOUNT, validPassword, captchaId, FIXED_CAPTCHA_CODE);
-        assertThat(success.status()).isEqualTo(200);
-        String token = success.body().path("data").path("token").asText();
-        assertThat(token).isNotBlank();
-        try {
-            stopRedisContainer();
-            HttpResult captchaUnavailable = postJson("/v1/auth/captcha", null, null, null);
-            HttpResult loginUnavailable = login(VALID_ACCOUNT, validPassword, captchaId, FIXED_CAPTCHA_CODE);
-            HttpResult sessionUnavailable = getJson("/v1/platform-probe/query", token, null);
+    @Tag("AC-AUTH-01-17")
+    void forceOfflineSameKeyDifferentBodyConflict() {
+        String adminPassword = newTestPassword();
+        long adminId = seedEnabledUser(ADMIN_ACCOUNT, ADMIN_REAL_NAME, adminPassword);
+        grantPermissions(adminId, "ROLE_FORCE_CONFLICT", "sys:session:force-logout");
+        String targetPassword = newTestPassword();
+        long targetId = seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, targetPassword);
+        String secondPassword = newTestPassword();
+        long secondId = seedEnabledUser(SECOND_ACCOUNT, SECOND_REAL_NAME, secondPassword);
+        loginAndGetToken(TARGET_ACCOUNT, targetPassword);
+        String secondToken = loginAndGetToken(SECOND_ACCOUNT, secondPassword);
+        String adminToken = loginAndGetToken(ADMIN_ACCOUNT, adminPassword);
+        String key = "IDEM-FO-024-CONFLICT";
 
-            assertThat(captchaUnavailable.status()).isEqualTo(500);
-            assertThat(captchaUnavailable.body().path("code").asInt()).isEqualTo(100007);
-            assertThat(captchaUnavailable.body().path("message").asText()).isEqualTo("系统繁忙，请稍后重试");
-            assertThat(captchaUnavailable.body().path("data").isNull()).isTrue();
-            assertThat(loginUnavailable.status()).isEqualTo(500);
-            assertThat(loginUnavailable.body().path("code").asInt()).isEqualTo(100007);
-            assertThat(loginUnavailable.body().path("data").isNull()).isTrue();
-            assertThat(sessionUnavailable.status()).isEqualTo(500);
-            assertThat(sessionUnavailable.body().path("code").asInt()).isEqualTo(100007);
-            assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM auth_session", Integer.class)).isEqualTo(1);
-        } finally {
-            startRedisContainer();
-        }
-        HttpResult captchaRecovered = postJson("/v1/auth/captcha", null, null, null);
-        assertThat(captchaRecovered.status()).isEqualTo(200);
-        assertThat(captchaRecovered.body().path("code").asInt()).isZero();
+        HttpResult first = forceOffline(adminToken, key, String.valueOf(targetId));
+        HttpResult conflict = forceOffline(adminToken, key, String.valueOf(secondId));
+        HttpResult secondSession = getJson("/v1/auth/session", secondToken, null);
+
+        assertThat(first.status()).isEqualTo(200);
+        assertThat(conflict.status()).isEqualTo(409);
+        assertThat(conflict.body().path("code").asInt()).isEqualTo(100006);
+        assertThat(conflict.body().path("message").asText()).isEqualTo("幂等键对应的请求参数不一致");
+        assertThat(conflict.body().path("data").isNull()).isTrue();
+        assertThat(header(conflict, "Idempotent-Replay")).isNull();
+        assertThat(secondSession.status()).isEqualTo(200);
+        assertThat(sessionCount(secondId, 1)).isEqualTo(1);
     }
 
-    private void lockAccountByFiveFailures(String loginAccount, String wrongPassword) {
-        for (int attempt = 1; attempt <= 5; attempt++) {
-            String captchaId = issueCaptchaData().path("captchaId").asText();
-            HttpResult failure = login(loginAccount, wrongPassword, captchaId, FIXED_CAPTCHA_CODE);
-            assertThat(failure.status()).isEqualTo(401);
-            assertThat(failure.body().path("code").asInt()).isEqualTo(110002);
-        }
+    @Test
+    @Tag("AC-AUTH-01-17")
+    void forceOfflineCrossUserSameKeyConflict() {
+        String admin1Password = newTestPassword();
+        long admin1Id = seedEnabledUser("adminone", "管理员一", admin1Password);
+        grantPermissions(admin1Id, "ROLE_FORCE_ADMIN1", "sys:session:force-logout");
+        String admin2Password = newTestPassword();
+        long admin2Id = seedEnabledUser("admintwo", "管理员二", admin2Password);
+        grantPermissions(admin2Id, "ROLE_FORCE_ADMIN2", "sys:session:force-logout");
+        String targetPassword = newTestPassword();
+        long targetId = seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, targetPassword);
+        loginAndGetToken(TARGET_ACCOUNT, targetPassword);
+        String admin1Token = loginAndGetToken("adminone", admin1Password);
+        String admin2Token = loginAndGetToken("admintwo", admin2Password);
+        String key = "IDEM-FO-025-CROSS";
+
+        HttpResult first = forceOffline(admin1Token, key, String.valueOf(targetId));
+        HttpResult conflict = forceOffline(admin2Token, key, String.valueOf(targetId));
+
+        assertThat(first.status()).isEqualTo(200);
+        assertThat(first.body().path("data").path("invalidatedSessionCount").asInt()).isEqualTo(1);
+        assertThat(conflict.status()).isEqualTo(409);
+        assertThat(conflict.body().path("code").asInt()).isEqualTo(100006);
+        assertThat(conflict.body().path("message").asText()).isEqualTo("幂等键对应的请求参数不一致");
+        assertThat(conflict.body().path("data").isNull()).isTrue();
+        assertThat(header(conflict, "Idempotent-Replay")).isNull();
     }
 
-    private int sessionCount(long userId, Integer status) {
-        if (status == null) {
-            return jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM auth_session WHERE user_id = ?", Integer.class, userId);
-        }
-        return jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM auth_session WHERE user_id = ? AND session_status = ?",
-                Integer.class, userId, status);
+    @Test
+    @Tag("AC-AUTH-01-17")
+    void forceOfflineTransactionRollbackOnLogWriteFailure() {
+        String adminPassword = newTestPassword();
+        long adminId = seedEnabledUser(ADMIN_ACCOUNT, ADMIN_REAL_NAME, adminPassword);
+        grantPermissions(adminId, "ROLE_FORCE_ROLLBACK", "sys:session:force-logout");
+        String targetPassword = newTestPassword();
+        long targetId = seedEnabledUser(TARGET_ACCOUNT, TARGET_REAL_NAME, targetPassword);
+        String targetToken = loginAndGetToken(TARGET_ACCOUNT, targetPassword);
+        String adminToken = loginAndGetToken(ADMIN_ACCOUNT, adminPassword);
+        doThrow(new IllegalStateException("模拟登录日志写入失败"))
+                .when(auditWriter)
+                .writeLoginLog(any(LoginLogCommand.class));
+
+        HttpResult result = forceOffline(adminToken, "IDEM-FO-027-ROLLBACK", String.valueOf(targetId));
+
+        assertThat(result.status()).isEqualTo(500);
+        assertThat(result.body().path("code").asInt()).isEqualTo(100500);
+        assertThat(result.body().path("message").asText()).isEqualTo("系统内部错误");
+        assertThat(result.body().path("data").isNull()).isTrue();
+        Map<String, Object> row = jdbcTemplate.queryForMap(
+                "SELECT session_status, invalid_time FROM auth_session WHERE user_id = ?", targetId);
+        assertThat(((Number) row.get("session_status")).intValue()).isEqualTo(1);
+        assertThat(row.get("invalid_time")).isNull();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_login_log WHERE event_type = 4", Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM audit_operation_log WHERE operation_type = 10", Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM platform_idempotency_record WHERE idempotency_key = ?",
+                Integer.class, "IDEM-FO-027-ROLLBACK")).isZero();
+        HttpResult targetSession = getJson("/v1/auth/session", targetToken, null);
+        assertThat(targetSession.status()).isEqualTo(200);
+        assertThat(targetSession.body().path("code").asInt()).isZero();
     }
 
-    private int loginSuccessLogCount(String loginAccount) {
-        return jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM audit_login_log WHERE login_account = ? AND event_type = 1 AND result_status = 1",
-                Integer.class, loginAccount);
-    }
-
-    private int loginFailureLogCount() {
-        return jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM audit_login_log WHERE event_type = 2 AND result_status = 2", Integer.class);
-    }
-
-    private int loginLogColumnCount(String column, String value) {
-        if (!List.of("login_account").contains(column)) {
-            throw new IllegalArgumentException("不支持的列名");
-        }
-        return jdbcTemplate.queryForObject(
-                "SELECT COUNT(*) FROM audit_login_log WHERE " + column + " = ?", Integer.class, value);
-    }
-
-    private String lastFailureReason() {
-        return jdbcTemplate.queryForObject(
-                "SELECT failure_reason FROM audit_login_log ORDER BY id DESC LIMIT 1", String.class);
-    }
-
-    private int failedAttemptCount(long userId) {
-        return jdbcTemplate.queryForObject(
-                "SELECT failed_attempt_count FROM auth_credential WHERE user_id = ?", Integer.class, userId);
-    }
-
-    private LocalDateTime lockUntil(long userId) {
-        return jdbcTemplate.queryForObject(
-                "SELECT lock_until_time FROM auth_credential WHERE user_id = ?", LocalDateTime.class, userId);
+    private HttpResult forceOffline(String adminToken, String idempotencyKey, String targetUserId) {
+        Map<String, String> headers = idempotencyKey == null
+                ? Map.of()
+                : Map.of("Idempotency-Key", idempotencyKey);
+        return postJsonWithHeaders(
+                "/v1/auth/force-offline", Map.of("userId", targetUserId), adminToken, headers);
     }
 }

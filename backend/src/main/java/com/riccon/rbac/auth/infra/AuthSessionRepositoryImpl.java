@@ -66,6 +66,37 @@ public class AuthSessionRepositoryImpl implements SessionRepository {
     }
 
     @Override
+    public List<AuthSession> findActiveByUserIdForUpdate(long userId) {
+        List<AuthSessionRecord> records = authSessionMapper.selectActiveByUserIdForUpdate(userId);
+        List<AuthSession> sessions = new ArrayList<>();
+        if (records == null) {
+            return sessions;
+        }
+        for (AuthSessionRecord record : records) {
+            sessions.add(toDomain(record));
+        }
+        return sessions;
+    }
+
+    @Override
+    public int updateStatus(long id, int version, int sessionStatus, LocalDateTime invalidTime) {
+        return authSessionMapper.updateStatus(id, version, sessionStatus, invalidTime);
+    }
+
+    @Override
+    public void markRedisCleanupPending(long id) {
+        authSessionMapper.markRedisCleanupPending(id);
+    }
+
+    @Override
+    public void markRedisCleanupPendingBatch(List<Long> sessionIds) {
+        if (sessionIds == null || sessionIds.isEmpty()) {
+            return;
+        }
+        authSessionMapper.markRedisCleanupPendingBatch(sessionIds);
+    }
+
+    @Override
     public List<AuthSession> findActiveForRebuild(LocalDateTime now, int limit) {
         List<AuthSessionRecord> records = authSessionMapper.selectActiveForRebuild(now, limit);
         List<AuthSession> sessions = new ArrayList<>();

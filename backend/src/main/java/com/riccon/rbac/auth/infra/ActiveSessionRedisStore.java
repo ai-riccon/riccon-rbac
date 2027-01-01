@@ -1,9 +1,13 @@
 package com.riccon.rbac.auth.infra;
 
 import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.redis.core.Cursor;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
@@ -61,6 +65,33 @@ public class ActiveSessionRedisStore implements ActiveSessionStore {
         } catch (RuntimeException exception) {
             return Optional.empty();
         }
+    }
+
+    @Override
+    public Map<String, SessionCacheValue> findAll() {
+        Map<String, SessionCacheValue> result = new LinkedHashMap<>();
+        ScanOptions options = ScanOptions.scanOptions().match(KEY_PREFIX + "*").count(500).build();
+        try (Cursor<String> cursor = redisTemplate.scan(options)) {
+            while (cursor.hasNext()) {
+                String key = cursor.next();
+                String raw = redisTemplate.opsForValue().get(key);
+                if (raw == null || raw.isBlank()) {
+                    continue;
+                }
+                try {
+                    SessionCacheValue value = objectMapper.readValue(raw, SessionCacheValue.class);
+                    if (key.startsWith(KEY_PREFIX)) {
+                        result.put(key.substring(KEY_PREFIX.length()), value);
+                    }
+                } catch (RuntimeException ignored) {
+                    // 损坏的索引值忽略，避免影响在线会话列表查询与后续清理。
+                }
+            }
+        } catch (DataAccessException exception) {
+            throw new BusinessException(
+                    ApiErrorCode.COMMON_SERVICE_BUSY, ApiErrorCode.COMMON_SERVICE_BUSY.getMessage(), exception);
+        }
+        return result;
     }
 
     @Override

@@ -50,6 +50,9 @@ public class AuthorizationInterceptor implements HandlerInterceptor {
         if (context == null) {
             return deny(request, response, ApiErrorCode.COMMON_UNAUTHORIZED, ApiErrorCode.COMMON_UNAUTHORIZED.getMessage());
         }
+        if (RequiresPermission.AUTHENTICATED.equals(annotation.value())) {
+            return true;
+        }
         try {
             if (permissionCheckService.hasPermission(context.userId(), annotation.value())) {
                 return true;

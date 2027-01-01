@@ -19,8 +19,6 @@ import org.springframework.transaction.support.SimpleTransactionStatus;
 import com.riccon.rbac.audit.api.AuditWriter;
 import com.riccon.rbac.audit.api.LoginLogCommand;
 import com.riccon.rbac.audit.api.OperationLogCommand;
-import com.riccon.rbac.auth.domain.ActiveSessionStore;
-import com.riccon.rbac.auth.domain.AuthSession;
 import com.riccon.rbac.auth.domain.CaptchaChallenge;
 import com.riccon.rbac.auth.domain.CaptchaCodeGenerator;
 import com.riccon.rbac.auth.domain.CaptchaImageGateway;
@@ -31,8 +29,6 @@ import com.riccon.rbac.auth.domain.LoginRateLimiter;
 import com.riccon.rbac.auth.domain.PasswordVerifier;
 import com.riccon.rbac.auth.domain.RateLimiter;
 import com.riccon.rbac.auth.domain.SecurityPolicyRepository;
-import com.riccon.rbac.auth.domain.SessionCacheValue;
-import com.riccon.rbac.auth.domain.SessionRepository;
 import com.riccon.rbac.auth.domain.TokenGenerator;
 import com.riccon.rbac.platform.domain.ApiErrorCode;
 import com.riccon.rbac.platform.domain.BusinessException;
@@ -151,137 +147,6 @@ final class AuthTestDoubles {
         }
     }
 
-    static final class InMemorySessionRepository implements SessionRepository {
-        private final List<AuthSession> sessions = new ArrayList<>();
-        private boolean failOnInsert;
-        private int lastActiveUpdates;
-        private List<AuthSession> rebuildCandidates = List.of();
-
-        void setFailOnInsert(boolean failOnInsert) {
-            this.failOnInsert = failOnInsert;
-        }
-
-        void setRebuildCandidates(List<AuthSession> rebuildCandidates) {
-            this.rebuildCandidates = rebuildCandidates;
-        }
-
-        List<AuthSession> sessions() {
-            return sessions;
-        }
-
-        int lastActiveUpdates() {
-            return lastActiveUpdates;
-        }
-
-        @Override
-        public void insert(
-                long userId,
-                String tokenDigest,
-                LocalDateTime loginTime,
-                LocalDateTime lastActiveTime,
-                String sourceIp,
-                LocalDateTime absoluteExpireTime,
-                int sessionStatus) {
-            if (failOnInsert) {
-                throw new IllegalStateException("模拟会话写入失败");
-            }
-            sessions.add(new AuthSession(
-                    sessions.size() + 1L, userId, tokenDigest, loginTime, lastActiveTime, sourceIp,
-                    absoluteExpireTime, sessionStatus, null, 0, 0));
-        }
-
-        @Override
-        public Optional<AuthSession> findByTokenDigest(String tokenDigest) {
-            return sessions.stream()
-                    .filter(session -> session.tokenDigest().equals(tokenDigest))
-                    .findFirst();
-        }
-
-        @Override
-        public void updateLastActive(long id, int version, LocalDateTime lastActiveTime) {
-            lastActiveUpdates++;
-            for (int index = 0; index < sessions.size(); index++) {
-                AuthSession session = sessions.get(index);
-                if (session.id() == id) {
-                    sessions.set(index, new AuthSession(session.id(), session.userId(), session.tokenDigest(),
-                            session.loginTime(), lastActiveTime, session.sourceIp(), session.absoluteExpireTime(),
-                            session.sessionStatus(), session.invalidTime(), session.redisCleanupPending(),
-                            version + 1));
-                }
-            }
-        }
-
-        @Override
-        public void markExpired(long id, int version, LocalDateTime invalidTime) {
-            for (int index = 0; index < sessions.size(); index++) {
-                AuthSession session = sessions.get(index);
-                if (session.id() == id) {
-                    sessions.set(index, new AuthSession(session.id(), session.userId(), session.tokenDigest(),
-                            session.loginTime(), session.lastActiveTime(), session.sourceIp(),
-                            session.absoluteExpireTime(), 2, invalidTime, session.redisCleanupPending(),
-                            version + 1));
-                }
-            }
-        }
-
-        @Override
-        public List<AuthSession> findActiveForRebuild(LocalDateTime now, int limit) {
-            return rebuildCandidates;
-        }
-    }
-
-    static final class InMemoryActiveSessionStore implements ActiveSessionStore {
-        private final Map<String, SessionCacheValue> values = new HashMap<>();
-        private final Map<String, Long> ttls = new HashMap<>();
-        private final List<String> deleted = new ArrayList<>();
-        private boolean failOnSave;
-        private boolean failOnFind;
-
-        void setFailOnSave(boolean failOnSave) {
-            this.failOnSave = failOnSave;
-        }
-
-        void setFailOnFind(boolean failOnFind) {
-            this.failOnFind = failOnFind;
-        }
-
-        Map<String, SessionCacheValue> values() {
-            return values;
-        }
-
-        Map<String, Long> ttls() {
-            return ttls;
-        }
-
-        List<String> deleted() {
-            return deleted;
-        }
-
-        @Override
-        public void save(String tokenDigest, SessionCacheValue value, long ttlSeconds) {
-            if (failOnSave) {
-                throw new BusinessException(ApiErrorCode.COMMON_SERVICE_BUSY);
-            }
-            values.put(tokenDigest, value);
-            ttls.put(tokenDigest, ttlSeconds);
-        }
-
-        @Override
-        public Optional<SessionCacheValue> find(String tokenDigest) {
-            if (failOnFind) {
-                throw new BusinessException(ApiErrorCode.COMMON_SERVICE_BUSY);
-            }
-            return Optional.ofNullable(values.get(tokenDigest));
-        }
-
-        @Override
-        public void delete(String tokenDigest) {
-            deleted.add(tokenDigest);
-            values.remove(tokenDigest);
-            ttls.remove(tokenDigest);
-        }
-    }
-
     static final class CapturingAuditWriter implements AuditWriter {
         private final List<LoginLogCommand> loginLogs = new ArrayList<>();
         private final List<OperationLogCommand> operationLogs = new ArrayList<>();
@@ -293,6 +158,10 @@ final class AuthTestDoubles {
 
         List<LoginLogCommand> loginLogs() {
             return loginLogs;
+        }
+
+        List<OperationLogCommand> operationLogs() {
+            return operationLogs;
         }
 
         @Override

@@ -12,9 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.riccon.rbac.audit.api.AuditWriter;
-import com.riccon.rbac.auth.application.AuthTestDoubles.InMemoryActiveSessionStore;
 import com.riccon.rbac.auth.application.AuthTestDoubles.InMemorySecurityPolicyRepository;
-import com.riccon.rbac.auth.application.AuthTestDoubles.InMemorySessionRepository;
 import com.riccon.rbac.auth.domain.AuthSession;
 import com.riccon.rbac.auth.domain.TokenDigest;
 import com.riccon.rbac.platform.MutableClock;

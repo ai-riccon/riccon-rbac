@@ -1,0 +1,574 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-auth-01-02-delivery.md",
+  "target_hash": "sha256:6fdac7833fcb7694107509974443a489212bc354358ed1f14b31fdc5811555ed",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 2,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "tests-evidence",
+      "location": "frontend/tests/unit/auth-session/OnlineSessionsPage.spec.ts:76-104；frontend/src/views/sessions/OnlineSessionsFilterPanel.vue:145-153",
+      "summary": "chip-remove 加载中禁用已在组件实现，但缺少显式断言其在 loading 期间 disabled 且点击不触发第二个请求的组件测试",
+      "evidence": "OnlineSessionsFilterPanel.vue:145-153 已为 chip-remove 添加 `:disabled=\"props.loading\"`，OnlineSessionsPage.vue:211-218 将 store.loading 传入；但 OnlineSessionsPage.spec.ts 仅在空闲态测试 chip 移除（76-104 行），全量检索 frontend/tests/unit/auth-session 无 chip-remove/disabled 断言；authSessionStore.spec.ts:92-129 已覆盖 store 乱序响应。核心竞态已由 store 请求序号与按钮禁用双重关闭，缺少该用例不构成阻断。",
+      "suggestion": "在 OnlineSessionsPage.spec.ts 增加一个延迟 Promise 场景：查询加载中等待响应时断言 `button[aria-label=\"移除登录账号筛选\"]` 的 disabled 属性为 true 且点击后请求次数不增加，响应完成后再断言按钮恢复可点击。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/tasks/rbac/rbac-task-auth-01-02-delivery.md:29",
+      "summary": "§2 自检表第 29 行写“已逐项整改并复检”，在本次复检尚未提交前表述略早于事实",
+      "evidence": "DELIVERY 第 29 行称“首轮 Critic 4 major/5 minor 已逐项整改并复检”；第 57/69/73/74 行均如实说明当前处于待独立复检/review submit 前状态，第 69 行 G5 退出码列为“待独立审查后校验”。该句未宣称 G5 通过，仅措辞提前。",
+      "suggestion": "将第 29 行“已逐项整改并复检”调整为“已逐项整改并提交独立复检”，与 §5 第 9 行如实口径保持一致。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:f336ec978fc738204d15bf9ec37fd2722504406c2e85ff4e246835d28cbc513d",
+      "verdict": "revise",
+      "blocking_count": 4,
+      "finding_count": 9
+    },
+    {
+      "target_hash": "sha256:6fdac7833fcb7694107509974443a489212bc354358ed1f14b31fdc5811555ed",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 2
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "9cd683d8fe0d61e2d73f12b47441acb3a239f370f7cbe174b50c3a1dd3c13dd3",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T06:14:15.512Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d3050bdeaffenw2zY8ZO52KlCd",
+    "critic_session": "ses_d3020e0c2ffeAQTdUDneu6GR1i",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.4 覆盖目标",
+      "verdict": "compliant",
+      "evidence": "新增 AuthenticationFilter 110006/110007 拒绝与 /v1/auth/session、/v1/auth/logout 豁免分支已由 AuthSessionPasswordFlagIT.java:16-48,51-80 覆盖（2 个真实集成用例）；SessionCleanupService 多会话共享重试与批量待补偿由 SessionCleanupServiceTest.java:60-72 与 AuthSessionFaultIT.java:125-165 覆盖，JUnit XML 中对应 testsuite 均 errors=0 skipped=0 failures=0。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "9.9 重试策略",
+      "verdict": "compliant",
+      "evidence": "SessionCleanupService.java:25-28,45-88 定义 MAX_ROUNDS=3、递增退避 100ms/200ms、全局 deadline=10s-2s 调用超时预算，超时停止后续调用并对剩余会话统一置待补偿与输出 P1-ALERT；application.yml:20 Redis timeout=2s。AuthSessionFaultIT.java:153 断言总耗时 <10s。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.3 加载、失败与竞态",
+      "verdict": "compliant",
+      "evidence": "frontend/src/stores/auth-session.ts:58-88 递增 requestSeq 并在成功/失败/finally 中丢弃非最新请求响应且仅最新请求清理 loading；OnlineSessionsFilterPanel.vue:149 chip-remove 在 loading 时禁用；authSessionStore.spec.ts:92-129 延迟 Promise 乱序用例断言旧响应不覆盖最新结果。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.2 存储保护",
+      "verdict": "compliant",
+      "evidence": "会话令牌与索引仅以 SHA-256 摘要存储（ActiveSessionRedisStore.java:27,44,55,98-105；SessionValidationService 摘要校验），AuthSessionFaultIT.java:80,122,162-164 断言 P1-ALERT 日志不包含 token/digest，AbstractIntegrationTest.java:51 测试 HMAC 密钥为运行时随机值，无明文凭据入库。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.5 集成测试",
+      "verdict": "compliant",
+      "evidence": "AuthSessionPasswordFlagIT extends AbstractAuthSessionIntegrationTest（AbstractAuthSessionIntegrationTest.java:23）-> AbstractIntegrationTest（AbstractIntegrationTest.java:41-46 @SpringBootTest RANDOM_PORT + Testcontainers MySQL/Redis）；JUnit XML 实测 AuthSessionPasswordFlagIT tests=2、AuthSessionFaultIT tests=3、SessionCleanupServiceTest tests=3 且均 0 failure/error/skipped。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": ".sdlc/evidence/TASK-AUTH-01-02-junit.xml 实测 24 个 testsuite、137 个 testcase，全部 testsuite errors=0 skipped=0 failures=0，文件中无 failure/error/skipped 元素；DELIVERY §5 第 57/69/74 行未将待执行 G5 预填为通过，§4 如实标注性能/端到端/渗透/axe 未执行。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "4.1 状态码与错误码的分工",
+      "verdict": "compliant",
+      "evidence": "AuthSessionPasswordFlagIT.java:30-35,66-69 断言受保护接口返回 HTTP 403 + code 110007/110006 + data=null；/v1/auth/logout 成功 200/code=0，失效令牌复用返回 401/100002（第 47 行）；错误码与统一信封语义与契约一致。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §5 第 57 行表头声明第 1-8 项实测、第 9 项不预填通过；第 69 行 G5 退出码列改为“待独立审查后校验”；第 74 行证据等级说明区分实测与未验证项；本次只读复跑 lint/trace/docpack verify 真实退出码均为 0。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "5.1 禁止事项",
+      "verdict": "compliant",
+      "evidence": "复核修复涉及文件均在 TASK-AUTH-01-02 write_scope/doc_scope 内（delivery_evidence.changed_files 与计划文件清单一致），未修改上游/模板/门禁；未发现伪造退出码、跳过测试或修改测试迁就缺陷的痕迹；首轮 G5 虚假退出码问题已更正。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-auth-01-02-delivery.md --junit .sdlc/evidence/TASK-AUTH-01-02-junit.xml",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/auth-feat-01-test-cases.md --junit .sdlc/evidence/TASK-AUTH-01-02-junit.xml",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUTH-01-02",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] docpack verify: ok=true tasks=1 exitCode=0；TASK-CONTEXT-INCOMPLETE/TASK-SLICE-SET-MATCH 为零，生成区 125.1KB 软告警已登记"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-AUTH-01-02",
+    "base_commit": "50bfe65a6d29e00216e833ab5dc15c5a29f0e851",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/auth/application/ForceOfflineService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/ForceOfflineView.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/LogoutService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionItemView.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionPageView.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionCleanupService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionContextService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionContextView.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionValidationService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/ActiveSessionStore.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/AuthSession.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/SessionRepository.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/ActiveSessionRedisStore.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSessionMapper.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSessionRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/AuthController.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/ForceLogoutRequest.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/ForceLogoutResult.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/OnlineSessionItem.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/OnlineSessionPage.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SessionContext.java",
+      "backend/src/main/java/com/riccon/rbac/platform/domain/ApiErrorCode.java",
+      "backend/src/main/java/com/riccon/rbac/platform/domain/AuthContext.java",
+      "backend/src/main/java/com/riccon/rbac/platform/interfaces/AuthenticationFilter.java",
+      "backend/src/main/java/com/riccon/rbac/platform/interfaces/AuthorizationInterceptor.java",
+      "backend/src/main/java/com/riccon/rbac/platform/interfaces/RequiresPermission.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthSessionApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthSessionIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthSessionApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthSessionFaultIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthSessionForceOfflineValidationIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthSessionPasswordFlagIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/ActiveSessionIndexRebuilderTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/ForceOfflineServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/InMemoryActiveSessionStore.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/InMemorySessionRepository.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/LoginServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/LogoutServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/OnlineSessionServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SessionCleanupServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SessionContextServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SessionValidationServiceTest.java",
+      "docs/tasks/rbac/rbac-task-auth-01-02-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/auth-session.ts",
+      "frontend/src/router/modules/auth-session.ts",
+      "frontend/src/stores/auth-session.ts",
+      "frontend/src/views/sessions/OnlineSessionsFilterPanel.vue",
+      "frontend/src/views/sessions/OnlineSessionsPage.scss",
+      "frontend/src/views/sessions/OnlineSessionsPage.vue",
+      "frontend/src/views/sessions/OnlineSessionsTable.vue",
+      "frontend/src/views/sessions/SessionsConfirmDialog.vue",
+      "frontend/src/views/sessions/sessionFormat.ts",
+      "frontend/tests/unit/auth-session/OnlineSessionsPage.spec.ts",
+      "frontend/tests/unit/auth-session/authSessionApi.spec.ts",
+      "frontend/tests/unit/auth-session/authSessionRouter.spec.ts",
+      "frontend/tests/unit/auth-session/authSessionStore.spec.ts",
+      "frontend/tests/unit/auth-session/sessionFormat.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/ForceOfflineService.java",
+        "sha256": "sha256:05e055e0df5f84425d0be1b0bbe782b797eb8ceb1f7a0ec7bdb10caafe80c10f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/ForceOfflineView.java",
+        "sha256": "sha256:c10b64c5567454361b239b7d2741115e10f9c806275d962c54730da4d4b0655b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/LogoutService.java",
+        "sha256": "sha256:76e47ee011717c38724cd818497fb42a2e5354a67b769fa50c30971248aabc2d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionItemView.java",
+        "sha256": "sha256:205e5172aea668a22d6f652c3803738a25b4c52006fb2107443eb484485feb7d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionPageView.java",
+        "sha256": "sha256:3acc9bd8da45061d5e8355ad8ab52b9cc19665897e1a14d740fcbbc8e4b6b336"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionService.java",
+        "sha256": "sha256:4f132cdfd542a0f9281c13d5bb65474ce45aa5823beeb2e5e37ffd36041383ce"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SessionCleanupService.java",
+        "sha256": "sha256:175f284e6ac75deed61faa9f003cbf15223090013ef1e7418421adcc5ba7f772"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SessionContextService.java",
+        "sha256": "sha256:0b1f5c013ccb0a8abcfa83860223ac31e32621edc74b159ff70891b9bcce852c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SessionContextView.java",
+        "sha256": "sha256:82007bd37844644702b87b72316c782f2eea24e141e12eb251721cf2cbfd0960"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/application/SessionValidationService.java",
+        "sha256": "sha256:00fbb297f5ffdc076d9313551a2f90bf5f49b01623be908d6f9e9f678d0768b0"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/domain/ActiveSessionStore.java",
+        "sha256": "sha256:06579113a1e3354cd49a2c078608ed26da70b9b982fa1108ee8cf80e6d35de55"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/domain/AuthSession.java",
+        "sha256": "sha256:09a3f2e91408a2d89ac6b255e16a9e34fb2f1cb3b10487df18124f9d862a2162"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/domain/SessionRepository.java",
+        "sha256": "sha256:21e5e1bfa755c9a9bfa856dbb0d9fc51dec2b7f41b8f697b0f07e1b06747b5f1"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/infra/ActiveSessionRedisStore.java",
+        "sha256": "sha256:4f7df5bfecb0e5f549db034645293809cdf30c97d739f2fca299f977275767bb"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSessionMapper.java",
+        "sha256": "sha256:b577de57a7b28b0dd0609552ab4d16e9735b4da3e9f677851ecfdd5e08329089"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSessionRepositoryImpl.java",
+        "sha256": "sha256:efcb6de85f410333ffe3c12b35e49c1548b9edce031585c368cc8cbf8c2f535c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/AuthController.java",
+        "sha256": "sha256:e6cef65fba668fb350af5717298d9fa4f9a865d0143cbe078f2b0a38e571e3a9"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/ForceLogoutRequest.java",
+        "sha256": "sha256:c9b46d69e75b9d7477385f7d5b6c2db01bc2434045e66ce63da8a61bc9dcde4b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/ForceLogoutResult.java",
+        "sha256": "sha256:42cfdb4b86cc4dad382825c779158046f41cf738070d12df28e42c0f3ea7849e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/OnlineSessionItem.java",
+        "sha256": "sha256:8df8a5a178eb3ae82ade7633ee319c0efc2d413e2243db87fccd4f4d890a48c0"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/OnlineSessionPage.java",
+        "sha256": "sha256:1af7913a61d5a789a7c12e8169d4b5bc672b393e12ab9d7145637d0c59fba640"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/auth/interfaces/SessionContext.java",
+        "sha256": "sha256:8049a2056bafda3f3126d32189b3eb80d3fe7312d071e77f906d0b646943e23f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/platform/domain/ApiErrorCode.java",
+        "sha256": "sha256:b955eb845ac51fb33a8f07629128267a7105df7134119c6e9e9af30ad568d79e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/platform/domain/AuthContext.java",
+        "sha256": "sha256:1b6374e75fc41803f6f5462c55d3225138a9e05af7834f737b95203b3706ff0c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/platform/interfaces/AuthenticationFilter.java",
+        "sha256": "sha256:cc078199b572e4a4136163603127dc7a38233188a41062040fa2a682489f5459"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/platform/interfaces/AuthorizationInterceptor.java",
+        "sha256": "sha256:268d3bb2e132edd7809aa20c291c28a6a3cfa9c9ad8077cad49d4cb4152e629a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/platform/interfaces/RequiresPermission.java",
+        "sha256": "sha256:ff7c936fe399016cff697e0455c1cc00b52f4b20d6f33746e1628539a9be9235"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthSessionApiIT.java",
+        "sha256": "sha256:e51e628210f804b0425d273ec650c98f6e4048973ccf8674e4ea2a9dd97b5642"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthSessionIntegrationTest.java",
+        "sha256": "sha256:2971a859e841ff30de181bea2e18a497c12b8a99598c3ca79f3b45f1b15ab254"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AuthSessionApiIT.java",
+        "sha256": "sha256:522a6fadfa257cface89909124d0be09ff726b57b43f8fb90b707f7d1098314c"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AuthSessionFaultIT.java",
+        "sha256": "sha256:b2232f3da41b5a4cc46f737f03b8af2aae393014c369b0caa2f5462b410ac70e"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AuthSessionForceOfflineValidationIT.java",
+        "sha256": "sha256:1d1cc794ed91fa090403c2598981eedc70c94663e0cf27faca1f9107f7a69ea0"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/AuthSessionPasswordFlagIT.java",
+        "sha256": "sha256:e3776cad217f963b547147b84c1887394d91b197e2c398444f13009d7de00966"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/ActiveSessionIndexRebuilderTest.java",
+        "sha256": "sha256:d25e058a1109598490a07fff32d8f6601e1bb6f7fe1bfb424d1f9404ec9fcd29"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+        "sha256": "sha256:88b187b5989d7197c0381a1de10f0186f8880b6ea576771dcf9477be6e45c641"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/ForceOfflineServiceTest.java",
+        "sha256": "sha256:8863a835ded88cc479f58e1584bade3ba0d5b4584484a7e6ec7fe866e0aa3e1b"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/InMemoryActiveSessionStore.java",
+        "sha256": "sha256:8dc192d99610e0dad86c689f9888383e7d7da210a28a3bc328846716f3d12163"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/InMemorySessionRepository.java",
+        "sha256": "sha256:9d83c8271c179a7343c3dfeafbcc2d5894249527fe1e82d2116dcd7dfdc51ff2"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/LoginServiceTest.java",
+        "sha256": "sha256:be78f7c8cc01ce4008634fd54cf1e51e8a0818bbcbed129c1c04323ab714cbdf"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/LogoutServiceTest.java",
+        "sha256": "sha256:d5663f96ff895351fb8431a4e44bdb632d81265b70078c41244e954a9e785d2c"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/OnlineSessionServiceTest.java",
+        "sha256": "sha256:32292b168bf18bce14286ac5c56ae36446e749563db79ce43c7e323278fadb14"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/SessionCleanupServiceTest.java",
+        "sha256": "sha256:891689bae61847c32f7d602ece3c08609b32d1e91166ca4c99a5ae8d79192687"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/SessionContextServiceTest.java",
+        "sha256": "sha256:8ab29196780017759eb7af75a14d593708dd7e88b47e503bf634a61017528080"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/auth/application/SessionValidationServiceTest.java",
+        "sha256": "sha256:d104c2df0b48391e4f32bffd4f1684d69df9afd1cd448e5cb2d6f23414fc4f66"
+      },
+      {
+        "path": "frontend/src/api/auth-session.ts",
+        "sha256": "sha256:7671ae15616f7146591783b8611ba43e1b477e115b94a61933dad74ad73927ee"
+      },
+      {
+        "path": "frontend/src/router/modules/auth-session.ts",
+        "sha256": "sha256:9647e40d25cb55fa2b01e80757749badcb78c00ffb28afda1c3c145e57e20ebd"
+      },
+      {
+        "path": "frontend/src/stores/auth-session.ts",
+        "sha256": "sha256:578d37ca168e1c7c41ed3c7274c24ae2ab1273503418ef94ee8cb6075c1dc8cf"
+      },
+      {
+        "path": "frontend/src/views/sessions/OnlineSessionsFilterPanel.vue",
+        "sha256": "sha256:5b2d91ba949872ffd30a8c376441278372065f668b4195e329c2c0424aff1e24"
+      },
+      {
+        "path": "frontend/src/views/sessions/OnlineSessionsPage.scss",
+        "sha256": "sha256:5f446388db540aea6a5e3cd78e038a29b4552b89e0af135459bbf795d3db4de9"
+      },
+      {
+        "path": "frontend/src/views/sessions/OnlineSessionsPage.vue",
+        "sha256": "sha256:242fae35ddbd6cddaa25223a50f8efe4cbac6f99f0919d82cb61d8630f1c72d0"
+      },
+      {
+        "path": "frontend/src/views/sessions/OnlineSessionsTable.vue",
+        "sha256": "sha256:246ef751d8e863263a3ec991010b742c106c8b70e0f97e29f02f33fcd4a56008"
+      },
+      {
+        "path": "frontend/src/views/sessions/SessionsConfirmDialog.vue",
+        "sha256": "sha256:1040bd822026d9d30f4035a776761b396975945f7676e4273ff8cc5fdaf2e5c8"
+      },
+      {
+        "path": "frontend/src/views/sessions/sessionFormat.ts",
+        "sha256": "sha256:3ccd214203ccb2de9ee5e3a218c2fce38284be4156d0971bc2052f9dd46c4e2b"
+      },
+      {
+        "path": "frontend/tests/unit/auth-session/OnlineSessionsPage.spec.ts",
+        "sha256": "sha256:835a855fd2802debb5dc2d53ebf7b4979e1f8dafbdd136ced8d473c1776e0c63"
+      },
+      {
+        "path": "frontend/tests/unit/auth-session/authSessionApi.spec.ts",
+        "sha256": "sha256:96cec7c082d22ed220496e92bf53aec08c52f0b38810c5f4f21db8ddeccf5ec6"
+      },
+      {
+        "path": "frontend/tests/unit/auth-session/authSessionRouter.spec.ts",
+        "sha256": "sha256:6682eb576968893a28de617c44495577a8a06a61b69e8822e5a73c6bd8647445"
+      },
+      {
+        "path": "frontend/tests/unit/auth-session/authSessionStore.spec.ts",
+        "sha256": "sha256:2e9ff1bed6c243e1e7e6d210b2119dedf8dce47eec81760541fea0c8e0a1c578"
+      },
+      {
+        "path": "frontend/tests/unit/auth-session/sessionFormat.spec.ts",
+        "sha256": "sha256:663876479380eb69af236f505cb097a8e2476f90635a35646764d3ed6debb0a9"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-AUTH-01-02-junit.xml",
+        "sha256": "sha256:665b6b9875316275a8ae70481d470d9b025ede0b59da0b6f16a9abf83974f4da"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-AUTH-01-02.json",
+    "plan_hash": "sha256:f976c3aa47d928e24aa0914c986d3047994751a59f6173f2b02f7590edb61699",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/auth/application/ForceOfflineService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/ForceOfflineView.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/LogoutService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionItemView.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionPageView.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionCleanupService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionContextService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionContextView.java",
+      "backend/src/main/java/com/riccon/rbac/auth/application/SessionValidationService.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/ActiveSessionStore.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/AuthSession.java",
+      "backend/src/main/java/com/riccon/rbac/auth/domain/SessionRepository.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/ActiveSessionRedisStore.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSessionMapper.java",
+      "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSessionRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/AuthController.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/ForceLogoutRequest.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/ForceLogoutResult.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/OnlineSessionItem.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/OnlineSessionPage.java",
+      "backend/src/main/java/com/riccon/rbac/auth/interfaces/SessionContext.java",
+      "backend/src/main/java/com/riccon/rbac/platform/domain/ApiErrorCode.java",
+      "backend/src/main/java/com/riccon/rbac/platform/domain/AuthContext.java",
+      "backend/src/main/java/com/riccon/rbac/platform/interfaces/AuthenticationFilter.java",
+      "backend/src/main/java/com/riccon/rbac/platform/interfaces/AuthorizationInterceptor.java",
+      "backend/src/main/java/com/riccon/rbac/platform/interfaces/RequiresPermission.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthSessionApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthSessionIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthSessionApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthSessionFaultIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthSessionForceOfflineValidationIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/AuthSessionPasswordFlagIT.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/ActiveSessionIndexRebuilderTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/ForceOfflineServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/InMemoryActiveSessionStore.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/InMemorySessionRepository.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/LoginServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/LogoutServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/OnlineSessionServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SessionCleanupServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SessionContextServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/auth/application/SessionValidationServiceTest.java",
+      "docs/tasks/rbac/rbac-task-auth-01-02-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/auth-session.ts",
+      "frontend/src/router/modules/auth-session.ts",
+      "frontend/src/stores/auth-session.ts",
+      "frontend/src/views/sessions/OnlineSessionsFilterPanel.vue",
+      "frontend/src/views/sessions/OnlineSessionsPage.scss",
+      "frontend/src/views/sessions/OnlineSessionsPage.vue",
+      "frontend/src/views/sessions/OnlineSessionsTable.vue",
+      "frontend/src/views/sessions/SessionsConfirmDialog.vue",
+      "frontend/src/views/sessions/sessionFormat.ts",
+      "frontend/tests/unit/auth-session/OnlineSessionsPage.spec.ts",
+      "frontend/tests/unit/auth-session/authSessionApi.spec.ts",
+      "frontend/tests/unit/auth-session/authSessionRouter.spec.ts",
+      "frontend/tests/unit/auth-session/authSessionStore.spec.ts",
+      "frontend/tests/unit/auth-session/sessionFormat.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:f520ce47103cbc898bf1d628e2c02070fdc79562e18a88b8c354b3b70bfde2e9",
+  "coverage": {
+    "mode": "recheck",
+    "dimensions": {
+      "spec-correctness": "pass：未变更上游规格；DELIVERY 改动摘要与 TASK/FEAT/API/ADR 约束一致。",
+      "consistency-traceability": "pass：task-list.md 中 TASK-AUTH-01-02 覆盖 AC-AUTH-01-12..18、证据指向 TASK-AUTH-01-02-junit.xml；DELIVERY target_hash/evidence_hash 与 review pack 及实际文件哈希一致（target 6fdac783...、junit 665b6b98...、plan f976c3aa...）。仅 §2 第 29 行复检时态措辞为 minor。",
+      "api-db-uiux": "pass：110006/110007 与豁免行为均有集成断言；前端乱序响应与 chip 加载禁用修复到位，仅 chip 禁用缺显式测试为 minor。",
+      "implementation-correctness": "pass：SessionCleanupService 已改为共享全局轮次/退避/截止时间并在超时后停止后续调用；无越界写、无占位/TODO。",
+      "tests-evidence": "pass：JUnit XML 24 suites/137 testcases 全部 0 failure/error/skipped；AuthSessionPasswordFlagIT（2 用例）与 AuthSessionFaultIT 多会话用例（3 用例）在 XML 中真实存在并通过；前端 11 文件 68 个 it() 与交付记录一致（静态计数），未重跑 pnpm 以避免写文件。",
+      "security-readability": "pass：日志与测试断言不输出 token/digest，无明文凭据；未执行项与渗透测试遗留/关闭条件在 §3/§4 如实登记。"
+    },
+    "previous_findings_resolution": [
+      {
+        "index": 1,
+        "severity": "major",
+        "dimension": "implementation-correctness",
+        "status": "closed",
+        "evidence": "docs/tasks/rbac/rbac-task-auth-01-02-delivery.md:57 表头改为“第 9 项……不在本表预填通过结果”；:69 第 9 行退出码列为“待独立审查后校验”、摘要为“由独立 Critic 审查通过并 review submit 后执行……结果以门禁实际输出为准”；:37 与 :74 同步区分实测/待校验；不再将 G5 stage-check 记为退出码 0。"
+      },
+      {
+        "index": 2,
+        "severity": "major",
+        "dimension": "tests-evidence",
+        "status": "closed",
+        "evidence": "新增 backend/src/test/java/com/riccon/rbac/auth/AuthSessionPasswordFlagIT.java:16-48（强制改密：受保护 /v1/platform-probe/query 与 /v1/auth/online-sessions 返回 403/110007/data=null、会话仍 ACTIVE，/v1/auth/session 200 且 passwordChangeRequired=true，/v1/auth/logout 200 后会话 LOGOUT、复用 401）与 :51-80（密码过期：受保护接口 403/110006/data=null，/v1/auth/session 200 且 passwordExpired=true，logout 200）；继承 AbstractAuthSessionIntegrationTest -> AbstractIntegrationTest（Testcontainers MySQL/Redis）为真实集成测试；.sdlc/evidence/TASK-AUTH-01-02-junit.xml testsuite com.riccon.rbac.auth.AuthSessionPasswordFlagIT tests=2 errors=0 skipped=0 failures=0，两个 testcase 均存在。"
+      },
+      {
+        "index": 3,
+        "severity": "major",
+        "dimension": "implementation-correctness",
+        "status": "closed",
+        "evidence": "SessionCleanupService.java:45-88 使用单一 while 循环（MAX_ROUNDS=3），每轮遍历全部 pending 会话，轮间仅全局休眠 100ms/200ms，deadline=10s-2s Redis 调用超时预算（application.yml:20 timeout: 2s），到期停止后续调用；失败统一 P1-ALERT 日志并通过 markRedisCleanupPendingBatch 批量置 1。验证：SessionCleanupServiceTest.java:60-72 断言多会话总删除尝试 6 次、batchPendingCalls=1、两会话均置 1；AuthSessionFaultIT.java:125-165 多会话强制下线故障注入断言 200/code=0/invalidatedSessionCount=2、elapsedMillis<10000、两会话 status=4 且 is_redis_cleanup_pending=1、两摘要各尝试 3 次、两原令牌均 401/100002、日志含 P1-ALERT 且不含 token/digest；JUnit XML 中 AuthSessionFaultIT tests=3、SessionCleanupServiceTest tests=3，均 0 failure/error/skipped。"
+      },
+      {
+        "index": 4,
+        "severity": "major",
+        "dimension": "api-db-uiux",
+        "status": "closed",
+        "evidence": "frontend/src/stores/auth-session.ts:58-88 loadSessions 每次递增 requestSeq，响应/异常仅在 requestId===this.requestSeq 时写入 items/total/error，finally 仅最新请求清理 loading；OnlineSessionsFilterPanel.vue:145-153 chip-remove 增加 `:disabled=\"props.loading\"`（:149），OnlineSessionsPage.vue:211-218 传入 loading；frontend/tests/unit/auth-session/authSessionStore.spec.ts:92-129 用延迟 Promise 模拟先发后到响应，断言乱序旧响应被丢弃、界面保留最新结果且 loading 由最新请求清理。JUnit 无关；前端测试未重跑（只读约束），通过源码与测试静态核对确认用例存在且与新增 5 文件 24 用例、全量 11 文件 68 it() 统计一致。"
+      }
+    ],
+    "regression_checks": [
+      "AuthenticationFilter.java:29-30,65-82 密码标记拒绝与豁免分支顺序未改变既有公开路径逻辑；AuthSessionPasswordFlagIT 断言豁免路径 200 且非豁免路径 403，无回归。",
+      "SessionCleanupService.java:41-88 空列表直接返回；单会话清理走 markRedisCleanupPending、多会话走批量标记（:102-115），原有 LogoutService/ForceOfflineService 事务提交后调用点未改动，相关 LogoutServiceTest/ForceOfflineServiceTest/AuthSessionFaultIT 全部在 JUnit XML 中通过。",
+      "前端 store 新增 requestSeq 字段初始为 0，loading/error 语义保持；OnlineSessionsPage 现有筛选/分页/确认框/错误态测试文件仍在（9 个 it），未见回归。",
+      "DELIVERY §4 未执行项、§3 偏差（共享集成边界、JUnit 聚合、登录日志落库口径、11.6 可访问性）与渗透测试关闭条件仍如实保留。"
+    ],
+    "not_covered": [
+      "未运行 ./backend/mvnw test/verify 与 pnpm --dir frontend test/build（只读审查约束，避免改写 target 等仓库文件）；测试真实性以归档 JUnit XML 结构与结果、测试源码静态核对为依据。",
+      "未运行 stage-check --phase G5 作为要求 exit 0 的抽样复跑（review submit 前尚无当前 target_hash 的审查记录）；按复检要求仅只读提及。",
+      "未执行性能压测、Playwright 端到端、渗透测试与真实浏览器/axe 可访问性人工验证（DELIVERY §4 已标注未验证）。"
+    ],
+    "machine_gates": {
+      "lint_delivery_junit": "exit 0, errors=0 warnings=0",
+      "trace_feat_auth_01_junit": "exit 0, errors=0 warnings=0",
+      "docpack_verify": "exit 0, ok=true tasks=1（125.1KB 软告警已登记）",
+      "lint_task_list": "exit 0, errors=0 warnings=0"
+    }
+  },
+  "prev_record_hash": "sha256:de1edc12776d7c5ff58ac2444b1020aa0ce73c1941ff03b807155dbd2c8754a6",
+  "record_hash": "sha256:818b1efb2aeb661d92e9eb8168e7a9d701291736df3b7083a6e2c4db1c81e6c2"
+}

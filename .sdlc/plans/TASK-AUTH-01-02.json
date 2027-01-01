@@ -1,0 +1,153 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-AUTH-01-02",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-auth-01-02-session-online.md",
+    "covers_ac": [
+      "AC-AUTH-01-12",
+      "AC-AUTH-01-13",
+      "AC-AUTH-01-14",
+      "AC-AUTH-01-15",
+      "AC-AUTH-01-16",
+      "AC-AUTH-01-17",
+      "AC-AUTH-01-18"
+    ],
+    "note": "docpack verify 已通过；仅修改 TASK write_scope/doc_scope 内文件。TDD 红→绿→重构；后端以 JUnit 5 + Testcontainers MySQL/Redis 覆盖 IF-AUTH-03/04/05/09 与 Redis 清理故障注入；前端以 Vitest 覆盖 P07 页面、确认框、API 与 store。write_scope 未包含 frontend/src/router/index.ts、frontend/src/layout/**、frontend/src/stores/auth.ts、frontend/src/api/http.ts、frontend/src/views/login/**，本任务交付独立路由模块与页面组件/API/store，100002 复用既有全局未认证处理器；跨页面统一导航与顶栏退出登录接入由后续 TASK-ROLE-02-02 在共享写域内完成，DELIVERY 登记该边界。backend/pom.xml 不在 write_scope，JUnit XML 由真实 Surefire 报告聚合到 .sdlc/evidence/TASK-AUTH-01-02-junit.xml 并在 DELIVERY 登记偏差。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/platform/domain/ApiErrorCode.java",
+    "backend/src/main/java/com/riccon/rbac/platform/domain/AuthContext.java",
+    "backend/src/main/java/com/riccon/rbac/platform/interfaces/AuthenticationFilter.java",
+    "backend/src/main/java/com/riccon/rbac/platform/interfaces/RequiresPermission.java",
+    "backend/src/main/java/com/riccon/rbac/platform/interfaces/AuthorizationInterceptor.java",
+    "backend/src/main/java/com/riccon/rbac/auth/domain/AuthSession.java",
+    "backend/src/main/java/com/riccon/rbac/auth/domain/ActiveSessionStore.java",
+    "backend/src/main/java/com/riccon/rbac/auth/domain/SessionRepository.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/SessionValidationService.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/SessionCleanupService.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/LogoutService.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/ForceOfflineService.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionService.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/SessionContextService.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/SessionContextView.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionItemView.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/OnlineSessionPageView.java",
+    "backend/src/main/java/com/riccon/rbac/auth/application/ForceOfflineView.java",
+    "backend/src/main/java/com/riccon/rbac/auth/infra/ActiveSessionRedisStore.java",
+    "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSessionMapper.java",
+    "backend/src/main/java/com/riccon/rbac/auth/infra/AuthSessionRepositoryImpl.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/AuthController.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/ForceLogoutRequest.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/ForceLogoutResult.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/OnlineSessionItem.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/OnlineSessionPage.java",
+    "backend/src/main/java/com/riccon/rbac/auth/interfaces/SessionContext.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/AuthTestDoubles.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/ActiveSessionIndexRebuilderTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/LoginServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/InMemorySessionRepository.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/InMemoryActiveSessionStore.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/SessionValidationServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/SessionCleanupServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/LogoutServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/ForceOfflineServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/OnlineSessionServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/application/SessionContextServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthSessionIntegrationTest.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AbstractAuthSessionApiIT.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AuthSessionApiIT.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AuthSessionFaultIT.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AuthSessionPasswordFlagIT.java",
+    "backend/src/test/java/com/riccon/rbac/auth/AuthSessionForceOfflineValidationIT.java",
+    "frontend/src/api/auth-session.ts",
+    "frontend/src/stores/auth-session.ts",
+    "frontend/src/router/modules/auth-session.ts",
+    "frontend/src/views/sessions/OnlineSessionsPage.vue",
+    "frontend/src/views/sessions/OnlineSessionsFilterPanel.vue",
+    "frontend/src/views/sessions/OnlineSessionsTable.vue",
+    "frontend/src/views/sessions/SessionsConfirmDialog.vue",
+    "frontend/src/views/sessions/sessionFormat.ts",
+    "frontend/src/views/sessions/OnlineSessionsPage.scss",
+    "frontend/tests/unit/auth-session/authSessionApi.spec.ts",
+    "frontend/tests/unit/auth-session/authSessionStore.spec.ts",
+    "frontend/tests/unit/auth-session/authSessionRouter.spec.ts",
+    "frontend/tests/unit/auth-session/sessionFormat.spec.ts",
+    "frontend/tests/unit/auth-session/OnlineSessionsPage.spec.ts",
+    "docs/tasks/rbac/rbac-task-auth-01-02-delivery.md",
+    "docs/tasks/rbac/task-list.md"
+  ],
+  "steps": [
+    "核对 docpack verify、TASK covers_ac 与上游引用切片，确认写域与版本基线",
+    "按 TDD 先新增覆盖 AC-AUTH-01-12 至 AC-AUTH-01-18 的后端单元/集成测试（含 expiry 标记、logout、online-sessions、force-offline、session context、幂等与回滚/Redis 清理失败注入）与前端 Vitest 用例",
+    "实跑 ./backend/mvnw -q test 与 pnpm --dir frontend test 确认新增用例因功能缺失失败并保留红灯证据",
+    "最小实现后端：SessionValidationService 过期落库/节流/密码标记与认证过滤器 110006/110007；LogoutService 与 ForceOfflineService 事务提交后 Redis 清理重试 3 次/ERROR/P1/待补偿；OnlineSessionService 扫描 Redis 活跃索引筛选排序分页；SessionContextService 返回认证上下文；AuthController 接入接口与幂等重放头",
+    "最小实现前端：auth-session API/store、P07 页面（筛选、chips、分页、排序说明、强制下线二次确认、只读模式、空态/加载/失败/100007/403 文案）与 P07 路由模块",
+    "重构并保持全部后端/前端测试通过；执行 ./backend/mvnw -q test、./backend/mvnw -q verify、pnpm --dir frontend test、pnpm --dir frontend build，聚合真实 Surefire 报告生成 .sdlc/evidence/TASK-AUTH-01-02-junit.xml",
+    "编写 DELIVERY 并更新 task-list（7 条 AC 开发完成、进度计数、任务索引、证据）；执行 docpack verify、lint、trace、stage-check G5",
+    "按 sdlc-implement 执行独立只读 Critic 审查（review pack/submit，处理阻断并复检通过）后清理 .sdlc/active-task.json"
+  ],
+  "risks": [
+    {
+      "risk": "过期会话在 Redis 索引 TTL 失效后未回写 auth_session 状态为 EXPIRED",
+      "mitigation": "在会话校验命中/未命中路径识别空闲或绝对过期时按令牌摘要将 ACTIVE 会话乐观锁更新为 EXPIRED 并写 invalid_time，同时清理活跃索引",
+      "rollback": "回退 SessionValidationService/AuthSessionMapper 相关改动"
+    },
+    {
+      "risk": "强制下线或退出事务提交后 Redis 删除失败导致旧索残留或事务被拖入失败",
+      "mitigation": "事务只写 MySQL 与日志；提交后由 SessionCleanupService 执行 3 次指数退避清理，失败记录 ERROR/P1 日志并在 auth_session 标记 is_redis_cleanup_pending=1；IF-AUTH-09 每次按 token_digest 复核 auth_session 状态保证失效窗口为 0",
+      "rollback": "回退 SessionCleanupService 与 repository 待补偿方法"
+    },
+    {
+      "risk": "强制下线审计写入失败产生单边日志或部分会话失效",
+      "mitigation": "更新会话、登录日志与操作审计在同一 MySQL 本地事务内执行，任一异常整体回滚；集成故障注入测试断言回滚后无单边记录且会话仍 ACTIVE",
+      "rollback": "回退 ForceOfflineService 与 AuthController 接口"
+    },
+    {
+      "risk": "强制下线幂等键跨用户复用或同键异参泄漏/重复执行",
+      "mitigation": "复用 IdempotencyService 的接口+键唯一记录与包含认证用户标识的 HMAC 指纹，白名单载荷仅 userId，响应快照仅 userId/invalidatedSessionCount；重放才返回 Idempotent-Replay: true",
+      "rollback": "回退 ForceOfflineService/controller 幂等接线"
+    },
+    {
+      "risk": "前端 write_scope 未含 router/index.ts 与 layout，P07 路由未全局挂载",
+      "mitigation": "交付独立 router/modules/auth-session.ts、P07 页面、API 与 store，复用现有全局 100002 未认证跳转处理；在 DELIVERY §3/§4 如实登记，统一导航与顶栏退出登录由 TASK-ROLE-02-02 接入",
+      "rollback": "移除 frontend/src/views/sessions/** 与新增模块文件"
+    }
+  ],
+  "verification": [
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "后端全部单元/集成/契约/架构测试通过（含 AC-AUTH-01-12 至 AC-AUTH-01-18 新增用例）",
+      "evidence": ".sdlc/evidence/TASK-AUTH-01-02-junit.xml"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "后端完整构建、测试与打包通过并产出 Surefire 报告",
+      "evidence": ".sdlc/evidence/TASK-AUTH-01-02-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "前端 Vitest 全部通过（含 P07 页面、确认框、API/Store/路由模块用例）"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 与 Vite 构建通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUTH-01-02",
+      "expected": "ok=true，TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH 为零"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-auth-01-02-delivery.md --junit .sdlc/evidence/TASK-AUTH-01-02-junit.xml",
+      "expected": "DELIVERY 与 JUnit 证据结构校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence/TASK-AUTH-01-02-junit.xml",
+      "expected": "G5 追溯检查 TC↔AC↔JUnit 清零"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-AUTH-01-02",
+      "expected": "exitCode=0，计划/证据哈希/独立 Critic 记录与改动范围校验通过"
+    }
+  ]
+}

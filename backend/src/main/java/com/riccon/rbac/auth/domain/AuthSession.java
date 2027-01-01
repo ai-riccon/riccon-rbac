@@ -20,4 +20,12 @@ public record AuthSession(
 
     /** 会话有效状态 ACTIVE。 */
     public static final int STATUS_ACTIVE = 1;
+    /** 到期失效状态 EXPIRED。 */
+    public static final int STATUS_EXPIRED = 2;
+    /** 主动退出状态 LOGOUT。 */
+    public static final int STATUS_LOGOUT = 3;
+    /** 强制下线状态 FORCED_OFFLINE。 */
+    public static final int STATUS_FORCED_OFFLINE = 4;
+    /** 其他失效状态 INVALIDATED。 */
+    public static final int STATUS_INVALIDATED = 5;
 }
