@@ -12,7 +12,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.riccon.rbac.menu.api.MenuQueryApi;
-import com.riccon.rbac.menu.infra.MenuEffectiveQueryMapper;
+import com.riccon.rbac.menu.domain.MenuEnableStatus;
+import com.riccon.rbac.menu.domain.MenuNode;
+import com.riccon.rbac.menu.domain.MenuNodeRepository;
 
 /**
  * IF-MENU-06 菜单节点自身及全部祖先启用状态最小实现，实时查询数据库不缓存授权结果。
@@ -22,12 +24,11 @@ public class EffectiveMenuQueryService implements MenuQueryApi {
 
     private static final long ROOT_PARENT_ID = 0L;
     private static final int MAX_DEPTH = 128;
-    private static final int ENABLED_STATUS = 1;
 
-    private final MenuEffectiveQueryMapper menuEffectiveQueryMapper;
+    private final MenuNodeRepository menuNodeRepository;
 
-    public EffectiveMenuQueryService(MenuEffectiveQueryMapper menuEffectiveQueryMapper) {
-        this.menuEffectiveQueryMapper = menuEffectiveQueryMapper;
+    public EffectiveMenuQueryService(MenuNodeRepository menuNodeRepository) {
+        this.menuNodeRepository = menuNodeRepository;
     }
 
     @Override
@@ -56,19 +57,19 @@ public class EffectiveMenuQueryService implements MenuQueryApi {
     }
 
     private Map<Long, NodeData> loadNodes() {
-        List<Map<String, Object>> rows = menuEffectiveQueryMapper.selectAllNodes();
+        List<MenuNode> rows = menuNodeRepository.findAllActive();
         Map<Long, NodeData> nodes = new HashMap<>();
         if (rows == null) {
             return nodes;
         }
-        for (Map<String, Object> row : rows) {
-            long id = asLong(read(row, "id"));
-            NodeData node = new NodeData(
-                    id,
-                    asLong(read(row, "parentId")),
-                    asString(read(row, "permissionCode")),
-                    asInt(read(row, "enableStatus")) == ENABLED_STATUS);
-            nodes.put(id, node);
+        for (MenuNode node : rows) {
+            nodes.put(
+                    node.id(),
+                    new NodeData(
+                            node.id(),
+                            node.parentId(),
+                            node.permissionCode(),
+                            node.enableStatus() == MenuEnableStatus.ENABLED));
         }
         return nodes;
     }
@@ -90,31 +91,6 @@ public class EffectiveMenuQueryService implements MenuQueryApi {
             currentId = node.parentId();
         }
         return false;
-    }
-
-    private Object read(Map<String, Object> row, String expectedKey) {
-        for (Map.Entry<String, Object> entry : row.entrySet()) {
-            if (normalize(entry.getKey()).equals(normalize(expectedKey))) {
-                return entry.getValue();
-            }
-        }
-        return null;
-    }
-
-    private String normalize(String key) {
-        return key == null ? "" : key.replace("_", "").toLowerCase();
-    }
-
-    private long asLong(Object value) {
-        return value instanceof Number number ? number.longValue() : 0L;
-    }
-
-    private int asInt(Object value) {
-        return value instanceof Number number ? number.intValue() : 0;
-    }
-
-    private String asString(Object value) {
-        return value == null ? null : String.valueOf(value);
     }
 
     private record NodeData(long id, long parentId, String permissionCode, boolean enabled) {

@@ -1,6 +1,6 @@
 ---
 template_version: v4.0
-version: v1.8
+version: v1.9
 title: 任务开发与测试清单
 清单模式: 明细
 ---
@@ -41,7 +41,7 @@ title: 任务开发与测试清单
 
 ## 3. 进度总览
 
-按活动特性汇总需求与测试进度：FR 数与 AC 总数等于该特性当前有效数量，开发完成 AC 数只统计开发状态为开发完成的 AC 行，测试通过 AC 数只统计测试状态为测试通过的 AC 行；当前 TASK-AUTH-01-01 与 TASK-AUTH-01-02 已交付 FEAT-AUTH-01 全部 20 条 AC 开发，TASK-DEPT-01-01 已交付 FEAT-DEPT-01 的 13 条 AC 开发（AC-DEPT-01-07 待 TASK-DEPT-01-02），其余任务未开始，测试执行尚未开始。
+按活动特性汇总需求与测试进度：FR 数与 AC 总数等于该特性当前有效数量，开发完成 AC 数只统计开发状态为开发完成的 AC 行，测试通过 AC 数只统计测试状态为测试通过的 AC 行；当前 TASK-AUTH-01-01 与 TASK-AUTH-01-02 已交付 FEAT-AUTH-01 全部 20 条 AC 开发，TASK-DEPT-01-01 已交付 FEAT-DEPT-01 的 13 条 AC 开发（AC-DEPT-01-07 待 TASK-DEPT-01-02），TASK-MENU-01-01 已交付 FEAT-MENU-01 的 14 条 AC 开发（AC-MENU-01-07/08 待 TASK-MENU-01-03，AC-MENU-01-10 待 TASK-MENU-01-02），其余任务未开始，测试执行尚未开始。
 
 <!-- table:task-progress -->
 
@@ -52,7 +52,7 @@ title: 任务开发与测试清单
 | MOD-USER | FEAT-USER-01 | 8 | 20 | 0 | 0 | 未开始 | 2027-01-01 |
 | MOD-ROLE | FEAT-ROLE-01 | 6 | 16 | 0 | 0 | 未开始 | 2027-01-01 |
 | MOD-ROLE | FEAT-ROLE-02 | 6 | 21 | 0 | 0 | 未开始 | 2027-01-01 |
-| MOD-MENU | FEAT-MENU-01 | 5 | 17 | 0 | 0 | 未开始 | 2027-01-01 |
+| MOD-MENU | FEAT-MENU-01 | 5 | 17 | 14 | 0 | 开发中 | 2027-01-01 |
 | MOD-DEPT | FEAT-DEPT-01 | 4 | 14 | 13 | 0 | 开发中 | 2027-01-01 |
 | MOD-CONFIG | FEAT-CONFIG-01 | 5 | 16 | 0 | 0 | 未开始 | 2027-01-01 |
 | MOD-CONFIG | FEAT-CONFIG-02 | 5 | 12 | 0 | 0 | 未开始 | 2027-01-01 |
@@ -60,7 +60,7 @@ title: 任务开发与测试清单
 
 ## 4. 需求开发与测试清单
 
-逐条列出全部活动特性的全部有效验收标准，开发任务列填写覆盖该 AC 的全部 TASK 编号，测试用例列绑定现有 TC 用例集的真实 TC 编号；TASK-AUTH-01-01 与 TASK-AUTH-01-02 已标记 FEAT-AUTH-01 全部 20 条 AC 开发完成并回填 JUnit 证据，TASK-DEPT-01-01 已标记 FEAT-DEPT-01 的 13 条 AC 开发完成并回填 JUnit 证据（AC-DEPT-01-07 由 TASK-DEPT-01-02 承接），其余任务开发未开始，测试均未开始，测试报告证据待 G6 阶段回填。
+逐条列出全部活动特性的全部有效验收标准，开发任务列填写覆盖该 AC 的全部 TASK 编号，测试用例列绑定现有 TC 用例集的真实 TC 编号；TASK-AUTH-01-01 与 TASK-AUTH-01-02 已标记 FEAT-AUTH-01 全部 20 条 AC 开发完成并回填 JUnit 证据，TASK-DEPT-01-01 已标记 FEAT-DEPT-01 的 13 条 AC 开发完成并回填 JUnit 证据（AC-DEPT-01-07 由 TASK-DEPT-01-02 承接），TASK-MENU-01-01 已标记 FEAT-MENU-01 的 14 条 AC 开发完成并回填 JUnit 证据（AC-MENU-01-07/08 由 TASK-MENU-01-03 承接、AC-MENU-01-10 由 TASK-MENU-01-02 承接），其余任务开发未开始，测试均未开始，测试报告证据待 G6 阶段回填。
 
 <!-- table:task-checklist -->
 
@@ -162,23 +162,23 @@ title: 任务开发与测试清单
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-04 | AC-ROLE-02-19 | TASK-ROLE-02-01 | 未开始 | TC-ROLE-02-020 | 未测试 | — |
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-03 | AC-ROLE-02-20 | TASK-ROLE-02-02 | 未开始 | TC-ROLE-02-021、TC-ROLE-02-022 | 未测试 | — |
 | MOD-ROLE | FEAT-ROLE-02 | FR-ROLE-02-04 | AC-ROLE-02-21 | TASK-ROLE-02-01 | 未开始 | TC-ROLE-02-023 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-01 | AC-MENU-01-01 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-001、TC-MENU-01-023 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-01 | AC-MENU-01-02 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-002 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-02 | AC-MENU-01-03 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-003、TC-MENU-01-024、TC-MENU-01-025、TC-MENU-01-026、TC-MENU-01-028、TC-MENU-01-029 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-02 | AC-MENU-01-04 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-004、TC-MENU-01-005、TC-MENU-01-006、TC-MENU-01-007、TC-MENU-01-008 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-03 | AC-MENU-01-05 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-009、TC-MENU-01-027 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-03 | AC-MENU-01-06 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-010、TC-MENU-01-011 | 未测试 | — |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-01 | AC-MENU-01-01 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-001、TC-MENU-01-023 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-01 | AC-MENU-01-02 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-002 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-02 | AC-MENU-01-03 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-003、TC-MENU-01-024、TC-MENU-01-025、TC-MENU-01-026、TC-MENU-01-028、TC-MENU-01-029 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-02 | AC-MENU-01-04 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-004、TC-MENU-01-005、TC-MENU-01-006、TC-MENU-01-007、TC-MENU-01-008 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-03 | AC-MENU-01-05 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-009、TC-MENU-01-027 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-03 | AC-MENU-01-06 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-010、TC-MENU-01-011 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
 | MOD-MENU | FEAT-MENU-01 | FR-MENU-01-04 | AC-MENU-01-07 | TASK-MENU-01-03 | 未开始 | TC-MENU-01-012 | 未测试 | — |
 | MOD-MENU | FEAT-MENU-01 | FR-MENU-01-04 | AC-MENU-01-08 | TASK-MENU-01-03 | 未开始 | TC-MENU-01-013 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-05 | AC-MENU-01-09 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-014 | 未测试 | — |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-05 | AC-MENU-01-09 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-014 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
 | MOD-MENU | FEAT-MENU-01 | FR-MENU-01-05 | AC-MENU-01-10 | TASK-MENU-01-02 | 未开始 | TC-MENU-01-015 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-05 | AC-MENU-01-11 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-016 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-02 | AC-MENU-01-12 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-017 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-02 | AC-MENU-01-13 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-018 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-03 | AC-MENU-01-14 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-019 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-03 | AC-MENU-01-15 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-020 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-02 | AC-MENU-01-16 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-021 | 未测试 | — |
-| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-01 | AC-MENU-01-17 | TASK-MENU-01-01 | 未开始 | TC-MENU-01-022 | 未测试 | — |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-05 | AC-MENU-01-11 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-016 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-02 | AC-MENU-01-12 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-017 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-02 | AC-MENU-01-13 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-018 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-03 | AC-MENU-01-14 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-019 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-03 | AC-MENU-01-15 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-020 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-02 | AC-MENU-01-16 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-021 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
+| MOD-MENU | FEAT-MENU-01 | FR-MENU-01-01 | AC-MENU-01-17 | TASK-MENU-01-01 | 开发完成 | TC-MENU-01-022 | 未测试 | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
 | MOD-DEPT | FEAT-DEPT-01 | FR-DEPT-01-01 | AC-DEPT-01-01 | TASK-DEPT-01-01 | 开发完成 | TC-DEPT-01-001、TC-DEPT-01-020 | 未测试 | .sdlc/evidence/TASK-DEPT-01-01-junit.xml |
 | MOD-DEPT | FEAT-DEPT-01 | FR-DEPT-01-02 | AC-DEPT-01-02 | TASK-DEPT-01-01 | 开发完成 | TC-DEPT-01-002、TC-DEPT-01-021、TC-DEPT-01-022、TC-DEPT-01-023、TC-DEPT-01-025、TC-DEPT-01-026 | 未测试 | .sdlc/evidence/TASK-DEPT-01-01-junit.xml |
 | MOD-DEPT | FEAT-DEPT-01 | FR-DEPT-01-02 | AC-DEPT-01-03 | TASK-DEPT-01-01 | 开发完成 | TC-DEPT-01-003、TC-DEPT-01-004、TC-DEPT-01-005 | 未测试 | .sdlc/evidence/TASK-DEPT-01-01-junit.xml |
@@ -258,7 +258,7 @@ title: 任务开发与测试清单
 | TASK-CONFIG-02-01 | — | AC-CONFIG-02-01、AC-CONFIG-02-02、AC-CONFIG-02-03、AC-CONFIG-02-04、AC-CONFIG-02-05、AC-CONFIG-02-06、AC-CONFIG-02-07、AC-CONFIG-02-08、AC-CONFIG-02-09、AC-CONFIG-02-10、AC-CONFIG-02-11、AC-CONFIG-02-12 | FR-CONFIG-02-01、FR-CONFIG-02-02、FR-CONFIG-02-03、FR-CONFIG-02-04、FR-CONFIG-02-05 | FEAT-CONFIG-02 | MOD-CONFIG | — |
 | TASK-DEPT-01-01 | docs/tasks/rbac/rbac-task-dept-01-01-delivery.md | AC-DEPT-01-01、AC-DEPT-01-02、AC-DEPT-01-03、AC-DEPT-01-04、AC-DEPT-01-05、AC-DEPT-01-06、AC-DEPT-01-08、AC-DEPT-01-09、AC-DEPT-01-10、AC-DEPT-01-11、AC-DEPT-01-12、AC-DEPT-01-13、AC-DEPT-01-14 | FR-DEPT-01-01、FR-DEPT-01-02、FR-DEPT-01-03、FR-DEPT-01-04 | FEAT-DEPT-01 | MOD-DEPT | .sdlc/evidence/TASK-DEPT-01-01-junit.xml |
 | TASK-DEPT-01-02 | — | AC-DEPT-01-07 | FR-DEPT-01-04 | FEAT-DEPT-01 | MOD-DEPT | — |
-| TASK-MENU-01-01 | — | AC-MENU-01-01、AC-MENU-01-02、AC-MENU-01-03、AC-MENU-01-04、AC-MENU-01-05、AC-MENU-01-06、AC-MENU-01-09、AC-MENU-01-11、AC-MENU-01-12、AC-MENU-01-13、AC-MENU-01-14、AC-MENU-01-15、AC-MENU-01-16、AC-MENU-01-17 | FR-MENU-01-01、FR-MENU-01-02、FR-MENU-01-03、FR-MENU-01-04、FR-MENU-01-05 | FEAT-MENU-01 | MOD-MENU | — |
+| TASK-MENU-01-01 | docs/tasks/rbac/rbac-task-menu-01-01-delivery.md | AC-MENU-01-01、AC-MENU-01-02、AC-MENU-01-03、AC-MENU-01-04、AC-MENU-01-05、AC-MENU-01-06、AC-MENU-01-09、AC-MENU-01-11、AC-MENU-01-12、AC-MENU-01-13、AC-MENU-01-14、AC-MENU-01-15、AC-MENU-01-16、AC-MENU-01-17 | FR-MENU-01-01、FR-MENU-01-02、FR-MENU-01-03、FR-MENU-01-04、FR-MENU-01-05 | FEAT-MENU-01 | MOD-MENU | .sdlc/evidence/TASK-MENU-01-01-junit.xml |
 | TASK-MENU-01-02 | — | AC-MENU-01-10 | FR-MENU-01-05 | FEAT-MENU-01 | MOD-MENU | — |
 | TASK-MENU-01-03 | — | AC-MENU-01-07、AC-MENU-01-08 | FR-MENU-01-04 | FEAT-MENU-01 | MOD-MENU | — |
 | TASK-ROLE-01-01 | — | AC-ROLE-01-01、AC-ROLE-01-02、AC-ROLE-01-03、AC-ROLE-01-04、AC-ROLE-01-05、AC-ROLE-01-06、AC-ROLE-01-07、AC-ROLE-01-08、AC-ROLE-01-09、AC-ROLE-01-10、AC-ROLE-01-11、AC-ROLE-01-12、AC-ROLE-01-13、AC-ROLE-01-14、AC-ROLE-01-15、AC-ROLE-01-16 | FR-ROLE-01-01、FR-ROLE-01-02、FR-ROLE-01-03、FR-ROLE-01-04、FR-ROLE-01-05、FR-ROLE-01-06 | FEAT-ROLE-01 | MOD-ROLE | — |
@@ -268,7 +268,7 @@ title: 任务开发与测试清单
 
 ## 6. 遗漏与差异
 
-无遗漏：全部 10 个特性、173 条 AC 已由 17 个 TASK 完整覆盖且无重复，TC 映射取自既有 TP-RBAC-001 与 10 份 TC 用例集（本会话未修改 TP/TC）。TASK-AUTH-01-01、TASK-AUTH-01-02 与 TASK-DEPT-01-01 已交付 DELIVERY 与 JUnit 证据；其余任务尚未存在 DELIVERY，TR 与 BUG 属于 G6 后续阶段产物，测试均未测试。TASK-AUTH-01-02 的 JUnit 证据由真实 Surefire 报告经 Maven 聚合生成（backend/pom.xml 不在写域未修改），P07 路由/布局共享集成边界与 JUnit 聚合方式见该任务 DELIVERY §3。差异 DIFF-TASKLIST-001：17 个 TASK 的 docpack 生成区刷新后实测 95,159 至 198,272 字节（约 93KB 至 194KB，合计约 2.09MB），17 个均超过 64KB 软预算；原因为新投影已严格遵循 TASK §2 需读章节硬上界并支持 §N.M 小数子节，但当前各 TASK §2 需读章节仍为宽范围声明（如 UIUX-RBAC-001 的 1-5、TD-RBAC-001 的 4-8、DB-RBAC-001 的 2-4 与 6-9），必需上游投影仍超限；影响范围为体积软告警与单任务阅读成本，不影响 TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH（均为 0、coverage.complete=true）；处理结论：不删除必需上下文、不降低覆盖，保留全部必需上游引用并在各 TASK 第 7 节登记风险，关闭条件为后续通过 CR 收窄 §2 需读章节（支持 §N.M 小数子节）或拆分任务后重新 docpack refresh/verify 使单 TASK 生成区≤64KB。
+无遗漏：全部 10 个特性、173 条 AC 已由 17 个 TASK 完整覆盖且无重复，TC 映射取自既有 TP-RBAC-001 与 10 份 TC 用例集（本会话未修改 TP/TC）。TASK-AUTH-01-01、TASK-AUTH-01-02、TASK-DEPT-01-01 与 TASK-MENU-01-01 已交付 DELIVERY 与 JUnit 证据；其余任务尚未存在 DELIVERY，TR 与 BUG 属于 G6 后续阶段产物，测试均未测试。TASK-AUTH-01-02、TASK-DEPT-01-01 与 TASK-MENU-01-01 的 JUnit 证据由真实 Surefire 报告经 Maven 聚合生成（backend/pom.xml 不在写域未修改），P07/P05 路由/布局共享集成边界与 JUnit 聚合方式见各自任务 DELIVERY §3。差异 DIFF-TASKLIST-001：17 个 TASK 的 docpack 生成区刷新后实测 95,159 至 198,272 字节（约 93KB 至 194KB，合计约 2.09MB），17 个均超过 64KB 软预算；原因为新投影已严格遵循 TASK §2 需读章节硬上界并支持 §N.M 小数子节，但当前各 TASK §2 需读章节仍为宽范围声明（如 UIUX-RBAC-001 的 1-5、TD-RBAC-001 的 4-8、DB-RBAC-001 的 2-4 与 6-9），必需上游投影仍超限；影响范围为体积软告警与单任务阅读成本，不影响 TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH（均为 0、coverage.complete=true）；处理结论：不删除必需上下文、不降低覆盖，保留全部必需上游引用并在各 TASK 第 7 节登记风险，关闭条件为后续通过 CR 收窄 §2 需读章节（支持 §N.M 小数子节）或拆分任务后重新 docpack refresh/verify 使单 TASK 生成区≤64KB。
 
 ## 变更记录
 
@@ -283,6 +283,7 @@ title: 任务开发与测试清单
 | v1.6 | 2027-01-01 | Agent | TASK-AUTH-01-01 交付：13 条 AC 标记开发完成并回填交付说明与 JUnit 证据，更新 FEAT-AUTH-01 进度与任务索引 |
 | v1.7 | 2027-01-01 | Agent | TASK-AUTH-01-02 交付：7 条 AC 标记开发完成并回填交付说明与 JUnit 证据，FEAT-AUTH-01 进度更新为 20/20 AC 开发完成 |
 | v1.8 | 2027-01-01 | Agent | TASK-DEPT-01-01 交付：13 条 AC 标记开发完成并回填交付说明与 JUnit 证据，FEAT-DEPT-01 进度更新为 13/14 AC 开发完成（AC-DEPT-01-07 由 TASK-DEPT-01-02 承接） |
+| v1.9 | 2027-01-01 | Agent | TASK-MENU-01-01 交付：14 条 AC 标记开发完成并回填交付说明与 JUnit 证据，FEAT-MENU-01 进度更新为 14/17 AC 开发完成（AC-MENU-01-07/08 由 TASK-MENU-01-03 承接、AC-MENU-01-10 由 TASK-MENU-01-02 承接） |
 
 <!-- table:change-map -->
 

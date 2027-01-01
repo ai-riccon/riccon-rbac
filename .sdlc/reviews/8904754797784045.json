@@ -1,0 +1,645 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-menu-01-01-delivery.md",
+  "target_hash": "sha256:f067f7b7d81be33a8c4a4a6ffd92f4640957e5180651102b50fdda162d609883",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:f067f7b7d81be33a8c4a4a6ffd92f4640957e5180651102b50fdda162d609883",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "9cd683d8fe0d61e2d73f12b47441acb3a239f370f7cbe174b50c3a1dd3c13dd3",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T09:16:14.407Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2fc076cbffe8sTBD1B4coZC4h",
+    "critic_session": "ses_d2f7df021ffeTZ3Tx1ZEKUlNtS",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "已读取第 2–4 章及附录 B；DELIVERY §5 逐项记录实际命令与退出码（第 1–8 项实测，第 9 项明确待 review submit 后由门禁实测；trace 退出码 1 如实归因为后续任务 TC-MENU-01-012/013/015 缺失），§4 列出未执行验证、渗透测试、性能压测与真实浏览器走查；本次复算 target_hash=sha256:f067f7b7... 与 evidence_hash=sha256:0dfb0a21... 均与 pack 及 DELIVERY:80 一致，复跑 docpack verify、DELIVERY+JUnit lint、task-list lint、frontend test（25 文件/170 用例）与菜单子集（7 文件/55 用例）全部 exit 0，未将未执行项写成通过。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "git status --porcelain -uall 与 pack.delivery_evidence.changed_files 对比为 64/64 完全一致（排除 .sdlc 证据/计划/审查文件）；62 个 code_files、1 个 JUnit 文件与 plan_hash 逐项复算 SHA-256 均无误；计划外写域内文件恰为 EffectiveMenuQueryService.java、MenuRequestParser.java、MenuViewAssembler.java、MenuApiAdditionalIT.java 4 个，与 DELIVERY §3 偏差 6 登记一致；.sdlc/active-task.json 不存在且不在 changed_files；HEAD=1a8e32a491b1ba8793a6efb54e37680e6a5245a4 与 base_commit 一致；未修改被审查文档或任何既有交付物。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "2.2 依赖方向",
+      "verdict": "compliant",
+      "evidence": "已读取 2.2；EffectiveMenuQueryService 改为依赖 domain 接口 MenuNodeRepository 并实时计算 IF-MENU-06（不缓存），interfaces 仅依赖 application，infra 实现领域仓储；JUnit 证据中 MenuModuleBoundaryArchTest 的 3 个 ArchUnit 用例（menuLayerDependenciesFollowInwardDirection、menuDomainDoesNotDependOnFrameworksOrOuterLayers、menuOnlyDependsOnOtherModuleApiPackages）通过。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "4.5 文件与 import",
+      "verdict": "compliant",
+      "evidence": "已读取 4.5；实测菜单相关 Java 源文件最大为 backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java 497 行（≤500 行），其次 MenuManagementService.java 488 行、Api004MenuContractTest.java 459 行、AbstractMenuIntegrationTest.java 425 行；检索菜单 Java 源码与测试未发现通配符 import。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "5.6 幂等记录与业务操作的一致性",
+      "verdict": "compliant",
+      "evidence": "已读取 5.1–5.9；MenuManagementService 四个写接口均经 IdempotencyService.execute 在同一 TransactionTemplate 事务内执行 action 与幂等记录查询/写入（IdempotencyService.executeInTransaction），同键同参重放返回首次快照并带 Idempotent-Replay: true，同键异参/跨用户返回 409/100006；JUnit 证据中 createMenuSameKeyReplayReturnsFirstResult、createMenuSameKeyDifferentPayloadConflict、createMenuCrossUserSameKeyConflict、menuWriteEndpointsIdempotencyMatrix 等用例通过。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "7.7 事务传播与读取一致性",
+      "verdict": "compliant",
+      "evidence": "已读取 7.1–7.9；MenuAuditLogger 失败审计显式使用 TransactionTemplate 并设置 PROPAGATION_REQUIRES_NEW，构造器注释说明主事务回滚后仍需保留失败审计的原因；成功审计经 AuditWriter 随业务事务提交；MenuAuditLoggerTest 3 个用例通过（含 3 次独立事务重试后成功与全部失败不抛出且记录 ERROR/P1-ALERT）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "7.9 数据访问约束",
+      "verdict": "compliant",
+      "evidence": "已读取 7.9；MenuNodeMapper 全部查询显式列名（无 SELECT *），更新/逻辑删除均带 id+version+is_deleted=0 条件并检查影响行数，结构写 SELECT ... FOR UPDATE 的锁范围与释放已在 Mapper 注释及 DELIVERY §2/§3 记录；MenuNodeRepositoryImpl 无循环内逐条 SQL。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "2.2 文件规模",
+      "verdict": "compliant",
+      "evidence": "已读取 2.2/2.3；实测 Vue 组件最大 MenuFormDrawer.vue 293 行（≤300），其他前端源/测试文件最大 MenuManagementPage.spec.ts 492 行、useMenuManagement.ts 488 行（≤500），views/menu 直接文件 11 个、tests/unit/menu 7 个（≤20）；菜单 SCSS 全部使用 --ric-* tokens，检索未发现硬编码色值/!important。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "7.4 外部数据的校验与转换",
+      "verdict": "compliant",
+      "evidence": "已读取 7.4；frontend/src/api/menu.ts 使用 Zod（z.lazy 递归菜单树与写结果 schema）做运行时边界校验并 camelCase 原样直通，无全局 snake_case 转换；writeMenuRequest 在 envelope.code=0 后对 response.status 非 2xx 或 data===null 抛 100500（menu.ts:220-228）；menuApi.spec.ts「写响应 code=0 但 data=null 时按 100500 拒绝」等 9 个用例通过。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.3 加载、失败与竞态",
+      "verdict": "compliant",
+      "evidence": "已读取 8.3；stores/menu.ts loadTree 以 requestSeq 序号丢弃过期响应（menuStore.spec.ts 快速连续加载用例通过）；页面覆盖启动态、8 行骨架、空态、筛选空态、加载失败重试/返回、403 无权限返回/退出与只读态（MenuManagementPage.spec.ts 通过）；useMenuManagement 在 onBeforeUnmount 清理定时器。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.4 写操作",
+      "verdict": "compliant",
+      "evidence": "已读取 8.4；写操作提交中通过 store.submitting 禁用重复触发，停用/删除有确认框，启停/删除网络失败在页内提供「重试」并复用 store.pendingWrite 的原 Idempotency-Key 与请求体（useMenuManagement.ts:78-83,407-440；stores/menu.ts:214-248）；MenuManagementActions.spec.ts 停用/启用/删除重试断言两次请求 Idempotency-Key 与请求体一致，菜单 55 个 Vitest 用例本次实跑全部通过；100005 文案按有/无输入与有/无 version 区分，新增场景提示含「；你的输入已保留。」。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.6 鉴权与敏感信息",
+      "verdict": "compliant",
+      "evidence": "已读取 8.6；100002 在 api/menu.ts:215-217 清理内存令牌，useMenuManagement.ts:112-131,270-272,400-402 清空认证 store 并 router.replace('/login?redirect=...')；MenuManagementActions.spec.ts「删除返回 100002 时清理认证状态并跳转登录页保留原地址」通过；代码与日志未输出凭据或令牌，前端权限仅作体验控制，服务端仍强制校验。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "已读取 2.1–2.5；MenuController 5 个接口分别以 @RequiresPermission 声明 sys:menu:list/create/update/status/delete，编辑 enableStatus 与当前状态不同时经 IF-ROLE-12 PermissionCheckService 追加校验 sys:menu:status 否则 403/100003；操作者身份取自 AuthContext；Api004MenuContractTest 运行时断言 5 接口未认证 401/100002 与无权限 403/100003 且 data=null，MenuApiIT 覆盖越权/无权限与数据不变；平台拦截器 401/403 失败审计边界已在 DELIVERY §3 偏差 7 登记。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.4 Agent 与凭据",
+      "verdict": "compliant",
+      "evidence": "已读取 4.1–4.4；新增代码、测试、计划、JUnit/DELIVERY 中未发现真实凭据、生产密钥或个人敏感数据；测试密码由 AbstractIntegrationTest.newTestPassword() 随机生成，SQL 全部参数绑定，MenuApiIT 审计断言变更前后 JSON 不含 password/token；未新增依赖或修改锁文件。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "6.3 安全测试",
+      "verdict": "deviation",
+      "evidence": "已读取 6.3 与 DELIVERY §4；未认证/无权限/参数负向/幂等并发/审计无敏感信息已由自动化测试覆盖，但渗透测试尚未执行；DELIVERY §4 如实登记「渗透测试未执行（安全开发规范 6.3 遗留）」及其责任阶段（G6）、覆盖范围与关闭条件（取得报告、缺陷登记修复回归、安全评审归档），未宣称已完成或作为上线放行依据，无未登记偏差。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.4 接口测试",
+      "verdict": "compliant",
+      "evidence": "已读取第 3 章；MenuApiIT（25）、MenuApiAdditionalIT（6）、Api004MenuContractTest（1）经 Testcontainers MySQL 8.4/Redis 7.4 真实服务覆盖成功、参数/领域错误、未登录 401 与无权限 403、写接口重放/异参/跨用户冲突及过期版本；JUnit XML 41 suites/242 testcases（菜单 8 suites/55 testcases）0 failure/error/skipped，与 DELIVERY 一致；本次未重跑依赖 Docker 的 Maven（避免 antrun 改写受保护的 TASK-AUTH-01-01-junit.xml），以归档 XML 计数与代码/哈希未变核对。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "5.2 数据隔离",
+      "verdict": "compliant",
+      "evidence": "已读取 5.1–5.4；菜单集成测试继承 AbstractIntegrationTest，@BeforeEach resetState() 执行 cleanDatabase()（逐表 DELETE）与 flushRedis()；各用例以独立账号/数据在用例内插入（insertMenuRow、loginAsBuiltin 等），不依赖手工预置数据；测试数据均为构造值，密码随机生成。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "已读取 9.1–9.4；JUnit XML 实测 41 suites/242 testcases、菜单 8 suites/55 testcases、0 failure/error/skipped，MenuApiIT 25 个用例覆盖本任务 26 条 TC 中除契约测试外的全部自动化标识（契约 1 条在 Api004MenuContractTest）；XML mtime 17:01:12 晚于 MenuApiIT 源码 mtime 16:56:21；TASK-AUTH-01-01-junit.xml 在 git status 中无变更，历史证据未被改写；菜单 Vitest 子集本次实跑 7 文件/55 用例通过，与 DELIVERY §1/§2/§5 一致。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.2 禁止的操作",
+      "verdict": "compliant",
+      "evidence": "已读取 11.1–11.6；检索菜单测试未发现 @Disabled/@Ignore/skip/only；DELIVERY §3 偏差 12 与 §4 如实说明 TC-MENU-01-021 仅经 JDBC 验证审计落库字段、未调用审计查询接口与脱敏 operatorAccount 断言，明确不得表述为该 TC 全部步骤通过；首轮 Critic 记录 8904754797784045.json 中 2 条 minor（§2 前端 51→55、frontmatter v1.0→v1.1）本次核对均已修复。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "3.1 统一响应结构",
+      "verdict": "compliant",
+      "evidence": "已读取第 1–6 章；接口响应统一 code/message/data/traceId，业务失败 data=null，MenuExceptionHandler/GlobalExceptionHandler 与 ApiResponse 实现一致；Api004MenuContractTest#openapiMatchesApiDoc 校验当前活动 revised API-RBAC-004 v1.1（info.version 1.1.0、x-api-doc 指向 rbac-api-004-menu-revised.md）与 OpenAPI 3.1 的 5 个接口 path/method/operationId/schema/错误码/幂等声明，并运行时断言 5 接口 401/100002、403/100003、参数负向与 404，JUnit 中通过。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "3.2 字段命名与类型",
+      "verdict": "compliant",
+      "evidence": "已读取 3.2；请求/响应字段与查询参数统一 camelCase（menuId、parentId、menuName、menuType、permissionCode、displayOrder、enableStatus、version、createTime、affectedRoleCount），枚举使用 DIRECTORY/MENU/BUTTON 与 ENABLED/DISABLED；前端 Zod 原样直通不做字段名转换。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "5.4 幂等键的处理",
+      "verdict": "compliant",
+      "evidence": "已读取第 5 章；4 个写接口要求 Idempotency-Key（8–64 字符），MenuManagementService 经 IdempotencyService 实现同键同参重放返回首次相同状态码/响应体并带 Idempotent-Replay: true、同键异参/跨用户 409/100006、并发冲突 409/100005、首次不返回重放头；MenuApiIT 幂等矩阵/重放/冲突用例与 menuApi.spec 重放头消费用例通过。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "5.2 唯一性约束",
+      "verdict": "compliant",
+      "evidence": "已读取第 2–9 章；未新增或修改 DDL/迁移脚本，复用 menu_node 基线唯一索引 uk_menu_node_permission_code_delete_token 与 uk_menu_node_parent_id_menu_name_delete_token（均含 delete_token）；逻辑删除写 is_deleted=1、delete_token=id 并 version+1 释放业务键；MenuDatabaseConstraintIT 4 个用例验证重复权限标识（含停用节点）/同级名称被数据库拒绝、目录 NULL 权限标识允许多条、删除后重建与 3 个基线索引存在，JUnit 中通过。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "7.4 行锁与并发控制",
+      "verdict": "compliant",
+      "evidence": "已读取第 7 章；更新/逻辑删除均以主键+version+is_deleted=0 为条件并检查影响行数（乐观锁 100005）；结构写使用 SELECT ... FOR UPDATE 按主键顺序锁定全部未删除节点，锁范围/释放与锁竞争扩展性风险已记录于 MenuNodeMapper 注释、DELIVERY §2/§4 与计划风险；MenuConcurrencyIT 4 个用例验证并发互移不成环、并发重复权限标识/同级名称仅一条成功、删除父节点与新增子节点互斥。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "7.6 死锁预防",
+      "verdict": "compliant",
+      "evidence": "已读取 7.6；结构写锁 SQL 为 SELECT ... FROM menu_node WHERE is_deleted = 0 ORDER BY id FOR UPDATE，按主键升序加锁；MenuManagementService.executeWithLockRetry 捕获 PessimisticLockingFailureException 后最多执行 3 次尝试并递增退避（20ms*attempt），重试复用同一幂等键；MenuConcurrencyIT 验证并发互移与删除/新增互斥结果唯一。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.1 参数化",
+      "verdict": "compliant",
+      "evidence": "已读取第 8 章；MenuNodeMapper 全部 SQL 使用 #{} 参数绑定，检索未发现 ${} 拼接或外部输入拼接；查询显式列名无星号，未在索引列使用函数或模糊查询。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-MENU-01-01",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] docpack verify: ok=true tasks=1 exitCode=0；仅生成区 112.2KB 超 64KB 软预算告警（已按 DIFF-TASKLIST-001 登记），未出现 TASK-CONTEXT-INCOMPLETE 或 TASK-SLICE-SET-MATCH。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-menu-01-01-delivery.md --junit .sdlc/evidence/TASK-MENU-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "exit_code": 0,
+      "summary": "Vitest v5.1.2：Test Files 25 passed (25)，Tests 170 passed (170)，与 DELIVERY §1/§2/§5 记载一致。"
+    },
+    {
+      "command": "pnpm --dir frontend exec vitest run tests/unit/menu",
+      "exit_code": 0,
+      "summary": "Vitest v5.1.2：Test Files 7 passed (7)，Tests 55 passed (55)，与修复后的 DELIVERY §1/§2「前端 55 个新增 Vitest 用例」一致；覆盖 API data=null 拒绝与重放头、store 请求序号/重试、格式化与 100005 完整文案、路由元数据、P05 页面状态/确认框/100002 跳转、启停与删除网络失败同键重试、筛选后删除禁用。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-MENU-01-01",
+    "base_commit": "1a8e32a491b1ba8793a6efb54e37680e6a5245a4",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/menu/application/EffectiveMenuQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuDeleteResultView.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuRequestParser.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuStatusView.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuTreeNodeView.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuTreeView.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuViewAssembler.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuEnableStatus.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuError.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuNode.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuNodeRepository.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuTree.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuTreeNode.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuType.java",
+      "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeMapper.java",
+      "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeRecord.java",
+      "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/CreateMenuRequest.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/DeleteMenuResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuController.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuStatusResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuTreeNodeResponse.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuTreeResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/UpdateMenuRequest.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/UpdateMenuStatusRequest.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api004MenuContractTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/AbstractMenuIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuApiAdditionalIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuConcurrencyIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuDatabaseConstraintIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuModuleBoundaryArchTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/application/MenuAuditLoggerTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/domain/MenuTreeTest.java",
+      "docs/tasks/rbac/rbac-task-menu-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/menu.ts",
+      "frontend/src/router/modules/menu.ts",
+      "frontend/src/stores/menu.ts",
+      "frontend/src/views/menu/MenuConfirmDialog.scss",
+      "frontend/src/views/menu/MenuConfirmDialog.vue",
+      "frontend/src/views/menu/MenuFormDrawer.scss",
+      "frontend/src/views/menu/MenuFormDrawer.vue",
+      "frontend/src/views/menu/MenuManagementPage.scss",
+      "frontend/src/views/menu/MenuManagementPage.vue",
+      "frontend/src/views/menu/MenuTreeTable.scss",
+      "frontend/src/views/menu/MenuTreeTable.vue",
+      "frontend/src/views/menu/menuFormat.ts",
+      "frontend/src/views/menu/useMenuFormDrawer.ts",
+      "frontend/src/views/menu/useMenuManagement.ts",
+      "frontend/tests/unit/menu/MenuFormDrawer.spec.ts",
+      "frontend/tests/unit/menu/MenuManagementActions.spec.ts",
+      "frontend/tests/unit/menu/MenuManagementPage.spec.ts",
+      "frontend/tests/unit/menu/menuApi.spec.ts",
+      "frontend/tests/unit/menu/menuFormat.spec.ts",
+      "frontend/tests/unit/menu/menuRouter.spec.ts",
+      "frontend/tests/unit/menu/menuStore.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/EffectiveMenuQueryService.java",
+        "sha256": "sha256:242f5653a42f33d0937cbf7a9b8950ba1a0678e8bc8bc69b0bdea8048996a747"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/MenuAuditLogger.java",
+        "sha256": "sha256:9e0748adb896302a1c05c318191e36aae4d5393403688b94bf82ced66af57b79"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/MenuDeleteResultView.java",
+        "sha256": "sha256:25a706a50828d91d35e5d3fc4f21e1ec7108e24938be2d851886efb982134b31"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/MenuIdVersionView.java",
+        "sha256": "sha256:2e26f14b1423ea64c261665300f306632a720971b88260d609f4ada11c783a2e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/MenuManagementService.java",
+        "sha256": "sha256:9a7fb4cc271b41683671eb935e646beb9fedab179ba2ca87ffda976aa0c196a2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/MenuOperationException.java",
+        "sha256": "sha256:2632cf7e13ee56cb8587a61c18e5dbeb8f080e5c153c71e85c560224be1e80f4"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/MenuRequestParser.java",
+        "sha256": "sha256:b0dffaaf150b9e247366ffe80a55e187cbd854becb789d5102daa37851662067"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/MenuStatusView.java",
+        "sha256": "sha256:b2b1fe410de719778b645791273c1f76020b0380be70a6ca4efc40f3b80f58a3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/MenuTreeNodeView.java",
+        "sha256": "sha256:79cd469ec6c2abf701c6bea476a45513d96b43510f328ef618fbb44d22c67316"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/MenuTreeView.java",
+        "sha256": "sha256:4d4cf2c551727e284b55f060a21f174093edf0f1cd2e6b21d93fdfecfee72d6a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/MenuViewAssembler.java",
+        "sha256": "sha256:82eb9e981b926881b7d7b36ea2a35b9433265365fba874ff827244fbb6ffd983"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/domain/MenuEnableStatus.java",
+        "sha256": "sha256:c2f51b8ba8e6ce213fe333ffe6c462efadf8a9c45b26819108dfdff2cbb8fa08"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/domain/MenuError.java",
+        "sha256": "sha256:e0536a2d62c734dae1ccf014110ccf0eba2f3a81dbfd7bdb54c7e80755fd0995"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/domain/MenuNode.java",
+        "sha256": "sha256:232de7c6880ac6d57058fd01c8dafae58e30abf6b564cfdae363464ad3ce259b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/domain/MenuNodeRepository.java",
+        "sha256": "sha256:9a0aecb676abafbdd4b56c37ab75d9ddee03237783827f790308ce21ed4ccabf"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/domain/MenuRuleException.java",
+        "sha256": "sha256:b1b5bbb30016191ffdb9b5e46f5f9fd1fd36255cccafaf0713278dafa0ae81f2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/domain/MenuTree.java",
+        "sha256": "sha256:eb0329dc82b5fdf47e6608770faaa1bb396df38c8566fbdbb36c126c9f7a04e3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/domain/MenuTreeNode.java",
+        "sha256": "sha256:e2fd5d0a476ee733236e32db3abcb1d1388814e89262217fbba999bd5cf42afd"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/domain/MenuType.java",
+        "sha256": "sha256:d968c1ce408a8befab561c56a64fb24bcc078d10f2cb065f0384bd38a56ca76f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeMapper.java",
+        "sha256": "sha256:46a2c08406c44c7f550e26fcb0ef61de97df6dc56047dfe645677d8441ddb00f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeRecord.java",
+        "sha256": "sha256:7590ab91b59046c54a2ecb39a03569bf5f51f3731a888b3cadb646e15d37a8fe"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeRepositoryImpl.java",
+        "sha256": "sha256:1d5479f85f4e3d877ca0c787cf4371b52081694fc0fd27461768eced53a53177"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/interfaces/CreateMenuRequest.java",
+        "sha256": "sha256:0332488d6f099f6897b9133e460b1922f493a0c07351517c1f7f65bc70753195"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/interfaces/DeleteMenuResultResponse.java",
+        "sha256": "sha256:0dc36731a61f950e036a2ff14092ff5244e186a2469c5c328cb2820c5b79ca4a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuController.java",
+        "sha256": "sha256:643a2ceece78df8d85a2d64af1479b084e40f58c030b6a51f4e1d62ff5f9baf1"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuExceptionHandler.java",
+        "sha256": "sha256:6be8c4dbfa085a0935eb1cfef3e93202e7f12eb345d9c1f5cea57f952196679a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuIdVersionResponse.java",
+        "sha256": "sha256:16390ee5456952d9b732c0b109fb521f2934f64653da2d3510346025908fa9ac"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuStatusResultResponse.java",
+        "sha256": "sha256:77b55c857f79683e50b8b2694072811ebc0eb1cd136c9d0df5d184dea2450553"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuTreeNodeResponse.java",
+        "sha256": "sha256:c1a7aaf41ea11caa50dfa9b29bf5b91236ac14fc6d3faaaa12211a8e68a0bff8"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuTreeResultResponse.java",
+        "sha256": "sha256:1fba131c6c165aa36c38e473713511e1b0193d7012810d4f72f6c1560fb8bd5c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/interfaces/UpdateMenuRequest.java",
+        "sha256": "sha256:80de2965338001da8f7606a81a727d7ec3f4b9fc88c6faad1519120376fd1792"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/interfaces/UpdateMenuStatusRequest.java",
+        "sha256": "sha256:e1b8555abd32ea8fd542702a27a8937de6225246c5a4e956d411c163804f0385"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/contract/Api004MenuContractTest.java",
+        "sha256": "sha256:bf12469e18b4a16417cbb3ce5be2a8c5164242edcd79fa6ac83dae12425f663a"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/AbstractMenuIntegrationTest.java",
+        "sha256": "sha256:eef0909c925e4f9cf83dfd00b14550585b50b2686c61ef305a4f2942786c600c"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/MenuApiAdditionalIT.java",
+        "sha256": "sha256:aceea346b0e6bf46b929964242ebd576061bfc5dec2949cedf5ed9dab9a38d7e"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java",
+        "sha256": "sha256:06d5312de865dd8bb761d142956f7b3fa3568ce54104e6851e1b8f8553b794bf"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/MenuConcurrencyIT.java",
+        "sha256": "sha256:a39eb1c1dc8f5333db712467f0e4eea34b2be661ac5a3494c36ddca9833df534"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/MenuDatabaseConstraintIT.java",
+        "sha256": "sha256:f3805ed80baf03247c57196029bee552e0b8c9f05cf65bf98f7cd51bf4caab6c"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/MenuModuleBoundaryArchTest.java",
+        "sha256": "sha256:7d03bb49ab9e257a50b52cddfdd40e0770b71674acee5ba37be4353e001279ac"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/application/MenuAuditLoggerTest.java",
+        "sha256": "sha256:950680052586b25e7fae970b140aba4ddf381653808e7bebe20623fdb00db9ad"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/domain/MenuTreeTest.java",
+        "sha256": "sha256:789af5cc4ffdd4351838b79a1ba0308397dc50953a775aacf4dfc80f7e764393"
+      },
+      {
+        "path": "frontend/src/api/menu.ts",
+        "sha256": "sha256:e92a77f3a8cedaaa06dbcbd736bfb780fbe9587b317323ec5defed9ab68dd895"
+      },
+      {
+        "path": "frontend/src/router/modules/menu.ts",
+        "sha256": "sha256:395f689a39e173897785529d292b4d4e005592a3fd8b05e983f338aee843cf4c"
+      },
+      {
+        "path": "frontend/src/stores/menu.ts",
+        "sha256": "sha256:10169a657b39cba86492fa2616a7665427f368b781cf034223c8e0154874d3c0"
+      },
+      {
+        "path": "frontend/src/views/menu/MenuConfirmDialog.scss",
+        "sha256": "sha256:14a48d33e20cb47dd5184f26d5c43a6b531633bf0cf85edfbb6130e2181ded03"
+      },
+      {
+        "path": "frontend/src/views/menu/MenuConfirmDialog.vue",
+        "sha256": "sha256:79724ff43b9f2835eb843f75a777b446d1b2174f11123d29ed2951ed1ef53359"
+      },
+      {
+        "path": "frontend/src/views/menu/MenuFormDrawer.scss",
+        "sha256": "sha256:0546ad1fdfd268a59bfd58b278693a7d1f21585f8ed249f1e6e7940b05a8986b"
+      },
+      {
+        "path": "frontend/src/views/menu/MenuFormDrawer.vue",
+        "sha256": "sha256:8bfa6c53c0914feb93a627e1e57403f13d725e1d4c885f226abfaba218683a30"
+      },
+      {
+        "path": "frontend/src/views/menu/MenuManagementPage.scss",
+        "sha256": "sha256:3600deec995c8bde811e4277e6958f6d227800ebce29a9d39143c41248ec22a8"
+      },
+      {
+        "path": "frontend/src/views/menu/MenuManagementPage.vue",
+        "sha256": "sha256:ba4a7514c36ff05d5857b71df4a21192f5d1739d89b2d0a4b4590bffa49da43c"
+      },
+      {
+        "path": "frontend/src/views/menu/MenuTreeTable.scss",
+        "sha256": "sha256:11c3f62fb08317d76de72e2ea8d96a21ec860527ae442a30bf4f62fe28af12b7"
+      },
+      {
+        "path": "frontend/src/views/menu/MenuTreeTable.vue",
+        "sha256": "sha256:2d0ff794492a5cdde77ec7a128c34f83218b64cd3742b5762a095ad0d1781bea"
+      },
+      {
+        "path": "frontend/src/views/menu/menuFormat.ts",
+        "sha256": "sha256:77082123c5176037a95a37f0d566d01781d5624e27d703976806ba8d0566efb3"
+      },
+      {
+        "path": "frontend/src/views/menu/useMenuFormDrawer.ts",
+        "sha256": "sha256:5043e6774252eb503635a7d2c9bfcf8c933b92c1655b48d64177c8b34741d230"
+      },
+      {
+        "path": "frontend/src/views/menu/useMenuManagement.ts",
+        "sha256": "sha256:0a30301251359d7b793894c716b73104fdf38a5852c187339f46d1a383311d2a"
+      },
+      {
+        "path": "frontend/tests/unit/menu/MenuFormDrawer.spec.ts",
+        "sha256": "sha256:014ca57957a38ec362ecc84b5cc5eebdad6a958ad1a629df65db2df4d45562fd"
+      },
+      {
+        "path": "frontend/tests/unit/menu/MenuManagementActions.spec.ts",
+        "sha256": "sha256:b9e391c8547cecaa5d8fb984195ef4a3d9d909f65b1ef907028f476fabee2d0c"
+      },
+      {
+        "path": "frontend/tests/unit/menu/MenuManagementPage.spec.ts",
+        "sha256": "sha256:cac6d092352c89694450dd62df654271604e1e9a44a80569c09680b95389ef76"
+      },
+      {
+        "path": "frontend/tests/unit/menu/menuApi.spec.ts",
+        "sha256": "sha256:20af967eac2aac9bcdac4be806a496e2e0b017c781795ec55b10913ff86a72d3"
+      },
+      {
+        "path": "frontend/tests/unit/menu/menuFormat.spec.ts",
+        "sha256": "sha256:7e82dc1fc120069ab68fd8119ece6bce2be365298d72cc662a1f3e164ad9adda"
+      },
+      {
+        "path": "frontend/tests/unit/menu/menuRouter.spec.ts",
+        "sha256": "sha256:ef6a84dd1ee70744bbf939c70f3276ce5735271343652df7284e6ec75e736117"
+      },
+      {
+        "path": "frontend/tests/unit/menu/menuStore.spec.ts",
+        "sha256": "sha256:b29736697f7555c993fb0985125017fdc81fe81640ac4784ef7cb2799de3ebef"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-MENU-01-01-junit.xml",
+        "sha256": "sha256:df82e4dcaba53f6e80c65d69d6a9cc3c397cceaab09390805a3beaf0a1a3b4be"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-MENU-01-01.json",
+    "plan_hash": "sha256:fdbe5df9ae3eb869fe1e424e641110bc78c0af1c3d6aaf5646b33025bd8a5ea8",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuDeleteResultView.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuStatusView.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuTreeNodeView.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/MenuTreeView.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuEnableStatus.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuError.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuNode.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuNodeRepository.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuTree.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuTreeNode.java",
+      "backend/src/main/java/com/riccon/rbac/menu/domain/MenuType.java",
+      "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeMapper.java",
+      "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeRecord.java",
+      "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/CreateMenuRequest.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/DeleteMenuResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuController.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuStatusResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuTreeNodeResponse.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuTreeResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/UpdateMenuRequest.java",
+      "backend/src/main/java/com/riccon/rbac/menu/interfaces/UpdateMenuStatusRequest.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api004MenuContractTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/AbstractMenuIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuConcurrencyIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuDatabaseConstraintIT.java",
+      "backend/src/test/java/com/riccon/rbac/menu/MenuModuleBoundaryArchTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/application/MenuAuditLoggerTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/domain/MenuTreeTest.java",
+      "docs/tasks/rbac/rbac-task-menu-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/menu.ts",
+      "frontend/src/router/modules/menu.ts",
+      "frontend/src/stores/menu.ts",
+      "frontend/src/views/menu/MenuConfirmDialog.scss",
+      "frontend/src/views/menu/MenuConfirmDialog.vue",
+      "frontend/src/views/menu/MenuFormDrawer.scss",
+      "frontend/src/views/menu/MenuFormDrawer.vue",
+      "frontend/src/views/menu/MenuManagementPage.scss",
+      "frontend/src/views/menu/MenuManagementPage.vue",
+      "frontend/src/views/menu/MenuTreeTable.scss",
+      "frontend/src/views/menu/MenuTreeTable.vue",
+      "frontend/src/views/menu/menuFormat.ts",
+      "frontend/src/views/menu/useMenuFormDrawer.ts",
+      "frontend/src/views/menu/useMenuManagement.ts",
+      "frontend/tests/unit/menu/MenuFormDrawer.spec.ts",
+      "frontend/tests/unit/menu/MenuManagementActions.spec.ts",
+      "frontend/tests/unit/menu/MenuManagementPage.spec.ts",
+      "frontend/tests/unit/menu/menuApi.spec.ts",
+      "frontend/tests/unit/menu/menuFormat.spec.ts",
+      "frontend/tests/unit/menu/menuRouter.spec.ts",
+      "frontend/tests/unit/menu/menuStore.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:0dfb0a214ff18f386d34003c1f4cae9eafe089a2b11c64e25a5a3859a4d08cf6",
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "TASK covers_ac 14 条（AC-MENU-01-01 至 06、09、11 至 17）与 DELIVERY/实现/测试一致；AC-MENU-01-07/08/10 由 TASK-MENU-01-03/01-02 承接并在 §3/§4 登记；未发现规格矛盾、虚假验收结论或新增阻断。",
+      "consistency-traceability": "DELIVERY target_hash=f067f7b7... 与当前文档一致；evidence_hash=0dfb0a21... 与当前工作区/pack 一致；62 个代码文件、JUnit XML、计划哈希逐项复算全部匹配；changed_files 与 git status（除 .sdlc）64/64 一致；.sdlc/active-task.json 不存在且不在 changed_files；task-list 14 条 AC 开发完成映射与证据路径一致；首轮 2 条 minor 已修复（DELIVERY:3 version=v1.1、DELIVERY:29 前端 55 个新增 Vitest 用例）；TC-MENU-01-021 替代范围在 §3 偏差 12 与 §4 一致登记。",
+      "api-db-uiux": "启停/删除网络失败页内重试复用同一幂等键与请求体（useMenuManagement.ts:78-83,407-440；stores/menu.ts:214-248）真实有效且有 3 条组件测试；筛选后删除禁用基于原始权威树 hasOriginalChildren（useMenuManagement.ts:69；MenuTreeTable.vue:125-135）；新增 100005 文案补齐「；你的输入已保留。」（menuFormat.ts:382-389）；写响应 code=0 data=null 在 api/menu.ts:220-228 拒绝；接口信封/幂等/乐观锁/权限/审计与 OpenAPI 3.1 契约一致；无越界改动。",
+      "implementation-correctness": "MenuApiIT.java 实测 497 行（≤500），MenuManagementService.java 488 行、MenuFormDrawer.vue 293 行、MenuManagementPage.spec.ts 492 行均符合规范；修复/交付改动全部位于 TASK write_scope/doc_scope 内（计划外 4 文件已按 §3 偏差 6 登记），未触碰平台/模板/契约/门禁/历史证据；JUnit XML mtime 17:01:12 晚于 MenuApiIT 源码 16:56:21；DELIVERY §3 偏差 12/§4 如实记录 TC-MENU-01-021 缺口；未发现 TODO/占位、未登记偏差或新回归。",
+      "tests-evidence": "JUnit XML 41 suites/242 testcases（菜单 8 suites/55 testcases）0 failure/error/skipped，与 Surefire 报告聚合口径及 DELIVERY 一致；MenuApiIT 25 个用例与 26 条本任务 TC 的自动化标识逐一对应（契约 1 条在 Api004MenuContractTest）；前端本次复跑全量 25 文件/170 用例与菜单子集 7 文件/55 用例全部通过；DELIVERY 记载与实测一致（无 51/55 等数字矛盾）。",
+      "security-readability": "5 个接口 @RequiresPermission 与编辑附加状态权限校验、参数化 SQL、审计快照/日志无凭据或令牌、100002 清理认证状态并跳转登录保留 redirect；未发现新增真实凭据或敏感数据；未执行渗透测试/真实浏览器可访问性/性能压测已在 §4 如实标注。"
+    },
+    "prior_minor_fixes_verification": [
+      "DELIVERY:29 §2 测试规范行「前端 55 个新增 Vitest 用例」已修正（原 51），与 DELIVERY:19、DELIVERY:72 及本次实跑菜单子集 7 文件/55 用例一致。",
+      "DELIVERY:3 frontmatter version 已更新为 v1.1，与变更记录 v1.1 行、change-map v1.1 修订及本次 review pack 一致。"
+    ],
+    "key_claims_recheck": [
+      "Maven/Testcontainers 未在只读审查中复跑（backend/pom.xml antrun 会改写受保护的 TASK-AUTH-01-01-junit.xml），改以真实 JUnit XML 计数、testcase 标识、时间戳与代码/证据哈希一致核对：41 suites/242 testcases、菜单 8 suites/55 testcases、0 failure/error/skipped，MenuApiIT 25 个 testcase，Api004MenuContractTest#openapiMatchesApiDoc 在列。",
+      "启停/删除网络重试、筛选后删除禁用、100005 文案、写响应 data=null 拒绝、MenuApiIT 497 行与 TC-MENU-01-021 替代范围登记均已逐项读取源码/测试/DELIVERY 并核对有效。"
+    ],
+    "machine_gate": "docpack verify=0；DELIVERY+JUnit lint=0；task-list lint=0；frontend test=0（25 文件/170 用例）；vitest menu subset=0（7 文件/55 用例）；trace=1（仅 TC-MENU-01-012/013/015 三条归属 TASK-MENU-01-03/01-02 的 TC 在 JUnit 中缺失，与 DELIVERY §5 第 8 项一致，非本任务范围缺项）；stage-check G3=0、G4=0；stage-check G5=1（仅 REVIEW-RESULT-STALE：上一轮审查记录 target_hash=7cc5cba9... 与当前文档 f067f7b7... 不一致，属 review submit 前预期状态）。",
+    "not_covered": [
+      "未复跑依赖 Docker/Testcontainers 的 ./backend/mvnw -q test 与 verify：backend/pom.xml 的 antrun 聚合会改写受保护的既有 .sdlc/evidence/TASK-AUTH-01-01-junit.xml 基线，只读审查为避免修改工作区未执行；改以真实 JUnit XML 计数/哈希/时间戳与源码哈希未变核对。",
+      "未复跑 pnpm --dir frontend build（避免生成/改动构建产物目录）；DELIVERY 记录其退出码 0，本次仅复跑前端测试。",
+      "未执行真实浏览器/axe/读屏可访问性人工走查、性能压测与渗透测试（DELIVERY §4 已标注未验证，并给出责任阶段与关闭条件）。",
+      "未执行 review submit 与 G5 最终通过判定（属于作者后续步骤；当前 G5 仅因旧审查记录 target_hash 过期而失败）。"
+    ]
+  },
+  "prev_record_hash": "sha256:e43ef6b9836a58b21676f4793b096e2963d5d7a69b2d1d676c481453ac86709c",
+  "record_hash": "sha256:55392b21ca7970bbf34e4cc342018dfea16f891a098e32600b01f9cdae5e9c62"
+}

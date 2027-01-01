@@ -1,0 +1,195 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-MENU-01-01",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-menu-01-01-menu.md",
+    "covers_ac": [
+      "AC-MENU-01-01",
+      "AC-MENU-01-02",
+      "AC-MENU-01-03",
+      "AC-MENU-01-04",
+      "AC-MENU-01-05",
+      "AC-MENU-01-06",
+      "AC-MENU-01-09",
+      "AC-MENU-01-11",
+      "AC-MENU-01-12",
+      "AC-MENU-01-13",
+      "AC-MENU-01-14",
+      "AC-MENU-01-15",
+      "AC-MENU-01-16",
+      "AC-MENU-01-17"
+    ],
+    "note": "docpack verify 已通过（ok=true；生成区 112.2KB 超 64KB 软预算告警按 TASK §7 已在任务风险与 task-list 登记，不删引用或降覆盖）。任务要求交付菜单树与按钮权限项维护（API-RBAC-004-01 至 05、P05 页面）并复用既有 IF-MENU-06 MenuQueryApi；AC-MENU-01-07/08/10 分别由 TASK-MENU-01-03/01-02 承接，本任务不实现角色授权清理（不读写 role_menu/role_info）、不修改 layout/nav。write_scope 不含 platform/domain/ApiErrorCode.java、platform/interfaces/GlobalExceptionHandler.java、audit/api/AuditConstants.java、backend/pom.xml、frontend/src/api/http.ts、frontend/src/router/index.ts，故采用同 TASK-DEPT-01-01 的写域内局部适配：menu/domain 定义 140001-140012 与 MenuRuleException、menu/interfaces 提供仅作用于 MenuController 的最高优先级 MenuExceptionHandler、MenuAuditLogger 内定义 MODULE_MENU=4 经 AuditWriter（IF-AUDIT-07）写审计且失败审计 REQUIRES_NEW 重试 3 次、menu.ts 内局部写请求封装消费 Idempotent-Replay 与 data 响应、仅交付 router/modules/menu.ts 路由模块待 TASK-ROLE-02-02 挂载。pom 聚合目标硬编码 TASK-AUTH-01-01-junit.xml，不修改 pom，基于真实 Surefire 报告聚合 .sdlc/evidence/TASK-MENU-01-01-junit.xml 并以 git restore 保护历史证据。当前活动 API-RBAC-004 为 CR-20270101-001 替代版本 rbac-api-004-menu-revised.md/.openapi.yaml（v1.1，契约语义与原 v1.0 一致）；契约测试读取当前活动文档与 OpenAPI 并在 DELIVERY 说明。TDD 执行红→绿→重构，后端 Maven/Testcontainers MySQL 8.4+Redis 7.4/JUnit 5，前端 Vitest。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/menu/domain/MenuType.java",
+    "backend/src/main/java/com/riccon/rbac/menu/domain/MenuEnableStatus.java",
+    "backend/src/main/java/com/riccon/rbac/menu/domain/MenuNode.java",
+    "backend/src/main/java/com/riccon/rbac/menu/domain/MenuTreeNode.java",
+    "backend/src/main/java/com/riccon/rbac/menu/domain/MenuTree.java",
+    "backend/src/main/java/com/riccon/rbac/menu/domain/MenuError.java",
+    "backend/src/main/java/com/riccon/rbac/menu/domain/MenuRuleException.java",
+    "backend/src/main/java/com/riccon/rbac/menu/domain/MenuNodeRepository.java",
+    "backend/src/main/java/com/riccon/rbac/menu/application/MenuOperationException.java",
+    "backend/src/main/java/com/riccon/rbac/menu/application/MenuAuditLogger.java",
+    "backend/src/main/java/com/riccon/rbac/menu/application/MenuManagementService.java",
+    "backend/src/main/java/com/riccon/rbac/menu/application/MenuTreeNodeView.java",
+    "backend/src/main/java/com/riccon/rbac/menu/application/MenuTreeView.java",
+    "backend/src/main/java/com/riccon/rbac/menu/application/MenuIdVersionView.java",
+    "backend/src/main/java/com/riccon/rbac/menu/application/MenuStatusView.java",
+    "backend/src/main/java/com/riccon/rbac/menu/application/MenuDeleteResultView.java",
+    "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeRecord.java",
+    "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeMapper.java",
+    "backend/src/main/java/com/riccon/rbac/menu/infra/MenuNodeRepositoryImpl.java",
+    "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuController.java",
+    "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuExceptionHandler.java",
+    "backend/src/main/java/com/riccon/rbac/menu/interfaces/CreateMenuRequest.java",
+    "backend/src/main/java/com/riccon/rbac/menu/interfaces/UpdateMenuRequest.java",
+    "backend/src/main/java/com/riccon/rbac/menu/interfaces/UpdateMenuStatusRequest.java",
+    "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuTreeNodeResponse.java",
+    "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuTreeResultResponse.java",
+    "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuIdVersionResponse.java",
+    "backend/src/main/java/com/riccon/rbac/menu/interfaces/MenuStatusResultResponse.java",
+    "backend/src/main/java/com/riccon/rbac/menu/interfaces/DeleteMenuResultResponse.java",
+    "backend/src/test/java/com/riccon/rbac/menu/AbstractMenuIntegrationTest.java",
+    "backend/src/test/java/com/riccon/rbac/menu/MenuApiIT.java",
+    "backend/src/test/java/com/riccon/rbac/menu/MenuDatabaseConstraintIT.java",
+    "backend/src/test/java/com/riccon/rbac/menu/MenuConcurrencyIT.java",
+    "backend/src/test/java/com/riccon/rbac/menu/MenuModuleBoundaryArchTest.java",
+    "backend/src/test/java/com/riccon/rbac/menu/domain/MenuTreeTest.java",
+    "backend/src/test/java/com/riccon/rbac/menu/application/MenuAuditLoggerTest.java",
+    "backend/src/test/java/com/riccon/rbac/contract/Api004MenuContractTest.java",
+    "frontend/src/api/menu.ts",
+    "frontend/src/stores/menu.ts",
+    "frontend/src/router/modules/menu.ts",
+    "frontend/src/views/menu/menuFormat.ts",
+    "frontend/src/views/menu/useMenuManagement.ts",
+    "frontend/src/views/menu/useMenuFormDrawer.ts",
+    "frontend/src/views/menu/MenuManagementPage.vue",
+    "frontend/src/views/menu/MenuManagementPage.scss",
+    "frontend/src/views/menu/MenuTreeTable.vue",
+    "frontend/src/views/menu/MenuTreeTable.scss",
+    "frontend/src/views/menu/MenuFormDrawer.vue",
+    "frontend/src/views/menu/MenuFormDrawer.scss",
+    "frontend/src/views/menu/MenuConfirmDialog.vue",
+    "frontend/src/views/menu/MenuConfirmDialog.scss",
+    "frontend/tests/unit/menu/menuApi.spec.ts",
+    "frontend/tests/unit/menu/menuStore.spec.ts",
+    "frontend/tests/unit/menu/menuFormat.spec.ts",
+    "frontend/tests/unit/menu/menuRouter.spec.ts",
+    "frontend/tests/unit/menu/MenuFormDrawer.spec.ts",
+    "frontend/tests/unit/menu/MenuManagementPage.spec.ts",
+    "frontend/tests/unit/menu/MenuManagementActions.spec.ts",
+    "docs/tasks/rbac/rbac-task-menu-01-01-delivery.md",
+    "docs/tasks/rbac/task-list.md"
+  ],
+  "steps": [
+    "核对 TASK 门禁与规范：执行 docpack verify --task TASK-MENU-01-01（ok=true）、G3/G4 stage-check 通过、开放问题无未关闭项；实际读取适用规范章节（Agent 协作与交付规约 2-4 章及附录 B、Java 后端编码规范、前端编码规范、接口设计规范、MySQL 数据库设计规范、安全开发规范、测试规范、UI/UX 规范及 P05 上下文）与 contracts/review/review.json、REVIEW.md；计划经用户确认后写入 .sdlc/active-task.json（task=TASK-MENU-01-01，plan=.sdlc/plans/TASK-MENU-01-01.json），确认 Docker/Testcontainers、Maven Wrapper 与 pnpm 可执行。",
+    "红阶段（后端测试先行）：先编写 MenuTreeTest、MenuAuditLoggerTest、AbstractMenuIntegrationTest、MenuApiIT（TC-MENU-01-001 至 011、014、016 至 029 中本任务负责的 25 个接口用例 + 删除无子节点基础审计/140005/140007/140012/状态变更需 sys:menu:status/无副作用等补充用例）、MenuDatabaseConstraintIT、MenuConcurrencyIT、MenuModuleBoundaryArchTest、Api004MenuContractTest；测试名严格匹配 docs/testing/rbac/menu-feat-01-test-cases.md 的自动化测试标识（com.riccon.rbac.menu.MenuApiIT#<method>、com.riccon.rbac.contract.Api004MenuContractTest#openapiMatchesApiDoc），并以 @Tag 绑定 AC-MENU-01-01..06、09、11..17；执行 ./backend/mvnw -q test 确认红灯（缺少 menu 包/类导致 testCompile 失败或断言失败），保留真实失败输出。",
+    "红阶段（前端测试先行）：先编写 frontend/tests/unit/menu/{menuApi,menuStore,menuFormat,menuRouter,MenuFormDrawer,MenuManagementPage,MenuManagementActions}.spec.ts，覆盖 API 边界与重放头/100002、store 请求序号与幂等重试、格式化/有效状态/过滤保留祖先、路由元数据、抽屉联动/只读/校验/焦点/离开确认、P05 十状态与停用确认/启用直调/删除确认与 affectedRoleCount 提示/重放/100002 跳转/返回退出事件；执行 pnpm --dir frontend test 确认红灯（模块缺失或断言失败），保留真实失败输出。",
+    "绿阶段（后端最小实现）：按 DDD 分层在 menu/domain 实现 MenuType、MenuEnableStatus、MenuNode、MenuTreeNode、MenuTree（一次加载内存构树，同级按 displayOrder、createTime、id 升序；校验顺序固定：parentId=0 虚拟根级跳过 140005/140011，非 0 时存在性 140005 → BUTTON 上级 140011 优先 → 层级 140006/140007 → 权限标识 140001/140012/140002（含停用节点全局唯一）→ 同级名称 140003 → 显示顺序 140004；编辑先 140008 → 自身/下级 140009 → 其余同序；删除有子节点 140010；提供自身及全部祖先启用判定）；实现 MenuError 140001-140012、MenuRuleException、MenuNodeRepository；在 menu/infra 实现 MenuNodeRecord、MenuNodeMapper（显式列、参数绑定、逻辑删除 is_deleted=1/delete_token=id/version+1、乐观锁条件更新）、MenuNodeRepositoryImpl（结构写事务以 SELECT ... FOR UPDATE 按 id 锁定全部未删除节点序列化树不变量并映射 DuplicateKeyException）；在 menu/application 实现 MenuOperationException、MenuAuditLogger（MODULE_MENU=4、TARGET_MENU=3，成功审计随业务事务，失败审计 REQUIRES_NEW 最多 3 次重试失败记 ERROR/P1-ALERT 不覆盖原异常，空快照写 JSON {}）、MenuManagementService（API-004-01 查询；02 创建；03 编辑且 enableStatus 与当前不同时经 IF-ROLE-12 PermissionCheckService 校验 sys:menu:status 否则 403/100003；04 启停同状态不变数据返回当前 version、变更 version+1；05 删除仅基础分支返回 affectedRoleCount=0、记录基础审计，不读写 role_menu/role_info；复用 IdempotencyService 指纹/快照白名单与 100006/100005、幂等重放）；在 menu/interfaces 实现 MenuController（GET/POST/PUT /{menuId}/PUT /{menuId}/status/DELETE /{menuId}，权限注解 sys:menu:list/create/update/status/delete，Idempotent-Replay 头）、请求/响应 record、MenuExceptionHandler；保持既有 MenuQueryApi/EffectiveMenuQueryService 不缓存实时计算并补充状态计算验证；执行 ./backend/mvnw -q test 逐步转绿。",
+    "绿阶段（前端最小实现）：在 api/menu.ts 以 Zod 校验树/写结果并实现 getMenuTree/createMenu/updateMenu/updateMenuStatus/deleteMenu（复用 http.ts 导出件、局部写封装消费 Idempotent-Replay 与 data 响应、100002 清理内存令牌、DELETE 携带 version 查询参数）；stores/menu.ts 实现请求序号防乱序、初始态/加载/错误/筛选（关键词、类型、状态）/展开/写待重试（create/update/status/delete 幂等键与网络失败同键重试、重放标记透传）；views/menu/menuFormat.ts 实现类型/状态中文映射、有效状态计算（自身启用且全部祖先启用→启用；自身停用→停用（不生效）；自身启用但上级停用→自身启用 · 上级停用（不生效））、本地筛选保留祖先路径、TreeNode 展开扁平化、上级候选禁用原因（按钮节点「按钮不可包含子节点」、编辑排除自身及全部下级「不可移动到自身或下级节点」）、类型与上级联动约束、表单校验与 140001-140012/100xxx 文案映射；实现 P05 MenuManagementPage/MenuTreeTable/MenuFormDrawer/MenuConfirmDialog 与组合式函数，覆盖初始加载/加载骨架/空态/失败/403/只读/禁用原因/长文本/长列表状态，新增/编辑抽屉（目录权限标识禁用置空、编辑类型只读与状态只读提示、失焦与提交校验、错误摘要焦点、未保存 beforeunload 与离开确认默认继续编辑、提交中防重复）、停用确认框与启用直调、删除二次确认与 affectedRoleCount 成功提示（重放 C-G-11）、4 秒轻提示；交付 router/modules/menu.ts（/menus，name=MenuManagement，meta requiresAuth/title=菜单管理/permissionCode=sys:menu:list）；执行 pnpm --dir frontend test 与 pnpm --dir frontend build 转绿。",
+    "重构与全量验证：在保持全绿前提下去重/提取公共逻辑、检查组件 ≤300 行与其他源文件 ≤500 行、样式仅用 tokens、无 TODO/调试残留；执行 ./backend/mvnw -q test、./backend/mvnw -q verify、pnpm --dir frontend test、pnpm --dir frontend build；创建 .sdlc/evidence 目录后从真实 backend/target/surefire-reports/TEST-*.xml 以等价 Antrun 逻辑聚合 .sdlc/evidence/TASK-MENU-01-01-junit.xml（不修改 pom.xml，聚合后以 git restore 恢复被 pom 硬编码写入的 .sdlc/evidence/TASK-AUTH-01-01-junit.xml 历史基线），核对 XML 无 failure/error/skipped、含本任务 TC 测试标识与 AC 标签。",
+    "交付与任务清单：按 delivery-note-template 编写 docs/tasks/rbac/rbac-task-menu-01-01-delivery.md（改动摘要、逐章自检含真实命令退出码、偏差与处理〔局部 140xxx/MenuExceptionHandler、MODULE_MENU 常量与失败审计、JUnit 聚合与历史证据保护、前端局部写封装、路由模块未挂载、计划外写域内文件、授权拦截 401/403 失败审计边界、删除角色授权清理由 TASK-MENU-01-02 承接、停用/启用权限生效与导航联动由 TASK-MENU-01-03 承接〕、遗留清单含未执行性能/Playwright/axe/渗透、验证记录含 JUnit 与证据哈希及独立 Critic、Agent 参与情况）；更新 docs/tasks/rbac/task-list.md 本任务 14 条 AC 行开发状态=开发完成、任务索引进度与交付说明/证据、进度计数与变更记录（不伪造已通过 AC 数），保持 TASKLIST-CONSISTENCY 通过。",
+    "门禁与独立 Critic：运行 docpack verify --task TASK-MENU-01-01、lint delivery --junit、lint task-list、trace --path docs/testing/rbac/menu-feat-01-test-cases.md --junit（如实记录本任务 26 TC 通过、TC-MENU-01-012/013/015 因归属 TASK-MENU-01-03/01-02 缺失导致 TRACE-COVERAGE-JUNIT 真实告警）、stage-check --phase G5 --task TASK-MENU-01-01 至零其它 error；执行 review pack --file DELIVERY --author-session <当前会话>，派生全新只读独立 Critic 子会话按 contracts/review/review.json 六维度输出 critic-report/v1（含真实 critic_session.isolated、standards_checked、verification_runs 复跑 exit_code=0、evidence_hash、findings），`review submit` 写入 .sdlc/reviews；如阻断按预算修订并复检/级联复检，超限停报不得写通过；最终 stage-check G5 exit 0 后清理 .sdlc/active-task.json。"
+  ],
+  "risks": [
+    {
+      "risk": "菜单业务错误码 140001-140012 与异常处理无法加入 write_scope 外的 platform/domain/ApiErrorCode.java 与 GlobalExceptionHandler.java",
+      "mitigation": "在 menu/domain 定义 MenuError（140001-140012 对应 HTTP 状态与 API-RBAC-004 文案）与 MenuRuleException，application 转换 MenuOperationException，interfaces 增加仅作用于 MenuController 的最高优先级 MenuExceptionHandler 输出 code/message/data=null/traceId；标准 100001/100002/100003/100004/100005/100006 仍走平台 GlobalExceptionHandler；不修改平台文件并在 DELIVERY §3 登记偏差。",
+      "rollback": "移除菜单局部错误码与异常处理器，待平台任务扩充 ApiErrorCode 后收敛。"
+    },
+    {
+      "risk": "audit/api/AuditConstants.java 不在 write_scope 且缺 MODULE_MENU 常量",
+      "mitigation": "MenuAuditLogger 内定义 MODULE_MENU=4、复用 AuditConstants.TARGET_MENU=3 与 OPERATION_*/RESULT_* 常量，仅经 AuditWriter.writeOperationLog（IF-AUDIT-07）写审计；失败审计使用独立 REQUIRES_NEW TransactionTemplate 重试 3 次，失败记 ERROR 与 P1-ALERT 且不改写原业务异常；在 DELIVERY §3 登记。",
+      "rollback": "移除 MenuAuditLogger 局部常量与调用，恢复审计常量接入。"
+    },
+    {
+      "risk": "backend/pom.xml 的 antrun 证据聚合硬编码 TASK-AUTH-01-01-junit.xml，无法直接产出任务独立 JUnit",
+      "mitigation": "不修改 pom.xml；每次 mvnw test/verify 后从真实 backend/target/surefire-reports/TEST-*.xml 以等价聚合逻辑生成 .sdlc/evidence/TASK-MENU-01-01-junit.xml，并 git restore 恢复被 pom 覆盖的 TASK-AUTH-01-01-junit.xml 基线；不得虚构 testcase/结果，在 DELIVERY §3 登记偏差与聚合口径。",
+      "rollback": "删除本任务 XML 并重新执行测试生成，历史证据以 git 基线为准。"
+    },
+    {
+      "risk": "frontend/src/api/http.ts 不在 write_scope，request() 不返回响应头且拒绝 data=null，无法满足菜单写接口 Idempotent-Replay 头读取与业务错误细节",
+      "mitigation": "在 frontend/src/api/menu.ts 内复用 http.ts 导出件（apiClient/getMemoryToken/createEnvelopeSchema/unwrapEnvelope/SdlcApiError/createIdempotencyKey/createTraceId）实现局部写请求封装，读取 Idempotent-Replay 响应头，返回 {data, replay}；100002 清理内存令牌并由页面/组合式函数清 Pinia 认证状态与路由跳转登录保留 redirect；DELETE 成功 data 为 DeleteMenuResult 对象仍按 schema 严格校验；在 DELIVERY §3 登记并交接后续共享集成。",
+      "rollback": "移除 menu.ts 局部写封装并待 http.ts 支持响应头后替换。"
+    },
+    {
+      "risk": "frontend/src/router/index.ts 与 frontend/src/layout/** 不在 write_scope，P05 路由无法全局挂载",
+      "mitigation": "交付 frontend/src/router/modules/menu.ts（menuRoutes，path /menus，meta requiresAuth/title/permissionCode=sys:menu:list）与可独立测试的 P05 页面（readOnly 属性、back/logout 事件出口）；由后续 TASK-ROLE-02-02 在共享路由/布局写域挂载并接入权限与导航；在 DELIVERY §3/§4 登记衔接点。",
+      "rollback": "移除 menu 路由模块与页面，不影响现有入口路由。"
+    },
+    {
+      "risk": "菜单树无 id=0 实体行，结构写并发下层级循环/同级重名/权限标识重复可能被绕过",
+      "mitigation": "结构写事务以 SELECT ... FOR UPDATE 按 id 顺序当前读锁定全部未删除 menu_node 行并内存校验，串行化树结构变更；权限标识与同级名称唯一仍由数据库唯一索引（含 delete_token）兜底，捕获 DuplicateKeyException 按索引名映射 140002/140003；删除写入 delete_token=id 释放唯一性；MenuConcurrencyIT 覆盖并发互移防环、并发重复权限标识与同级重名、删除与新增互斥/逻辑删除重建。",
+      "rollback": "移除全量行锁与重试逻辑恢复默认并发（不推荐，会重新引入树结构竞态）。"
+    },
+    {
+      "risk": "编辑接口 enableStatus 变更需额外校验 sys:menu:status，平台授权拦截器仅支持单注解权限",
+      "mitigation": "MenuController 对编辑声明 sys:menu:update；MenuManagementService 在加载现有节点后比较请求 enableStatus 与当前状态，不同时调用 IF-ROLE-12 PermissionCheckService.hasPermission(operator.userId(), 'sys:menu:status')，无权限抛 403/100003 并写失败审计；编辑同状态不要求额外权限；补充接口测试覆盖缺失/具备状态权限两分支。",
+      "rollback": "移除额外权限检查并仅依赖控制注解（不推荐，违反 API-RBAC-004-03 权限契约）。"
+    },
+    {
+      "risk": "删除节点角色授权清理（AC-MENU-01-10）与停用/启用权限生效及导航联动（AC-MENU-01-07/08）不在本任务范围，容易被误实现或越界读写他模块表",
+      "mitigation": "本任务删除仅实现存在子节点 140010 与无子节点逻辑删除及基础审计，返回 affectedRoleCount=0，不读写 role_menu/role_info（保持模块数据主权）；状态 API 持久化 enable_status 与审计，复用既有 IF-MENU-06 MenuQueryApi 不缓存；前端交付 P05 维护交互与确认框，不修改 layout/**、stores/authz 或路由守卫；在 TASK/DELIVERY 遗留与交接中明确 TASK-MENU-01-02 与 TASK-MENU-01-03 承接。",
+      "rollback": "无越界代码，无需回滚；由后续任务在其写域通过 IF-ROLE-15/IF-MENU-06 补齐。"
+    },
+    {
+      "risk": "认证/授权拦截器的 401/403 拒绝发生在菜单应用服务前，无法由菜单模块写失败审计",
+      "mitigation": "保持平台拦截器不改动与既有原 4xx/数据不变语义；菜单服务内可触达的失败（参数/领域/幂等/乐观锁/额外状态权限）全部写失败审计；在 DELIVERY §3 登记平台边界偏差与后续共享任务衔接。",
+      "rollback": "无代码回滚项（未修改平台）。"
+    },
+    {
+      "risk": "契约测试需核对当前活动 API-RBAC-004 文档/OpenAPI；TASK §2 引用路径已归档，CR-20270101-001 以 v1.1 替代且契约语义不变",
+      "mitigation": "按 CR-20270101-001 说明读取当前活动 docs/design/rbac/rbac-api-004-menu-revised.md 与 rbac-api-004-menu-revised.openapi.yaml（info.version 1.1.0，x-api-doc 指向 revised 文档），逐项断言 5 个 HTTP 接口路径/方法/operationId、schemas、幂等头/指纹/快照、错误码 140001-140012 与运行时未认证/无权限/参数负向约束；不改写 TASK/上游文档，在 DELIVERY 中说明版本对应关系。",
+      "rollback": "无生产回滚项；契约测试随上游版本更新同步调整。"
+    },
+    {
+      "risk": "生成区超 64KB 软预算与测试环境（Docker/Testcontainers/前端依赖）不可用或超时",
+      "mitigation": "保留全部必需上下文不删引用，按 TASK §7 记录字节数；实施前确认 Docker 可用（docker info 29.10.2）、Maven/pnpm 可执行；如测试环境故障则停止并如实上报，不伪造 JUnit 或跳过测试。",
+      "rollback": "保持未完成状态并上报所需环境支持。"
+    },
+    {
+      "risk": "DELIVERY/证据哈希与独立 Critic 记录失效或 Critic 预算耗尽",
+      "mitigation": "先完成代码/测试/JUnit 与门禁清零后再 review pack；派生全新只读 Critic 子会话（不复用作者或上一轮 Critic 上下文），原样带回 critic_session.isolated、真实 standards_checked、verification_runs exit_code=0 与当前 evidence_hash；严格在 1 轮全量 + ≤1 复检 + ≤1 级联预算内修复，超限停报不得写通过；不手改 .sdlc/reviews 或 .sdlc/evidence 历史文件。",
+      "rollback": "按预算重新提交真实审查记录或上报剩余阻断由人决定。"
+    }
+  ],
+  "verification": [
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "后端全部单元/集成/契约/架构测试通过（含 AC-MENU-01-01..06、09、11..17、TC-MENU-01-001 至 011、014、016 至 029 中本任务负责的 26 条、IF-MENU-06 状态计算验证、数据库约束与并发用例）",
+      "evidence": ".sdlc/evidence/TASK-MENU-01-01-junit.xml"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "后端完整构建、测试与打包通过并产出真实 Surefire 报告，从中聚合任务独立 JUnit 证据",
+      "evidence": ".sdlc/evidence/TASK-MENU-01-01-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "前端 Vitest 全部通过（含 P05 页面、树表、抽屉、确认框、API、store、格式化与路由模块用例）"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 与 Vite 生产构建通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-MENU-01-01",
+      "expected": "ok=true，TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH 为零"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-menu-01-01-delivery.md --junit .sdlc/evidence/TASK-MENU-01-01-junit.xml",
+      "expected": "DELIVERY 与 JUnit 证据结构校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/menu-feat-01-test-cases.md --junit .sdlc/evidence/TASK-MENU-01-01-junit.xml",
+      "expected": "本任务已实现 TC 与 AC 追溯清零；TC-MENU-01-012/013（AC-MENU-01-07/08，TASK-MENU-01-03）与 TC-MENU-01-015（AC-MENU-01-10，TASK-MENU-01-02）按任务分工保留由后续任务补齐"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-MENU-01-01",
+      "expected": "exitCode=0，计划/证据哈希/独立 Critic 记录与改动范围校验通过"
+    }
+  ]
+}
