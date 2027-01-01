@@ -1,0 +1,183 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/00-governance/changes/cr-20270102-002-dept-delete-reference-apis.md",
+  "target_hash": "sha256:f561b9482f62b9b4000710601954b64e81ad1a4cc60acd74856701d0a4f75c83",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:f561b9482f62b9b4000710601954b64e81ad1a4cc60acd74856701d0a4f75c83",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T21:47:52.240Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2cecf158ffeeDYJrVB7GdJN6E",
+    "critic_session": "ses_d2ccc3d6fffeseVtBqRimZpsKn",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "CR §4 列出本 CR、修订版 TASK（docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs-revised.md）、归档原 v1.2（docs/.archive/20270101/docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md）与 task-list 四类改动；git status 实测为归档 rename 100%（归档 blob 与 HEAD 原文件均为 e12d35fdad41dcc2e34c810d1bab575dd30257ae）、task-list 修改、CR 与修订版 TASK 新增，无未同步或漂移项。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "未改写 TD-RBAC-001、API-RBAC-002/003/005、DB-RBAC-001、UIUX-RBAC-001、ADR-0007 上游基线；按替代版本新建 TASK v1.3、原 v1.2 原样归档并填 frontmatter 与 change-map、同步 task-list；实测 `node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-002-dept-delete-reference-apis.md` exit 0 ok=true complete=true changed=1 related=1 missing=0。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "CR §2 记录 docpack verify exit 0、生成区 60,146 字节/61.8KB 无超限告警与 task-list lint exit 0 findings=0；CR §4 明确机器门禁与独立 Critic 结果以实际执行记录为准、不预填通过，并如实登记 TASK 实现/测试/JUnit/DELIVERY/G5 未开始；本轮 verification_runs 复跑全部 exit_code=0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "CR frontmatter version v1.0 与变更记录 v1.0 一致；修订 TASK version v1.3 高于归档 v1.2，frontmatter 含原文档版本 v1.2、变更来源 CR-20270102-002、替代文档归档路径，变更记录 v1.0-v1.3 连续；task-list 由 v3.0 递增为 v3.1 并追加 v3.1 变更记录。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "原 v1.2 TASK 原样归档至 docs/.archive/20270101/docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md（镜像原相对路径、git rename 100%、blob 与 HEAD 一致 e12d35...）；替代文档同目录新文件名保留编号段与 code，frontmatter 四字段齐全，change-map 标注 TASK-DEPT-01-02 修改；task-list 同步新链接与执行顺序 8；trace exit 0 findings=0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "deviation",
+      "evidence": "原 v1.2 原样归档并镜像原相对路径（归档 blob e12d35fdad41dcc2e34c810d1bab575dd30257ae 与 HEAD 原文件一致），但归档批次为 docs/.archive/20270101/ 而变更日期为 2027-01-02；CR §4 已登记该批次偏差：docs/.archive 属 .opencode/plugins/sdlc-guard.js:23 DEFAULT_PROTECTED_WRITE 与 .opencode/opencode.json:34 edit deny 受保护路径、无法新建 20270102 目录，并说明不影响 LINEAGE-ARCHIVE-TRACE/BASELINE-IMMUTABLE 及后续迁移路径；trace/lint 门禁 exit 0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "CR 第 14 行与修订 TASK 第 55 行均标注“本文档由 Agent 生成”并列出依据编号/章节；CR §4 未伪造 Critic 或门禁通过结论，明确等待独立 Critic 实际执行；本审查报告由全新隔离子会话只读产出。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "6.1 变更的分类",
+      "verdict": "compliant",
+      "evidence": "CR §4 明确 TASK-DEPT-01-02 实现代码、测试、JUnit、DELIVERY 与 G5 尚未开始，变更发生于实现开始前阶段；CR §1 记录问题与缺口、§3 记录方案 A/B/C 取舍与用户确认，变更阶段可核对。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "6.2 变更申请",
+      "verdict": "compliant",
+      "evidence": "CR frontmatter 含标题/优先级 P1/提出时间 2027-01-02；§1 说明 IF-USER-11、IF-ROLE-14 实现缺口、write_scope 冲突与并行写域冲突等原因；§2 登记影响范围含 TASK-DEPT-01-02 与 task-list（change impact missing=0）；§3 记录建议方案与测试/调度影响，无口头变更。"
+    },
+    {
+      "standard": "docs/standards/requirements-design-standard.md",
+      "clause": "6.4 变更通知与同步",
+      "verdict": "compliant",
+      "evidence": "已按替代版本更新 TASK v1.3（新文件名保留编号段、原 v1.2 归档、frontmatter version/原文档版本/变更来源/替代文档 与 change-map），task-list v3.1 同步任务包链接、变更记录与执行顺序 8；AC/FR/TC/blocked_by 沿用（AC-DEPT-01-07 映射 TC-DEPT-01-009/010/011）；change impact complete=true、trace exit 0。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.2 限界上下文划分",
+      "verdict": "compliant",
+      "evidence": "CR §3 与 TASK §4/§5 要求 MOD-DEPT 仅经 user.api.DeptUserQueryApi 与 role.api.DeptDataScopeReferenceApi 调用 IF-USER-11/IF-ROLE-14，不直接读写 user_account/role_data_scope_dept；IF-USER-11 仅访问 user_account、IF-ROLE-14 仅访问 role_data_scope_dept，并以 DeptModuleBoundaryArchTest/RoleModuleBoundaryArchTest/ModuleBoundaryArchTest 校验公开 api 依赖与分层方向。"
+    },
+    {
+      "standard": "docs/standards/technical-design-standard.md",
+      "clause": "4.6 服务边界、部署单元与 TD/DB 拆分",
+      "verdict": "compliant",
+      "evidence": "同一部署单元/同一 FEAT 部门删除约束垂直切片，前后端与测试写域同处一个 TASK（dept/**、前端 dept 路径、user/role 最小只读接口/应用/仓储与同包单测路径）；MOD-ROLE 写域与 TASK-ROLE-02-02 重叠通过 task-list 执行顺序 8 与 7 串行解决；§2 需读章节收窄后 docpack verify 生成区 61.8KB（generatedBytes 63,269/投影 60,146 字节）≤65,536 字节且 sizeWarning=null。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.2 测试类与测试方法命名",
+      "verdict": "compliant",
+      "evidence": "TASK write_scope 与 §4/§5 规划 backend/src/test/java/com/riccon/rbac/user/application/DeptUserQueryServiceTest.java 与 backend/src/test/java/com/riccon/rbac/role/application/DeptDataScopeReferenceServiceTest.java，与 user.application.DeptUserQueryService、role.application.DeptDataScopeReferenceService 同包且类名为被测类名+Test；实现尚未开始，属计划阶段符合。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.8 外部依赖处理",
+      "verdict": "compliant",
+      "evidence": "TASK §4 第 3 步与 §6 明确两个 Service 测试为 Mockito 隔离 Mapper/仓储的同包纯单元测试，不启动容器、不连接数据库；真实 MySQL/Testcontainers 集成测试规划于独立 DeptApiIT（TC-DEPT-01-009 至 012）并在交付说明记录执行命令与结果，符合单元测试与外部依赖隔离要求。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-002-dept-delete-reference-apis.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] change impact: ok=true complete=true cr=CR-20270102-002 changed=1 related=1 missing=0；目标文档 TASK-DEPT-01-02 (活动)；实际变更文档 docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs-revised.md[已同步]；关联文档 docs/tasks/rbac/task-list.md[已登记:活文档更新]。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-02",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] docpack verify: ok=true tasks=1 exitCode=0；OK docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs-revised.md [生成区 61.8KB / 总计 82KB]，generatedBytes=63269、total_bytes=60146（budget=65536）、sizeWarning=null、contextCoverage.complete=true；来源 Top: UIUX-RBAC-001 19.6KB，DB-RBAC-001 12.6KB，TD-RBAC-001 12.2KB，ADR-0007 6.8KB。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20270102-002-dept-delete-reference-apis.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=18616ms errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=18776ms errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true exitCode=0 checked=87 findings=0 duration=18795ms errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs-revised.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=13041ms errors=0 warnings=0。"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "pass：CR 问题/方案/处置与上游 AC-DEPT-01-07、API-RBAC-005-04 150004/150006/150007/150008 语义一致，未改变 AC/FR/TC/blocked_by 与业务口径；TASK §4/§5/§6 对 IF-USER-11/IF-ROLE-14 行为与边界（停用未删除用户仍计归属、逻辑删除不阻塞、角色启用状态不过滤、deptId 非正返回 false）明确可测。",
+      "consistency-traceability": "pass：CR、TASK v1.3、归档 v1.2、task-list v3.1 的版本、链接、归档路径、执行顺序 8、write_scope 10 条新增路径与 §5 表格逐项一致；task-list DIFF-TASKLIST-001 实测 17 个 TASK 生成区 60,146–193,924 字节、合计 2,006,806 字节、15 个超 64KB、2 个≤65,536（TASK-DEPT-01-02 60,146 与 TASK-USER-01-01 62,006）与文件 manifest 完全吻合，无残留旧统计。",
+      "api-db-uiux": "pass：未修改 HTTP/OpenAPI/DDL/UIUX 上游契约；IF-USER-11/IF-ROLE-14 仅新增进程内只读公开应用接口，查询 SQL 仅按 dept_id=? AND is_deleted=0 访问各自独占表；P06 删除确认/禁用原因/150007/150008 失败提示沿用 UIUX-RBAC-001 v1.4 §2.3/§5.3/§5.5。",
+      "implementation-correctness": "pass：TASK 明确复用 DeptManagementService.executeDelete 与 DeptTree.validateDelete、经 deleteDept 失败路径记录失败审计、ArchUnit 校验模块边界；未发现占位/TODO 或与规格相反默认值；实现/测试/JUnit/DELIVERY/G5 未开始已在 CR §4 与 TASK 中如实保留为遗留。",
+      "tests-evidence": "pass：TASK §4/§6 规划同包 Mockito 纯单元测试与真实 MySQL/Testcontainers 集成测试，覆盖 TC-DEPT-01-009/010/011/012 与停用/逻辑删除边界，测试方法与 TC 编号映射与 docs/testing/rbac/dept-feat-01-test-cases.md 一致；当前无实现测试/JUnit 证据，未宣称通过。",
+      "security-readability": "pass：未发现明文凭据/敏感数据；读取其他模块表通过公开 api 接口隔离并受 ArchUnit 约束；CR/TASK 无模板占位、TODO、TBD 或模糊通过断言，归档偏差与受保护路径原因已登记。"
+    },
+    "not_covered": [
+      "TASK-DEPT-01-02 实现代码、测试执行、JUnit XML、DELIVERY 与 G5 门禁：按 CR §4 与 TASK 记载尚未开始，不在本次 CR 文档审查范围。",
+      "未执行 review submit（按本子会话指令仅允许写 critic 报告文件，不写 .sdlc/reviews 记录）。"
+    ],
+    "machine_gates": [
+      "change impact exit 0 complete=true changed=1 related=1 missing=0",
+      "docpack verify exit 0 ok=true generated 61.8KB（63,269 bytes）/ total_bytes=60146 ≤65536 sizeWarning=null coverage.complete=true",
+      "lint CR exit 0 findings=0",
+      "lint task-list exit 0 findings=0",
+      "lint revised TASK exit 0 findings=0",
+      "trace exit 0 checked=87 findings=0"
+    ],
+    "notes": "已核对目标文件 sha256=f561b9482f62b9b4000710601954b64e81ad1a4cc60acd74856701d0a4f75c83 与 review pack target_hash 一致；仅写本报告文件，未修改目标/代码/门禁文件。"
+  },
+  "prev_record_hash": "sha256:4928a2952fa4aaec97c0d4be6e48fdda56c357b79cab62e00e2a5829ba403efb",
+  "record_hash": "sha256:1bb359627cf9a22737b1b315a742408b21389dbbaa9425a91bb1600c47c38543"
+}

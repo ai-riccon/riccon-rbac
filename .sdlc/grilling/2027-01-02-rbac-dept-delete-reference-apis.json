@@ -1,0 +1,25 @@
+{
+  "schema_version": "grilling-decisions/v1",
+  "skill": "sdlc-change-request",
+  "project": "riccon-rbac",
+  "round": 1,
+  "date": "2027-01-02",
+  "source": "TASK-DEPT-01-02 实现前上游缺口核对：IF-USER-11 与 IF-ROLE-14 在现行代码与已交付 TASK-USER-01-01/TASK-ROLE-01-01 中均未实现，且 TASK-DEPT-01-02 原 write_scope 不含 MOD-USER/MOD-ROLE 实现路径；用户确认采用方案 A 通过 CR-20270102-002 以替代版本修订 TASK-DEPT-01-02 并扩展 write_scope",
+  "decisions": [
+    {
+      "question_id": "Q-DEPT-CR-01",
+      "skill": "sdlc-change-request",
+      "answer": "adopt_recommended",
+      "decision": "创建 CR-20270102-002，按替代版本修订 TASK-DEPT-01-02：write_scope 增补 MOD-USER IF-USER-11 与 MOD-ROLE IF-ROLE-14 最小只读公开应用接口、应用/仓储实现及测试路径，保持 AC-DEPT-01-07、blocked_by 与既有业务口径不变；原 v1.2 原样归档 docs/.archive/20270101/docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md，新文件 docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs-revised.md（v1.3，原文档版本 v1.2，变更来源 CR-20270102-002，替代文档指向归档路径）；task-list 同步任务包链接、版本并将 TASK-DEPT-01-02 调整为与 TASK-ROLE-02-02 串行（执行顺序 8，避免共享 MOD-ROLE 写域重叠）；当前不写实现代码、不写 active-task，CR 与替代 TASK 通过门禁与独立 Critic 后再提交实现计划供用户确认。",
+      "decider": "用户",
+      "decided_at": "2027-01-02",
+      "evidence_refs": [
+        "docs/tasks/rbac/rbac-task-dept-01-02-dept-delete-refs.md#1",
+        "docs/design/rbac/rbac-td-001-architecture-revised-v3.md#7",
+        "docs/design/rbac/rbac-api-002-user-revised.md#1",
+        "docs/design/rbac/rbac-api-003-role-revised.md#1",
+        "docs/tasks/rbac/rbac-task-role-02-02-console-enforcement.md#1"
+      ]
+    }
+  ]
+}
