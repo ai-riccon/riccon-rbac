@@ -1,10 +1,11 @@
 package com.riccon.rbac.menu.api;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 
 /**
- * MOD-MENU 公开的菜单生效状态查询接口（IF-MENU-06）。
+ * MOD-MENU 公开的菜单生效状态与权限项元数据查询接口（IF-MENU-06）。
  */
 public interface MenuQueryApi {
 
@@ -23,4 +24,14 @@ public interface MenuQueryApi {
      * @return 生效节点标识集合
      */
     Set<Long> findEffectiveMenuIdsByPermissionCodes(Collection<String> permissionCodes);
+
+    /**
+     * 按菜单节点标识集合批量查询权限项元数据与当前生效状态。
+     * 仅返回传入标识中未删除且类型为 MENU/BUTTON 的节点，目录与不存在节点不返回；
+     * 停用节点或存在停用祖先的节点返回 effective=false，不缓存授权结果。
+     *
+     * @param menuIds 菜单节点标识集合，可为空
+     * @return 匹配的菜单或按钮权限项元数据列表；无匹配返回空列表
+     */
+    List<MenuPermissionNode> findPermissionNodesByIds(Collection<Long> menuIds);
 }

@@ -1,0 +1,77 @@
+.permission-tree {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-8);
+}
+
+.permission-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ric-space-8);
+}
+
+.permission-search {
+  flex: 1;
+  min-height: var(--ric-control-height-sm);
+  padding: 0 var(--ric-space-8);
+  border: var(--ric-border-width) solid var(--ric-color-border-control);
+  border-radius: var(--ric-radius-sm);
+}
+
+.permission-count {
+  color: var(--ric-color-text-muted);
+  font-size: var(--ric-font-size-12);
+}
+
+.permission-tree-scroll {
+  max-height: var(--ric-layout-tree-scroll-max);
+  overflow-y: auto;
+  border: var(--ric-border-width) solid var(--ric-color-border-subtle);
+  border-radius: var(--ric-radius-sm);
+  padding: var(--ric-space-8);
+}
+
+.tree-action {
+  min-height: var(--ric-control-height-sm);
+  padding: 0 var(--ric-space-8);
+  border: var(--ric-border-width) solid var(--ric-color-border-control);
+  border-radius: var(--ric-radius-sm);
+  background: var(--ric-color-bg-surface);
+  cursor: pointer;
+}
+
+.tree-toggle {
+  min-width: var(--ric-hit-target-min);
+  min-height: var(--ric-hit-target-min);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tree-toggle-placeholder {
+  display: inline-block;
+  width: var(--ric-hit-target-min);
+}
+
+.permission-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ric-space-8);
+  min-height: var(--ric-touch-min);
+}
+
+.permission-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ric-space-8);
+}
+
+.permission-code,
+.permission-reason,
+.permission-empty {
+  color: var(--ric-color-text-muted);
+  font-size: var(--ric-font-size-12);
+  margin: 0;
+}

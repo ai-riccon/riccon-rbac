@@ -1,0 +1,749 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-role-01-01-delivery.md",
+  "target_hash": "sha256:aebd44894bc1317352b6709f6265114938f967f678afdcbdc0d8e6344a332d39",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 2,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "tests-evidence",
+      "location": "frontend/tests/unit/role/RoleConfigDrawer.spec.ts；frontend/tests/unit/role/RoleCreateDrawer.spec.ts:185-227；frontend/tests/unit/role/RoleManagementActions.spec.ts:187-235",
+      "summary": "第五轮修复的“网络失败后按待重试请求快照回写表单/详情”与“停用/删除确认及页面重试展示重放提示”缺少对应的回归测试：配置抽屉测试文件没有任何保存失败重试用例，新增抽屉重试测试未在失败后修改表单再重试，页面操作测试仅覆盖启用重放而未覆盖删除确认/页面重试 replay 分支。",
+      "evidence": "RoleConfigDrawer.spec.ts 中检索“重试/网络/replay”仅命中菜单树失败重试用例（第 225 行）与 100005 文案断言（第 179 行），无保存写请求网络失败重试用例；RoleCreateDrawer.spec.ts:185-227 在网络失败后立即点击重试，未修改 roleName/roleCode/menuIds/dataScope 后断言表单被待重试请求快照覆盖；RoleManagementActions.spec.ts:187-235 只断言启用返回 Idempotent-Replay:true 时的重放提示与删除 130008 刷新列表，未覆盖删除确认或页面重试 replay=true；代码修复本身已核对：useRoleConfigDrawer.ts:365-415 按 pending.input 同步 basicForm/permissionSelected/dataScope 与 detail，useRoleCreateDrawer.ts:126-149 按 pendingWrite.input 回写表单，useRoleManagement.ts:239-298 透传 replay。DELIVERY §3 偏差 4 与 §1 未再虚假声称这些分支已有测试，但《前端编码规范》12.1“缺陷修复必须先补充能复现缺陷的测试，再修改代码”与《测试规范》3.2 每个交互分支有对应用例的强制要求仍未完全满足。",
+      "suggestion": "在 RoleConfigDrawer.spec.ts 增加权限项与数据范围“网络失败→修改本地选择→点击重试→断言表单/详情与 pending 请求快照一致且 version 更新”用例；在 RoleCreateDrawer.spec.ts 增加失败后修改表单再重试并断言表单回写为待重试请求值的断言；在 RoleManagementActions.spec.ts 增加删除确认 replay=true 与页面重试 replay=true 的重放提示断言。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "implementation-correctness",
+      "location": "backend/src/main/java/com/riccon/rbac/role/application/RoleLifecycleService.java:74,158,241,315；RoleAuthorizationService.java:64,134；RoleQueryService.java:38,63；RoleAuditLogger.java:52,77,118；role/domain/RoleRepository.java:14-80；role/infra/RoleRecord.java:10-21；role/infra/RoleMapper.java、RolePermissionMapper.java；user/infra/UserRoleQueryMapper.java；docs/tasks/rbac/rbac-task-role-01-01-delivery.md:29",
+      "summary": "新增后端角色相关类未按《Java 后端编码规范》12.1/12.4 补充强制方法注释与持久化对象字段注释，且 DELIVERY §2 却声明第 4–12 章（含注释）符合。",
+      "evidence": "规范 docs/standards/java-backend-coding-standard.md 12.1 要求“全部接口方法，应用服务的公开用例方法，聚合根与领域服务的公开业务方法”必须带方法注释，“持久化对象与外部系统对象的每个字段必须带有字段注释”；12.4 要求应用服务用例方法注释说明是否在事务内执行。实际核对：RoleLifecycleService 的 createRole(74)/updateRole(158)/updateRoleStatus(241)/deleteRole(315) 无任何方法注释；RoleAuthorizationService 的 assignRoleMenus(64)/updateRoleDataScope(134)、RoleQueryService 的 listRoles(38)/getRoleDetail(63)、RoleAuditLogger 的 recordSuccess(52)/recordFailure(77)/snapshot(118) 均无方法注释；RoleRepository 全部 14 个接口方法无注释；RoleRecord.java:10-21 的 12 个 PO 字段无字段注释；RoleMapper/RolePermissionMapper/UserRoleQueryMapper 接口方法无注释。同项目既有 MenuNodeRecord.java:11-31、DeptNodeRecord.java:12-28 逐字段有注释，DeptManagementService/MenuManagementService/MenuAuditLogger 的公开用例方法与 MenuNodeMapper 的查询方法均有 Javadoc，说明并非项目既有约定差异；DELIVERY:29 自检称“Java 后端编码规范 2、4–12 章（含注释）符合（仅局部错误码/审计常量适配见偏差 1/2）”，与上述现状不符。无运行时功能影响，归为 minor。",
+      "suggestion": "为上述应用服务公开用例方法、仓储/Mapper 接口方法与 RoleRecord 字段补齐 Javadoc（用例方法注明事务边界、参数/返回值/异常），或在 DELIVERY §3 如实登记第 12 章偏离并将 §2 对应结论改为偏离。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:aebd44894bc1317352b6709f6265114938f967f678afdcbdc0d8e6344a332d39",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 2
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "9cd683d8fe0d61e2d73f12b47441acb3a239f370f7cbe174b50c3a1dd3c13dd3",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-01T13:14:36.112Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2f36c0ddffe1DF8164XPmJvFo",
+    "critic_session": "ses_d2ea54cbeffeDHRJvt3pk0q8Af",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "5.6 幂等记录与业务操作的一致性",
+      "verdict": "compliant",
+      "evidence": "核对 IdempotencyService.execute 通过 transactionTemplate.execute 将业务 action 与 platform_idempotency_record 写入放在同一事务，异常回滚后不残留幂等记录；RoleLifecycleService.java:102-110/183-191/263-271/329-338 与 RoleAuthorizationService.java:81-88/154-161 全部写操作经该入口；AbstractRoleIntegrationTest.java:368-487 六类写接口同键重放/同键异参/跨用户冲突矩阵断言首响快照与单次业务生效；JUnit XML 中 RoleApiIT 31 用例与 Api003RoleContractTest 均通过（57 suites/329 testcases，0 failure/error/skipped）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "12.1 适用对象",
+      "verdict": "deviation",
+      "evidence": "规范要求应用服务公开用例方法、全部接口方法与持久化对象字段必须有注释；实测 RoleLifecycleService.java:74/158/241/315、RoleAuthorizationService.java:64/134、RoleQueryService.java:38/63、RoleAuditLogger.java:52/77/118、RoleRepository.java:14-80、RoleRecord.java:10-21 无对应注释，DELIVERY:29 却声明含注释章节符合；已作为 minor finding 记录，无运行时正确性影响。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "2.2 文件规模",
+      "verdict": "deviation",
+      "evidence": "实测全部新增 Vue 组件≤300 行（RoleManagementPage.vue 296、RoleCreateDrawer.vue 285、RoleConfigDrawer.vue 245、RolePermissionTree.vue 137 等），TS/组合式源文件≤500 行（useRoleConfigDrawer.ts 497、api/role.ts 427、roleFormat.ts 391、useRoleManagement.ts 344、useRoleCreateDrawer.ts 174、roleTree.ts 162），views/role 直接文件 15 个≤20，styles 9 个/components 6 个；但 useRoleConfigDrawer/useRoleManagement/useRoleCreateDrawer 为单一导出函数且均超 80 行上限，已在 DELIVERY §3 偏差 11 按条款编号、原因、影响、验证与收敛方式登记。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.4 写操作",
+      "verdict": "compliant",
+      "evidence": "写操作提交期间按钮禁用并带 aria-busy 与加载文案（RoleConfigBasicTab/PermissionTab/DataScopeTab、RoleCreateDrawer.vue:250-273、RoleTable.vue:106-127、RoleManagementPage.vue:131-166、RoleConfirmDialog.vue:101-119），停用/删除使用确认框且确认后保持打开至请求完成（RoleConfirmDialog.vue:88-122、useRoleManagement.ts:239-262），成功后刷新列表/更新详情（useRoleManagement.ts:181-203/252-275、useRoleConfigDrawer.ts:280-355），网络失败复用同一 Idempotency-Key 重试（stores/role.ts:184-275、api/role.ts:234-305、RoleCreateDrawer.spec.ts:185-227 断言两次请求 key 相同）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "RoleController.java:69-237 的 8 个接口均声明 @RequiresPermission（sys:role:list/create/update/assign-permissions/data-scope/status/delete），操作者身份仅取 @RequestAttribute AuthContext（RoleController.java:97/122/145/166/196/224）；Api003RoleContractTest.java:216-252 对 8 个接口执行未登录 401/100002 与无权限 403/100003 运行时断言并校验 data=null；JUnit XML 中 Api003RoleContractTest 1 用例通过；SQL 全部 #{} 参数化（RoleMapper.java、RolePermissionMapper.java、UserRoleQueryMapper.java），无明文凭据。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.2 组件测试",
+      "verdict": "deviation",
+      "evidence": "前端 10 个角色 Vitest 文件共 53 用例（静态核对 42 文件 266 用例）真实渲染组件并仅以 axios adapter 模拟网络，覆盖列表/筛选/空态/只读/403/骨架/确认框/权限树/数据范围/抽屉/重放/130008 刷新等主要交互；但配置抽屉网络失败重试快照同步分支无测试，新增抽屉重试测试未覆盖失败后修改表单，页面删除确认/页面重试 replay 分支未覆盖，已作为 minor finding 记录。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "实际解析 .sdlc/evidence/TASK-ROLE-01-01-junit.xml：57 个 testsuite、329 个 testcase，failure/error/skipped 标签均为 0；与 backend/target/surefire-reports 下 57 个 TEST-*.xml 逐一比对测试类名与 testcase 全名，缺失/多余均为 0，角色相关 8 suites/53 testcases（RoleApiIT 31、RolePolicyTest 6、RoleAuditLoggerTest 3、RoleDatabaseConstraintIT 4、RoleConcurrencyIT 2、RoleModuleBoundaryArchTest 3、EffectiveMenuQueryServicePermissionNodeTest 3、Api003RoleContractTest 1），与源码 @Test 数一致；lint/trace 门禁 exit_code=0。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §5 记录第 1–8 项实际命令与退出码，第 9 项 stage-check 明确标注“待独立 Critic 复检后校验/结果以门禁实际输出为准”（delivery.md:79），§4 将性能压测、Playwright、真实浏览器/axe 走查与渗透测试标注未执行，未写成通过；本轮四项只读门禁实测 exit_code=0；delivery_evidence 中 target_hash/evidence_hash/plan_hash 与当前文件及 JUnit 哈希一致，code_files 97 个哈希全部匹配，changed_files 99 个均在 TASK write_scope/doc_scope 内（偏差 8 的 styles/components 与偏差 10/11 已如实登记）。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-ROLE-01-01",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0；TASK-ROLE-01-01 生成区 132.3KB 超 64KB 软预算告警（UIUX-RBAC-001 51.4KB、API-RBAC-003 20.5KB、DB-RBAC-001 18.7KB），与 DELIVERY/task-list 既有登记一致。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-role-01-01-delivery.md --junit .sdlc/evidence/TASK-ROLE-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "command=lint ok=true exitCode=0 checked=1 findings=0 duration=13025ms errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-ROLE-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "command=lint ok=true exitCode=0 checked=1 findings=0 duration=13072ms errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/role-feat-01-test-cases.md --junit .sdlc/evidence/TASK-ROLE-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "command=trace ok=true exitCode=0 checked=1 findings=0 duration=12999ms errors=0 warnings=0；TC-ROLE-01-001 至 030 自动化标识均在 JUnit 中存在且通过。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-ROLE-01-01",
+    "base_commit": "7faeeb13867320322428fc7e4b18753150cc2451",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/menu/api/MenuPermissionNode.java",
+      "backend/src/main/java/com/riccon/rbac/menu/api/MenuQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/EffectiveMenuQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleAuthorizationService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleDataScopeView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleDetailView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleItemView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleLifecycleService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RolePageView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RolePermissionItemView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleRequestParser.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleStatusView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleViewAssembler.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/DataScopeType.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/Role.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleEnableStatus.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleError.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RolePolicy.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RolePermissionMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleRecord.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/AssignRoleMenusRequest.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/CreateRoleRequest.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleController.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleDataScopeResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleDetailResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RolePageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RolePermissionItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleStatusResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/UpdateRoleDataScopeRequest.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/UpdateRoleRequest.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/UpdateRoleStatusRequest.java",
+      "backend/src/main/java/com/riccon/rbac/user/api/UserRoleQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserRoleQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserRoleQueryMapper.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api003RoleContractTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/application/EffectiveMenuQueryServicePermissionNodeTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/AbstractRoleIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/RoleApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/RoleConcurrencyIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/RoleDatabaseConstraintIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/RoleModuleBoundaryArchTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/RoleAuditLoggerTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/domain/RolePolicyTest.java",
+      "docs/tasks/rbac/rbac-task-role-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/role.ts",
+      "frontend/src/router/modules/role.ts",
+      "frontend/src/stores/role.ts",
+      "frontend/src/views/role/RoleBasicFields.vue",
+      "frontend/src/views/role/RoleConfigDrawer.vue",
+      "frontend/src/views/role/RoleConfirmDialog.vue",
+      "frontend/src/views/role/RoleCreateDrawer.vue",
+      "frontend/src/views/role/RoleDataScopeSelector.vue",
+      "frontend/src/views/role/RoleDiscardDialog.vue",
+      "frontend/src/views/role/RoleManagementPage.vue",
+      "frontend/src/views/role/RolePermissionTree.vue",
+      "frontend/src/views/role/RoleTable.vue",
+      "frontend/src/views/role/components/RoleConfigBasicTab.vue",
+      "frontend/src/views/role/components/RoleConfigDataScopeTab.vue",
+      "frontend/src/views/role/components/RoleConfigFeedback.vue",
+      "frontend/src/views/role/components/RoleConfigPermissionTab.vue",
+      "frontend/src/views/role/components/RoleFilterBar.vue",
+      "frontend/src/views/role/components/RoleInlineError.vue",
+      "frontend/src/views/role/roleFormat.ts",
+      "frontend/src/views/role/roleTree.ts",
+      "frontend/src/views/role/styles/RoleBasicFields.scss",
+      "frontend/src/views/role/styles/RoleConfigDrawer.scss",
+      "frontend/src/views/role/styles/RoleConfirmDialog.scss",
+      "frontend/src/views/role/styles/RoleCreateDrawer.scss",
+      "frontend/src/views/role/styles/RoleDataScopeSelector.scss",
+      "frontend/src/views/role/styles/RoleDiscardDialog.scss",
+      "frontend/src/views/role/styles/RoleManagementPage.scss",
+      "frontend/src/views/role/styles/RolePermissionTree.scss",
+      "frontend/src/views/role/styles/RoleTable.scss",
+      "frontend/src/views/role/useRoleConfigDrawer.ts",
+      "frontend/src/views/role/useRoleCreateDrawer.ts",
+      "frontend/src/views/role/useRoleManagement.ts",
+      "frontend/src/views/role/useRoleReferenceTrees.ts",
+      "frontend/tests/unit/role/RoleConfigDrawer.spec.ts",
+      "frontend/tests/unit/role/RoleCreateDrawer.spec.ts",
+      "frontend/tests/unit/role/RoleDataScopeSelector.spec.ts",
+      "frontend/tests/unit/role/RoleManagementActions.spec.ts",
+      "frontend/tests/unit/role/RoleManagementPage.spec.ts",
+      "frontend/tests/unit/role/RolePermissionTree.spec.ts",
+      "frontend/tests/unit/role/roleApi.spec.ts",
+      "frontend/tests/unit/role/roleFormat.spec.ts",
+      "frontend/tests/unit/role/roleRouter.spec.ts",
+      "frontend/tests/unit/role/roleStore.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/api/MenuPermissionNode.java",
+        "sha256": "sha256:3f670e16d09298445398f449da48f7215419fa399366b3a08fae8b5ac660bd73"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/api/MenuQueryApi.java",
+        "sha256": "sha256:d9e0e36c66795060286d0e60cc81146a7c3a615a5b97ffc4e898da100b39bcee"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/menu/application/EffectiveMenuQueryService.java",
+        "sha256": "sha256:526d5fd42db13de79202e62900b50640a8108f025b190614f5be2a1c6005ef74"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleAuditLogger.java",
+        "sha256": "sha256:ef04ce180438006141fb9937bad9d480caeddccb8d58598f88f0c1ad48cfb62e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleAuthorizationService.java",
+        "sha256": "sha256:5901dd135ec736e1ece120f2f1d114c0f4b7887c2863c9403d61336c0963e960"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleDataScopeView.java",
+        "sha256": "sha256:b8a9ae96834ea28b30aa131ea06848be2c91f891f62289bbe975f7dbd8d6ad79"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleDetailView.java",
+        "sha256": "sha256:f9007af2370e0c723f63ec778e70ff20b689a86f26633450f96469d5d8d50769"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleIdVersionView.java",
+        "sha256": "sha256:4c6ed29dfadfbd7f3c064fe29ec1af0a7e7c0b2a86624cfbc6b60dac76887c99"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleItemView.java",
+        "sha256": "sha256:afb32463c0e14c12b86952ccb26c63138160b6c2be9b76a25943b1a9e8bc3547"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleLifecycleService.java",
+        "sha256": "sha256:1ed838130c9ea5016d46ce7ad0b7d8a39d7a2259431e6d3072491dcb4fe3634b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleOperationException.java",
+        "sha256": "sha256:a504e3224ff31ec5323c54d763cd348f1f208ecf5e3cb596894c7506ec189596"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RolePageView.java",
+        "sha256": "sha256:9bc795fccedad246851f533cfb6f94c75640c14e9afb58f1e0e9b4a97db17a76"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RolePermissionItemView.java",
+        "sha256": "sha256:a8f6b634158f3658dc05757b8832ffb0a0c66378fea43914efea15f7a98088ec"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleQueryService.java",
+        "sha256": "sha256:29210577d4d4f95d48e8fceeef320be4fd83737138af5cb21ea04fa2f1b2a64a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleRequestParser.java",
+        "sha256": "sha256:3172f6df7f5fc0b746c0d20aad532f137852de2c1bbec8587c5b4d84e7932c01"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleStatusView.java",
+        "sha256": "sha256:81bf5528f2a8d454dae20f78bd850464d701681dfc4547f50b3841602058138e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/application/RoleViewAssembler.java",
+        "sha256": "sha256:920c39e21dfe80e655e74f3cf5088871aa8db25f0d0342a715a9fd848975d265"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/DataScopeType.java",
+        "sha256": "sha256:3043e32d492118a7993e73ce1d5b4312c79193d2a8e3253a3dbdb23315feef36"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/Role.java",
+        "sha256": "sha256:ded5c1d38ebe29a8c4943f8dcbf14c15720d0045068428d3ad0be017c722c52c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/RoleEnableStatus.java",
+        "sha256": "sha256:ee8b4c0a1df9cf32d528e917a0eb10712fe8e565a72d683e47fec6d31834e979"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/RoleError.java",
+        "sha256": "sha256:f4f3e927b2c598b8462145e4d4e597c821b0787ac1a5c46cd70df041626d5ef6"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/RolePolicy.java",
+        "sha256": "sha256:d96131e54589dde1eb1cc435a20ffbcef4ca676b69be64bc85ef2671160d8cb2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java",
+        "sha256": "sha256:e4dca052bef25cb84d31243338d1e36183595ed7c59da1f7b3644df1839af43f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/domain/RoleRuleException.java",
+        "sha256": "sha256:77c3816bf475c4738cc1068364a7a98048f0645e41fb6a53522fcc2e3c2df67e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/RoleMapper.java",
+        "sha256": "sha256:281ae1e095d870211145ebc22aac0f6f0d8fccd5347c320db2c22b8abc9568c8"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/RolePermissionMapper.java",
+        "sha256": "sha256:5e2a204e2b96d818900b0d491945b18f78c97c7c5fd6add647f4400bcb0eba37"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/RoleRecord.java",
+        "sha256": "sha256:62edb4969f078ab54283c7c0797350b0c1fe34be46c375bcaf6f066944d87448"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/infra/RoleRepositoryImpl.java",
+        "sha256": "sha256:3d12410d07744a2153f384ddef365a6d35df502d71460c95ebd1e8697ffe7151"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/AssignRoleMenusRequest.java",
+        "sha256": "sha256:bde176545a324ccde76ea424608d39534354093c0ecca05bd350c8e8286f44be"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/CreateRoleRequest.java",
+        "sha256": "sha256:d7c962b8d62f2ad30aed3c7aa6724aa77ccd59ea3a9c6de09a0b1ff03bafa0c0"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleController.java",
+        "sha256": "sha256:721df89cf68924cda5b752b1bb18b471e873945155ad29fd38a75ef1acac8576"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleDataScopeResultResponse.java",
+        "sha256": "sha256:4911a1d936fcf90dbd3d8ae91f14a6fcac5415c127f6d37010230dec361d5407"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleDetailResponse.java",
+        "sha256": "sha256:84b511d4314a2a17e7396a32eafc9582b5d54bbaf621d03b6c06fe2a87179e60"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleExceptionHandler.java",
+        "sha256": "sha256:4be6538a1b854db5fc4bdba98f29ad10f53b7479f05cac74d4162335dec58d0c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleIdVersionResponse.java",
+        "sha256": "sha256:605a1c4dacdde83c60e7e6ce4b5a82a1b87f100f84fcbc81f96f3435d4e22233"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleItemResponse.java",
+        "sha256": "sha256:ef72741b28f79099f84c7a4e8c4e71d0078cdd3e99080cb5a88973093cd50d05"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/RolePageResponse.java",
+        "sha256": "sha256:1f8cdf1b60bd3a40b9ac8155e4136c1e11940b76cb4714aacc72b8035e9db444"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/RolePermissionItemResponse.java",
+        "sha256": "sha256:32c0b4e4a4e53c7526ae4f62aa970e4c04fab68992c0ab55c603ba8205c8eced"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleStatusResultResponse.java",
+        "sha256": "sha256:4c3f289f2d474132a01ddd103d3038d48d927e373e38c173894392d6392b330b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/UpdateRoleDataScopeRequest.java",
+        "sha256": "sha256:6985118a355c2dcfa3f81dc1979552f6e9e7aa1839c8c1f2740716a240d6005b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/UpdateRoleRequest.java",
+        "sha256": "sha256:5605ac88c5d8622732d2ec1d905e64c1c27310a7caf1ef4c383eecf3fdc4c719"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/role/interfaces/UpdateRoleStatusRequest.java",
+        "sha256": "sha256:af0c5ee924ec1890bb98f27dcdcf95d55f782664d98d35beedb76310cce81161"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/api/UserRoleQueryApi.java",
+        "sha256": "sha256:a1086d3536d2ebba022f75a2d7638a9ee09cb56d350f86513817c589bc451aad"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/application/UserRoleQueryService.java",
+        "sha256": "sha256:e0b8a1e784b87e861154be6a537f32f90bbb8ee7219493ab5e3c47be1cbdd0d5"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/user/infra/UserRoleQueryMapper.java",
+        "sha256": "sha256:34a93cf5ab9c1d95b1ba12e996d43d48100cf938001f3c7734ab92721b4b1168"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/contract/Api003RoleContractTest.java",
+        "sha256": "sha256:e914d43cfc8f216321265ebe6ec4bdab732c3ab474bb3af95132c81fca5bcc99"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/menu/application/EffectiveMenuQueryServicePermissionNodeTest.java",
+        "sha256": "sha256:f5e6d1b0eb2b0a64a8e6a5c3cf2014c81214be82da5d810d1213bdd7e86e72b2"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/AbstractRoleIntegrationTest.java",
+        "sha256": "sha256:8f484691479868918b7d7648aff988c4aa5dce15131ca73550d28682dd468014"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/RoleApiIT.java",
+        "sha256": "sha256:3c4381a072bb87022b52df71d47404773704e1d81108abdf9a108dd63150ede6"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/RoleConcurrencyIT.java",
+        "sha256": "sha256:5eb270441c4bfc1f9f0c791b5cff6f5b593cb181ce5c9ba8afa8b3e9d2f503fc"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/RoleDatabaseConstraintIT.java",
+        "sha256": "sha256:069126101baf31b74df600782456a6b28349af1e28d4630541a1c0d8ce69c9c1"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/RoleModuleBoundaryArchTest.java",
+        "sha256": "sha256:295f26ab547e0867db5729c5515e288e6ddcdc438c5ee55379be803e0f29853c"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/application/RoleAuditLoggerTest.java",
+        "sha256": "sha256:1e5305773a6a562649ae162f2d9439a18212f2b34b06bdb303716f3af13a6b61"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/role/domain/RolePolicyTest.java",
+        "sha256": "sha256:fcde53199d96fdf1db9c32aeb8188707de2be826b0198ada7326a40944374a47"
+      },
+      {
+        "path": "frontend/src/api/role.ts",
+        "sha256": "sha256:0e22341979f7cac6091e88fa2923a9f8d9759f78f04af9c71177cf2d64afef13"
+      },
+      {
+        "path": "frontend/src/router/modules/role.ts",
+        "sha256": "sha256:8de7c763928f7218b541a6d14bc3b09127e660c1f6e48df90a34ba3af9d93821"
+      },
+      {
+        "path": "frontend/src/stores/role.ts",
+        "sha256": "sha256:b09232919983cd324f9d5fd7976393f745fd4bfe65c186afc048d44f95449cb9"
+      },
+      {
+        "path": "frontend/src/views/role/RoleBasicFields.vue",
+        "sha256": "sha256:41f41cae40547c4386a543ba17b3d978bbab04751562ffa89a32dd408cc793f5"
+      },
+      {
+        "path": "frontend/src/views/role/RoleConfigDrawer.vue",
+        "sha256": "sha256:56043728e6911f6243df91bfe89265074d9e0154e3cf7c2075f86205796a4164"
+      },
+      {
+        "path": "frontend/src/views/role/RoleConfirmDialog.vue",
+        "sha256": "sha256:279ccfd4dc92b6fc4c2f01d53787271cc5203d0f29924ad576e71d93ab3985a6"
+      },
+      {
+        "path": "frontend/src/views/role/RoleCreateDrawer.vue",
+        "sha256": "sha256:d057813cb1d7df4e97e64650444f60437d438ee325a502e37361333193fa955d"
+      },
+      {
+        "path": "frontend/src/views/role/RoleDataScopeSelector.vue",
+        "sha256": "sha256:3fb14810299912faf4dcf75c6638dc63a655b79e06ca8dd2088599f437c614f0"
+      },
+      {
+        "path": "frontend/src/views/role/RoleDiscardDialog.vue",
+        "sha256": "sha256:74c7b1bc2acac002257c0557fad0a5987a284a9ce83890b97e3b686095d431dd"
+      },
+      {
+        "path": "frontend/src/views/role/RoleManagementPage.vue",
+        "sha256": "sha256:0f1dae5e9be711790dfa91b571036f12e8e96f1f315d1ef0f4e322a70a87414e"
+      },
+      {
+        "path": "frontend/src/views/role/RolePermissionTree.vue",
+        "sha256": "sha256:7332bdae473d2eb2c4d5e96d6255b78aeaf6392712239909ad47fdd873cc4d5a"
+      },
+      {
+        "path": "frontend/src/views/role/RoleTable.vue",
+        "sha256": "sha256:70e82cf9386a937fa22ba28d604e0c358c45787446155143ff39c9af9fa5b66c"
+      },
+      {
+        "path": "frontend/src/views/role/components/RoleConfigBasicTab.vue",
+        "sha256": "sha256:76181d2f6031354514b685ff4925bd8d4a47eff783827043d02f89b788f3d68c"
+      },
+      {
+        "path": "frontend/src/views/role/components/RoleConfigDataScopeTab.vue",
+        "sha256": "sha256:978337a261063de32a396b2abd11c4deb48801f34427d6f7fc509e91dd11dc8e"
+      },
+      {
+        "path": "frontend/src/views/role/components/RoleConfigFeedback.vue",
+        "sha256": "sha256:aa339b01c1f961b1fae883fa83c91dd4ae50b71a8a9ca866b53c498dcae617e4"
+      },
+      {
+        "path": "frontend/src/views/role/components/RoleConfigPermissionTab.vue",
+        "sha256": "sha256:d6309fa21384bb2230eab90c44049387c4e90ab5a2aad986d56dd2aa9323d12e"
+      },
+      {
+        "path": "frontend/src/views/role/components/RoleFilterBar.vue",
+        "sha256": "sha256:381cb56b865f45c6086eb42d29788efeca564660160229d6e906256c9aa3bbb6"
+      },
+      {
+        "path": "frontend/src/views/role/components/RoleInlineError.vue",
+        "sha256": "sha256:43a42bce79a10d6ae6d14d63025427c4197687fc21af30ced9cf719019b911af"
+      },
+      {
+        "path": "frontend/src/views/role/roleFormat.ts",
+        "sha256": "sha256:d1f37f3b701143366f1c0653c144f8542ea1a914c4556b5b5fe37c6f68450341"
+      },
+      {
+        "path": "frontend/src/views/role/roleTree.ts",
+        "sha256": "sha256:68e9303dd065e25e0a422cfc4fada7187a95594da75f423db18a058dd5857d0f"
+      },
+      {
+        "path": "frontend/src/views/role/styles/RoleBasicFields.scss",
+        "sha256": "sha256:8195bddfe53e3c79e9ae0b4a10a6d3fdf0018ff505ab81dfb1c5d520a3492c38"
+      },
+      {
+        "path": "frontend/src/views/role/styles/RoleConfigDrawer.scss",
+        "sha256": "sha256:7b4637a274922ea4fca8e6c1b9a822d14a7b6c22883a2f4c663b95ee444ce243"
+      },
+      {
+        "path": "frontend/src/views/role/styles/RoleConfirmDialog.scss",
+        "sha256": "sha256:7a254d7f2f324a4f36581e11549c9e18e1019657ccdb1d0aefb08e032f3ba486"
+      },
+      {
+        "path": "frontend/src/views/role/styles/RoleCreateDrawer.scss",
+        "sha256": "sha256:d8694f8983531462c1e4e9c96fbc5fb6070a18c5e1b2456f8c494a76d6b7bd0b"
+      },
+      {
+        "path": "frontend/src/views/role/styles/RoleDataScopeSelector.scss",
+        "sha256": "sha256:35a776ecf6c0244125d149baf510c3e00d9e0407989231651eef64a5f6abe671"
+      },
+      {
+        "path": "frontend/src/views/role/styles/RoleDiscardDialog.scss",
+        "sha256": "sha256:f82ba58c0add2a269efbc0427477ec960c9d136ebaab56c4d28ba30222a69d69"
+      },
+      {
+        "path": "frontend/src/views/role/styles/RoleManagementPage.scss",
+        "sha256": "sha256:8d6f396f0762d4155e547f003eba7313c76893cea6a3e27ce2f6fe31f0ce82f3"
+      },
+      {
+        "path": "frontend/src/views/role/styles/RolePermissionTree.scss",
+        "sha256": "sha256:ba189256e44cc91d4e44683548a4c8a741254fcdc371ff19c464cc48975e6c50"
+      },
+      {
+        "path": "frontend/src/views/role/styles/RoleTable.scss",
+        "sha256": "sha256:211bafd9750adf778b1b69de75911a8b0a4ff1b2a52368fd8447a0b81813283f"
+      },
+      {
+        "path": "frontend/src/views/role/useRoleConfigDrawer.ts",
+        "sha256": "sha256:2a8378cf004fa96791ec761770fb676310d994cb9a8f137d505df80a92169a70"
+      },
+      {
+        "path": "frontend/src/views/role/useRoleCreateDrawer.ts",
+        "sha256": "sha256:be0d44d511349ffdeff672fc6da756ce6169a5a2758c72ed3d822df8b1c79765"
+      },
+      {
+        "path": "frontend/src/views/role/useRoleManagement.ts",
+        "sha256": "sha256:b3c7776a0a1fc28d691faa8fe3c31b9a4f4e3c3bd2839ed08dfd9b585e732a17"
+      },
+      {
+        "path": "frontend/src/views/role/useRoleReferenceTrees.ts",
+        "sha256": "sha256:2d7bc4285074136e82499d55c05814f3128f2a74a6750d9bd5a3e0e1541fbb3c"
+      },
+      {
+        "path": "frontend/tests/unit/role/RoleConfigDrawer.spec.ts",
+        "sha256": "sha256:d71f05942e62274e99e59e89891ac91279f10f7a52b40746ecba17115a8a271d"
+      },
+      {
+        "path": "frontend/tests/unit/role/RoleCreateDrawer.spec.ts",
+        "sha256": "sha256:510a8f5308344b6d936481e32d7b1364e00611335ac9adf785681efcfbfc314d"
+      },
+      {
+        "path": "frontend/tests/unit/role/RoleDataScopeSelector.spec.ts",
+        "sha256": "sha256:148da761b1a5c8bc62835a19bbf2c5b914fb8397770966995e7165b4e6d9df8b"
+      },
+      {
+        "path": "frontend/tests/unit/role/RoleManagementActions.spec.ts",
+        "sha256": "sha256:4bf3f00602e34549a2c3013c6b0ad76810e8c3d1b9e4ac9190a360c047c53994"
+      },
+      {
+        "path": "frontend/tests/unit/role/RoleManagementPage.spec.ts",
+        "sha256": "sha256:6798990c96de5dbebf371f22652d459de8ba8d61442e4496454c9af47a6aace9"
+      },
+      {
+        "path": "frontend/tests/unit/role/RolePermissionTree.spec.ts",
+        "sha256": "sha256:8c65755ac4f1cb7ea985371e74affc03f0a58294f91ed30d17bc2b4718221621"
+      },
+      {
+        "path": "frontend/tests/unit/role/roleApi.spec.ts",
+        "sha256": "sha256:5bcbe65b45c9d403a18c9b545c438da369a9c6738e8efa194bd3c08e224eca07"
+      },
+      {
+        "path": "frontend/tests/unit/role/roleFormat.spec.ts",
+        "sha256": "sha256:450763b3435eb838d71f6b5ec3d3ea40d5e9cb39b1c1249d5c7002091f7aab80"
+      },
+      {
+        "path": "frontend/tests/unit/role/roleRouter.spec.ts",
+        "sha256": "sha256:3b432f547789d692e9d5b65eb535b7e7e0bfd534b047ef4a9fb3821cff29df19"
+      },
+      {
+        "path": "frontend/tests/unit/role/roleStore.spec.ts",
+        "sha256": "sha256:49ea393947a11b0176a18c248a902aa382ef99d6a7d8869cb318c0996b15305d"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-ROLE-01-01-junit.xml",
+        "sha256": "sha256:a553024922cc816b36fe724cd7b560f940bb2f41674c59f08f89ba0ce585d245"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-ROLE-01-01.json",
+    "plan_hash": "sha256:b14aff9a55e0f6d6b95ac578e70a996e4c8e945a6fc47161e122da86b1c5af63",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/menu/api/MenuPermissionNode.java",
+      "backend/src/main/java/com/riccon/rbac/menu/api/MenuQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/menu/application/EffectiveMenuQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleAuthorizationService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleDataScopeView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleDetailView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleItemView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleLifecycleService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RolePageView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RolePermissionItemView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleRequestParser.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleStatusView.java",
+      "backend/src/main/java/com/riccon/rbac/role/application/RoleViewAssembler.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/DataScopeType.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/Role.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleEnableStatus.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleError.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RolePolicy.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleRepository.java",
+      "backend/src/main/java/com/riccon/rbac/role/domain/RoleRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RolePermissionMapper.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleRecord.java",
+      "backend/src/main/java/com/riccon/rbac/role/infra/RoleRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/AssignRoleMenusRequest.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/CreateRoleRequest.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleController.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleDataScopeResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleDetailResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RolePageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RolePermissionItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/RoleStatusResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/UpdateRoleDataScopeRequest.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/UpdateRoleRequest.java",
+      "backend/src/main/java/com/riccon/rbac/role/interfaces/UpdateRoleStatusRequest.java",
+      "backend/src/main/java/com/riccon/rbac/user/api/UserRoleQueryApi.java",
+      "backend/src/main/java/com/riccon/rbac/user/application/UserRoleQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/user/infra/UserRoleQueryMapper.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api003RoleContractTest.java",
+      "backend/src/test/java/com/riccon/rbac/menu/application/EffectiveMenuQueryServicePermissionNodeTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/AbstractRoleIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/RoleApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/RoleConcurrencyIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/RoleDatabaseConstraintIT.java",
+      "backend/src/test/java/com/riccon/rbac/role/RoleModuleBoundaryArchTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/application/RoleAuditLoggerTest.java",
+      "backend/src/test/java/com/riccon/rbac/role/domain/RolePolicyTest.java",
+      "docs/tasks/rbac/rbac-task-role-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/role.ts",
+      "frontend/src/router/modules/role.ts",
+      "frontend/src/stores/role.ts",
+      "frontend/src/views/role/RoleBasicFields.scss",
+      "frontend/src/views/role/RoleBasicFields.vue",
+      "frontend/src/views/role/RoleConfigDrawer.scss",
+      "frontend/src/views/role/RoleConfigDrawer.vue",
+      "frontend/src/views/role/RoleConfirmDialog.scss",
+      "frontend/src/views/role/RoleConfirmDialog.vue",
+      "frontend/src/views/role/RoleCreateDrawer.scss",
+      "frontend/src/views/role/RoleCreateDrawer.vue",
+      "frontend/src/views/role/RoleDataScopeSelector.scss",
+      "frontend/src/views/role/RoleDataScopeSelector.vue",
+      "frontend/src/views/role/RoleDiscardDialog.scss",
+      "frontend/src/views/role/RoleDiscardDialog.vue",
+      "frontend/src/views/role/RoleManagementPage.scss",
+      "frontend/src/views/role/RoleManagementPage.vue",
+      "frontend/src/views/role/RolePermissionTree.scss",
+      "frontend/src/views/role/RolePermissionTree.vue",
+      "frontend/src/views/role/RoleTable.scss",
+      "frontend/src/views/role/RoleTable.vue",
+      "frontend/src/views/role/roleFormat.ts",
+      "frontend/src/views/role/roleTree.ts",
+      "frontend/src/views/role/useRoleConfigDrawer.ts",
+      "frontend/src/views/role/useRoleCreateDrawer.ts",
+      "frontend/src/views/role/useRoleManagement.ts",
+      "frontend/src/views/role/useRoleReferenceTrees.ts",
+      "frontend/tests/unit/role/RoleConfigDrawer.spec.ts",
+      "frontend/tests/unit/role/RoleCreateDrawer.spec.ts",
+      "frontend/tests/unit/role/RoleDataScopeSelector.spec.ts",
+      "frontend/tests/unit/role/RoleManagementActions.spec.ts",
+      "frontend/tests/unit/role/RoleManagementPage.spec.ts",
+      "frontend/tests/unit/role/RolePermissionTree.spec.ts",
+      "frontend/tests/unit/role/roleApi.spec.ts",
+      "frontend/tests/unit/role/roleFormat.spec.ts",
+      "frontend/tests/unit/role/roleRouter.spec.ts",
+      "frontend/tests/unit/role/roleStore.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:72477c37e5bf3799b89b533695bce91aa571c9ac8e8154dbe4591d63073bf0ac",
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "核对 TASK v1.2 covers_ac 16 条 AC、FEAT-ROLE-01 AC/FR、API-RBAC-003-01 至 08 契约与 P04 交互/文案；本轮列出的第五轮问题实现均已核对关闭：配置/新增重试按待重试请求快照回写、页面停用/启用/删除确认/重试 replay 提示、删除 130008 刷新列表、详情请求序号、确认框提交中保持打开、数据范围错误 aria-describedby、配置提交禁用与快照、放弃确认框焦点/inert、失效权限项移除等均已落实到当前代码。",
+      "consistency-traceability": "核对 DELIVERY v1.5、TASK v1.2、计划、task-list v2.2、活动 API-RBAC-003 v1.1 与 DB-RBAC-001 v1.10 版本引用（偏差 10 映射与归档路径一致）、偏差 4/8/10/11 与实测行数/文件数/测试计数一致；docpack/lint/trace 均 exit 0；失败审计断言与 IF-USER-10 实际 SQL 口径表述准确。",
+      "api-db-uiux": "核对 8 个接口信封/幂等/乐观锁/错误码与 OpenAPI 3.1（Api003RoleContractTest 通过）、role_info/role_menu/role_data_scope_dept 逻辑删除 delete_token=id 与唯一索引重建、P04 确认框/抽屉/标签页/权限树/数据范围/aria/重试/降级行为；未发现阻断级偏差。",
+      "implementation-correctness": "核对后端分层/模块边界/SQL/锁冲突重试/审计失败重试/IF-MENU-06/IF-USER-10 与前端页面/抽屉/store/api 实现；计划外 styles/components 已登记，write_scope 外无改动；未执行 stage-check 未写成通过；仅发现后端注释类规范偏离（minor）。",
+      "tests-evidence": "核对 JUnit XML 与 57 个 Surefire 报告逐 suite/用例名/数量一致（329/0/0/0，角色 8 suites/53 testcases），静态核对 10 个角色 Vitest 文件 53 用例与全部 42 文件 266 用例；测试真实断言业务行为；发现第五轮部分修复分支缺少回归测试（minor）。",
+      "security-readability": "核对 8 个接口 @RequiresPermission 与 AuthContext 身份来源、403/401 负向测试、参数化 SQL 与显式列名、无明文凭据/敏感数据（扫描 0 命中）、错误响应不回显内部信息、未执行安全项目如实标注；未发现安全类阻断问题。"
+    },
+    "not_covered": [
+      "按只读审查约束未执行 ./backend/mvnw -q test/verify、pnpm --dir frontend test/build，也未重新生成 JUnit 证据；JUnit 与 Surefire 为当前仓库已有实测证据的逐项比对，前端测试数为源码静态统计。",
+      "未运行 stage-check G5（交付后由门禁执行，DELIVERY 未预填通过）。",
+      "未执行真实浏览器键盘走查、axe/读屏可访问性验证、Playwright 端到端、性能压测与渗透测试（DELIVERY §4 已标注未验证）。",
+      "未审查 TASK-ROLE-02-01/02 范围（API-RBAC-003-09 至 13、P04 全局路由/布局/权限接线）及 G6 TR/BUG 产物。"
+    ],
+    "machine_gate_summary": "docpack verify exit 0；DELIVERY lint exit 0；task-list lint exit 0；trace exit 0。"
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:2dab2e34fb58301d1272119b269109c9365ef69d5a87e421e79218e72e30c812"
+}

@@ -1,0 +1,63 @@
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ric-space-16);
+  background: var(--ric-color-overlay);
+}
+
+.confirm-dialog {
+  width: min(var(--ric-layout-dialog-width), 100%);
+  padding: var(--ric-space-24);
+  background: var(--ric-color-bg-surface);
+  border-radius: var(--ric-radius-md);
+  box-shadow: var(--ric-shadow-overlay);
+}
+
+.dialog-title {
+  margin: 0 0 var(--ric-space-8);
+  font-size: var(--ric-font-size-20);
+  font-weight: var(--ric-font-weight-semibold);
+  line-height: var(--ric-line-height-heading);
+}
+
+.dialog-body {
+  margin: 0 0 var(--ric-space-16);
+  color: var(--ric-color-text-secondary);
+  line-height: var(--ric-line-height-body);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ric-space-8);
+}
+
+.secondary-button,
+.danger-button {
+  min-height: var(--ric-control-height);
+  padding: 0 var(--ric-space-16);
+  border: var(--ric-border-width) solid transparent;
+  border-radius: var(--ric-radius-sm);
+  cursor: pointer;
+}
+
+.secondary-button {
+  background: var(--ric-color-bg-surface);
+  border-color: var(--ric-color-border-control);
+  color: var(--ric-color-text-primary);
+}
+
+.danger-button {
+  background: var(--ric-color-danger-default);
+  color: var(--ric-color-on-danger);
+}
+
+.secondary-button:disabled,
+.danger-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

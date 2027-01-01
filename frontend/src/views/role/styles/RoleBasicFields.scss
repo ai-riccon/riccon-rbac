@@ -1,0 +1,52 @@
+.role-basic-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-16);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-4);
+
+  label {
+    font-size: var(--ric-font-size-14);
+    font-weight: var(--ric-font-weight-medium);
+    color: var(--ric-color-text-primary);
+  }
+
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: var(--ric-space-8);
+    border: var(--ric-border-width) solid var(--ric-color-border-control);
+    border-radius: var(--ric-radius-sm);
+    background: var(--ric-color-bg-surface);
+    color: var(--ric-color-text-primary);
+    font: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    background: var(--ric-color-bg-disabled);
+    color: var(--ric-color-text-disabled);
+  }
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--ric-color-text-muted);
+  font-size: var(--ric-font-size-12);
+}
+
+.field-error {
+  margin: 0;
+  color: var(--ric-color-danger-text);
+  font-size: var(--ric-font-size-12);
+}

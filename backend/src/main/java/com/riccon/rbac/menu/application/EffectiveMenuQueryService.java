@@ -1,5 +1,6 @@
 package com.riccon.rbac.menu.application;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,10 +12,12 @@ import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.riccon.rbac.menu.api.MenuPermissionNode;
 import com.riccon.rbac.menu.api.MenuQueryApi;
 import com.riccon.rbac.menu.domain.MenuEnableStatus;
 import com.riccon.rbac.menu.domain.MenuNode;
 import com.riccon.rbac.menu.domain.MenuNodeRepository;
+import com.riccon.rbac.menu.domain.MenuType;
 
 /**
  * IF-MENU-06 菜单节点自身及全部祖先启用状态最小实现，实时查询数据库不缓存授权结果。
@@ -52,6 +55,47 @@ public class EffectiveMenuQueryService implements MenuQueryApi {
                     && isEffective(node.id(), nodes)) {
                 result.add(node.id());
             }
+        }
+        return result;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<MenuPermissionNode> findPermissionNodesByIds(Collection<Long> menuIds) {
+        if (menuIds == null || menuIds.isEmpty()) {
+            return List.of();
+        }
+        List<MenuNode> rows = menuNodeRepository.findAllActive();
+        Map<Long, MenuNode> nodesById = new HashMap<>();
+        Map<Long, NodeData> nodes = new HashMap<>();
+        if (rows != null) {
+            for (MenuNode node : rows) {
+                nodesById.put(node.id(), node);
+                nodes.put(
+                        node.id(),
+                        new NodeData(
+                                node.id(),
+                                node.parentId(),
+                                node.permissionCode(),
+                                node.enableStatus() == MenuEnableStatus.ENABLED));
+            }
+        }
+        List<MenuPermissionNode> result = new ArrayList<>();
+        for (Long menuId : new LinkedHashSet<>(menuIds)) {
+            if (menuId == null) {
+                continue;
+            }
+            MenuNode node = nodesById.get(menuId);
+            if (node == null || node.menuType() == MenuType.DIRECTORY) {
+                continue;
+            }
+            result.add(new MenuPermissionNode(
+                    node.id(),
+                    node.parentId(),
+                    node.menuName(),
+                    node.menuType().label(),
+                    node.permissionCode(),
+                    isEffective(node.id(), nodes)));
         }
         return result;
     }
