@@ -1,0 +1,207 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-config-01-01-dictionary-revised.md",
+  "target_hash": "sha256:83a91795d66cb63cbad70dbc566ec66198fdfe5aa99f723cec33dd85cc4f7249",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 1,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/tasks/rbac/rbac-task-config-01-01-dictionary-revised.md:64（文首依据行）对照 :81（§2 task-refs）与 :127-130（§3 MOD-CONFIG 投影 §9）",
+      "summary": "文首依据行仅列出 MOD-CONFIG 第 4、7、11 节，而本文档 §2 引用表声明需读章节为 4、7、9、11，§3 生成区也实际投影了 MOD-CONFIG §9「非功能需求（业务口径）」；依据行漏列第 9 节，与同文档引用声明不一致。",
+      "evidence": "第 64 行原文：“MOD-CONFIG 第 4、7、11 节”；第 81 行 task-refs 表：“| MOD-CONFIG | 模块需求文档 | docs/requirements/rbac/config/config-mod.md | v1.0 | 4、7、9、11 | 8a94185bbfca |”；第 127-130 行生成区包含“## 9. 非功能需求（业务口径）”及其安全/性能/一致性条目。",
+      "suggestion": "将文首依据行中的“MOD-CONFIG 第 4、7、11 节”改为“MOD-CONFIG 第 4、7、9、11 节”以与 §2 引用表及 §3 生成区一致；不改动 §3 生成区，修改后重跑 lint 与 docpack verify 并重新进入审查周期确认。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:83a91795d66cb63cbad70dbc566ec66198fdfe5aa99f723cec33dd85cc4f7249",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 1
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T01:54:21.537Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d32ecc0e7ffdoLdcZt3X2ySX9E",
+    "critic_session": "ses_d2beb1e62ffdbLWFD7x7736Pwp",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "TASK 第 64 行标注“本文档由 Agent 生成，依据：PRD-100 第 5、6、8 节（GBR-02）…UIUX-RBAC-001 v1.4 第 1 至 5 节”，并写明 v1.1 由 CR-20270102-004 增补写域；§2 task-refs 表逐项列出来源文档、定位、版本、需读章节与校验值。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TASK v1.1 由 CR-20270102-004 驱动且仅扩充 write_scope/任务步骤/自测/风险；原 v1.0 原样归档 docs/.archive/20270101/docs/tasks/rbac/rbac-task-config-01-01-dictionary.md（git blob 3c81f93248a6c6580c2111692eef9e3c6f5f079e 与 HEAD 原文件一致），未反向修改 PRD/MOD/FEAT/TD/API/DB/UIUX；change impact exit 0（changed=1，related=2，missing=0）。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "3.1 文件命名",
+      "verdict": "compliant",
+      "evidence": "替代文件名 rbac-task-config-01-01-dictionary-revised.md 保留原编号段且 code: TASK-CONFIG-01-01 一致；原路径文件归档到 docs/.archive/20270101/docs/tasks/rbac/rbac-task-config-01-01-dictionary.md，task-list.md 链接已同步为 revised 文件；trace exit 0 findings=0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "frontmatter 为 version: v1.1（高于原版本 v1.0），并填写 原文档版本: v1.0、变更来源: CR-20270102-004、替代文档: docs/.archive/20270101/docs/tasks/rbac/rbac-task-config-01-01-dictionary.md；变更记录保留 v1.0 并追加 v1.1，task-list.md 版本递增至 v3.7。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "change-map 表登记 TASK-CONFIG-01-01 由 v1.0 修改为 v1.1 并说明旧 v1.0 归档、AC/FR/TC/blocked_by 沿用；frontmatter write_scope 11 项与 §5 写域表 11 行逐项比对完全一致；lint 与 trace 均 exit 0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "5.2 失效与阻塞",
+      "verdict": "compliant",
+      "evidence": "docpack verify --task TASK-CONFIG-01-01 exit 0（ok=true tasks=1）；§3 manifest 为 v=1 mode=focused scope=covers_ac complete=true total_bytes=113480，生成区声明、来源版本、doc_hash/slice_hash 与 §2 校验值校验通过；trace exit 0 findings=0，无悬空引用。§2 沿用定稿基线版本（TD v1.7/API v1.1/DB v1.9）按 §6.1 解析归档旧版本切片，当前活动上游 v1.8/v1.2/v1.10 对该任务契约口径未变。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "原 v1.0 位于 docs/.archive/20270101/docs/tasks/rbac/rbac-task-config-01-01-dictionary.md（镜像原相对路径），git hash-object 与 HEAD:docs/tasks/rbac/rbac-task-config-01-01-dictionary.md 均为 3c81f93248a6c6580c2111692eef9e3c6f5f079e；TASK frontmatter 替代文档指向该归档路径，change-map 标注旧定义沿用；日期批次沿用 20270101 已在 CR §4 登记偏差说明，trace 的 LINEAGE-ARCHIVE-TRACE/BASELINE-IMMUTABLE 零 error。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "TASK 第 64 行、§9 与变更记录均如实标注 Agent 生成与依据，未预写 Critic 通过结论；本次由与作者会话 ses_d32ecc0e7ffdoLdcZt3X2ySX9E 隔离的只读子会话 ses_d2beb1e62ffdbLWFD7x7736Pwp 完成独立审查。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "1.4 Agent 生成代码的要求",
+      "verdict": "compliant",
+      "evidence": "TASK write_scope 精确限定 P09 页面、API/store、路由模块及两个共享路由/导航文件与对应单测；§5/§7 明确不修改 main.ts、依赖清单/锁文件与既有守卫逻辑，仅做导入/挂载/ROUTE_GROUPS 增项；与 frontend/src/router/index.ts 及 navigation.ts 现状可行。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "10.1 代码分割与按需引入",
+      "verdict": "compliant",
+      "evidence": "TASK §4 第 6 条与 §5 写域表明确由 frontend/src/router/modules/config-dict.ts 定义 `/dicts` 延迟加载路由并挂载到 AdminLayout 子路由；现有 frontend/src/router/modules/audit.ts、role.ts 等均采用 `() => import(...)` 懒加载路由模块数组约定。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "2.6 依赖管理",
+      "verdict": "compliant",
+      "evidence": "TASK §7 风险行明确“不修改 main.ts/依赖清单/锁文件”，CR §3 亦要求不新增依赖、不修改 frontend/package.json/锁文件；本次写域仅增补既有 Vue Router 路由/导航文件，无新增依赖。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "12.1 测试范围",
+      "verdict": "compliant",
+      "evidence": "TASK §4 第 7 条与 §6 新增 P09 路由/导航映射自测要求（路由定义字段、AdminLayout 挂载、sys:dict:list→/dicts 映射、首个可见叶子与权限过滤），写域包含 frontend/tests/unit/config-dict/**；§4 第 6 条同时要求 P09 加载/空/失败/无权限/只读状态与字段级错误提示覆盖。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.4 接口测试",
+      "verdict": "compliant",
+      "evidence": "TASK 新增写域 backend/src/test/java/com/riccon/rbac/config/DictApiIT.java（类 com.riccon.rbac.config.DictApiIT）并保留 config/dict/** 辅助夹具；§4/§6 要求覆盖 TC-CONFIG-01-001 至 023、025 至 031 标识对应的接口成功/参数校验/未登录与无权限/重复提交幂等/版本冲突/审计断言，契约测试 Api006ConfigContractTest#openapiMatchesApiDoc 在写域内并可对应 TC-CONFIG-01-024。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.3 需求追溯",
+      "verdict": "compliant",
+      "evidence": "frontmatter covers_ac 保持 AC-CONFIG-01-01 至 AC-CONFIG-01-16 共 16 条，与 task-list.md 第 196-211 行开发任务列及第 257 行任务索引一致；本次未增删 AC/TC/blocked_by；§6 自测逐项覆盖 16 条 AC，tc-config-feat-01 的 TC 编号与自动化类名在 TASK §4/§6 引用的 DictApiIT/Api006ConfigContractTest 可承接。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.4 命名",
+      "verdict": "compliant",
+      "evidence": "docs/testing/rbac/config-feat-01-test-cases.md 第 19-49 行登记 001-023、025-031 的自动化测试标识为 com.riccon.rbac.config.DictApiIT#方法名，024 为 com.riccon.rbac.contract.Api006ConfigContractTest#openapiMatchesApiDoc；TASK §4 第 7 条与 §6 明确按 TC 自动化测试标识命名用例方法且写域覆盖对应文件路径。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-config-01-01-dictionary-revised.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=19389ms; errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-CONFIG-01-01",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] docpack verify: ok=true tasks=1 exitCode=0；OK docs/tasks/rbac/rbac-task-config-01-01-dictionary-revised.md [生成区 114.1KB / 总计 130.2KB]，manifest total_bytes=113480 complete=true；仅提示生成区 114KB 超 64KB 建议上限软告警（最大来源 UIUX-RBAC-001 49.6KB），已在 TASK §7 与 task-list §6 DIFF-TASKLIST-001 登记。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true exitCode=0 checked=93 findings=0 duration=17621ms; errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=17501ms; errors=0 warnings=0；task-list v3.7 链接已指向 revised 文件且拼合生成区 total_bytes 合计 2,016,218 与 §6 一致。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-004-config-dict-scope-and-route-wiring.md --json",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 complete=true；targets 1（TASK-CONFIG-01-01 已同步），related 2（TASK-AUDIT-01-02 核对无需修改、task-list 活文档更新），missing=[] findings=[]。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20270102-004-config-dict-scope-and-route-wiring.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=15002ms; errors=0 warnings=0。"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "mode": "initial",
+    "dimensions": {
+      "spec-correctness": "pass：covers_ac 16 条、AC/FR/TC/blocked_by 与 v1.0 及 task-list 一致；未新增或改变需求口径；CR 仅补写域与路由/导航实现步骤。",
+      "consistency-traceability": "pass（1 minor）：write_scope 11 项与 §5 表完全一致，frontmatter 版本/原文档版本/变更来源/替代文档与 change-map 完整，归档 blob 与 HEAD 原文件一致；仅文首依据行漏列 MOD-CONFIG §9（minor，不阻断）。",
+      "api-db-uiux": "pass：未改变 API-RBAC-006 接口/字段/错误码或 DB 表结构；/dicts 与 sys:dict:list 可在 UIUX-RBAC-001 v1.4 第 30、58 行核对；路由懒加载与 UIUX P09 一致。",
+      "implementation-correctness": "pass：共享路由/导航文件已纳入写域，与现有 router/modules 懒加载数组、AdminLayout children 挂载和 navigation.ts collectPermissionRoutes/ROUTE_GROUPS 机制可落地；TASK-AUDIT-01-01 已在执行顺序 9 交付，本任务顺序 10 不与并行 TASK-CONFIG-02-01 写域重叠；尚未开始实现并如实标注。",
+      "tests-evidence": "pass：§4/§6 新增 DictApiIT、Api006ConfigContractTest 与前端路由/导航单测要求，覆盖 16 条 AC 与写操作成功/失败审计；TC-CONFIG-01 自动化标识与类路径匹配；本任务未宣称已执行测试或伪造证据。",
+      "security-readability": "pass：无凭据/敏感数据；文档无模板占位与模糊完成语；仅保留既有 114KB 生成区软告警，已在 §7 与 task-list DIFF-TASKLIST-001 登记风险与关闭条件。"
+    },
+    "not_covered": [
+      "本任务代码实现、Maven/Vitest 执行、JUnit XML、DELIVERY 与 G5 门禁尚未开始，不在本次规划文档审查范围。",
+      "CR-20270102-004 本身与 TASK-AUDIT-01-02 等关联文档的独立 Critic 结论不在本次单一目标审查范围。",
+      "archive 批次从 20270101 迁移至 20270102 需具备权限的人工/工具执行，本次只读审查未改动归档路径。"
+    ],
+    "consistency_checks": {
+      "write_scope_alignment": "frontmatter write_scope 11 项与 §5 写域表 11 行逐项完全一致（新增 backend/src/test/java/com/riccon/rbac/config/DictApiIT.java、frontend/src/router/index.ts、frontend/src/layout/navigation.ts 三项）；task-list 执行顺序 10 与 blocked_by（TASK-AUDIT-01-01、TASK-ROLE-02-01、TASK-AUTH-01-02）一致。",
+      "task_list_consistency": "task-list.md version v3.7，§2 链接 rbac-task-config-01-01-dictionary-revised.md，§4 第 196-211 行 16 条 AC 的 TASK/TC 映射未变，§5 任务索引覆盖 AC 与 FR 不变；§6 登记本次 v1.1 变更与 113,480 字节生成区，全 17 个活动 TASK manifest total_bytes 实测合计 2,016,218 与记录一致。",
+      "upstream_and_generated_context": "docpack verify exit 0，complete=true、total_bytes=113480；§2 引用值/路径与 §3 manifest 一致，与 v1.0 生成区正文逐字一致（未手改）。TD v1.7/API v1.1/DB v1.9 为定稿基线归档切片（按文档与知识管理规范 6.1 解析归档旧版本），活动上游 v1.8/v1.2/v1.10 对字典任务契约未变；UIUX-RBAC-001 v1.4 §1.2/§1.3/§2.3 的 `/dicts` 与 `sys:dict:list` 与任务一致。",
+      "tc_binding": "16 条 AC 均有 TC-CONFIG-01-001 至 024 映射；001-023、025-031 自动化标识为 com.riccon.rbac.config.DictApiIT#方法名（对应新增写域文件），024 为 com.riccon.rbac.contract.Api006ConfigContractTest#openapiMatchesApiDoc（既有写域）；TASK §4 第 7 条与 §6 已显式绑定两类测试。",
+      "archive_and_lineage": "原 v1.0 文件已 git rename 至 docs/.archive/20270101/docs/tasks/rbac/rbac-task-config-01-01-dictionary.md，git rev-parse HEAD 原 blob 与 git hash-object 归档文件均为 3c81f93248a6c6580c2111692eef9e3c6f5f079e；TASK v1.1 与 CR/task-list 变更一致。"
+    },
+    "machine_gates": [
+      "lint revised TASK: exit 0 ok=true checked=1 findings=0 errors=0 warnings=0",
+      "docpack verify TASK-CONFIG-01-01: exit 0 ok=true tasks=1 complete=true total_bytes=113480（仅 >64KB 软告警，已登记风险）",
+      "trace --repo-root .: exit 0 ok=true checked=93 findings=0 errors=0 warnings=0",
+      "lint task-list.md: exit 0 ok=true checked=1 findings=0 errors=0 warnings=0",
+      "change impact CR-20270102-004: exit 0 ok=true complete=true changed=1 related=2 missing=0",
+      "lint CR-20270102-004: exit 0 ok=true checked=1 findings=0 errors=0 warnings=0"
+    ],
+    "notes": "只读审查：除写入本报告 .sdlc/review-packs/20270102-cr-20270102-004-task-report.json 外未修改任何审查材料、目标文档、关联文档、代码、证据或 .sdlc/reviews/。目标文档实测 SHA-256 与 review pack target_hash 一致。审查会话 ses_d2beb1e62ffdbLWFD7x7736Pwp 与作者会话 ses_d32ecc0e7ffdoLdcZt3X2ySX9E 隔离。"
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:b66305eb508d68672e376d4bb83090e10647c33d7bd46a6e4a03114f2efa9f53"
+}
