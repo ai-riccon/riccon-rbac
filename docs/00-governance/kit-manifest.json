@@ -3,7 +3,7 @@
   "packVersion": "4.1.0",
   "templateVersion": "v4.0",
   "installedAt": "2026-12-29T22:31:30+08:00",
-  "updatedAt": "2027-01-02T22:38:29+08:00",
+  "updatedAt": "2027-01-03T00:45:47+08:00",
   "replacePrefixes": [
     "contracts/",
     "docs/00-governance/templates/",
@@ -32,7 +32,7 @@
     },
     ".opencode/plugins/sdlc-guard.js": {
       "policy": "replace",
-      "kitSha256": "8703935cada975d056c4c59ed6ee1c57f62b38ceb6ec88560022912df3324f58"
+      "kitSha256": "674e88f55e9fdd8019457fdbd3f9f16d32836a8fd6aefb38a4dbc7ab4540f042"
     },
     ".sdlc/guard-policy.json": {
       "policy": "seed",
@@ -145,7 +145,7 @@
     },
     "docs/00-governance/scripts/sdlc-gate.cjs": {
       "policy": "replace",
-      "kitSha256": "ceaf936a058df5bb79541d61aa2af5d4f629579b11420912d151a5d87f120008"
+      "kitSha256": "2a295044c351cfda4c79942fac8aaadd7a100b4c2ca8897cf9aacd4dcd6b36c4"
     },
     "docs/00-governance/seed/intent-template.md": {
       "policy": "seed",
@@ -277,7 +277,7 @@
     },
     "docs/README.md": {
       "policy": "seed",
-      "kitSha256": "33a5cb2930237a720cdd56522e399b28ec84675d553d53c15b4b42536490361e"
+      "kitSha256": "09a8724f214f0e232ed2ba4254b8e2a7974e5c23ed34600f765b3d279dc07296"
     },
     "docs/requirements/.gitkeep": {
       "policy": "seed",
