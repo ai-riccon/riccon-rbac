@@ -1,35 +1,36 @@
 {
   "schema_version": "critic-result/v1",
   "target": "docs/testing/rbac/menu-feat-01-test-cases.md",
-  "target_hash": "sha256:d1f3ba5e8b3dbbefbb5d43d36361a319f33b856bf965605f6da1c41bd8b2d7d3",
+  "target_hash": "sha256:d752cfcc5b311c565ad41e33a7dae1e126fb58b5b1604df42616669cdb80586c",
   "verdict": "pass",
   "blocking_count": 0,
-  "finding_count": 0,
-  "findings": [],
+  "finding_count": 1,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "spec-correctness",
+      "location": "docs/testing/rbac/menu-feat-01-test-cases.md:404-409,415",
+      "summary": "§3 设计方法中『等价类划分』仅汇总 27 条用例，遗漏契约用例 TC-MENU-01-023 与集成用例 TC-MENU-01-029，与文档 29 条用例总数及 §4 类型统计不一致（上一轮已列 minor，本轮仍存在，不构成阻断）。",
+      "evidence": "第404行等价类清单：正向类 9 条 + 异常类 14 条 + 权限类 1 条 + 边界类 3 条 = 27 条，未包含 TC-MENU-01-023（契约-正向）与 TC-MENU-01-029（集成-正向）；实测 §3 内唯一 TC 编号共 27 个，缺失 TC-MENU-01-023、TC-MENU-01-029；第409行声明本文件共 29 条（接口 27、契约 1、集成 1）；第415行 §4 表统计正向 11。对照 docs/standards/testing-standard.md 4.2『用例设计必须应用以下方法并留下记录』。",
+      "suggestion": "在 §3 等价类划分中补列 TC-MENU-01-023、TC-MENU-01-029（或单列契约/集成正向类），使分类记录覆盖全部 29 条用例并与 §4 正向 11 条统计一致。"
+    }
+  ],
   "attempts": [
     {
-      "target_hash": "sha256:d1f3ba5e8b3dbbefbb5d43d36361a319f33b856bf965605f6da1c41bd8b2d7d3",
+      "target_hash": "sha256:d752cfcc5b311c565ad41e33a7dae1e126fb58b5b1604df42616669cdb80586c",
       "verdict": "pass",
       "blocking_count": 0,
-      "finding_count": 0
+      "finding_count": 1
     }
   ],
   "provenance": {
     "pack_version": "4.1.0",
     "kit_version": "4.1.0",
     "template_version": "v4.0",
-    "gate_bundle_sha256": "6a1f5535eca72e56010620c7d542e594abf27f828284706547313e2945f501fb",
-    "node_version": "v26.12.1",
-    "timestamp": "2026-12-31T09:19:12.980Z"
+    "gate_bundle_sha256": "14d68127412c34bbb2e7f16caf486f30fc56a06de1e2cce2c6908167da9cf926",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T11:43:47.241Z"
   },
-  "bundle_hash": "sha256:7bc6c5a918a88ed72de149717d32a24fe8b6fa93fe0f0105fd226ee0301f1b15",
-  "bundle_size": 4,
-  "bundle_targets": [
-    "docs/testing/rbac/role-feat-01-test-cases.md",
-    "docs/testing/rbac/role-feat-02-test-cases.md",
-    "docs/testing/rbac/menu-feat-01-test-cases.md",
-    "docs/testing/rbac/dept-feat-01-test-cases.md"
-  ],
   "review_policy": {
     "source": "file",
     "sessionIsolation": "enforce",
@@ -40,98 +41,181 @@
     "warnings": []
   },
   "session": {
-    "author_session": "author-2026-12-31-a1",
-    "critic_session": "critic-l1-2026-12-31-r1",
+    "author_session": "ses_d2ab6f00bffesKkuWIuqRAiws6",
+    "critic_session": "ses_d29ce82b0ffek49Z2GG7D2UM1g",
     "isolated": true
   },
   "standards_checked": [
     {
       "standard": "docs/standards/testing-standard.md",
-      "clause": "3.3 契约测试",
-      "verdict": "compliant",
-      "evidence": "已核对 7 份契约测试（TC-AUTH-01-021、TC-USER-01-027、TC-ROLE-01-021、TC-MENU-01-023、TC-DEPT-01-020、TC-CONFIG-01-024、TC-AUDIT-01-037）：均比对 OpenAPI 3.1 与 API 文档的 path/method/operationId、统一信封、错误码枚举、x-idempotent 与 bearerAuth 声明，并对 OpenAPI 参数约束生成负向用例及验证无 token 401/100002、无权限 403/100003。脚本复核 7 份 OpenAPI 的 x-error-codes 并集与 API 文档 §1 错误码登记表集合双向差集均为空，全部非豁免写接口 x-idempotent=true 且 Idempotency-Key required=true，豁免接口 x-idempotent=false。"
-    },
-    {
-      "standard": "docs/standards/testing-standard.md",
-      "clause": "3.4 接口测试",
-      "verdict": "compliant",
-      "evidence": "接口测试 262 条结合 7 条契约测试：61 个公开 HTTP 接口均有成功断言、参数规则负向用例（契约测试统一按 required/type/enum/长度生成并断言 400/100001，接口用例补充业务参数校验码）、无 token（401/100002）与无权限（403/100003）断言；含数据范围越权的接口均使用他人标识（如 TC-USER-01-020/021/022 使用 U_D2）；全部非豁免写接口均有缺失幂等键 100001、同键同参重放 Idempotent-Replay=true、同键异参 409/100006 与跨用户复用同键冲突用例，编辑/启停/删除等带版本接口有 100005 乐观锁冲突用例。"
-    },
-    {
-      "standard": "docs/standards/testing-standard.md",
-      "clause": "3.5 集成测试",
-      "verdict": "compliant",
-      "evidence": "18 条集成测试覆盖 Flyway 迁移（TC-USER-01-036）、事务回滚与无部分写入（TC-AUTH-01-027、TC-USER-01-035）、Redis 失败关闭（TC-AUTH-01-026）、独立审计留痕失败失败关闭（TC-USER-01-034、TC-AUDIT-01-033、TC-AUDIT-01-034，重试上限断言≤4 次并断言 ERROR/P1 告警）、导出流超时/中断（TC-AUDIT-01-035）及写接口幂等协作矩阵（AUTH-02-026、USER-01-038、ROLE-01-030、ROLE-02-025、MENU-01-029、DEPT-01-026、CONFIG-01-031、CONFIG-02-022），与 TP §2 列出的 18 条完全一致。"
-    },
-    {
-      "standard": "docs/standards/testing-standard.md",
       "clause": "4.1 用例要素",
       "verdict": "compliant",
-      "evidence": "脚本解析全部 291 条用例详情：唯一编号、名称、类型与层级、优先级（P0/P1 对应契约/模板约定，遵循规范 1.1 与模板）、关联验收标准、前置条件、操作步骤、预期结果与依据八项齐全；索引表与详情的名称、类型、优先级、关联 AC 完全一致；预期结果均给出具体 HTTP 状态码/业务码、字段值、DB 状态或界面元素断言（审计模块 TC-AUDIT-01-022 的 405 预期来源问题在单独报告中按 11.3 处理）。本批 role-feat-02 中 TC-ROLE-02-016 步骤 2 未定义符号与 TC-ROLE-02-025 步骤 4/5 少带必填参数属于局部参数精确度 minor（步骤 1/其它同域用例可验证对应口径，八要素与预期值均具体存在），已作为 minor 列入 findings，不构成要素缺失。"
+      "evidence": "§1 索引 29 行与 §2 的 29 个 ### 用例标题一一对应（TC-MENU-01-001 至 029）；逐条核对均含唯一标识、名称、类型与层级、优先级、关联验收标准、前置条件、操作步骤、预期结果、依据八项要素，预期结果含 HTTP 状态码、业务错误码与字段值（如 TC-004 返回 HTTP 409/code=140002、TC-012 返回 HTTP 403/code=100003、TC-024 响应头 Idempotent-Replay=true）。"
     },
     {
       "standard": "docs/standards/testing-standard.md",
       "clause": "4.2 设计方法",
-      "verdict": "compliant",
-      "evidence": "10 份 TC §3 均按实际用例编号记录等价类划分、边界值分析、状态迁移分析、条件组合分析与异常注入清单；脚本核对每条 AC 均有与其同类型（正向/边界/异常/权限）的用例覆盖（10 个特性同名类型匹配缺失均为 0）；模块间交互依 TD §5.3 为同进程同步调用，上游未定义下游超时语义处不臆造预期，失败路径聚焦 AC/契约明确的 Redis 不可用、审计写入失败、事务回滚、幂等冲突与导出超时/中断。"
+      "verdict": "deviation",
+      "evidence": "§3 已记录等价类、边界值、状态迁移、条件组合与异常路径（并说明本特性未设计下游依赖故障注入），但第404行等价类清单合计 27 条（正向9+异常14+权限1+边界3），遗漏 TC-MENU-01-023 与 TC-MENU-01-029，未覆盖全部 29 条用例（见 minor finding）。"
     },
     {
       "standard": "docs/standards/testing-standard.md",
       "clause": "4.3 需求追溯",
       "verdict": "compliant",
-      "evidence": "173 条 AC（FEAT §6 验收标准表）全部至少被一份 TC 的“关联验收标准”列引用（脚本核对无遗漏 AC）；291 条用例每条均关联至少 1 条真实 AC，无幽灵 AC 或孤立无来源用例；用例预期中的阈值/字段/权限标识与 AC 文本核对未发现数值替换或弱化。"
+      "evidence": "FEAT-MENU-01 第 6 节定义 17 条 AC（AC-MENU-01-01 至 AC-MENU-01-17），本文件 29 条用例『关联验收标准』列全部引用上述 AC 且无缺失/额外 AC；聚合 10 份 TC 实测 291 条用例、173 个唯一 AC 被引用、291/291 结果通过；只读运行 node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/menu-feat-01-test-cases.md --junit .sdlc/evidence 退出码 0、findings=0。"
     },
     {
       "standard": "docs/standards/testing-standard.md",
-      "clause": "4.4 命名",
+      "clause": "7.5 执行记录",
       "verdict": "compliant",
-      "evidence": "全部 291 个 TC 编号匹配 TC-[A-Z][A-Z0-9]{1,15}-\\d{2}-\\d{3} 正则（门禁 lint 0 error），索引类型列按“接口/契约/集成/系统/文档核验-场景类”填写；用例名称均明确验证对象与预期结果（如“连续 5 次密码不匹配失败后第 6 次匹配密码仍被锁定拒绝”），无“测试登录”“验证正常”类空泛名称。"
+      "evidence": "真实证据 .sdlc/evidence/TASK-DEPT-01-03-junit.xml 实测 109 个 testsuite、676 个 testcase、0 failure/0 error/0 skipped；.sdlc/evidence/E2E-RBAC-junit.xml tests=5（menu\\menu-status-nav.spec.ts 2 条）0 failure/0 error/0 skipped、timestamp=2027-01-02T09:36:29.826Z；.sdlc/evidence/e2e/e2e-run.log 记录 5 passed (16.4s)；两用例 trace.zip 均存在（916516/844932 字节）；被测版本 v1.0.0 与执行环境见 TR v1.3 §1/§2。"
     },
     {
       "standard": "docs/standards/testing-standard.md",
-      "clause": "4.5 用例粒度",
+      "clause": "8.2 准出标准",
       "verdict": "compliant",
-      "evidence": "脚本逐条解析操作步骤编号计数：291 条用例步骤数均不超过 15 步且编号连续（按顶层步骤序号核对）；前置条件由本用例夹具创建或准备，未发现依赖其他用例执行结果的描述（正则检索“执行...TC-”“沿用上一用例”均为 0）。"
+      "evidence": "本文件 29/29 通过（P0 9/9、P1 20/20，失败0/阻塞0/未执行0）；活动测试报告 docs/testing/rbac/rbac-tr-v1.0.0-revised.md（TR-RBAC-v1.0.0 v1.3）§3 FEAT-MENU-01 行 29/29、9/9、20/20，合计 291/291、P0 143/143、P1 148/148；11 个缺陷（BUG-RBAC-001 至 011）均已关闭；TR §6 如实列明性能压测/EXPLAIN/渗透/人工读屏/真实后端 E2E 等未执行项且未写成通过。"
     },
     {
       "standard": "docs/standards/testing-standard.md",
-      "clause": "5.3 敏感数据",
+      "clause": "9.2 数据真实性",
       "verdict": "compliant",
-      "evidence": "10 份 TC 与 TP 扫描未发现真实手机号、证件号、银行卡号或真实密钥；测试密码统一引用 PWD_VALID_8/PWD_NEW_VALID 等环境变量夹具名（字面命中均为“lisi 当前密码”等中文指代而非明文），日志与审计断言明确要求不含密码明文、BCrypt 散列（$2a$/$2b$）与 captchaCode 值。"
-    },
-    {
-      "standard": "docs/standards/testing-standard.md",
-      "clause": "11.2 禁止的操作",
-      "verdict": "compliant",
-      "evidence": "全部 291 条用例“结果”列均为“未执行”、“证据”列均为“—”；TP §1/§2/§3/§5/§6/§7/§9 多处如实声明当前未执行测试、无 JUnit 与执行记录，未将未执行写成通过，未发现弱化断言以迁就实现或删除失败用例。"
+      "evidence": "逐条比对 §1 的 29 个自动化测试标识与 .sdlc/evidence/TASK-DEPT-01-03-junit.xml：29/29 均由 com.riccon.rbac.menu.MenuApiIT（28 条）与 com.riccon.rbac.contract.Api004MenuContractTest#openapiMatchesApiDoc（1 条）精确匹配且通过；文档第419行 109 suites/676 testcases 与 XML 实际一致；29 行结果全部为『通过』，E2E 2 条 menu-status-nav 通过并有 trace，未发现伪造或未执行写成通过。"
     },
     {
       "standard": "docs/standards/testing-standard.md",
       "clause": "11.3 生成测试的要求",
       "verdict": "compliant",
-      "evidence": "抽查并全量对照 173 条 AC 预期结果与覆盖 TC 的预期结果，业务阈值（5 次锁定/15 分钟、30 分钟空闲/8 小时绝对、密码默认 8~20 位与 90 天、90 天第 91 天拒绝、180 天日志保留、25 条分页 10/10/5、366 天跨度、并发 1/10 上限等）与错误码/HTTP 状态码均来自 FEAT AC、API 错误码表与 OpenAPI；除单审 audit 报告中已判 deviation 的 TC-AUDIT-01-022 外，未发现自造预期结果。"
+      "evidence": "第12行标注『本文档由 Agent 生成，依据：FEAT-MENU-01…v1.0 第4、6节、API-RBAC-004 v1.1…TD-RBAC-001 v1.8…ADR-0005、DB-RBAC-001 v1.10 与《测试规范》』；29 条用例『依据』行均引用 FEAT-MENU-01 §6 AC 与 API-RBAC-004 v1.1 §2.3；git diff 核对仅更新引用版本/路径、执行统计与变更记录并移除与菜单用例无关的密码夹具说明，测试步骤与预期结果未改动、未弱化断言。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "变更记录保留 v1.0（2026-12-31）与 v1.1（2027-01-02）连续条目，仅追加未删除历史，v1.1 与 frontmatter version: v1.1 一致。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "G6 原地回填结果/证据/统计符合 4.3 允许范围（变更来源 CR-20270102-007），测试设计未变；git status 显示仅 10 份 TC 文档被修改，上游设计/需求文档未被反向改写；下游引用已同步刷新为活动上游版本：API-RBAC-004 v1.1（rbac-api-004-menu-revised.md frontmatter version v1.1）、TD-RBAC-001 v1.8（rbac-td-001-architecture-revised-v3.md frontmatter version v1.8）、DB-RBAC-001 v1.10（rbac-db-001-architecture-revised-v5.md frontmatter version v1.10）、活动 TR 替代版 rbac-tr-v1.0.0-revised.md（v1.3）。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "5.1 同步更新",
+      "verdict": "compliant",
+      "evidence": "第419、425行测试报告路径已更新为真实存在的 docs/testing/rbac/rbac-tr-v1.0.0-revised.md；第12行与全部 29 条依据行引用活动版本 API-RBAC-004 v1.1、TD-RBAC-001 v1.8，文档头 DB-RBAC-001 v1.10，TC-023 前置条件引用真实存在的 rbac-api-004-menu-revised.openapi.yaml（与 Api004MenuContractTest.java 实际读取文件一致）；全文不再出现旧 TR 路径 rbac-tr-v1.0.0.md、已归档版本 v1.7/v1.9 与旧 OpenAPI 文件名；第425行缺陷登记引用的 rbac-bugs.md（BUG-RBAC-001 至 003）与 rbac-20270102-bugs.md（BUG-RBAC-004 至 011）均真实存在且编号一致；全部反引号路径与证据路径实测存在。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "8.1 生成标注与复核",
+      "verdict": "compliant",
+      "evidence": "第12行以引用块标注『本文档由 Agent 生成，依据：…』并写明需求/接口/技术方案/ADR/数据库来源及《测试规范》；本次为全新只读 Critic 复核，报告仅陈述已实测证据，不预填审查通过结论。"
     },
     {
       "standard": "docs/standards/agent-collaboration-guideline.md",
       "clause": "3.1 输出标注与依据",
       "verdict": "compliant",
-      "evidence": "1 份 TP 与 10 份 TC 文首均有“本文档由 Agent 生成，依据：...”标注并列出 FEAT/AC 与 API/TD/DB/ADR 依据编号；TP 与各 TC 各节末附“依据与引用”“可核对证据或未验证说明”，区分设计约定与事实（未执行即写明未执行）。"
-    },
-    {
-      "standard": "docs/standards/agent-collaboration-guideline.md",
-      "clause": "3.3 自动独立 Critic 复核",
-      "verdict": "compliant",
-      "evidence": "本轮为全新只读会话独立复核：lint 11 份 0 error，trace 全仓 exit=0、findings=0，使用 review pack 原始 target/target_hash/bundle_hash 提交；critic_session.session_id=critic-l1-2026-12-31-r1 与 --author-session author-2026-12-31-a1 不同且 isolated=true；本轮不修改被审文档，发现的问题仅写入报告。"
+      "evidence": "文首第12行标注文档由 Agent 生成并列出 FEAT-MENU-01 v1.0 第4、6节、API-RBAC-004 v1.1 §2.3 API-RBAC-004-01 至 05、API-RBAC-003 §2.3 API-RBAC-003-09/13、TD-RBAC-001 v1.8 §4.5、ADR-0005、DB-RBAC-001 v1.10 与《测试规范》，引用编号均可核对存在。"
     },
     {
       "standard": "docs/standards/agent-collaboration-guideline.md",
       "clause": "3.4 证据分级与可核对",
       "verdict": "compliant",
-      "evidence": "报告 standards_checked 与 coverage.machine_evidence 记录本轮实际执行的 lint/trace 命令与退出码、脚本静态核对结果与具体文件行号，明确区分静态核验与未验证（运行时/JUnit）范围。"
+      "evidence": "29/29 通过结论对应实际存在的 .sdlc/evidence/TASK-DEPT-01-03-junit.xml（109 suites/676 testcases，0 failure/error/skipped，29 个自动化标识全部匹配）、E2E-RBAC-junit.xml（5 tests，menu-status-nav 2/2）及两份 trace.zip；本轮 lint 与 trace 只读命令实际退出码均为 0；第425行明确性能压测/EXPLAIN/渗透测试/人工读屏等未执行专项由 TR §6 披露，未写成通过。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "工作区仅 10 份 TC 文档存在未提交改动，未修改上游需求/设计文档；G6 结果/证据回填按 CR-20270102-007 授权原地执行且测试设计/断言未变；上游 active 版本引用同步刷新（API-RBAC-004 v1.1、TD-RBAC-001 v1.8、DB-RBAC-001 v1.10、TR v1.3），不存在下游反向改写上游或过期引用。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "5.1 禁止事项",
+      "verdict": "compliant",
+      "evidence": "核对真实 JUnit/E2E 证据未发现伪造结果、跳过或删除失败用例：29 条 TC 自动化标识在 TASK-DEPT-01-03-junit.xml 中全部存在且 PASS，0 failure/error/skipped；E2E 5/5（含 menu 2/2）日志与 trace 可核对；git diff 显示测试步骤与预期结果未被修改或弱化；未发现手改门禁/模板/契约。"
     }
   ],
-  "verification_runs": [],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/testing/rbac/menu-feat-01-test-cases.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=77207ms errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/menu-feat-01-test-cases.md --junit .sdlc/evidence",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true exitCode=0 checked=1 findings=0 duration=79930ms errors=0 warnings=0"
+    },
+    {
+      "command": "PowerShell: SHA256 hash of docs/testing/rbac/menu-feat-01-test-cases.md",
+      "exit_code": 0,
+      "summary": "实测文件 sha256=d752cfcc5b311c565ad41e33a7dae1e126fb58b5b1604df42616669cdb80586c，与 pack target_hash 一致；git show HEAD 版本 hash=sha256:bc8add0fc6e846bb9730f5b5ab21fc57ce1fba47f296cf265379b43e51fdee4b 与上一轮审查对象一致，未提交 diff 仅更新引用/统计/变更记录。"
+    },
+    {
+      "command": "Read-only Node verification: parse target index and evidence paths, TASK-DEPT-01-03-junit.xml, E2E-RBAC-junit.xml, e2e-run.log and aggregate 10 TC docs",
+      "exit_code": 0,
+      "summary": "索引 29 行全部为『通过』；5 类证据路径均存在；后端 JUnit 109 suites/676 testcases/0 failure/0 error/0 skipped，29/29 自动化标识精确匹配；E2E JUnit tests=5（menu 2条）0 failure/0 error/0 skipped，timestamp=2027-01-02T09:36:29.826Z，e2e-run.log 5 passed；10 份 TC 聚合 291 条全部通过（P0 143/143、P1 148/148），173 个唯一 AC 被引用。"
+    },
+    {
+      "command": "Read-only Node verification: active upstream frontmatter/versions, TR v1.3 FEAT-MENU-01 row, bug docs BUG ranges, OpenAPI 3.1.0 paths/operations/error codes, standards clause matching",
+      "exit_code": 0,
+      "summary": "rbac-tr-v1.0.0-revised.md v1.3 存在且 FEAT-MENU-01 行=29/29、9/9、20/20，合计 291/291；API-RBAC-004 v1.1、TD-RBAC-001 v1.8、DB-RBAC-001 v1.10 活动文件存在；rbac-bugs.md 含 BUG-RBAC-001 至 003、rbac-20270102-bugs.md 含 BUG-RBAC-004 至 011 且均已关闭；OpenAPI openapi=3.1.0、3 paths/5 operationIds、错误码 140001 至 140012 存在；全部 standards_checked 条款在对应规范文件命中。"
+    }
+  ],
   "manual_review": null,
-  "prev_record_hash": "sha256:20a2e7181b3430ba2e844e590a188a7476addf7b2a1ed5ce49c933cb289734d1",
-  "record_hash": "sha256:83248afa7210c96568b23c28f7045ef3702a8428045211fa6c72b42d7d812482"
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "pass_with_minor：29 条用例八要素齐全、17/17 AC 覆盖、测试设计未弱化；遗留上一轮 minor：§3 等价类清单合计 27 条遗漏 TC-MENU-01-023/029（不阻断）。",
+      "consistency-traceability": "pass：上一轮两条 major 均已关闭——TR 路径改为真实存在的 rbac-tr-v1.0.0-revised.md；上游依据统一为 API-RBAC-004 v1.1 / TD-RBAC-001 v1.8 / DB-RBAC-001 v1.10 与 rbac-api-004-menu-revised.openapi.yaml，与活动文件及契约测试读取路径一致；周期缺陷登记 rbac-bugs.md（001-003）与 rbac-20270102-bugs.md（004-011）存在且编号一致；无旧路径/过期版本残留。",
+      "api-db-uiux": "pass：错误码 140001 至 140012、统一信封、Idempotency-Key 幂等重放/100006 冲突、version 乐观锁 100005 与 API-RBAC-004 v1.1 及 OpenAPI 3.1.0 一致；TC-023 预期与 Api004MenuContractTest 实际断言一致（3 paths/5 operations、IF-MENU-06 不在 paths）。",
+      "implementation-correctness": "pass：对照上一轮审查 hash（HEAD=sha256:bc8add0f...）的 diff 仅更新引用版本/路径、缺陷登记路径、执行统计与变更记录，移除与菜单无关的密码夹具说明；测试步骤/预期结果/断言未变；29 条自动化标识均对应真实通过测试。",
+      "tests-evidence": "pass：TASK-DEPT-01-03-junit.xml 109 suites/676 testcases/0 failure/error/skipped，29/29 自动化标识匹配通过；E2E-RBAC-junit.xml 5 tests（menu-status-nav 2/2）0 failure/error/skipped，timestamp=2027-01-02T09:36:29.826Z 与 e2e-run.log 及 trace.zip 一致；29/29 统计与 TR v1.3 FEAT-MENU-01 29/29 一致；10 份 TC 291/291、173/173 AC 口径一致；无伪造/未执行写成通过。",
+      "security-readability": "pass：无真实凭据或敏感数据，测试数据为构造值；无占位符/TODO/待执行；上一轮变更记录 axe 不实表述已删除（全文 axe 0 命中）。"
+    },
+    "previous_round_findings": [
+      {
+        "summary": "major：测试报告引用已归档且不存在的 rbac-tr-v1.0.0.md",
+        "status": "closed",
+        "evidence": "第419、425行已改为 docs/testing/rbac/rbac-tr-v1.0.0-revised.md；Test-Path=True，frontmatter version v1.3、替代文档指向归档旧 TR；全文旧路径 0 命中。"
+      },
+      {
+        "summary": "major：上游依据引用过期设计版本与归档 OpenAPI 文件名",
+        "status": "closed",
+        "evidence": "第12行与全部 29 条依据行已为 API-RBAC-004 v1.1、TD-RBAC-001 v1.8，文档头 DB-RBAC-001 v1.10；TC-023 前置条件为 rbac-api-004-menu-revised.openapi.yaml，与活动文件及 Api004MenuContractTest.java 第24-25行读取路径一致；全文不再出现 v1.7/v1.9/rbac-api-004-menu.openapi.yaml。"
+      },
+      {
+        "summary": "minor：变更记录声称回填 axe 证据但文档无 axe 路径",
+        "status": "closed",
+        "evidence": "第432行变更说明已删除 axe 表述，全文 axe 0 命中。"
+      },
+      {
+        "summary": "minor：§3 等价类清单合计 27 条遗漏 TC-MENU-01-023/029",
+        "status": "still_open_minor",
+        "evidence": "第404行 9+14+1+3=27，§3 仅含 27 个唯一 TC 编号；第409行总数 29、第415行正向 11；保留为本报告 minor finding，不阻断。"
+      }
+    ],
+    "not_covered": [
+      "只读审查未重新执行后端 mvnw 测试、前端 Vitest 或 Playwright E2E，仅核对现有 JUnit/E2E/trace 证据与只读门禁命令",
+      "未逐条复跑10份TC之外的测试源码断言覆盖度，仅核对菜单相关 MenuApiIT、Api004MenuContractTest 与 E2E menu-status-nav 证据",
+      "未审查其他TC文档的同类引用问题（仅核对与本目标相关的上下游口径）"
+    ],
+    "machine_gates": {
+      "lint_exit_code": 0,
+      "trace_exit_code": 0,
+      "junit_total_suites": 109,
+      "junit_total_testcases": 676,
+      "junit_failures": 0,
+      "junit_errors": 0,
+      "junit_skipped": 0,
+      "menu_tc_automation_matches": "29/29",
+      "menu_e2e_cases": "2/2",
+      "e2e_timestamp": "2027-01-02T09:36:29.826Z",
+      "aggregate_tc": "291/291 通过（P0 143/143、P1 148/148）",
+      "aggregate_ac": "173/173 被TC引用覆盖"
+    }
+  },
+  "prev_record_hash": "sha256:2989f3c4e21fc4d2d7399f3d089bed669ec589a502381964dcf9df856603108c",
+  "record_hash": "sha256:b6c6c75a8bc28fe5a346662b7341bd745b25ac10b49bc98d1e8b1fcc678361c5"
 }
