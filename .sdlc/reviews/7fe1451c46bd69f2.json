@@ -1,0 +1,155 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-audit-01-01-audit-query-revised.md",
+  "target_hash": "sha256:d566e6ae5ae9f584bc2b1f8ae8a298877b64611647a584f4d8c0539fe598925b",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:d566e6ae5ae9f584bc2b1f8ae8a298877b64611647a584f4d8c0539fe598925b",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T00:27:36.984Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d32ecc0e7ffdoLdcZt3X2ySX9E",
+    "critic_session": "ses_d2c37ec73ffec0LJ4PDuCL2eFq",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "TASK 第 65 行标注“本文档由 Agent 生成，依据：PRD-100 第 5、6、8 节 ... UIUX-RBAC-001 v1.4 第 1 至 5 节”，并说明 v1.2 按 CR-20270102-003 增补路由/导航写域且 AC/FR/TC/blocked_by 不变。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TASK v1.2 由 CR-20270102-003 驱动，仅扩展 write_scope 至 frontend/src/router/index.ts 与 frontend/src/layout/navigation.ts 并同步 §1/§4/§5/§6/§7；原 v1.1 已归档，上游 AC/FR/TC/blocked_by 未反向改写；CR change impact exit 0 覆盖全部关联文档。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "TASK frontmatter version v1.2（高于原文档版本 v1.1），填写 原文档版本: v1.1、变更来源: CR-20270102-003、替代文档: docs/.archive/20270101/docs/tasks/rbac/rbac-task-audit-01-01-audit-query.md；变更记录新增 v1.2 且保留 v1.0/v1.1 历史。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "3.1 文件命名",
+      "verdict": "compliant",
+      "evidence": "替代文件名 rbac-task-audit-01-01-audit-query-revised.md 保留原编号段，code TASK-AUDIT-01-01 一致；原文件原样归档镜像相对路径 docs/.archive/20270101/docs/tasks/rbac/rbac-task-audit-01-01-audit-query.md（blob 与 HEAD 原文件一致），task-list 链接已同步。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TASK §5 写域表逐项与 frontmatter write_scope 一致（10 项，含新增 frontend/src/router/index.ts 与 frontend/src/layout/navigation.ts，未新增依赖或 main.ts）；第 803-807 行 change-map 表登记 TASK-AUDIT-01-01 v1.1→v1.2 修改并说明旧定义沿用；docpack verify exit 0、trace exit 0。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "1.4 Agent 生成代码的要求",
+      "verdict": "compliant",
+      "evidence": "TASK §4 第 7 条与 §5 明确仅改动 write_scope 内路由注册、导航权限映射与对应单测，§7 明确不新增依赖、不修改 frontend/package.json/锁文件、不触碰 frontend/src/main.ts；既有路由守卫/导航排序过滤规则保持不变。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "12.1 测试范围",
+      "verdict": "compliant",
+      "evidence": "TASK §6 增补前端路由/导航自测要求（验证路由模块导出与挂载、sys:audit:query→/audit 映射、首个可见叶子与权限过滤），§5 写域包含 frontend/tests/unit/audit/**；§4 第 7 条要求覆盖页面/路由/导航单测。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "2.6 依赖管理",
+      "verdict": "compliant",
+      "evidence": "CR §3 与 TASK §7 明确不新增依赖、不修改 frontend/package.json 与锁文件，本次仅使用 vue-router 既有 ROUTE_GROUPS/meta.permissionCode 机制扩展 auditRoutes。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "4.3 需求追溯",
+      "verdict": "compliant",
+      "evidence": "TASK covers_ac 保持 AC-AUDIT-01-01/02/03/04/06/07/09/10/11/15/16/17/18 共 13 条，与 task-list.md 第 224-241 行开发任务列和 §5 任务索引一致；本次未改动 AC/TC 映射。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-003-audit-route-navigation-wiring-scope.md --json",
+      "exit_code": 0,
+      "summary": "ok=true complete=true；TASK-AUDIT-01-01 为 changed 已同步，related 含 TASK-AUDIT-01-02、TASK-CONFIG-01-01、TASK-CONFIG-02-01、task-list，missing=[]。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20270102-003-audit-route-navigation-wiring-scope.md",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-audit-01-01-audit-query-revised.md",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-01",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1；生成区 136.3KB（total_bytes=136199）、coverage.complete=true；仅生成区超 64KB 建议上限软告警，§7 已登记风险。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "ok=true checked=91 findings=0 errors=0 warnings=0。"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "mode": "initial",
+    "dimensions": {
+      "spec-correctness": "pass",
+      "consistency-traceability": "pass",
+      "api-db-uiux": "pass",
+      "implementation-correctness": "pass",
+      "tests-evidence": "pass",
+      "security-readability": "pass"
+    },
+    "previous_minor_closure": [
+      {
+        "location": "docs/tasks/rbac/rbac-task-audit-01-01-audit-query-revised.md:737（§4 第 7 条）",
+        "status": "closed",
+        "evidence": "原 v1.1 第 7 条仅写页面/测试未区分路由定义与全局挂载职责；v1.2 第 737 行已明确“在 frontend/src/router/modules/audit.ts 定义并导出 /audit 延迟加载路由，在 frontend/src/router/index.ts 导入并挂载 auditRoutes 到 AdminLayout 子路由，并在 frontend/src/layout/navigation.ts 将 sys:audit:query 映射到 /audit”。与现有代码基线一致：frontend/src/router/index.ts:15-23 未导入 auditRoutes、:82-88 AdminLayout children 未展开 auditRoutes；frontend/src/layout/navigation.ts:17-24 ROUTE_GROUPS 未包含 auditRoutes，:35-49 collectPermissionRoutes 通过路由 meta.permissionCode 建立映射；既有路由模块（如 security-policy.ts）以绝对路径与 meta.permissionCode 定义，故新自测对 name/title/permissionCode 的约定与项目惯例一致。"
+      }
+    ],
+    "consistency_checks": {
+      "write_scope_alignment": "frontmatter write_scope 10 项与 §5 写域表 10 行逐项一致；新增两项均与 CR §2/§3 一致，且无其他活动 TASK 在后续调度顺序中占用 router/index.ts 或 layout/navigation.ts；TASK-MENU-01-03 的 frontend/src/layout/** 重叠已通过 task-list 将本任务调整至执行顺序 9（TASK-MENU-01-03 顺序 8 且已交付）解决。",
+      "upstream_and_generated_context": "docpack verify exit 0；§2 引用版本/校验值与 §3 生成区 manifest 一致（complete=true、total_bytes=136199、UIUX 校验值 a26d1d3bb087 与刷新后投影一致），AC/FR/TC/blocked_by 未变；任务所列 /audit 与 sys:audit:query 可在 UIUX-RBAC-001 §1.2/§2.3 与 API-RBAC-007 契约中核对，不引入上游未定义角色/阈值/字段。",
+      "task_list_consistency": "task-list.md version v3.5，TASK-AUDIT-01-01 链接指向 rbac-task-audit-01-01-audit-query-revised.md，执行顺序 9（无并行）、TASK-CONFIG-01-01/02-01 顺序 10（互为并行）、TASK-AUDIT-01-02 顺序 11；§6 DIFF-TASKLIST-001 合计 2,016,218 字节经只读汇总 17 个活动 TASK 生成区 total_bytes 校验一致，超 64KB 15 个/未超 2 个亦一致。",
+      "archive_and_lineage": "docs/.archive/20270101/docs/tasks/rbac/rbac-task-audit-01-01-audit-query.md 存在且 blob 与 HEAD 原文件一致（948f8a5a9293106e9ddac3b46cba5e8fe12520e8）；CR change impact exit 0 且 missing=[]。"
+    },
+    "not_covered": []
+  },
+  "prev_record_hash": "sha256:b99ed04b6d8b2a2373e580ff9340f6c4d95d18d5034e29d1560b0c74258d0638",
+  "record_hash": "sha256:48bba93d7612c7b5ecb715988a879072f5625d45df39cdd1854b79a5f4be2df1"
+}

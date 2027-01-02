@@ -1,0 +1,151 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/00-governance/changes/cr-20270102-003-audit-route-navigation-wiring-scope.md",
+  "target_hash": "sha256:8b573c3e7f645641ed5815cb34f035d491d8893ccb1034e105be84b870d1080e",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:6a06247de883c581d8047b04e83b34e86ffd84bbda2ddb40f3f5dc25b42ab3e5",
+      "verdict": "revise",
+      "blocking_count": 1,
+      "finding_count": 2
+    },
+    {
+      "target_hash": "sha256:8b573c3e7f645641ed5815cb34f035d491d8893ccb1034e105be84b870d1080e",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T00:27:34.420Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d32ecc0e7ffdoLdcZt3X2ySX9E",
+    "critic_session": "ses_d2c37ec73ffec0LJ4PDuCL2eFq",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.3 自动独立 Critic 复核",
+      "verdict": "compliant",
+      "evidence": "本轮由全新只读 Critic 子会话 ses_d2c37ec73ffec0LJ4PDuCL2eFq（与作者会话 ses_d32ecc0e7ffdoLdcZt3X2ySX9E 不同）产出，仅读取 review pack、目标文档与只读参考材料；按复检要求逐条核对上一轮 major finding 关闭证据并检查修复改动区回归，未修改被审查文档。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "CR §2 change-impact 表覆盖 change impact 命令输出的变更文档 TASK-AUDIT-01-01 与全部 4 个关联文档（TASK-AUDIT-01-02、TASK-CONFIG-01-01、TASK-CONFIG-02-01、docs/tasks/rbac/task-list.md），处置分别为已同步/核对无需修改/活文档更新；原 TASK v1.1 原样归档且归档 blob（948f8a5a9293106e9ddac3b46cba5e8fe12520e8）与 HEAD 原文件一致，新替代版本 v1.2 frontmatter 含原文档版本/变更来源/替代文档。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.1 输出标注与依据",
+      "verdict": "compliant",
+      "evidence": "CR 第 14 行及替代 TASK 第 65 行均标注“本文档由 Agent 生成，依据：...”，逐项列明上游文档/章节与 CR 依据；CR §4 如实说明当前未预填机器门禁与 Critic 通过结论，遗留项与归档批次偏差单独登记。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "CR-20270102-003 §2 影响表覆盖 change impact --json 返回的 1 个 targets/changed 与 4 个 related（missing=[]）；TASK 使用新文件名 rbac-task-audit-01-01-audit-query-revised.md（version v1.2、原文档版本 v1.1、变更来源 CR-20270102-003、替代文档指向归档），含 change-map 表；原 v1.1 原样归档镜像保留相对路径；task-list 作为活文档同步更新。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "3.1 文件命名",
+      "verdict": "compliant",
+      "evidence": "替代文件名 rbac-task-audit-01-01-audit-query-revised.md 保留原编号段与 code TASK-AUDIT-01-01 推导一致，未覆盖原路径；原文件归档至 docs/.archive/20270101/docs/tasks/rbac/rbac-task-audit-01-01-audit-query.md。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "git status 显示原 docs/tasks/rbac/rbac-task-audit-01-01-audit-query.md 以重命名方式归档到 docs/.archive/20270101/docs/tasks/rbac/rbac-task-audit-01-01-audit-query.md，git hash-object 校验归档文件与 HEAD 原文件同为 948f8a5a9293106e9ddac3b46cba5e8fe12520e8；CR §4 已登记沿用 20270101 归档批次的路径偏差原因。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "5.2 失效与阻塞",
+      "verdict": "compliant",
+      "evidence": "替代 TASK 经 docpack refresh 刷新第 3 节生成区与 UIUX 校验值，docpack verify --task TASK-AUDIT-01-01 exit 0（生成区 136.3KB / total_bytes=136199，coverage.complete=true，仅保留 64KB 软预算告警并在 §7 登记风险）；task-list 链接与调度同步为 v3.5。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-003-audit-route-navigation-wiring-scope.md --json",
+      "exit_code": 0,
+      "summary": "ok=true complete=true；targets/changed 含 TASK-AUDIT-01-01，related 含 TASK-AUDIT-01-02、TASK-CONFIG-01-01、TASK-CONFIG-02-01、task-list，missing=[]。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20270102-003-audit-route-navigation-wiring-scope.md",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-audit-01-01-audit-query-revised.md",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-01",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1；生成区 136.3KB（total_bytes=136199）、coverage.complete=true；仅生成区超 64KB 建议上限软告警。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "ok=true checked=91 findings=0 errors=0 warnings=0。"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "mode": "recheck",
+    "dimensions": {
+      "spec-correctness": "pass",
+      "consistency-traceability": "pass",
+      "api-db-uiux": "pass",
+      "implementation-correctness": "pass",
+      "tests-evidence": "pass",
+      "security-readability": "pass"
+    },
+    "previous_findings": [
+      {
+        "severity": "major",
+        "dimension": "consistency-traceability",
+        "location": "docs/00-governance/changes/cr-20270102-003-audit-route-navigation-wiring-scope.md:33（§2 影响表 TASK-AUDIT-01-02 行）",
+        "status": "closed",
+        "evidence": "CR:33 已改为“核对该任务依赖 TASK-AUDIT-01-01、TASK-CONFIG-01-01 与 TASK-CONFIG-02-01（覆盖 AC-AUDIT-01-05/08/12/13/14 与导出接口）；本 CR 不改变 API-RBAC-007、DB、UIUX 契约、权限标识及 TASK-AUDIT-01-02 的 write_scope/AC/TC/blocked_by；P11 路由挂载后其 views/audit/** 导出交互可直接复用 `/audit` 路由，核对无需修改”。核对 docs/tasks/rbac/rbac-task-audit-01-02-export-retention.md:30-33 blocked_by 为 TASK-AUDIT-01-01、TASK-CONFIG-01-01、TASK-CONFIG-02-01，:729 依赖说明列出同样三项，covers_ac 为 AC-AUDIT-01-05/08/12/13/14，write_scope 含 frontend/src/views/audit/**；docs/tasks/rbac/task-list.md:40 依赖列为 TASK-AUDIT-01-01、TASK-CONFIG-01-01、TASK-CONFIG-02-01 且位于执行顺序 11（晚于 CONFIG 任务顺序 10）。原矛盾已关闭。"
+      }
+    ],
+    "regression_checks": {
+      "task_list_diff": "git diff 显示仅版本 v3.4→v3.5、调度表链接与顺序调整（TASK-AUDIT-01-01 执行顺序 9 串行、TASK-CONFIG-01-01/02-01 顺延 10、TASK-AUDIT-01-02 顺延 11）、§6 生成区合计字节数更新与 v3.5 变更记录；AC/TC/blocked_by/进度计数未变。",
+      "task_list_order_and_parallel": "执行顺序 8/9/10/11 与依赖关系一致：TASK-AUDIT-01-01 顺序 9 排在 TASK-MENU-01-03（顺序 8，已交付）之后，顺序 10 两 CONFIG 任务互为并行，顺序 11 TASK-AUDIT-01-02 依赖任务均位于更小顺序。",
+      "byte_total": "只读汇总 17 个活动 TASK 生成区 total_bytes 合计 2,016,218 字节，与 task-list §6 DIFF-TASKLIST-001 及 CR §2 登记一致；TASK-AUDIT-01-01 为 136,199 字节，最小 60,146、最大 193,924、超 64KB 共 15 个、控制在 64KB 内 2 个，均与文档登记一致。",
+      "actual_code_baseline": "核对 frontend/src/router/index.ts 当前未导入/展开 auditRoutes 且 navigation.ts 的 ROUTE_GROUPS 仅含 userRoutes/roleRoutes/menuRoutes/deptRoutes/authSessionRoutes/securityPolicyRoutes，CR §1 问题描述与实际代码一致；CR §3 方案 A 明确仅新增路由挂载与权限→路由映射、不改既有守卫/排序/面包屑逻辑，未发现新矛盾。"
+    },
+    "not_covered": []
+  },
+  "prev_record_hash": "sha256:ac8d29ebd9a46367b1da392b1d5cb91777464dc09296b2e17eaaa478bd18f92b",
+  "record_hash": "sha256:d3183c1e380a4a91b85c1a8ce1330581330f4875a06fb8b0d209d48c66f7319d"
+}
