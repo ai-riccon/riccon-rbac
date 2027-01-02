@@ -1,0 +1,191 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-CONFIG-01-01",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-config-01-01-dictionary-revised.md",
+    "covers_ac": [
+      "AC-CONFIG-01-01",
+      "AC-CONFIG-01-02",
+      "AC-CONFIG-01-03",
+      "AC-CONFIG-01-04",
+      "AC-CONFIG-01-05",
+      "AC-CONFIG-01-06",
+      "AC-CONFIG-01-07",
+      "AC-CONFIG-01-08",
+      "AC-CONFIG-01-09",
+      "AC-CONFIG-01-10",
+      "AC-CONFIG-01-11",
+      "AC-CONFIG-01-12",
+      "AC-CONFIG-01-13",
+      "AC-CONFIG-01-14",
+      "AC-CONFIG-01-15",
+      "AC-CONFIG-01-16"
+    ],
+    "note": "TASK-CONFIG-01-01 经 CR-20270102-004 形成 v1.1 替代版本，write_scope 增补 frontend/src/router/index.ts、frontend/src/layout/navigation.ts 与 backend/src/test/java/com/riccon/rbac/config/DictApiIT.java；docpack verify 通过（生成区 113,480 字节超 64KB 软告警沿用 TASK §7 风险，coverage.complete=true）；编码前运行 docpack verify --task TASK-CONFIG-01-01 与 stage-check G3/G4 确认零 error，计划经用户确认后写入 .sdlc/active-task.json。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictEnableStatus.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictError.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictRuleException.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictPolicy.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictType.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictItem.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictTypeRepository.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictItemRepository.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictRequestParser.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictOperationException.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictAuditLogger.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeView.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypePageView.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemView.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemPageView.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/EnabledDictItemView.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/EnabledDictItemPageView.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeIdVersionView.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemIdVersionView.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictQueryService.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeManagementService.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemManagementService.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeRecord.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeMapper.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeRepositoryImpl.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemRecord.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemMapper.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemRepositoryImpl.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/CreateDictTypeRequest.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/UpdateDictTypeRequest.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/CreateDictItemRequest.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/UpdateDictItemRequest.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypeItemResponse.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypePageResponse.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypeIdVersionResponse.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemItemResponse.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemPageResponse.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemIdVersionResponse.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/EnabledDictItemResponse.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/EnabledDictItemPageResponse.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictController.java",
+    "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictExceptionHandler.java",
+    "backend/src/test/java/com/riccon/rbac/config/DictApiIT.java",
+    "backend/src/test/java/com/riccon/rbac/config/dict/AbstractDictIntegrationTest.java",
+    "backend/src/test/java/com/riccon/rbac/config/dict/DictModuleBoundaryArchTest.java",
+    "backend/src/test/java/com/riccon/rbac/config/dict/DictQueryServiceTest.java",
+    "backend/src/test/java/com/riccon/rbac/config/dict/DictRequestParserTest.java",
+    "backend/src/test/java/com/riccon/rbac/contract/Api006ConfigContractTest.java",
+    "frontend/src/api/config-dict.ts",
+    "frontend/src/stores/config-dict.ts",
+    "frontend/src/router/modules/config-dict.ts",
+    "frontend/src/router/index.ts",
+    "frontend/src/layout/navigation.ts",
+    "frontend/src/views/config/dict/configDictFormat.ts",
+    "frontend/src/views/config/dict/useDictManagement.ts",
+    "frontend/src/views/config/dict/useDictOverlayFocus.ts",
+    "frontend/src/views/config/dict/DictManagementPage.vue",
+    "frontend/src/views/config/dict/DictTypePanel.vue",
+    "frontend/src/views/config/dict/DictItemPanel.vue",
+    "frontend/src/views/config/dict/DictTypeFormDrawer.vue",
+    "frontend/src/views/config/dict/DictItemFormDrawer.vue",
+    "frontend/src/views/config/dict/DictConfirmDialog.vue",
+    "frontend/src/views/config/dict/DictDiscardDialog.vue",
+    "frontend/src/views/config/dict/styles/DictManagementPage.scss",
+    "frontend/src/views/config/dict/styles/DictFormDrawer.scss",
+    "frontend/src/views/config/dict/styles/DictConfirmDialog.scss",
+    "frontend/tests/unit/config-dict/configDictApi.spec.ts",
+    "frontend/tests/unit/config-dict/configDictStore.spec.ts",
+    "frontend/tests/unit/config-dict/configDictFormat.spec.ts",
+    "frontend/tests/unit/config-dict/configDictRouter.spec.ts",
+    "frontend/tests/unit/config-dict/DictManagementPage.spec.ts",
+    "frontend/tests/unit/config-dict/DictOverlays.spec.ts",
+    "docs/tasks/rbac/rbac-task-config-01-01-delivery.md",
+    "docs/tasks/rbac/task-list.md"
+  ],
+  "steps": [
+    "上游门禁：docpack verify --task TASK-CONFIG-01-01 零 error；CR-20270102-004 与修订 TASK v1.1 独立 Critic pass；stage-check G3/G4 通过；按 docs/standards/AGENTS.md 读取 Java 后端/前端/接口/数据库/安全/测试/UIUX 规范适用章节与计划确认后写 .sdlc/active-task.json。",
+    "红阶段（后端）：先写失败测试 backend/src/test/java/com/riccon/rbac/config/**（AbstractDictIntegrationTest、DictApiIT 覆盖 TC-CONFIG-01-001 至 023/025 至 031、DictQueryServiceTest、DictRequestParserTest、DictModuleBoundaryArchTest）与 contract/Api006ConfigContractTest.java（TC-CONFIG-01-024），实跑 ./backend/mvnw -q test 记录失败日志与退出码（预期为实现缺失/编译失败）。",
+    "绿阶段（后端）：在 backend/src/main/java/com/riccon/rbac/config/dict/** 实现 domain（DictEnableStatus/DictError/DictPolicy/DictType/DictItem/仓储接口）、application（DictRequestParser/DictAuditLogger/DictQueryService/DictTypeManagementService/DictItemManagementService 与视图记录）、infra（MyBatis 参数化 Mapper/Record/RepositoryImpl，显式列、逻辑删除 delete_token、乐观锁 version、itemLabel 应用层包含筛选按 (display_order,id) 键集每批 200 持续至耗尽并 >10000 WARN、SQL 不使用 LIKE/函数）、interfaces（DictController 10 个接口与 @RequiresPermission sys:dict:list/create/update/delete/read、Idempotency-Key/Idempotent-Replay、DictExceptionHandler 160001–160008/160014）；成功审计随业务事务、失败审计 REQUIRES_NEW 重试 3 次并记录 P1-ALERT；实现后实跑 ./backend/mvnw -q test 全绿。",
+    "红阶段（前端）：先写失败测试 frontend/tests/unit/config-dict/**（API 请求/幂等头/100002 清理令牌、Store 筛选/分页/竞态/存在性计数、Format 校验与错误映射、Router /dicts 与导航映射、Page/表单抽屉/确认与放弃对话框/可访问性与 10 状态），实跑 pnpm --dir frontend test 记录失败日志与退出码。",
+    "绿阶段（前端）：实现 frontend/src/api/config-dict.ts（Zod 边界校验、camelCase 直通、写接口 Idempotency-Key 与 Idempotency-Replay 解析、DELETE data=null）、stores/config-dict.ts（类型/字典项双列查询、筛选/分页/偏移量≤10000、requestSeq 防竞态、无筛选存在性 total 缓存、写操作待重试与幂等键复用）、router/modules/config-dict.ts（/dicts）并接入 router/index.ts 与 layout/navigation.ts（sys:dict:list 映射）、views/config/dict/**（P09 主从布局、筛选 chips、删除禁用原因、类型/字典项抽屉与字段校验、停用/删除确认、启用直连、100005 场景①/②与刷新数据、放弃未保存确认、加载/空/失败/403/只读/长文本/超长列表 10 状态、令牌样式、键盘焦点/aria/实时区域）；实现后实跑 pnpm --dir frontend test 与 pnpm --dir frontend build 全绿。",
+    "证据与交付：执行 ./backend/mvnw -q verify 与 pnpm --dir frontend test/build；基于真实 backend/target/surefire-reports/TEST-*.xml 等价聚合 .sdlc/evidence/TASK-CONFIG-01-01-junit.xml（不改 backend/pom.xml，恢复历史 TASK-AUTH-01-01 证据）；运行 lint --path DELIVERY/task-list --junit、trace --path docs/testing/rbac/config-feat-01-test-cases.md --junit 与 trace --repo-root .；编写 docs/tasks/rbac/rbac-task-config-01-01-delivery.md（含偏差、遗留、真实命令退出码、证据等级）并更新 docs/tasks/rbac/task-list.md（AC-CONFIG-01-01 至 16 开发完成、索引与进度、变更记录）；执行 review pack → 独立 Critic 全新只读子会话 → review submit → stage-check --phase G5 --task TASK-CONFIG-01-01 零 error；清理 .sdlc/active-task.json。"
+  ],
+  "risks": [
+    {
+      "risk": "itemLabel 应用层包含筛选在大量字典项下性能或静默截断风险",
+      "mitigation": "使用 (display_order,id) 键集 SQL 每批 LIMIT 200 持续读取至空批，超过 10,000 行记录 WARN/容量告警且不截断，统计筛选后 total 再分页；SQL 不使用 LIKE/函数",
+      "rollback": "调整 DictItemMapper 键集查询与 DictQueryService 分批逻辑并重跑查询约束单测与 DictApiIT"
+    },
+    {
+      "risk": "字典类型/字典项停用或启用后缓存不一致导致按编码读取未即时反映",
+      "mitigation": "查询直接访问 MySQL 不使用缓存；按 dict_code+enable_status=1 与 item enable_status=1 过滤，键集/分页均实时查库",
+      "rollback": "移除任何引入的缓存并回归 AC-CONFIG-01-07/08/09"
+    },
+    {
+      "risk": "写接口幂等/乐观锁/审计失败路径遗漏或重复副作用",
+      "mitigation": "6 个写接口全部复用 IdempotencyService（用户+接口+白名单指纹）、version 条件更新检查影响行数；成功审计随业务事务，失败审计 REQUIRES_NEW 重试 3 次；DictApiIT 覆盖同键重放/异参冲突/跨用户冲突/版本冲突/失败审计矩阵",
+      "rollback": "回退对应服务写路径并回归 DictApiIT 与全量后端测试"
+    },
+    {
+      "risk": "CR-20270102-004 增补路由/导航写域越界或破坏既有守卫逻辑",
+      "mitigation": "仅在 router/index.ts 导入挂载 configDictRoutes、在 layout/navigation.ts 将 configDictRoutes 纳入 ROUTE_GROUPS，不改既有守卫/排序/过滤逻辑，不改 main.ts/依赖清单/锁文件",
+      "rollback": "移除两处路由组接入并删除 config-dict 路由模块（保留其他 P09 实现不影响既有页面）"
+    },
+    {
+      "risk": "JUnit 证据聚合偏差（backend/pom.xml 不在 write_scope 且固定输出 TASK-AUTH-01-01-junit.xml）",
+      "mitigation": "不修改 backend/pom.xml；从真实 backend/target/surefire-reports/TEST-*.xml 等价聚合 .sdlc/evidence/TASK-CONFIG-01-01-junit.xml，不虚构/改写 testcase；git restore 恢复历史 TASK-AUTH-01-01 证据；DELIVERY §3 登记偏差",
+      "rollback": "删除聚合产物并重新执行测试与聚合，历史证据以 git 基线为准"
+    },
+    {
+      "risk": "前端组件/状态文件超行数或可访问性/10 状态覆盖不足",
+      "mitigation": "拆分为页面、左右面板、抽屉、确认/放弃对话框、格式与组合式函数与样式文件；组件≤300 行、其他源文件≤500 行、函数≤80 行；按 P09 文案清单与 10 状态表实现并用 Vitest 覆盖交互、焦点/键盘、错误映射与路由导航",
+      "rollback": "进一步拆分或精简组件并补充单测；不影响后端接口契约"
+    }
+  ],
+  "verification": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-CONFIG-01-01",
+      "expected": "exitCode=0 ok=true tasks=1；TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH 为零，coverage.complete=true；生成区 113,480 字节超 64KB 软告警沿用 TASK §7 风险"
+    },
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "红阶段真实失败退出码非 0 并留存日志；实现后全量后端单元/集成/契约/ArchUnit 测试通过，0 failure/error/skipped"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "完整构建、测试与打包通过；真实 Surefire 报告经等价聚合生成 .sdlc/evidence/TASK-CONFIG-01-01-junit.xml",
+      "evidence": ".sdlc/evidence/TASK-CONFIG-01-01-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "红阶段真实失败退出码非 0 并留存日志；实现后全量 Vitest 通过（含 config-dict 新增用例，既有用例零回归）"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 严格类型检查与 Vite 生产构建通过，生成 P09 路由懒加载分包"
+    },
+    {
+      "command": "node .sdlc/review-packs/aggregate-task-config-01-01-junit.cjs",
+      "expected": "读取真实 backend/target/surefire-reports/TEST-*.xml 聚合至 .sdlc/evidence/TASK-CONFIG-01-01-junit.xml；统计与 Surefire 一致且 0 failure/error/skipped；历史 TASK-AUTH-01-01 证据已恢复基线",
+      "evidence": ".sdlc/evidence/TASK-CONFIG-01-01-junit.xml"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-config-01-01-delivery.md --junit .sdlc/evidence/TASK-CONFIG-01-01-junit.xml",
+      "expected": "exitCode=0 findings=0；DELIVERY 与 JUnit 证据结构校验通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-CONFIG-01-01-junit.xml",
+      "expected": "exitCode=0 findings=0；任务清单一致性与证据校验通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/config-feat-01-test-cases.md --junit .sdlc/evidence/TASK-CONFIG-01-01-junit.xml",
+      "expected": "config-feat-01 全部 31 条 TC 自动化测试标识在真实 JUnit 中存在且通过（含 Api006ConfigContractTest#openapiMatchesApiDoc 与 DictApiIT 各方法）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "expected": "exitCode=0；文档引用/任务清单/追溯校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-CONFIG-01-01",
+      "expected": "exitCode=0 findings=0；计划合法、evidence_hash 与独立 Critic pass 记录绑定、改动在 write_scope/doc_scope 与计划 files 内、无越界与受保护路径"
+    }
+  ]
+}

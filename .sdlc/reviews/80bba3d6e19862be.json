@@ -1,0 +1,780 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-config-01-01-delivery.md",
+  "target_hash": "sha256:4d23d3e216e676bceded09ebb2352d85e759bc6c305d8b4b1a7297a2d84ff89c",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 4,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/tasks/rbac/rbac-task-config-01-01-delivery.md:37（§2 前端编码规范自检行）",
+      "summary": "§2 引用的前端文件最大行数与修复后实际行数不一致（仍写 DictManagementPage 284、DictItemPanel 237、useDictWriteActions 370、useDictManagement 314），虽均未超规范阈值但交付说明数据已过期。",
+      "evidence": "实测行数：DictManagementPage.vue 288、DictItemPanel.vue 252、useDictWriteActions.ts 400、useDictManagement.ts 324；DELIVERY 行37 仍写 284/237/370/314；frontend-coding-standard.md 2.2 要求组件≤300 行、其他源文件≤500 行，实际均满足。",
+      "suggestion": "将 §2 自检行的最大行数更新为修复后实测值（或改为不列具体最大值），保持交付说明与当前代码一致。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "tests-evidence",
+      "location": "frontend/tests/unit/config-dict/DictManagementPage.spec.ts:245-287；frontend/src/views/config/dict/useDictWriteActions.ts:194-227",
+      "summary": "100005「刷新数据」仅新增了字典类型编辑的回归用例；字典项编辑刷新路径（findLatestItem/itemDrawerKey 重建）及记录不在当前筛选/分页场景没有 Vitest 覆盖。",
+      "evidence": "DictManagementPage.spec.ts 仅新增 1 个用例（行245「编辑类型 100005 提供刷新数据并重建抽屉回填最新名称与版本」）；config-dict 6 个 spec 共 30 个 it（修复前 29），全库无字典项 100005 刷新后回填/提交断言；findLatestItem 与 itemDrawerKey 刷新分支无测试。",
+      "suggestion": "补充字典项编辑 100005 刷新用例：当前筛选/分页排除该记录时仍能按最新数据重建抽屉，回填最新标签/显示顺序/version 并以最新 version 提交成功。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "implementation-correctness",
+      "location": "frontend/src/views/config/dict/useDictWriteActions.ts:194-227",
+      "summary": "findLatestItem 最多扫描 50 页×200 条（10,000 条）即返回 null；当目标记录超出该范围（DB 容量规划 config_dict_item 20,000 条）时，点击刷新数据会静默清除反馈且 itemDrawer.target/version 保持旧值。",
+      "evidence": "useDictWriteActions.ts:195 `for (let pageNum = 1; pageNum <= 50; pageNum += 1)`，找不到返回 null；行221-227 仅在 latest 非空时更新 itemDrawer/itemDrawerKey，latest 为 null 时不提示；DB-RBAC-001 容量表 config_dict_item 20,000 条；API 允许 pageSize=200 且偏移≤10000（pageNum=51 仍合法），循环未覆盖第 51 页。",
+      "suggestion": "字典项刷新优先用已知 itemValue 精确筛选定位或扫描至合法偏移上限，并在未找到时给出明确错误/刷新列表提示，避免静默保留旧 version。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "frontend/src/views/config/dict/DictItemPanel.vue:73-151；frontend/src/views/config/dict/DictItemTable.vue:111-151；frontend/src/views/config/dict/DictTypePanel.vue:168-176；frontend/src/views/config/dict/DictManagementPage.vue:122-131",
+      "summary": "上一轮 minor 3 仅部分关闭：写按钮已补 aria-busy/disabled、初始左右骨架已补，但右面板 section 未设 aria-busy（仅骨架子元素设置），且仅「新增字典类型/新增字典项」提交时显示「处理中…」，其余编辑/启停/删除类型与行内按钮无可见加载指示，也无 Vitest 断言提交中状态。",
+      "evidence": "UIUX-RBAC-001 行99 要求「所有写操作提交期间按钮禁用并带加载指示与 aria-busy=true」，行727 要求「右面板 aria-busy + 骨架 + 无障碍文本」。代码：DictItemPanel.vue:73 `<section class=\"dict-item-panel\" aria-label=\"字典项维护区\">` 无 aria-busy；行100-149 除新增字典项外按钮文案不变；DictItemTable.vue:112-151 行内按钮仅 disabled/aria-busy；DictTypePanel.vue:168-176 空态新增按钮仅 disabled；config-dict spec 检索无 aria-busy/处理中断言。",
+      "suggestion": "为右面板 section 声明 aria-busy（或以内部 status skeleton 作为加载区域并说明），为所有写按钮提供可见加载指示（文案或图标），并在 Vitest 中挂起请求断言 disabled/aria-busy/加载文案。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:8b354a446c57f77168e82341e92e01297105cad1c13c1862a134436fbef1f6f3",
+      "verdict": "revise",
+      "blocking_count": 3,
+      "finding_count": 9
+    },
+    {
+      "target_hash": "sha256:4d23d3e216e676bceded09ebb2352d85e759bc6c305d8b4b1a7297a2d84ff89c",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 4
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T03:16:43.968Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d32ecc0e7ffdoLdcZt3X2ySX9E",
+    "critic_session": "ses_d2b9fd268ffepaAwJixzzKlQKc",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "本轮实跑 lint(DELIVERY/task-list) exit 0、docpack verify exit 0、trace(TC/repo) exit 0、stage-check G3/G4 exit 0；G5 提交前实际 exit 1 仅因旧审查记录 evidence_hash 与文档哈希过期（输出无 TASK-SCOPE-DIFF），已如实记录；Surefire 100 文件/602 tests 与 JUnit 100 suites/602 testcases 名称集合零差异；DELIVERY §3 偏差5 如实登记未执行 EXPLAIN。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "10.2 编译与测试",
+      "verdict": "compliant",
+      "evidence": "只读核对 backend/target/surefire-reports 100 个 TEST-*.xml 合计 602 tests/0 failures/0 errors/0 skipped，与 .sdlc/evidence/TASK-CONFIG-01-01-junit.xml 602 testcases 逐一名称集合比对 diff=0；verify 日志无 BUILD FAILURE；新增 DictApiIT#dictItemCreateAndUpdateForbiddenWithoutPermission 已在 Surefire 与 JUnit 中存在并通过。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "2.2 文件规模",
+      "verdict": "compliant",
+      "evidence": "实测行数：DictManagementPage.vue 288、DictItemFormDrawer 253、DictTypeFormDrawer 243、DictItemPanel 252（均≤300）；api/config-dict.ts 484、useDictWriteActions.ts 400、stores/config-dict.ts 347、useDictManagement.ts 324、useDictQueryControls.ts 166（均≤500）；views/config/dict 直接文件 13≤20。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.4 写操作",
+      "verdict": "compliant",
+      "evidence": "写按钮提交期统一 :disabled + :aria-busy；删除/停用经 DictConfirmDialog 确认；成功后重新加载列表/存在性；store 网络失败保留 pendingWrite 并在重试复用同一 Idempotency-Key；DictManagementPage.spec.ts:245-287 断言 100005 刷新后回填最新名称并以最新 version 提交成功。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "12.1 测试范围",
+      "verdict": "deviation",
+      "evidence": "类型编辑刷新缺陷新增了复现测试 DictManagementPage.spec.ts:245-287，但字典项编辑 100005 刷新（findLatestItem/itemDrawerKey）与加载 aria-busy/骨架状态未新增对应测试，已在 minor findings 记录。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.6 可访问性验证",
+      "verdict": "deviation",
+      "evidence": "DELIVERY §3 偏差4 与 §4 登记真实浏览器键盘全量走查/axe 未执行；本轮核对 P09 左侧 H2「字典类型」已补（DictTypePanel.vue:111）、左右 5 行骨架与写按钮 aria-busy 已补，但右面板 section aria-busy 与多数写按钮可见加载指示仍待完善（minor finding）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "DictController.java 10 个接口均标注 @RequiresPermission（list/create/update/delete/read）；Api006ConfigContractTest 覆盖 401 与 6 个接口 403；DictApiIT:465-480 新增 createDictItem/updateDictItem 403/100003 且数据未变更断言，10 个字典接口无权限用例齐全。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.2 存储保护",
+      "verdict": "compliant",
+      "evidence": "对 review pack delivery_evidence 的 79 个 changed_files 只读扫描未见私钥/AKIA 等凭据标记（hits=0）；新增测试使用 seed/fixture 构造数据；前端不写 localStorage/sessionStorage，未见明文凭据。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.4 接口测试",
+      "verdict": "compliant",
+      "evidence": "新增 DictApiIT#dictItemCreateAndUpdateForbiddenWithoutPermission（:465-480）为 createDictItem/updateDictItem 补 403/100003 与数据未变更断言；getEnabledDictItems 权限用例 total 改精确 isEqualTo(1)（:355）；6 写接口幂等重放/异参/跨用户矩阵用例保留并通过。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "Surefire 100 文件/602 tests/0 fail/error/skip 与 JUnit 602 testcases 名称 diff=0；前端绿日志 82 files/450 tests，6 个 config-dict spec 共 30 个 it；构建日志 2036 modules transformed 与 DELIVERY §5 第9项一致。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "11.3 查询性能验证",
+      "verdict": "deviation",
+      "evidence": "本轮未执行 EXPLAIN/容量性能验证；DELIVERY §2 行40 已将 MySQL 自检结论改为「部分偏离」，§3 偏差5 登记条款 11.3/11.4、原因、影响与关闭条件（G6 补齐 20,000 条容量/50 并发 EXPLAIN 抽样），§4 标注未验证，不再宣称符合。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "6.4 页面状态",
+      "verdict": "compliant",
+      "evidence": "P09 启动/加载态左右 5 行骨架、空态、失败重试、403、只读提示与 100005 场景文案均核对：DictTypePanel.vue:150-159、DictItemPanel.vue:74-83、DictItemTable.vue:58-67；configDictFormat.ts:88-95 与 UIUX §5.5 场景①②精确一致。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "6.3 确认与不可逆操作",
+      "verdict": "compliant",
+      "evidence": "DictConfirmDialog.vue:84-116 含 role=dialog、标题/正文与取消/危险确认按钮，提交期间按钮禁用并带 aria-busy/处理中…，默认焦点取消（既有 DictOverlays.spec 通过）。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "DELIVERY frontmatter version v1.0，变更记录保留 v1.0 初始交付行；task-list.md 同步更新且 lint exit 0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "5.1 同步更新",
+      "verdict": "compliant",
+      "evidence": "task-list.md 同步 AC-CONFIG-01-01 至 16 与 JUnit 证据，lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-CONFIG-01-01-junit.xml exit 0；trace --repo-root . exit 0 checked=94 findings=0。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-config-01-01-delivery.md --junit .sdlc/evidence/TASK-CONFIG-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0（实际退出码 0）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-CONFIG-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0（实际退出码 0）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-CONFIG-01-01",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0；生成区 114.1KB 超 64KB 软告警（实际退出码 0）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/config-feat-01-test-cases.md --junit .sdlc/evidence/TASK-CONFIG-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0（实际退出码 0）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=94 findings=0 errors=0 warnings=0（实际退出码 0）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G3",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0（实际退出码 0）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-CONFIG-01-01",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0（实际退出码 0）"
+    },
+    {
+      "command": "git status --porcelain=v1",
+      "exit_code": 0,
+      "summary": "工作区仅含本任务改动与证据/审查文件，无 .sdlc/active-task.json（实际退出码 0）"
+    },
+    {
+      "command": "PowerShell 只读核对：backend/target/surefire-reports/TEST-*.xml ↔ .sdlc/evidence/TASK-CONFIG-01-01-junit.xml，以及 frontend/tests/unit/config-dict/*.spec.ts 与前后端绿日志计数",
+      "exit_code": 0,
+      "summary": "Surefire 100 文件/602 tests/0 failures/0 errors/0 skipped；JUnit 100 suites/602 testcases/0 fail/error/skip，testcase 名称集合 diff=0；本任务 6 个测试类 47 用例（DictApiIT 31、DictItemFilterIT 1、Api006ConfigContractTest 1、DictQueryServiceTest 6、DictRequestParserTest 5、DictModuleBoundaryArchTest 3）；前端 6 个 config-dict spec 30 个 it；绿日志 82 files/450 tests；构建日志 2036 modules transformed（实际退出码 0）"
+    },
+    {
+      "command": "node 只读核对 review pack delivery_evidence 与文件系统（active-task 存在性、changed_files/code_files、79 个 changed_files 凭据扫描）",
+      "exit_code": 0,
+      "summary": "changed_files=79 且不含 .sdlc/active-task.json；code_files 不含该文件；fs.existsSync=false；git status 无 active-task；79 个 changed_files 凭据扫描 hits=0（实际退出码 0）"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-CONFIG-01-01",
+    "base_commit": "4c2b8ea7e8abd802566785789ff7c83e524af41b",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemPageView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictRequestParser.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypePageView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/EnabledDictItemPageView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/EnabledDictItemView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictEnableStatus.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictError.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictItem.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictItemRepository.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictPolicy.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictType.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictTypeRepository.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemMapper.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemRecord.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeMapper.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeRecord.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/CreateDictItemRequest.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/CreateDictTypeRequest.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictController.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemPageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypeIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypeItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypePageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/EnabledDictItemPageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/EnabledDictItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/UpdateDictItemRequest.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/UpdateDictTypeRequest.java",
+      "backend/src/test/java/com/riccon/rbac/config/DictApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/config/dict/AbstractDictIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/dict/DictItemFilterIT.java",
+      "backend/src/test/java/com/riccon/rbac/config/dict/DictModuleBoundaryArchTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/dict/DictQueryServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/dict/DictRequestParserTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/dict/DictWriteMatrixSupport.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api006ConfigContractTest.java",
+      "docs/tasks/rbac/rbac-task-config-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/config-dict.ts",
+      "frontend/src/layout/navigation.ts",
+      "frontend/src/router/index.ts",
+      "frontend/src/router/modules/config-dict.ts",
+      "frontend/src/stores/config-dict.ts",
+      "frontend/src/views/config/dict/DictConfirmDialog.vue",
+      "frontend/src/views/config/dict/DictDiscardDialog.vue",
+      "frontend/src/views/config/dict/DictItemFormDrawer.vue",
+      "frontend/src/views/config/dict/DictItemPanel.vue",
+      "frontend/src/views/config/dict/DictItemTable.vue",
+      "frontend/src/views/config/dict/DictManagementPage.vue",
+      "frontend/src/views/config/dict/DictTypeFormDrawer.vue",
+      "frontend/src/views/config/dict/DictTypePanel.vue",
+      "frontend/src/views/config/dict/configDictFormat.ts",
+      "frontend/src/views/config/dict/styles/DictConfirmDialog.scss",
+      "frontend/src/views/config/dict/styles/DictFormDrawer.scss",
+      "frontend/src/views/config/dict/styles/DictManagementPage.scss",
+      "frontend/src/views/config/dict/useDictManagement.ts",
+      "frontend/src/views/config/dict/useDictOverlayFocus.ts",
+      "frontend/src/views/config/dict/useDictQueryControls.ts",
+      "frontend/src/views/config/dict/useDictWriteActions.ts",
+      "frontend/tests/unit/config-dict/DictManagementPage.spec.ts",
+      "frontend/tests/unit/config-dict/DictOverlays.spec.ts",
+      "frontend/tests/unit/config-dict/configDictApi.spec.ts",
+      "frontend/tests/unit/config-dict/configDictFormat.spec.ts",
+      "frontend/tests/unit/config-dict/configDictRouter.spec.ts",
+      "frontend/tests/unit/config-dict/configDictStore.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictAuditLogger.java",
+        "sha256": "sha256:1c4058bdd7f2d86a8057f9f614e8a3c29882886acfaf3af4d738bec95321c4d3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemIdVersionView.java",
+        "sha256": "sha256:43382d7bbf4dbc8e66f983b17b27478865111f9149ceb5ec9dea01dacaed316d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemManagementService.java",
+        "sha256": "sha256:e4d4a161be329838af5bd79e7cc9f629ea0f2c3504035cdb9b34dcda4d51ab85"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemPageView.java",
+        "sha256": "sha256:e788a9cfd448ec0d6b213f54bdd2eaab54e7cd7461fa49681832dc5a873ecba6"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemView.java",
+        "sha256": "sha256:a337fe85adf78c7f9d5ae116b405dc96902a1d40dbda5de4610a4f51f03cfb55"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictOperationException.java",
+        "sha256": "sha256:0e727a5b32315ee3dbfae38a5d78c8ba4cc4f67ceb668537f9759e027135b7c3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictQueryService.java",
+        "sha256": "sha256:c6bc484eb829245527fe3867d391280801015851f5a9bba2073b3130297a64b4"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictRequestParser.java",
+        "sha256": "sha256:ad8ff5484d247d706fc0db6a2decfe095976e42c68cd5d7e04f2e5db8016858f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeIdVersionView.java",
+        "sha256": "sha256:077de15e7046c3930317d5b9cd3b8d546e7ca0a8adec1b14ee0f6706d53ffef3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeManagementService.java",
+        "sha256": "sha256:8a5013a3d0eacf4290e4d072c2cd8865c3a6133e1a6863431258d68dd7f31f81"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypePageView.java",
+        "sha256": "sha256:5cc121c479748b4a3663cc30a2e8fd26157a719a783f45bf1418db19859f65c1"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeView.java",
+        "sha256": "sha256:66a9e583f37136c1654882b38713a819a33dee3fea8a887e53c27e2473fe34de"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/EnabledDictItemPageView.java",
+        "sha256": "sha256:4c5a6c88e863a09092baac4917a5e8c154b96ddc62bd34ab208e89d2a52ff877"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/application/EnabledDictItemView.java",
+        "sha256": "sha256:c2dc307555258d0a7fe87072afe2674058689b391c4e04e203ae1b2b0673193a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictEnableStatus.java",
+        "sha256": "sha256:a9a3b5f8d13be86f182b3672d7675faf3e6a15fab30777f7aac096e46c347b3a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictError.java",
+        "sha256": "sha256:0ad48c6959bfbd4d8eefa3849b0a39d18b4ffcaee1d60b714724b12fed84e2c3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictItem.java",
+        "sha256": "sha256:224f0f179af6a5b5c74f34995d2905e487d527075d32d37e53aab32125f9140d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictItemRepository.java",
+        "sha256": "sha256:f3dd354dfb61226f40f7ff7124263f5d9719bd0db3a5c5c50596a9dbc0c4e16b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictPolicy.java",
+        "sha256": "sha256:7f7966305c13680c6360a107aab27a571d75b88126b29494f0a73ca573e54406"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictRuleException.java",
+        "sha256": "sha256:8ec4ac4498e291578276725036df3f07aa8d8d042098e6397caf69270b996cd5"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictType.java",
+        "sha256": "sha256:8c9523b61a87faee58a376cfe33e4c165fb5300940beeabb83fd6db5c55ddfe4"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictTypeRepository.java",
+        "sha256": "sha256:d99d9870854f060784d5d06f416158aa3ca51f13526daeaa531a40a9abfcec7a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemMapper.java",
+        "sha256": "sha256:ca7b6a3172f5738e12bb9a3e12cb1266570add2feb64e80fdf922d9f5c0ab20f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemRecord.java",
+        "sha256": "sha256:b2df77dc578e9e60641def162027108b2b45d89ab61f34d352869931736a2043"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemRepositoryImpl.java",
+        "sha256": "sha256:5bbb41e4a53ecdfe1889da3b334b2151ad10600d57b76b601aa158832e9ffba6"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeMapper.java",
+        "sha256": "sha256:e787c8334b7526aee0b582cb8feb964fd638adf30f48b406fc371d4ae78f7a4f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeRecord.java",
+        "sha256": "sha256:14dbb071c8599b50c80411af27915a5fff409be3243f165e464c2e3a56552be8"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeRepositoryImpl.java",
+        "sha256": "sha256:9a0709309f806c14fd1c4bfc440e0141cc3d7cb6efe339398354d59ad7f23209"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/CreateDictItemRequest.java",
+        "sha256": "sha256:751beb7bca91e405d7f68d041d6498e5c13cb554b4a3c72dfbc63cfa892cdc5e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/CreateDictTypeRequest.java",
+        "sha256": "sha256:d60e592e31acc5b8596404caea6710ed0589759f2b2acd04017fae91192076b6"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictController.java",
+        "sha256": "sha256:67967c1e4293a3bac44a98f0a57fbea6c22636f1036dd9ef34caa4aa6094ae9f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictExceptionHandler.java",
+        "sha256": "sha256:3a7ac32f969f58bcf626631a2b25e6d76c1c962e7eaf6c7bb36aa8f4726ac2db"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemIdVersionResponse.java",
+        "sha256": "sha256:2156bccbc26f11471b803e484b4b5a9b648e485058166048d76a64b7172d15a4"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemItemResponse.java",
+        "sha256": "sha256:1795fe1619899f43e7539a12c61219f1399b0fe3805e2211aaccb5a42e920b59"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemPageResponse.java",
+        "sha256": "sha256:457a9a38e9926fe8f82a82afc8fc14d2a06b83db22fcf2e4b08cab016a6f647a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypeIdVersionResponse.java",
+        "sha256": "sha256:e40a7ae80f67a26199cbeba468fbf497ff3cfe0e1d50ca6325d6d9cee11a087d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypeItemResponse.java",
+        "sha256": "sha256:cdbe7bc368152453eba3accdfd8faf79a7a717bd940a05b3f2df56d7030886c9"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypePageResponse.java",
+        "sha256": "sha256:09e30a138ea2adec2fa2cdcf65c6fdcb348fb0d6cc953d9fb9fd75f8c97cfbad"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/EnabledDictItemPageResponse.java",
+        "sha256": "sha256:69134733b4c67fdea6ddb45a28b28e8d5ac036d0d50671254947767f524d8c47"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/EnabledDictItemResponse.java",
+        "sha256": "sha256:f1952602aa9280d10d3100106a4e5512921c86ca87ce8a544df3b9af6382d3b9"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/UpdateDictItemRequest.java",
+        "sha256": "sha256:70ceb98cd182859a11218f9ff156054bd5bd250f4b24ea84c2b4e2c4cdb62d0c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/UpdateDictTypeRequest.java",
+        "sha256": "sha256:51c5758fb9545c1aad00aa1960b3cb5f56f1b46c72414550b44e054e8382f157"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/DictApiIT.java",
+        "sha256": "sha256:b844a5999c96599f88524c76e79632a3d4486b0971883fe3de31df79b21862f8"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/dict/AbstractDictIntegrationTest.java",
+        "sha256": "sha256:8fb27f86c1fcda3ad6e4251d180d2ba03fdf0207f0a5a101f558934e698d9e92"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/dict/DictItemFilterIT.java",
+        "sha256": "sha256:40134cb4fc1efd80a4f59e544712796b236390d722dbf69e19a9811e5d094b23"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/dict/DictModuleBoundaryArchTest.java",
+        "sha256": "sha256:ea1ba06642e653955b8be1803259ab6d244a2e0ac637bef5b71b6c8e0eff5703"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/dict/DictQueryServiceTest.java",
+        "sha256": "sha256:e2889b0b72457b5fc5f524ff561bb668dbc728058bf134fb6934af19657c04e0"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/dict/DictRequestParserTest.java",
+        "sha256": "sha256:8ffeb8fc65033cac5ea9ad7b7c40666943f3a7abb0cd2f5458189b6cd44be2eb"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/dict/DictWriteMatrixSupport.java",
+        "sha256": "sha256:59045af4de9cce477bdc49ad1f731f49e0148aafedc7e5e2050259b5dad201a3"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/contract/Api006ConfigContractTest.java",
+        "sha256": "sha256:7334d2998d444f6e5e0cc5c39226859b833be61b6b81e175ea95bb9978643a3a"
+      },
+      {
+        "path": "frontend/src/api/config-dict.ts",
+        "sha256": "sha256:7559a1436d24458274b1bc3551f9da2cc557bc9287ebe539392d7adeceaffcd6"
+      },
+      {
+        "path": "frontend/src/layout/navigation.ts",
+        "sha256": "sha256:616e56cf130a855c83021bc4d24278db7597622da3a3397752f782d4c4cf42d7"
+      },
+      {
+        "path": "frontend/src/router/index.ts",
+        "sha256": "sha256:98e75f1b14d19db0a648a5889e998fbbee5dbf79b57f800c40bf44d3907d90af"
+      },
+      {
+        "path": "frontend/src/router/modules/config-dict.ts",
+        "sha256": "sha256:5f63c9474288f903d5350d77b807d47f1c1a9b7c908f58ee7a5124ebfc84ea2c"
+      },
+      {
+        "path": "frontend/src/stores/config-dict.ts",
+        "sha256": "sha256:b3482eb55d81dd4ed85f16f0521695a2da17b57204e0ad832289236529725411"
+      },
+      {
+        "path": "frontend/src/views/config/dict/DictConfirmDialog.vue",
+        "sha256": "sha256:0d82821155fafa2b0ab1ea6aec337c89e6125027f852edbdbfddb01e4a8b575d"
+      },
+      {
+        "path": "frontend/src/views/config/dict/DictDiscardDialog.vue",
+        "sha256": "sha256:232fd2240ee99615837ec3402334cce6fb6b44dfa44019eda143cc3e7bd29b42"
+      },
+      {
+        "path": "frontend/src/views/config/dict/DictItemFormDrawer.vue",
+        "sha256": "sha256:2d7bd151c1e244ad7a48a0b83ef9386f009260a939f3c1c7de0345db53f6bbd2"
+      },
+      {
+        "path": "frontend/src/views/config/dict/DictItemPanel.vue",
+        "sha256": "sha256:0eaae8fe6d2c70ebbe5cb854f2434b0775a7856c6ba02f2e7c57be5be2230d12"
+      },
+      {
+        "path": "frontend/src/views/config/dict/DictItemTable.vue",
+        "sha256": "sha256:039af4a147c9104532744eca4e1dd81e6c5ab4fe8083a700cbc0a0179b694851"
+      },
+      {
+        "path": "frontend/src/views/config/dict/DictManagementPage.vue",
+        "sha256": "sha256:ac4d809eb370455ed4592f5e7ca78f7dff06ccf3857f0f8d9e28892223cd44dc"
+      },
+      {
+        "path": "frontend/src/views/config/dict/DictTypeFormDrawer.vue",
+        "sha256": "sha256:d7ea354fcd3d19217ed8c4d1c0ea476dbf15e5760194cbf2f0898afab70b6e5e"
+      },
+      {
+        "path": "frontend/src/views/config/dict/DictTypePanel.vue",
+        "sha256": "sha256:777f7725cb38af5c2d2823e8b3cd6a9c2f7893b6a545ccad33459933c97b9b8a"
+      },
+      {
+        "path": "frontend/src/views/config/dict/configDictFormat.ts",
+        "sha256": "sha256:570df5efa576a19749c4b973788c38e39341c9f83cd361e454c46f94ceb30872"
+      },
+      {
+        "path": "frontend/src/views/config/dict/styles/DictConfirmDialog.scss",
+        "sha256": "sha256:2f564ab57d648f5d89640b551c0d6b807ef7eb21fcf6dfd62c7c3d763430cae2"
+      },
+      {
+        "path": "frontend/src/views/config/dict/styles/DictFormDrawer.scss",
+        "sha256": "sha256:bdf9ab8d6830a7e3285c10c3c192903416e9cef79d99a9a3c578198c71b6d463"
+      },
+      {
+        "path": "frontend/src/views/config/dict/styles/DictManagementPage.scss",
+        "sha256": "sha256:94a23c03c38dc611d84a333887a8261e6818c034b0b493dd7b010600855f8b7c"
+      },
+      {
+        "path": "frontend/src/views/config/dict/useDictManagement.ts",
+        "sha256": "sha256:d1f964436716775a3c9c43d9d854464918c10289771868b5d8af6a627d4e20f7"
+      },
+      {
+        "path": "frontend/src/views/config/dict/useDictOverlayFocus.ts",
+        "sha256": "sha256:b45617f62bad358eeab1f5e1d3c2f46180863fd692583fc521cfd743bd68f7c5"
+      },
+      {
+        "path": "frontend/src/views/config/dict/useDictQueryControls.ts",
+        "sha256": "sha256:d614a1841549de63c9a67135d1dfe902ac2f1797f2a6e71fe222b5183ba227b9"
+      },
+      {
+        "path": "frontend/src/views/config/dict/useDictWriteActions.ts",
+        "sha256": "sha256:45e2d1ab162ddb9f3923be287bfc43805a361f6a3bbb025dccb8573ae1ce351b"
+      },
+      {
+        "path": "frontend/tests/unit/config-dict/DictManagementPage.spec.ts",
+        "sha256": "sha256:2534c0391269d7c872aa9922596c621f7306fd445640f90e2992f4b001d416a5"
+      },
+      {
+        "path": "frontend/tests/unit/config-dict/DictOverlays.spec.ts",
+        "sha256": "sha256:5e09c9e5fdbd525a85e2a8dc5627ea96f8fcdeb29b8d47ab2c64ecf5898a8a8d"
+      },
+      {
+        "path": "frontend/tests/unit/config-dict/configDictApi.spec.ts",
+        "sha256": "sha256:e3e7474efdaf7688c7c0ebebbccb7dabac21ff561fa6a8129f58aada3c61b5b6"
+      },
+      {
+        "path": "frontend/tests/unit/config-dict/configDictFormat.spec.ts",
+        "sha256": "sha256:b55acdc7bc8843ddf32fe11aeb7e476862ac8a9511a2012b1fd9789aa49c35ec"
+      },
+      {
+        "path": "frontend/tests/unit/config-dict/configDictRouter.spec.ts",
+        "sha256": "sha256:544c8fd379337f50880addc6bbf5544a71066b7d4371e846c42b617b9701bd15"
+      },
+      {
+        "path": "frontend/tests/unit/config-dict/configDictStore.spec.ts",
+        "sha256": "sha256:38e3e091fd0c9dcd110703bc28a3b4fb8f1948679f4a6229237369e0a8a80828"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-CONFIG-01-01-junit.xml",
+        "sha256": "sha256:68b1f15d0bf540ea2688d9cca2fc20d87b0d8ab08b22905d200b486c663150c4"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-CONFIG-01-01.json",
+    "plan_hash": "sha256:4726b0723aa6db97e6077227870c81443d4ea6b059ee8e692d32bd609cc56cb2",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemPageView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictItemView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictRequestParser.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypePageView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/DictTypeView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/EnabledDictItemPageView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/application/EnabledDictItemView.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictEnableStatus.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictError.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictItem.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictItemRepository.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictPolicy.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictType.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/domain/DictTypeRepository.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemMapper.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemRecord.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictItemRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeMapper.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeRecord.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/infra/DictTypeRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/CreateDictItemRequest.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/CreateDictTypeRequest.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictController.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictItemPageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypeIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypeItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/DictTypePageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/EnabledDictItemPageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/EnabledDictItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/UpdateDictItemRequest.java",
+      "backend/src/main/java/com/riccon/rbac/config/dict/interfaces/UpdateDictTypeRequest.java",
+      "backend/src/test/java/com/riccon/rbac/config/DictApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/config/dict/AbstractDictIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/dict/DictModuleBoundaryArchTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/dict/DictQueryServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/dict/DictRequestParserTest.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api006ConfigContractTest.java",
+      "docs/tasks/rbac/rbac-task-config-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/config-dict.ts",
+      "frontend/src/layout/navigation.ts",
+      "frontend/src/router/index.ts",
+      "frontend/src/router/modules/config-dict.ts",
+      "frontend/src/stores/config-dict.ts",
+      "frontend/src/views/config/dict/DictConfirmDialog.vue",
+      "frontend/src/views/config/dict/DictDiscardDialog.vue",
+      "frontend/src/views/config/dict/DictItemFormDrawer.vue",
+      "frontend/src/views/config/dict/DictItemPanel.vue",
+      "frontend/src/views/config/dict/DictManagementPage.vue",
+      "frontend/src/views/config/dict/DictTypeFormDrawer.vue",
+      "frontend/src/views/config/dict/DictTypePanel.vue",
+      "frontend/src/views/config/dict/configDictFormat.ts",
+      "frontend/src/views/config/dict/styles/DictConfirmDialog.scss",
+      "frontend/src/views/config/dict/styles/DictFormDrawer.scss",
+      "frontend/src/views/config/dict/styles/DictManagementPage.scss",
+      "frontend/src/views/config/dict/useDictManagement.ts",
+      "frontend/src/views/config/dict/useDictOverlayFocus.ts",
+      "frontend/tests/unit/config-dict/DictManagementPage.spec.ts",
+      "frontend/tests/unit/config-dict/DictOverlays.spec.ts",
+      "frontend/tests/unit/config-dict/configDictApi.spec.ts",
+      "frontend/tests/unit/config-dict/configDictFormat.spec.ts",
+      "frontend/tests/unit/config-dict/configDictRouter.spec.ts",
+      "frontend/tests/unit/config-dict/configDictStore.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:38e01a81cb00eff7b500c97e414f7b20f049107d1cfb8931abb0e88963508cca",
+  "coverage": {
+    "docs/tasks/rbac/rbac-task-config-01-01-delivery.md": {
+      "dimensions": {
+        "spec-correctness": "本轮为复检，未发现新增规格/验收矛盾；3 条上一轮 major 均有可核对证据关闭。",
+        "consistency-traceability": "存在 1 条 minor：DELIVERY §2 前端最大行数未随修复更新；其余编号/引用/计数一致。",
+        "api-db-uiux": "100005 场景①②文案与 UIUX §5.5 一致；P09 H2/骨架/aria-busy 已补，但右面板 section aria-busy 与部分按钮可见加载指示仍为 minor 残留。",
+        "implementation-correctness": "刷新数据通过 getDictTypeDetail/findLatestItem + typeDrawerKey/itemDrawerKey 重建抽屉生效；findLatestItem 10,000 条扫描上限为 minor 边界风险；MySQL 偏差已如实登记。",
+        "tests-evidence": "Surefire↔JUnit 602 用例名称零差异；前端 82 文件/450 用例；新增权限用例通过；字典项刷新缺回归测试为 minor。",
+        "security-readability": "10 接口权限注解齐全，新增无权限用例覆盖 createDictItem/updateDictItem；79 个交付文件凭据扫描 0 命中。"
+      },
+      "previous_blocking_recheck": [
+        {
+          "id": "major-1-active-task",
+          "status": "closed",
+          "evidence": "fs.existsSync('.sdlc/active-task.json')=false；git status 无 active-task；review pack delivery_evidence.changed_files=79 且 code_files 均不含 .sdlc/active-task.json；实际运行 stage-check --phase G5 --task TASK-CONFIG-01-01（submit 前）exit 1，findings 仅 G5-EVIDENCE-STALE 与 REVIEW-RESULT-STALE（旧记录/文档哈希过期），无 TASK-SCOPE-DIFF 与 TASK-PLAN-MISMATCH。"
+        },
+        {
+          "id": "major-2-refresh-drawer",
+          "status": "closed",
+          "evidence": "useDictWriteActions.ts:208-231 刷新类型调用 getDictTypeDetail 并按最新详情更新 typeDrawer、typeDrawerKey+=1、selectedType；刷新字典项调用 findLatestItem（:194-206 无筛选分页按 dictItemId 查找）并更新 itemDrawer、itemDrawerKey+=1；useDictManagement.ts:42-43 定义 key 并在 openCreate/openEdit（:186-231）递增；DictManagementPage.vue:234-267 以 :key=\"typeDrawerKey\"/:key=\"itemDrawerKey\" 绑定抽屉；两个抽屉仍在 setup 由 props.target 初始化（DictTypeFormDrawer.vue:45-46、DictItemFormDrawer.vue:45-51），key 变化强制重建；DictManagementPage.spec.ts:245-287 断言 100005→刷新数据→输入回填最新名称→保存携带 version=1 成功；前端绿日志 82 files/450 tests。残留边界与缺测试见 minor findings。"
+        },
+        {
+          "id": "major-3-mysql-explain-deviation",
+          "status": "closed",
+          "evidence": "DELIVERY 行40 §2 MySQL 行结论已改为「部分偏离（…11.3/11.4 要求的执行计划 EXPLAIN 抽样与性能验证未执行，已登记 §3 偏差 5 与 §4）」；行52 §3 偏差5 写明原因（Testcontainers 未建容量/压测数据且性能属 G6）、处理（未伪造结果、SQL 按 DQ-11/18/19 使用预期索引列）、影响与关闭条件（G6 补齐 20,000 条容量/50 并发 EXPLAIN 抽样与平均响应/P95/失败率）；行57 §4 列出 EXPLAIN 抽样未执行；未见 EXPLAIN 实际执行声明。"
+        }
+      ],
+      "previous_minor_recheck": [
+        {
+          "id": "minor-1-delivery-counts",
+          "status": "closed",
+          "evidence": "DELIVERY 行76 记录 2036 modules transformed，与 TASK-CONFIG-01-01-frontend-build.log 实测「2036 modules transformed」一致；行75/28 记录 82 文件/450 用例（配置 6 文件/30 用例），与 green-frontend-test.log 及 6 个 spec 实测 30 个 it 一致；JUnit 100 suites/602 testcases 与 Surefire 100 files/602 tests 一致。"
+        },
+        {
+          "id": "minor-2-left-h2",
+          "status": "closed",
+          "evidence": "DictTypePanel.vue:111 新增 `<h2 class=\"panel-title\">字典类型</h2>`，右侧 DictItemPanel.vue:90 保留选中类型名 H2，满足 UIUX-RBAC-001 行727。"
+        },
+        {
+          "id": "minor-3-aria-busy-loading-skeleton",
+          "status": "partially_closed",
+          "evidence": "DictTypePanel.vue:150-159 与 DictItemPanel.vue:74-83/DictItemTable.vue:58-67 已补左右 5 行骨架（role=status/aria-busy/无障碍文本）；DictManagementPage.vue:127、DictItemPanel.vue:105/115/125/135/146、DictItemTable.vue:117/127/137/147 已补 :aria-busy；剩余缺口（右面板 section 无 aria-busy、非新增按钮无可见加载指示、无测试断言）列为当前 minor finding。"
+        },
+        {
+          "id": "minor-4-100005-scenario2-text",
+          "status": "closed",
+          "evidence": "configDictFormat.ts:95 无 version 场景返回「请求正在处理或当前状态不允许该操作，本次操作结果未确认。请稍后重试。」与 UIUX-RBAC-001 行594/481 精确一致；行91/93 有/无输入场景与 §5.5 ① 一致；configDictFormat.spec.ts:44-49 固化断言。"
+        },
+        {
+          "id": "minor-5-delete-rebuild-statement",
+          "status": "closed",
+          "evidence": "DELIVERY 行40 已改为「is_deleted=1 断言位于 DictWriteMatrixSupport；未单独新增删除后重建同名业务键用例，按实登记」；核对 DictWriteMatrixSupport.java:72/130 断言 is_deleted=1，DictApiIT.java 的 is_deleted 断言均为 isZero（:264/281/478）或 SQL 过滤条件（:372/389/407/435），无删除重建用例，表述如实。"
+        },
+        {
+          "id": "minor-6-item-permissions-and-total",
+          "status": "closed",
+          "evidence": "DictApiIT.java:465-480 新增 dictItemCreateAndUpdateForbiddenWithoutPermission：对 POST /v1/dict-types/{dictTypeId}/items 与 PUT /v1/dict-items/{dictItemId} 断言 403/100003 且 activeDictItemCount=1、行 item_label/version/is_deleted 未变更；:355 getEnabledDictItems true total 由 >=1 改为精确 isEqualTo(1)；Api006ConfigContractTest:114-122 覆盖其余 6 接口 403/100003。"
+        }
+      ],
+      "not_covered": [
+        "性能压测与 EXPLAIN 实测（DELIVERY §3 偏差5/§4 已如实登记，留待 G6）",
+        "Playwright E2E、真实浏览器键盘全量走查、axe/读屏人工走查（DELIVERY §3 偏差4/6 与 §4 已登记）",
+        "独立渗透测试（DELIVERY §4 已登记未执行）"
+      ],
+      "machine_gate_notes": {
+        "g5_pre_submit": {
+          "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-CONFIG-01-01",
+          "exit_code": 1,
+          "summary": "submit 前实际运行 exit 1；findings 仅 G5-EVIDENCE-STALE（旧记录 80bba3d6e19862be evidence_hash 与当前不同）与 REVIEW-RESULT-STALE（旧记录 target_hash 对应上一版 DELIVERY），无 TASK-SCOPE-DIFF、无 TASK-PLAN-MISMATCH；按要求如实说明，未将该非 0 运行写入 verification_runs。"
+        }
+      }
+    }
+  },
+  "prev_record_hash": "sha256:da1f6baf1b8f03a99dd9ad37c05471f09a1a759cca4ff23192063bb5260444b1",
+  "record_hash": "sha256:ec5e9720fd8a484c422ab1fb2f2c05efc9e149ceec6661d260c6518145f25459"
+}

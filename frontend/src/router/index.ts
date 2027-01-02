@@ -15,6 +15,7 @@ import { firstVisibleLeafRoute } from '@/layout/navigation';
 import { auditRoutes } from '@/router/modules/audit';
 import { authLoginRoutes } from '@/router/modules/auth-login';
 import { authSessionRoutes } from '@/router/modules/auth-session';
+import { configDictRoutes } from '@/router/modules/config-dict';
 import { deptRoutes } from '@/router/modules/dept';
 import { forbiddenRoutes } from '@/router/modules/forbidden';
 import { menuRoutes } from '@/router/modules/menu';
@@ -87,6 +88,7 @@ export const routes: RouteRecordRaw[] = [
       ...authSessionRoutes,
       ...securityPolicyRoutes,
       ...auditRoutes,
+      ...configDictRoutes,
       ...forbiddenRoutes,
     ],
   },
