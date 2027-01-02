@@ -1,7 +1,7 @@
 ---
 code: TR-RBAC-v1.0.0
 template_version: v4.0
-version: v1.1
+version: v1.2
 title: 企业级 RBAC 权限底座系统 v1.0.0 测试报告
 被测版本: v1.0.0
 ---
@@ -69,12 +69,12 @@ title: 企业级 RBAC 权限底座系统 v1.0.0 测试报告
 | 后端缺陷回归 | `.\backend\mvnw.cmd -q -Dtest=DeptRootConcurrencyIT,DeptConcurrencyIT,DeptInternalApiIT test`（修复后最终）；红阶段 `-Dtest=DeptRootConcurrencyIT test` | 红 1 / 绿 0 | 红阶段第 7 轮复现 `DeadlockLoserDataAccessException`；绿阶段 `DeptRootConcurrencyIT` 5 个用例（20 轮双线程并发 + 唯一键竞争幂等/两类异常重试耗尽/线程中断 4 个分支单测）与既有并发/内部接口用例全部通过；日志 `.sdlc/evidence/g6/TASK-DEPT-01-03-red-target.log`、`TASK-DEPT-01-03-green-target.log` |
 | 前端单元测试与构建 | `pnpm --dir frontend test -- --reporter=default --reporter=junit --outputFile=../.sdlc/evidence/TASK-AUDIT-01-03-junit.xml`、`pnpm --dir frontend build` | 0 | Vitest 94 个测试文件、513 个用例、0 failure/error/skipped（含新增 `AuditAccessibilityFix.spec.ts` 4 用例）；`vue-tsc --noEmit` 与 Vite 生产构建通过；证据 `.sdlc/evidence/TASK-AUDIT-01-03-junit.xml`、日志 `.sdlc/evidence/g6/frontend-test-after-fix.log`、`frontend-build-after-fix.log` |
 | 前端缺陷回归（红→绿） | `pnpm --dir frontend test -- tests/unit/audit/AuditAccessibilityFix.spec.ts` | 红 1 / 绿 0 | 红阶段 4/4 失败复现 aria-prohibited-attr 与 label-content-name-mismatch 对应 DOM/名称缺陷；绿阶段 4/4 通过；日志 `.sdlc/evidence/g6/TASK-AUDIT-01-03-red-target.log`、`TASK-AUDIT-01-03-green-target.log` |
-| Playwright 端到端 | `node .sdlc/review-packs/tools/node_modules/@playwright/test/cli.js test --config .sdlc/review-packs/playwright.config.cjs`（受控离线工具，未改仓库依赖） | 0 | 5/5 通过：`menu\menu-status-nav.spec.ts` 2 条（TC-MENU-01-012/013 E2E 补充）与 `rbac\authorization.spec.ts` 3 条（TC-ROLE-02-017/018/022）；证据 `.sdlc/evidence/E2E-RBAC-junit.xml`、`.sdlc/evidence/e2e/e2e-run.log`、`.sdlc/evidence/e2e/artifacts/` 中 5 组 trace.zip/截图 |
+| Playwright 端到端（修复后复跑） | 受控离线 Playwright 1.65.1 CLI test（未改仓库依赖；临时工具/链接/配置已清理） | 0 | 修复后 2027-01-02 17:36 本地（09:36Z）复跑 5/5 通过：`menu\menu-status-nav.spec.ts` 2 条（TC-MENU-01-012/013 E2E 补充）与 `rbac\authorization.spec.ts` 3 条（TC-ROLE-02-017/018/022），执行时间晚于 BUG-RBAC-001/002/003 修复完成；证据 `.sdlc/evidence/E2E-RBAC-junit.xml`（timestamp 2027-01-02T09:36:29Z）、`.sdlc/evidence/e2e/e2e-run.log`（修复前日志保留 `.sdlc/evidence/e2e/e2e-run-before-fix.log`）、`.sdlc/evidence/e2e/artifacts/` 5 组新 trace.zip/截图 |
 | 真实浏览器 axe/键盘可访问性 | 受控 Vite + 随机 `E2E_PASSWORD` + `node .sdlc/evidence/e2e/a11y/a11y-check.cjs`（`NODE_PATH` 指向受控离线工具） | 修复前 1 / 修复后 0 | 修复前 24 次 axe 扫描命中 7 条 serious 违规（`.sdlc/evidence/e2e/a11y/a11y-report-before-fix.json`）；修复后 30 次 axe 扫描 0 total/serious/critical 违规、14 项键盘/焦点/弹窗检查全部通过、`failedChecks=[]`、`consoleErrors=[]`，报告 `.sdlc/evidence/e2e/a11y/a11y-report.json`、日志 `.sdlc/evidence/e2e/a11y/a11y-run-after-fix.log`、截图 `.sdlc/evidence/e2e/a11y/*.png` |
 | TC/AC 追溯校验 | `node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence`（G6 最终校验） | 0 | 291 条 TC 自动化标识在真实 JUnit（后端 676 testcases + E2E 5 testcases）中全部匹配且 passed；173 条 AC 全部被 TC 引用；0 findings（最终以门禁实际输出为准） |
 | 阶段门禁 | `stage-check --phase G5`、`stage-check --phase G6` | 以门禁实测为准 | 独立 Critic 审查记录绑定、TASK/DELIVERY 证据哈希、TR/BUG 审查覆盖与全部 AC 测试通过由门禁实测校验，不预填通过结论 |
 
-**统计口径说明：** 后端 JUnit 包含最终 `clean verify`/`test` 生成的 109 个 Surefire 测试套件/676 条 testcase（含 `DeptRootConcurrencyIT` 1 个套件/5 个用例：20 轮并发集成用例 + 4 个重试/中断分支单测；已剔除已删除探针 `DeptRootProbeIT` 的旧报告），前端 Vitest JUnit 为 94 文件/513 用例，Playwright JUnit 为 5 条 E2E 用例（3 条 ROLE-02 TC 与 2 条 MENU E2E 补充）；TC 统计按 10 份 TC 的 291 行逐行计数，P0 143 条、P1 148 条全部通过。
+**统计口径说明：** 后端 JUnit 包含最终 `clean verify`/`test` 生成的 109 个 Surefire 测试套件/676 条 testcase（含 `DeptRootConcurrencyIT` 1 个套件/5 个用例：20 轮并发集成用例 + 4 个重试/中断分支单测；已剔除已删除探针 `DeptRootProbeIT` 的旧报告），前端 Vitest JUnit 为 94 文件/513 用例，Playwright JUnit 为 5 条修复后复跑（2027-01-02T09:36:29Z）E2E 用例（3 条 ROLE-02 TC 与 2 条 MENU E2E 补充）；TC 统计按 10 份 TC 的 291 行逐行计数，P0 143 条、P1 148 条全部通过。
 
 ## 4. 缺陷统计
 
@@ -89,7 +89,7 @@ title: 企业级 RBAC 权限底座系统 v1.0.0 测试报告
 - **BUG-RBAC-001（严重）**：G6 全量 `mvnw verify`（修复前）exit 1，`DeptConcurrencyIT#concurrentEnsureRootDepartmentCreatesSingleRootAndBothCallsSucceed` 第 101 行失败，671 个测试中 1 个失败；20 轮探针复现 6 轮 `DeadlockLoserDataAccessException`（`DeptNodeMapper.insert`）。根因：`DeptRootService.ensureRootDepartment` 仅捕获 `DuplicateKeyException` 且在单事务内重查，未处理 MySQL 并发唯一键插入返回的死锁/`PessimisticLockingFailureException` 与独立事务重试。修复：CR-20270102-006 授权 TASK-DEPT-01-03，使用 `TransactionTemplate(PROPAGATION_REQUIRES_NEW)` 每次尝试独立事务，捕获 `DuplicateKeyException` 当前读幂等返回，对 `DuplicateKeyException`/`PessimisticLockingFailureException` 统一最多尝试 5 次（首次 + 最多 4 次重试，20/40/80/160ms 递增退避，累计上限 300ms）；新增 `DeptRootConcurrencyIT` 5 个用例（20 轮并发 + 4 个唯一键竞争/重试耗尽/线程中断分支单测）。回归：红阶段真实复现 exit 1；绿阶段目标回归 exit 0；最终 `mvnw clean verify`/`mvnw test` exit 0（109 suites/676 testcases，不含已删除探针旧报告）；BUG 已关闭。证据：`.sdlc/evidence/g6/backend-verify-failure.log`、`.sdlc/evidence/g6/TEST-com.riccon.rbac.dept.DeptConcurrencyIT-failure.xml`、`.sdlc/evidence/g6/dept-root-probe.log`、`.sdlc/evidence/g6/TASK-DEPT-01-03-red-target.log`、`.sdlc/evidence/g6/TASK-DEPT-01-03-green-target.log`、`.sdlc/evidence/TASK-DEPT-01-03-junit.xml`。
 - **BUG-RBAC-002（一般）**：真实 Chromium + axe-core 4.14.0 在 P11A/P11B 命中 `aria-prohibited-attr`（serious），`OperationAuditFilter.vue`/`LoginAuditFilter.vue` 的 `.audit-filter__chips` 为无 role 的 `div` 却设置 `aria-label="已选条件"`，修复前 7 条 serious 违规中 5 条来自该缺陷。修复：CR-20270102-006 授权 TASK-AUDIT-01-03，为两容器增加 `role="group"` 保留 `aria-label`；新增 Vitest 断言。回归：目标 Vitest 4/4 通过，全量 94 文件/513 用例通过；axe 修复后 30 次扫描 0 违规；BUG 已关闭。
 - **BUG-RBAC-003（一般）**：axe-core 在操作审计详情抽屉命中 `label-content-name-mismatch`（serious）5 个节点，登录日志抽屉与复制提示存在同模式；关闭按钮/复制按钮可访问名称与可见文本不一致，复制提示关闭按钮可见文本「×」不包含于 `aria-label="关闭复制提示"`。修复：TASK-AUDIT-01-03 将两抽屉关闭按钮可访问名称与可见文本统一为 UIUX-RBAC-001 §5.4 C-A-07 的「关闭详情抽屉」；操作审计三复制按钮保留既有 `aria-label` 并使可见文本一致；复制提示关闭按钮可见文本改为「关闭」；新增 Vitest 断言。回归：目标 Vitest 4/4 通过，全量 513 用例通过；axe 30 次扫描 0 违规且键盘/焦点 14 项检查通过；BUG 已关闭。
-- 缺陷详情、复现步骤、严重级别判定依据与回归记录见 `docs/testing/rbac/rbac-bugs.md` v1.1；修复交付与偏差见 `docs/tasks/rbac/rbac-task-dept-01-03-delivery.md`、`docs/tasks/rbac/rbac-task-audit-01-03-delivery.md`；所有 291 条 TC 结果均为通过，无失败用例需关联未关闭缺陷。
+- 缺陷详情、复现步骤、严重级别判定依据与回归记录见 `docs/testing/rbac/rbac-bugs.md` v1.3；修复后 Playwright E2E 5/5 复跑通过（`E2E-RBAC-junit.xml` timestamp 2027-01-02T09:36:29Z，见 §3）作为修复后回归冒烟证据；修复交付与偏差见 `docs/tasks/rbac/rbac-task-dept-01-03-delivery.md`、`docs/tasks/rbac/rbac-task-audit-01-03-delivery.md`；所有 291 条 TC 结果均为通过，无失败用例需关联未关闭缺陷。
 
 ## 5. 需求覆盖情况
 
@@ -135,18 +135,19 @@ title: 企业级 RBAC 权限底座系统 v1.0.0 测试报告
 
 ## 7. 准出建议
 
-**准出判定依据（《测试规范》8.2）：** 计划内 291 条 TC 全部执行且全部通过（P0 143/143=100%，全部 291/291=100%≥95%）；契约测试与接口测试通过；回归测试（后端 676 testcases、前端 513 用例、E2E 5/5）通过；致命与严重缺陷遗留 0 个（BUG-RBAC-001 已修复关闭），一般缺陷修复率 100%（BUG-RBAC-002/003 已修复关闭）；TR 已按模板出具；未执行专项与遗留风险已在 §6 列明。按功能验收维度满足《测试规范》8.2 的通过率与缺陷关闭要求。
+**准出判定依据（《测试规范》8.2）：** 计划内 291 条 TC 全部执行且全部通过（P0 143/143=100%，全部 291/291=100%≥95%）；契约测试与接口测试通过；回归测试（后端 676 testcases、前端 513 用例、Playwright E2E 修复后复跑 5/5）通过；致命与严重缺陷遗留 0 个（BUG-RBAC-001 已修复关闭），一般缺陷修复率 100%（BUG-RBAC-002/003 已修复关闭）；TR 已按模板出具；未执行专项与遗留风险已在 §6 列明。按功能验收维度满足《测试规范》8.2 的通过率与缺陷关闭要求。
 
 **建议：** 建议本项目进入 G7 发布准备阶段（可按本报告与 TP-RBAC-001 编制 RELEASE/ITER/RUNBOOK），但**不建议在当前状态直接宣告生产发布验收通过或直接上线**：性能压测/容量指标、MySQL `EXPLAIN` 抽样、独立渗透测试、人工读屏与跨浏览器验证尚未执行，非功能要求尚未达到可判定状态。发布前须完成上述专项并满足 TP-RBAC-001 阈值；若项目负责人决定按《测试规范》8.3 偏离准出标准发布，须书面确认偏离项、风险、缓解措施与责任人，并保留本报告 §6 未执行项与处理计划，不得将未执行项记录为通过。本次不执行推送与生产部署。
 
 ## 8. Agent 参与情况
 
-- 本报告由 Agent 按 `sdlc-test-execution` 流程在 G6 阶段生成：实际执行后端 `mvnw test`/`verify`、前端 Vitest/build、Playwright E2E 与真实 Chromium axe/键盘检查，审计真实 JUnit/日志/报告并据实回填 10 份 TC 用例集（v1.1）、task-list（v3.13）、追溯矩阵、BUG 登记（v1.1）与 TR；未伪造任何测试结果、截图、trace 或证据文件。
+- 本报告由 Agent 按 `sdlc-test-execution` 流程在 G6 阶段生成：实际执行后端 `mvnw test`/`verify`、前端 Vitest/build、Playwright E2E（修复后于 2027-01-02T09:36:29Z 复跑 5/5 通过）与真实 Chromium axe/键盘检查，审计真实 JUnit/日志/报告并据实回填 10 份 TC 用例集（v1.1）、task-list（v3.14）、追溯矩阵、BUG 登记（v1.3）与 TR；未伪造任何测试结果、截图、trace 或证据文件。
 - 缺陷处理遵循 BUG→CR（CR-20270102-006）→TDD 红→绿→回归→独立 Critic 流程：TASK-DEPT-01-03 修复 BUG-RBAC-001，TASK-AUDIT-01-03 修复 BUG-RBAC-002/003；两任务均保留红阶段真实失败日志与绿阶段回归/JUnit/E2E/axe 证据，未修改旧 TASK/DELIVERY/JUnit 基线，未修改门禁、模板、契约、`backend/pom.xml` 或 `frontend/package.json`/锁文件。
 - TC 结果/证据/执行统计的原地回填按《文档与知识管理规范》4.3 与 CR-20270102-007 记录；TC-ROLE-02-017/018/022 自动化标识仅做单 token 证据绑定规范化，未改变用例设计；3 条 E2E TC 证据绑定到真实 Playwright JUnit 测试名与 trace。
 - 独立 Critic 审查：TR（本文件）与 BUG 登记（`docs/testing/rbac/rbac-bugs.md`）使用全新只读隔离 Critic 子会话按 `contracts/review/review.json` 审核并由 `review submit` 写入 `.sdlc/reviews/`；TASK/DELIVERY/CR 审查记录以 `.sdlc/reviews/` 实际记录为准，不预填通过结论。用户确认 G6 计划、受控离线 Playwright/axe 验证方式、缺陷修复路径与不推送要求；Agent 在交付前清理 `.sdlc/active-task.json`、临时模块链接与后台 Vite 进程。
 - 首轮独立 Critic 对 TR/BUG 提出阻断 finding（后端 JUnit 含已删除探针 `DeptRootProbeIT` 旧报告且缺新增 4 个分支测试、临时工具/链接/Vite 未清理、TR 预称本地提交未推送而实际未提交/G5 审查未完、P01–P12 E2E 表述过宽、BUG 关闭验证与规范条款引用不准），均已整改：执行 `mvnw clean verify`/`test` 重建 109 suites/676 testcases 并剔除探针；补充 4 个重试/中断分支单测；完成临时工具/链接/Vite 清理；本地提交 G6 交付（未推送）；澄清 E2E 仅 5 条覆盖导航/权限路由、axe/键盘覆盖 P01–P12；更正 BUG 关闭证据与规范引用；使用全新只读 Critic 重新审查后由 `review submit` 写入 `.sdlc/reviews/`。
 - 证据等级说明：§3/§4/§5 的 291 条 TC、JUnit、E2E、axe/键盘检查与缺陷回归均为实测；§6 未执行专项为"未验证"，未写成通过；`trace`/`stage-check` 最终结果以门禁实际输出与 `.sdlc/reviews/` 记录为准。
+- 第二轮独立 Critic 整改：按《测试规范》8.4 回归范围在 BUG-RBAC-001/002/003 修复完成后重新执行 Playwright E2E 5/5 通过（timestamp 2027-01-02T09:36:29Z，晚于后端/axe 修复；修复前日志保留 `e2e-run-before-fix.log`），并在 TR §3/§4/§7/§8 与 BUG v1.3 关闭记录中引用该修复后回归证据；同步 BUG v1.3、task-list v3.14 版本引用与 E2E 覆盖范围表述，复跑后再次清理临时工具/链接/Vite。
 
 ## 变更记录
 
@@ -154,6 +155,7 @@ title: 企业级 RBAC 权限底座系统 v1.0.0 测试报告
 | --- | --- | --- | --- |
 | v1.0 | 2027-01-02 | Agent（G6 测试执行，用户确认） | 初始测试报告：汇总 291/291 TC 通过、173/173 AC 覆盖、后端 109 suites/676 testcases、前端 94 文件/513 用例、E2E 5/5、axe 30 次扫描 0 违规与 14 项键盘检查，3 个缺陷全部修复关闭，如实披露性能/EXPLAIN/渗透/人工读屏/跨浏览器/真实后端 E2E 未执行与遗留风险，给出 G7 发布准备与上线前专项建议 |
 | v1.1 | 2027-01-02 | Agent（用户确认） | 响应首轮独立 Critic：执行 `mvnw clean verify` 剔除已删除探针 `DeptRootProbeIT` 旧报告并更正后端统计为 109 suites/676 testcases（补充 4 个重试/中断分支单测，`DeptRootConcurrencyIT` 共 5 用例）；完成并实测清理临时工具/链接/后台 Vite；本地提交 G6 交付（未推送）；澄清 E2E 仅 5 条覆盖导航/权限路由、axe/键盘覆盖 P01–P12；同步 BUG v1.2 关闭证据与发现；记录首轮 Critic 整改 |
+| v1.2 | 2027-01-02 | Agent（用户确认） | 响应第二轮独立 Critic：按测试规范 8.4 在 BUG-RBAC-001/002/003 修复完成后重跑 Playwright E2E 5/5 通过（timestamp 2027-01-02T09:36:29Z），更新 §3/§4/§7/§8 回归证据并保留修复前 E2E 日志；修复后再次清理临时工具/链接/Vite；同步 BUG v1.3、task-list v3.14 版本引用与 E2E 覆盖表述 |
 
 <!-- table:change-map -->
 

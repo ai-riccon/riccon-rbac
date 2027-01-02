@@ -1,6 +1,6 @@
-<testsuites id="" name="" tests="5" failures="0" skipped="0" errors="0" time="11.27806">
-<testsuite name="menu\menu-status-nav.spec.ts" timestamp="2027-01-02T07:34:02.947Z" hostname="" tests="2" failures="0" skipped="0" time="4.108" errors="0">
-<testcase name="disableMenuHidesNavAndRevokesProtectedOperations" classname="menu\menu-status-nav.spec.ts" time="2.544">
+<testsuites id="" name="" tests="5" failures="0" skipped="0" errors="0" time="16.36282">
+<testsuite name="menu\menu-status-nav.spec.ts" timestamp="2027-01-02T09:36:29.826Z" hostname="" tests="2" failures="0" skipped="0" time="6.936" errors="0">
+<testcase name="disableMenuHidesNavAndRevokesProtectedOperations" classname="menu\menu-status-nav.spec.ts" time="4.308">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|e2e\artifacts\menu-menu-status-nav-disab-72f5b-dRevokesProtectedOperations\test-finished-1.png]]
@@ -9,7 +9,7 @@
 ]]>
 </system-out>
 </testcase>
-<testcase name="reenableMenuRestoresEnabledChildButNotDisabledChild" classname="menu\menu-status-nav.spec.ts" time="1.564">
+<testcase name="reenableMenuRestoresEnabledChildButNotDisabledChild" classname="menu\menu-status-nav.spec.ts" time="2.628">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|e2e\artifacts\menu-menu-status-nav-reena-77e7c-ledChildButNotDisabledChild\test-finished-1.png]]
@@ -19,8 +19,8 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="rbac\authorization.spec.ts" timestamp="2027-01-02T07:34:02.947Z" hostname="" tests="3" failures="0" skipped="0" time="4.607" errors="0">
-<testcase name="menuAndButtonVisibilityMatchesPermissions" classname="rbac\authorization.spec.ts" time="1.488">
+<testsuite name="rbac\authorization.spec.ts" timestamp="2027-01-02T09:36:29.826Z" hostname="" tests="3" failures="0" skipped="0" time="6.699" errors="0">
+<testcase name="menuAndButtonVisibilityMatchesPermissions" classname="rbac\authorization.spec.ts" time="2.002">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|e2e\artifacts\rbac-authorization-menuAndButtonVisibilityMatchesPermissions\test-finished-1.png]]
@@ -29,7 +29,7 @@
 ]]>
 </system-out>
 </testcase>
-<testcase name="hiddenMenuAndDirectRouteDenied" classname="rbac\authorization.spec.ts" time="1.694">
+<testcase name="hiddenMenuAndDirectRouteDenied" classname="rbac\authorization.spec.ts" time="2.731">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|e2e\artifacts\rbac-authorization-hiddenMenuAndDirectRouteDenied\test-finished-1.png]]
@@ -38,7 +38,7 @@
 ]]>
 </system-out>
 </testcase>
-<testcase name="superAdminUiShowsAllEffectiveNodesOnly" classname="rbac\authorization.spec.ts" time="1.425">
+<testcase name="superAdminUiShowsAllEffectiveNodesOnly" classname="rbac\authorization.spec.ts" time="1.966">
 <system-out>
 <![CDATA[
 [[ATTACHMENT|e2e\artifacts\rbac-authorization-superAdminUiShowsAllEffectiveNodesOnly\test-finished-1.png]]

@@ -1,0 +1,340 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-audit-01-03-delivery.md",
+  "target_hash": "sha256:540d4dcccd676888ef173d723b945ee0568b2cf0f49382c88e751e258d1ffaa5",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 3,
+  "findings": [
+    {
+      "target": "docs/tasks/rbac/rbac-task-audit-01-03-delivery.md",
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/tasks/rbac/rbac-task-audit-01-03-delivery.md §3 偏差 5（第 54 行）与 §5 第 12 行（第 79 行）",
+      "summary": "G5 --task 偏差 5 的 findings 构成说明不完整：实测 22 条 findings 为 19 条 TASK-SCOPE-DIFF + 2 条 TASK-PLAN-MISMATCH + 1 条 STAGE-CHECK-GATE（本 DELIVERY 尚无 Critic 审查记录），交付说明只列 19+2，未说明第 22 条，19+2 与 22 不一致。",
+      "evidence": "复跑 `node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-AUDIT-01-03` exit 1 findings=22；逐条统计：TASK-PLAN-MISMATCH=2（backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java、backend/src/test/java/com/riccon/rbac/dept/DeptRootConcurrencyIT.java），TASK-SCOPE-DIFF=19（含上述 2 个后端文件、cr-20270102-006/007、traceability-matrix.md、本 TASK 文档、TASK-DEPT-01-03 DELIVERY/TASK、rbac-tr-v1.0.0.md 与 10 份 *-test-cases.md），STAGE-CHECK-GATE=1（`docs/tasks/rbac/rbac-task-audit-01-03-delivery.md 尚无结果`）；DELIVERY:54 原文为“实测退出码 1（22 findings，其中 19 条 TASK-SCOPE-DIFF + 2 条 TASK-PLAN-MISMATCH…）”。该未列项为当前 DELIVERY 待提交 Critic 记录，不掩盖任务越界，但偏差说明的 19+2 不能对上 22。",
+      "suggestion": "在 §3 偏差 5 或 §5 第 12 行补充说明：第 22 条为 `STAGE-CHECK-GATE`（当前 DELIVERY 尚未提交独立 Critic 审查记录，提交通过后消除），使 19+2+1=22 可逐条核对。"
+    },
+    {
+      "target": "docs/tasks/rbac/rbac-task-audit-01-03-delivery.md",
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/tasks/rbac/rbac-task-audit-01-03-delivery.md §6（第 91 行）/ docs/testing/rbac/rbac-tr-v1.0.0.md:144 / docs/00-governance/traceability-matrix.md:47,65",
+      "summary": "DELIVERY 声称已更正 task-list/TR/BUG 最终状态，但关联交付文档仍残留旧版本引用：TR §8 写 task-list v3.13、BUG 登记 v1.1，追溯矩阵两处写 task-list v3.13，与当前 task-list v3.14、BUG v1.2 及 DELIVERY 第 26/91 行不一致。",
+      "evidence": "`docs/tasks/rbac/task-list.md:3` 为 `version: v3.14`；`docs/testing/rbac/rbac-bugs.md:3` 为 `version: v1.2`；`docs/testing/rbac/rbac-tr-v1.0.0.md:144` 写“回填 10 份 TC 用例集（v1.1）、task-list（v3.13）、追溯矩阵、BUG 登记（v1.1）”；`docs/00-governance/traceability-matrix.md:47` 写“docs/tasks/rbac/task-list.md v3.13”，`:65` 写“task-list v3.13”；DELIVERY:26 写“task-list（v3.14）回填 173/173 AC 测试通过”、DELIVERY:91 写“更正 docpack 总计 70.6KB 与 task-list/TR/BUG 最终状态”。",
+      "suggestion": "在下一次合规修订中（若属已定稿基线则按 CR/替代版本流程）将 TR §8 与追溯矩阵中的 task-list/BUG 版本引用同步为 v3.14/v1.2；仅更新 DELIVERY 时至少不要在“已更正 TR/BUG 最终状态”表述中掩盖该残留引用。"
+    },
+    {
+      "target": "docs/tasks/rbac/rbac-task-audit-01-03-delivery.md",
+      "severity": "minor",
+      "dimension": "tests-evidence",
+      "location": ".sdlc/evidence/e2e/a11y/a11y-report.json / .sdlc/evidence/e2e/a11y/a11y-check.cjs:651,663 / docs/tasks/rbac/rbac-task-audit-01-03-delivery.md §1、§5 第 8 行",
+      "summary": "修复后 axe/键盘报告明细字段与 DELIVERY 表述不完全自洽：report.axeVersion 为 null，无法从报告自证 axe-core 4.14.0；14 个 keyboardFlows 中第 14 项 focus-indicator-sample 无 ok 字段（仅 13 项 ok=true），“14 项键盘/焦点/弹窗检查全部通过”只能由 failedChecks=[] 与 tabStops.focusVisible=true 间接推断。",
+      "evidence": "`a11y-report.json` 顶层为 `\"axeVersion\": null`；`keyboardFlows` 长度 14，前 13 项 `ok=true`，`focus-indicator-sample` 仅有 `label`/`tabStops`（8 个 tabStop 的 focusVisible 均为 true）；`summary.failedChecks=[]`、`summary.seriousCriticalViolations=0`、`axe` 30 次扫描 0 违规。`a11y-check.cjs:651` 仅 push `{ label: 'focus-indicator-sample', tabStops }`，且脚本从未给 `report.axeVersion` 赋值；修复前报告同为 `axeVersion: null`。DELIVERY:25/75 写“axe-core 4.14.0”“14 项键盘/焦点/弹窗检查全部通过（failedChecks=[]）”。",
+      "suggestion": "后续复跑时在 a11y-check.cjs 从实际依赖包读取并写入 report.axeVersion（不得硬编码未经核对的版本），为 focus-indicator-sample 记录基于 hasIndicator 结果的 ok 字段；或将 DELIVERY 表述细化为“13 项流程 ok=true + focus-indicator 8 个 tab stop 均具备可见焦点，failedChecks=[]”。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:540d4dcccd676888ef173d723b945ee0568b2cf0f49382c88e751e258d1ffaa5",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 3
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "14d68127412c34bbb2e7f16caf486f30fc56a06de1e2cce2c6908167da9cf926",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T09:33:01.631Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2ab6f00bffesKkuWIuqRAiws6",
+    "critic_session": "ses_d2a497d71ffe5VUZPcoL4tSD2S",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.1 语义化结构",
+      "verdict": "compliant",
+      "evidence": "OperationAuditFilter.vue:111 与 LoginAuditFilter.vue:109 的 .audit-filter__chips 在保留 aria-label=\"已选条件\" 的同时新增 role=\"group\"；交互元素均为原生 button，无 div/span 点击模拟；改动文件行数 126/124/177/145 均 ≤300；真实 Chromium axe 30 次扫描 0 违规（a11y-report.json）。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.3 替代文本与表单标签",
+      "verdict": "compliant",
+      "evidence": "关闭/复制/复制提示按钮均具备可访问名称且可见文本包含于名称：OperationAuditDetailDrawer.vue:93/116-119/130-133/144-147/171 与 LoginAuditDetailDrawer.vue:101/120/129/139；保留既有复制按钮 aria-label 选择器；修复前 7 条 serious 违规（含 2 条 label-content-name-mismatch）在修复后报告归零；Vitest 4 个新用例断言具体属性与可见文本。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.6 可访问性验证",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §5 记录真实浏览器验证：修复前 24 次 axe 扫描 7 条 serious，修复后 30 次扫描 0 违规（0 serious/critical），14 项键盘/焦点/弹窗检查 failedChecks=[]（a11y-report.json、a11y-run-after-fix.log exit 0）；§4 如实标注未做人工读屏软件与跨浏览器矩阵验证。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "8.4 回归范围",
+      "verdict": "compliant",
+      "evidence": "缺陷关联用例 AuditAccessibilityFix.spec.ts 红 4/4 失败（exit 1）→绿 4/4 通过（exit 0）；全量 Vitest 94 文件/513 用例 0 failure/error/skipped（TASK-AUDIT-01-03-junit.xml，513 testcases）；后端 clean verify 聚合 109 suites/676 testcases 0 failure（TASK-DEPT-01-03-junit.xml）；同功能域 P11 审计页面/抽屉/弹窗经 30 次真实 axe 扫描与键盘检查回归；G6 E2E 5/5 JUnit 留存于 .sdlc/evidence/E2E-RBAC-junit.xml。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "第 10 章 缺陷管理",
+      "verdict": "compliant",
+      "evidence": "docs/testing/rbac/rbac-bugs.md 中 BUG-RBAC-002/003 记录含唯一编号、标题、严重级别与判定依据、优先级、复现步骤、预期/实际、发现环境、附件、关联需求/用例、发现人、当前状态；10.3/10.5 关闭依据为红阶段真实失败日志、绿阶段 4/4、全量 513 用例与修复后 axe 报告（6 项证据路径均已核对存在）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.2 存储保护",
+      "verdict": "compliant",
+      "evidence": "本任务未修改后端存储、密码散列、会话或脱敏 logic；a11y-check.cjs 仅使用构造数据（operatorAccount/loginAccount 为已脱敏 a***n/z***n、测试姓名张三）与运行时注入的 E2E_PASSWORD 环境变量，仓库与日志未见真实高敏感数据或明文凭据。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "4 个组件仅修改模板可访问属性与可见文案，未改默认脱敏展示、完整账号查看权限与审计、审计导出按钮/导出逻辑；operation/login 详情字段集合与复制文本逻辑保持不变（DELIVERY §1 与 git diff 一致）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.1 存储",
+      "verdict": "compliant",
+      "evidence": "仓库新增/修改文件中无真实凭据、Token 或私钥；a11y 报告/日志无密码明文，E2E 仅以运行时随机 E2E_PASSWORD 环境变量注入并由受控脚本读取（a11y-check.cjs:11-15,165,394）；mock token 为构造值 a11y-memory-token；未修改 frontend/package.json 或锁文件。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "未改动审计日志/登录日志写入、保留 180 天、只追加与不记录密码/验证码等业务逻辑；改动限于审计前端组件模板可访问语义与文案，BUG/证据文件仅在交付文档中记录测试事实。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "9.1 允许的操作",
+      "verdict": "compliant",
+      "evidence": "DELIVERY 首行标注“本文档由 Agent 生成”并列明依据（TASK v1.1、CR-20270102-006、BUG-RBAC-002/003、FEAT/UIUX/规范条款）；安全测试脚本为任务授权范围内的防御性可访问性检查（a11y-check.cjs，CR/DELIVERY 记录用户批准受控离线 Playwright/axe 验证方式）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "9.2 禁止的操作",
+      "verdict": "compliant",
+      "evidence": "未发现攻击性代码、绕过安全控制、真实敏感数据输出或无依据接受风险；a11y-check.cjs 使用 page.route mock /v1/** 仅构造测试响应，输出报告只含可访问性违规节点与测试构造页面文本；未执行推送/部署。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "缺陷修复走 CR-20270102-006 新增 TASK-AUDIT-01-03 与 DELIVERY（frontmatter 变更来源 CR-20270102-006），未改写 PRD/MOD/FEAT/TD/API/DB/UIUX 上游与旧 TASK/DELIVERY/JUnit 基线；TC 结果/证据按 G6 测试执行回填升 v1.1（CR-20270102-007 记录），task-list v3.14、TR/BUG/矩阵已同步，trace exit 0；TASK §3 生成区由 docpack 维护（verify exit 0）。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.3 超出范围的处理",
+      "verdict": "compliant",
+      "evidence": "TASK-AUDIT-01-03 write_scope 为 4 个审计 Vue 组件+新增 spec，git diff 对应该 5 个文件的改动均在范围内；同工作区其他任务（TASK-DEPT-01-03、CR、10 份 TC、TR/矩阵等）在 DELIVERY §3 偏差 5 明确披露为共享工作区变更，未将其冒充为本任务直接实现。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §5 逐条列出命令、真实退出码与证据路径；红阶段失败 exit 1 如实列明，非全通过；本 Critic 复跑 lint/docpack verify/trace/stage-check G4 均 exit 0；§4 与 TR §6 明确性能压测/EXPLAIN/渗透/人工读屏/跨浏览器未执行，未写成通过。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §1.1 列出修改的生产文件 4 个、新增测试 1 个、计划与证据文件、文档更新及未修改项；delivery_evidence.changed_files 中的共享工作区跨任务文件在 §3 偏差 5 说明归属，清单与 commit 80f7b8b 实际改动文件一致（git show --name-only 核对）。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.3 生成物与契约保护",
+      "verdict": "compliant",
+      "evidence": "TASK §3 位于 SDLC:GENERATED 标记内，docpack verify --task TASK-AUDIT-01-03 exit 0（生成区 59.4KB / 总计 70.6KB）；git 变更清单未包含 docs/00-governance/templates/、contracts/ 或门禁脚本。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "9.9 重试策略",
+      "verdict": "not-applicable",
+      "evidence": "TASK-AUDIT-01-03 的 write_scope 与计划 files 均无 Java 后端文件，本 DELIVERY 声明的实现仅为 4 个审计前端 Vue 组件与前端 Vitest 测试；delivery_evidence.changed_files 中的 DeptRootService.java/DeptRootConcurrencyIT.java 属同工作区 TASK-DEPT-01-03（DELIVERY §3 偏差 5 已说明），其重试实现由 TASK-DEPT-01-03 交付与审查覆盖。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-audit-01-03-delivery.md --junit .sdlc/evidence/TASK-AUDIT-01-03-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0；DELIVERY 与 JUnit 结构校验通过。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-03",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0；OK docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md [生成区 59.4KB / 总计 70.6KB]，与 DELIVERY §2/§5 记录一致。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=105 findings=0 errors=0 warnings=0；291 TC/173 AC 追溯零 finding。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-AUDIT-01-03",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0；开放问题无未关闭项；TASK 就绪核对通过；Critic 记录 .sdlc/reviews/525e3214aae1811b.json 通过（target 为 TASK-AUDIT-01-03 v1.1）。"
+    },
+    {
+      "command": "PowerShell 只读核对：Test-Path .sdlc/review-packs/tools、Test-Path frontend/node_modules/@playwright/test、Test-Path .sdlc/active-task.json、Get-NetTCPConnection -LocalPort 5173 -State Listen、解析 .sdlc/evidence/TASK-AUDIT-01-03-junit.xml",
+      "exit_code": 0,
+      "summary": "toolsExists=False linkExists=False activeTaskExists=False port5173Listeners=0 junitTestcases=513 failures=0 CHECK_EXIT=0；临时工具目录/模块链接/active-task/端口 5173 残留均已清除，JUnit 统计与 DELIVERY 一致。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-AUDIT-01-03",
+    "base_commit": "a94c6f70fceeee7ca9fcedefefc500380282d98e",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptRootConcurrencyIT.java",
+      "docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md",
+      "docs/00-governance/changes/cr-20270102-007-g6-tc-backfill.md",
+      "docs/00-governance/traceability-matrix.md",
+      "docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md",
+      "docs/tasks/rbac/rbac-task-audit-01-03-delivery.md",
+      "docs/tasks/rbac/rbac-task-dept-01-03-delivery.md",
+      "docs/tasks/rbac/rbac-task-dept-01-03-root-concurrency-fix.md",
+      "docs/tasks/rbac/task-list.md",
+      "docs/testing/rbac/audit-feat-01-test-cases.md",
+      "docs/testing/rbac/auth-feat-01-test-cases.md",
+      "docs/testing/rbac/auth-feat-02-test-cases.md",
+      "docs/testing/rbac/config-feat-01-test-cases.md",
+      "docs/testing/rbac/config-feat-02-test-cases.md",
+      "docs/testing/rbac/dept-feat-01-test-cases.md",
+      "docs/testing/rbac/menu-feat-01-test-cases.md",
+      "docs/testing/rbac/rbac-bugs.md",
+      "docs/testing/rbac/rbac-tr-v1.0.0.md",
+      "docs/testing/rbac/role-feat-01-test-cases.md",
+      "docs/testing/rbac/role-feat-02-test-cases.md",
+      "docs/testing/rbac/user-feat-01-test-cases.md",
+      "frontend/src/views/audit/LoginAuditDetailDrawer.vue",
+      "frontend/src/views/audit/LoginAuditFilter.vue",
+      "frontend/src/views/audit/OperationAuditDetailDrawer.vue",
+      "frontend/src/views/audit/OperationAuditFilter.vue",
+      "frontend/tests/unit/audit/AuditAccessibilityFix.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java",
+        "sha256": "sha256:14eaeb45a51ba3959c85df0753cd2af07e5ddc4cb92a37727db5a6b38041b1cc"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptRootConcurrencyIT.java",
+        "sha256": "sha256:bfb48b02e48d0c0dfdb69b4ce051560575f5bb1f27bb8af734d3a13905766b3f"
+      },
+      {
+        "path": "frontend/src/views/audit/LoginAuditDetailDrawer.vue",
+        "sha256": "sha256:3595b9cad26190270b29a3cc2ceef7f04c571f52c69d87b2738a3d2b7769f08f"
+      },
+      {
+        "path": "frontend/src/views/audit/LoginAuditFilter.vue",
+        "sha256": "sha256:5fedb1b158ee3d21a5b324bf54243b10a698e399cb988b754080e4280648c6fb"
+      },
+      {
+        "path": "frontend/src/views/audit/OperationAuditDetailDrawer.vue",
+        "sha256": "sha256:6b4c31049097ed6d93d9099b9c9bdb903d64498d8cecfa0e0a0a2cb2a697399e"
+      },
+      {
+        "path": "frontend/src/views/audit/OperationAuditFilter.vue",
+        "sha256": "sha256:4a784854f68887c1bf063f750b1d31a34f738b91838918afd024072248547187"
+      },
+      {
+        "path": "frontend/tests/unit/audit/AuditAccessibilityFix.spec.ts",
+        "sha256": "sha256:935dbd644a271d7f0e8309a92374ec4d80602e2178e75ba499fc5cfef9f792d4"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-AUDIT-01-03-junit.xml",
+        "sha256": "sha256:d16679f84540827c8eca303a05d1ffe4c8571b279a9c8d34560ef4c395bb5111"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-AUDIT-01-03.json",
+    "plan_hash": "sha256:a09494f78cc894ac8e64793d4d27c9ec5ce92c216b7a437389dca938b6bcf881",
+    "plan_files": [
+      "frontend/src/views/audit/LoginAuditDetailDrawer.vue",
+      "frontend/src/views/audit/LoginAuditFilter.vue",
+      "frontend/src/views/audit/OperationAuditDetailDrawer.vue",
+      "frontend/src/views/audit/OperationAuditFilter.vue"
+    ]
+  },
+  "evidence_hash": "sha256:588cf4bf363de0f1e3a7d73e7199627b0335202f02d1ceee7bac5ce31a63a988",
+  "coverage": {
+    "machine_gates": {
+      "lint": "exit 0, findings 0",
+      "docpack_verify": "exit 0, 生成区 59.4KB / 总计 70.6KB",
+      "trace": "exit 0, checked 105, findings 0",
+      "stage_check_G4": "exit 0, findings 0；TASK Critic record 525e3214aae1811b.json verdict=pass",
+      "stage_check_G5": "exit 1, findings 22 = 19 TASK-SCOPE-DIFF + 2 TASK-PLAN-MISMATCH + 1 STAGE-CHECK-GATE（本 DELIVERY 尚未提交 Critic 记录；提交后消除）；共享工作区跨任务 diff 与 DELIVERY §3 偏差 5 对应，详见 finding 1",
+      "report": "exit 0"
+    },
+    "evidence_checks": {
+      "red_green_target": "red-target.log：1 file / 4 tests failed（exit 1）；green-target.log：1 file / 4 tests passed（exit 0）",
+      "frontend_junit": "TASK-AUDIT-01-03-junit.xml：94 testsuites / 513 testcases / 0 failure / 0 error / 0 skipped，含 AuditAccessibilityFix.spec.ts 4 用例",
+      "backend_junit": "TASK-DEPT-01-03-junit.xml：109 testsuites / 676 testcases / 0 failure / 0 error / 0 skipped；backend-verify-final.log 与 backend-test-after-fix.log 存在",
+      "axe_before_after": "before-fix：24 scans / 7 violations（5 aria-prohibited-attr + 2 label-content-name-mismatch，均 serious）；after-fix：30 scans / 0 violations / 0 serious-critical / 14 keyboardFlows(failedChecks=[])",
+      "docpack": "59.4KB generated / 70.6KB total",
+      "cleanup": ".sdlc/review-packs/tools 不存在；frontend/node_modules/@playwright/test 不存在；.sdlc/active-task.json 不存在；端口 5173 无监听，无 vite 进程",
+      "git": "HEAD=80f7b8b，git status --short 无输出（工作区干净）"
+    },
+    "prior_round_findings": [
+      {
+        "original_severity": "major",
+        "summary": "临时 Playwright/axe 工具目录、frontend/node_modules/@playwright/test 链接、后台 Vite 进程未清理",
+        "status": "closed",
+        "evidence": "toolsExists=False、linkExists=False、port5173Listeners=0、无 vite Node 进程命令"
+      },
+      {
+        "original_severity": "major",
+        "summary": "G5 --task 实际 exit 1/22 findings，DELIVERY 未披露共享工作区跨任务 diff",
+        "status": "closed_with_minor",
+        "evidence": "DELIVERY §3 偏差 5 已披露共享工作区变更与 G5 exit 1/22 findings，并说明跨任务文件非本任务直接改动；remaining minor 见 finding 1（未列第 22 条 STAGE-CHECK-GATE）"
+      },
+      {
+        "original_severity": "minor",
+        "summary": "docpack 总计误写 70.1KB（实测 70.6KB）",
+        "status": "closed",
+        "evidence": "docpack verify 输出 [生成区 59.4KB / 总计 70.6KB]；DELIVERY:40/68 已更新为 70.6KB"
+      },
+      {
+        "original_severity": "minor",
+        "summary": "task-list 版本/G6 阶段状态描述与 TR/DELIVERY 不一致",
+        "status": "closed_with_minor",
+        "evidence": "task-list v3.14、TR v1.1、BUG v1.2 已更新，DELIVERY:26 一致；remaining minor 见 finding 2（TR §8 与追溯矩阵旧版本引用残留）"
+      }
+    ],
+    "dimensions": {
+      "spec-correctness": "pass：缺陷修复不改 FR/AC/接口/表结构；TASK-AUDIT-01-03 covers_ac AC-AUDIT-01-01/02、CR-20270102-006 授权与 BUG-RBAC-002/003 闭环一致，未引入上游未定义角色/阈值/字段。",
+      "consistency-traceability": "pass（含 2 项 minor）：trace exit 0，CR/TASK/DELIVERY/BUG/TC/TR/task-list 编号与引用可追溯；G5 偏差说明第 22 条与 TR/矩阵旧版本引用见 findings 1-2。",
+      "api-db-uiux": "pass：未修改 API/OpenAPI/DB/迁移；UIUX-RBAC-001 §5.4 C-A-07 关闭按钮可访问名称与可见文本统一为「关闭详情抽屉」，复制按钮保留既有 aria-label，复制提示关闭按钮名称包含可见文本，真实浏览器 axe 0 违规。",
+      "implementation-correctness": "pass：4 个组件模板改动与新增 AuditAccessibilityFix.spec.ts 均在 write_scope/计划内，未改 API/store/既有测试/依赖/构建配置/TASK §3 生成区；清理已实测完成；共享工作区 G5 --task 偏差已如实披露（minor 见 finding 1）。",
+      "tests-evidence": "pass（含 1 项 minor）：红 4/4 失败→绿 4/4 通过，全量 Vitest 94/513 与后端 109/676 真实 JUnit 0 failure/error/skipped，axe 24 次/7 serious→30 次/0 与 14 项键盘检查 failedChecks=[]；报告明细字段完整性见 finding 3。",
+      "security-readability": "pass：无真实凭据/个人敏感数据入库或入日志，E2E 密码通过随机环境变量注入；DELIVERY 结构完整、无占位符/模板填充句，未执行项在 §4/TR §6 如实标注。"
+    },
+    "not_covered": [
+      "未重新执行 Playwright/axe 浏览器扫描：临时工具目录已按要求清理且仓库依赖不含 Playwright/axe，policy 禁止修改依赖；本轮只读核对既有报告、日志、截图与脚本，并解析 JSON 统计。",
+      "未重新执行前端 Vitest 513 用例与后端 109 suites/676 testcases：只读解析 JUnit XML 与日志并抽查源文件/测试文件，未修改或生成产物。",
+      "未执行人工读屏（NVDA/VoiceOver）、跨浏览器矩阵、性能压测、MySQL EXPLAIN、独立渗透测试；DELIVERY §4 与 TR §6 已将其列为未验证，本轮不将其记为通过。",
+      "未重新复跑修复前红阶段失败（当前代码已修复）：只读核对 .sdlc/evidence/g6/TASK-AUDIT-01-03-red-target.log 与 AuditAccessibilityFix.spec.ts 断言内容一致性。"
+    ]
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:52a6fa46b21fecae44c79a260b9c49a168314481f98e10595e0a2f368ac2a20c"
+}

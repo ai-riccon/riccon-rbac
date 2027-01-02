@@ -1,6 +1,6 @@
 ---
 template_version: v4.0
-version: v1.2
+version: v1.3
 title: RBAC 权限底座缺陷登记（G6 执行）
 适用域: RBAC 权限底座（MOD-DEPT 部门管理、MOD-AUDIT 审计日志）
 变更来源: CR-20270102-006
@@ -37,7 +37,7 @@ title: RBAC 权限底座缺陷登记（G6 执行）
 | 附件 | 失败日志 `.sdlc/evidence/g6/backend-verify-failure.log`；失败 Surefire 报告 `.sdlc/evidence/g6/TEST-com.riccon.rbac.dept.DeptConcurrencyIT-failure.xml`；定向复跑失败日志 `.sdlc/evidence/g6/dept-concurrency-run5-failure.log`；复现探针日志 `.sdlc/evidence/g6/dept-root-probe.log` |
 | 关联需求或用例 | FEAT-DEPT-01；AC-DEPT-01-01；IF-DEPT-06；TASK-DEPT-01-01；`DeptConcurrencyIT#concurrentEnsureRootDepartmentCreatesSingleRootAndBothCallsSucceed`（TASK-DEPT-01-01 交付的并发回归测试，未单独登记 TC 编号，AC-DEPT-01-01 的 TC 为 TC-DEPT-01-001/TC-DEPT-01-020） |
 | 发现人 | Agent（G6 测试执行，sdlc-test-execution） |
-| 当前状态 | 已关闭（修复任务：TASK-DEPT-01-03；CR：CR-20270102-006；2027-01-02 回归验证：红阶段 `DeptRootConcurrencyIT` 第 7 轮复现同一 `DeadlockLoserDataAccessException`（`.sdlc/evidence/g6/TASK-DEPT-01-03-red-target.log`，exit 1）；修复后 `DeptRootConcurrencyIT` 5 个用例（20 轮双线程并发 + 唯一键竞争幂等/两类异常重试耗尽/线程中断 4 个分支单测）与 `DeptConcurrencyIT`/`DeptInternalApiIT` 通过（`.sdlc/evidence/g6/TASK-DEPT-01-03-green-target.log`，exit 0）；最终 `./backend/mvnw -q clean verify`/`-q test` exit 0，Surefire 109 suites/676 testcases、0 failure/error/skipped（已剔除已删除探针 `DeptRootProbeIT` 的旧报告并执行 clean 重建），真实聚合 `.sdlc/evidence/TASK-DEPT-01-03-junit.xml`，日志 `.sdlc/evidence/g6/backend-verify-final.log`、`backend-test-after-fix.log`；交付说明 `docs/tasks/rbac/rbac-task-dept-01-03-delivery.md` v1.1；独立 Critic 与 G5 阶段总体以 `.sdlc/reviews/` 记录为准） |
+| 当前状态 | 已关闭（修复任务：TASK-DEPT-01-03；CR：CR-20270102-006；2027-01-02 回归验证：红阶段 `DeptRootConcurrencyIT` 第 7 轮复现同一 `DeadlockLoserDataAccessException`（`.sdlc/evidence/g6/TASK-DEPT-01-03-red-target.log`，exit 1）；修复后 `DeptRootConcurrencyIT` 5 个用例（20 轮双线程并发 + 唯一键竞争幂等/两类异常重试耗尽/线程中断 4 个分支单测）与 `DeptConcurrencyIT`/`DeptInternalApiIT` 通过（`.sdlc/evidence/g6/TASK-DEPT-01-03-green-target.log`，exit 0）；最终 `./backend/mvnw -q clean verify`/`-q test` exit 0，Surefire 109 suites/676 testcases、0 failure/error/skipped（已剔除已删除探针 `DeptRootProbeIT` 的旧报告并执行 clean 重建），真实聚合 `.sdlc/evidence/TASK-DEPT-01-03-junit.xml`，日志 `.sdlc/evidence/g6/backend-verify-final.log`、`backend-test-after-fix.log`；修复后重跑 Playwright E2E 5/5 通过（`.sdlc/evidence/E2E-RBAC-junit.xml` timestamp 2027-01-02T09:36:29Z、`.sdlc/evidence/e2e/e2e-run.log`，晚于本次修复完成）作为核心流程回归冒烟证据；交付说明 `docs/tasks/rbac/rbac-task-dept-01-03-delivery.md` v1.2；独立 Critic 与 G5 阶段总体以 `.sdlc/reviews/` 记录为准） |
 
 ### BUG-RBAC-002 审计日志筛选“已选条件”容器使用 aria-prohibited-attr
 
@@ -54,7 +54,7 @@ title: RBAC 权限底座缺陷登记（G6 执行）
 | 附件 | 修复前 axe/键盘检查报告 `.sdlc/evidence/e2e/a11y/a11y-report-before-fix.json` 与修复前截图目录 `.sdlc/evidence/e2e/a11y/before-fix/`；修复后报告 `.sdlc/evidence/e2e/a11y/a11y-report.json`（30 次扫描 0 违规）与日志 `.sdlc/evidence/e2e/a11y/a11y-run-after-fix.log`；页面截图 `.sdlc/evidence/e2e/a11y/P11-audit.png`、`P11-audit-login-tab.png`、`P11-audit-detail-drawer-open.png`、`P11-audit-export-dialog-open.png`、`P11-audit-filter-chips-active.png`、`P11-audit-login-filter-chips-active.png` |
 | 关联需求或用例 | FEAT-AUDIT-01；AC-AUDIT-01-01、AC-AUDIT-01-02；TASK-AUDIT-01-01；UIUX-RBAC-001 §5.4 C-A-07；前端编码规范 11.1/11.6 |
 | 发现人 | Agent（G6 测试执行，真实浏览器 axe-core） |
-| 当前状态 | 已关闭（修复任务：TASK-AUDIT-01-03；CR：CR-20270102-006；2027-01-02 回归验证：红阶段 `AuditAccessibilityFix.spec.ts` 断言 `.audit-filter__chips` 需 `role="group"` 失败（`.sdlc/evidence/g6/TASK-AUDIT-01-03-red-target.log`，exit 1）；修复后目标 4 用例通过（`.sdlc/evidence/g6/TASK-AUDIT-01-03-green-target.log`，exit 0），全量 Vitest 94 文件/513 用例通过并产出 `.sdlc/evidence/TASK-AUDIT-01-03-junit.xml`（0 failure/error/skipped），真实 Chromium axe 复扫 30 次 0 违规且 14 项键盘/焦点检查通过（`.sdlc/evidence/e2e/a11y/a11y-report.json`、`.sdlc/evidence/e2e/a11y/a11y-run-after-fix.log`，exit 0）；交付说明 `docs/tasks/rbac/rbac-task-audit-01-03-delivery.md`；独立 Critic 与 G5 以 `.sdlc/reviews/` 记录为准） |
+| 当前状态 | 已关闭（修复任务：TASK-AUDIT-01-03；CR：CR-20270102-006；2027-01-02 回归验证：红阶段 `AuditAccessibilityFix.spec.ts` 断言 `.audit-filter__chips` 需 `role="group"` 失败（`.sdlc/evidence/g6/TASK-AUDIT-01-03-red-target.log`，exit 1）；修复后目标 4 用例通过（`.sdlc/evidence/g6/TASK-AUDIT-01-03-green-target.log`，exit 0），全量 Vitest 94 文件/513 用例通过并产出 `.sdlc/evidence/TASK-AUDIT-01-03-junit.xml`（0 failure/error/skipped），真实 Chromium axe 复扫 30 次 0 违规且 14 项键盘/焦点检查通过（`.sdlc/evidence/e2e/a11y/a11y-report.json`、`.sdlc/evidence/e2e/a11y/a11y-run-after-fix.log`，exit 0）；修复后重跑 Playwright E2E 5/5 通过（`.sdlc/evidence/E2E-RBAC-junit.xml` timestamp 2027-01-02T09:36:29Z、`.sdlc/evidence/e2e/e2e-run.log`）作为核心流程回归冒烟证据；交付说明 `docs/tasks/rbac/rbac-task-audit-01-03-delivery.md` v1.1；独立 Critic 与 G5 以 `.sdlc/reviews/` 记录为准） |
 
 ### BUG-RBAC-003 审计详情抽屉与复制提示按钮可访问名称不包含可见文本
 
@@ -71,11 +71,11 @@ title: RBAC 权限底座缺陷登记（G6 执行）
 | 附件 | 修复前报告 `.sdlc/evidence/e2e/a11y/a11y-report-before-fix.json` 与修复前截图 `.sdlc/evidence/e2e/a11y/before-fix/`；修复后报告 `.sdlc/evidence/e2e/a11y/a11y-report.json`（操作审计/登录日志详情抽屉、复制提示、完整账号弹窗均 0 违规）与日志 `.sdlc/evidence/e2e/a11y/a11y-run-after-fix.log`；截图 `.sdlc/evidence/e2e/a11y/P11-audit-detail-drawer-open.png`、`P11-audit-login-detail-drawer-open.png`、`P11-audit-copy-toast.png`、`P11-audit-login-copy-toast.png`、`P11-full-account-dialog.png`、`P11-audit-login-full-account-dialog.png` |
 | 关联需求或用例 | FEAT-AUDIT-01；AC-AUDIT-01-01、AC-AUDIT-01-02；TASK-AUDIT-01-01；UIUX-RBAC-001 §5.4 C-A-07；前端编码规范 11.3/11.6 |
 | 发现人 | Agent（G6 测试执行，真实浏览器 axe-core） |
-| 当前状态 | 已关闭（修复任务：TASK-AUDIT-01-03；CR：CR-20270102-006；2027-01-02 回归验证：红阶段 `AuditAccessibilityFix.spec.ts` 断言关闭按钮名称与可见文本「关闭详情抽屉」及复制按钮可见文本包含于可访问名称失败（`.sdlc/evidence/g6/TASK-AUDIT-01-03-red-target.log`，exit 1）；修复后目标 4 用例通过（`.sdlc/evidence/g6/TASK-AUDIT-01-03-green-target.log`，exit 0），全量 Vitest 94 文件/513 用例通过并产出 `.sdlc/evidence/TASK-AUDIT-01-03-junit.xml`（0 failure/error/skipped），真实 Chromium axe 复扫 30 次 0 违规且 14 项键盘/焦点检查通过（`.sdlc/evidence/e2e/a11y/a11y-report.json`、`.sdlc/evidence/e2e/a11y/a11y-run-after-fix.log`，exit 0）；交付说明 `docs/tasks/rbac/rbac-task-audit-01-03-delivery.md`；独立 Critic 与 G5 以 `.sdlc/reviews/` 记录为准） |
+| 当前状态 | 已关闭（修复任务：TASK-AUDIT-01-03；CR：CR-20270102-006；2027-01-02 回归验证：红阶段 `AuditAccessibilityFix.spec.ts` 断言关闭按钮名称与可见文本「关闭详情抽屉」及复制按钮可见文本包含于可访问名称失败（`.sdlc/evidence/g6/TASK-AUDIT-01-03-red-target.log`，exit 1）；修复后目标 4 用例通过（`.sdlc/evidence/g6/TASK-AUDIT-01-03-green-target.log`，exit 0），全量 Vitest 94 文件/513 用例通过并产出 `.sdlc/evidence/TASK-AUDIT-01-03-junit.xml`（0 failure/error/skipped），真实 Chromium axe 复扫 30 次 0 违规且 14 项键盘/焦点检查通过（`.sdlc/evidence/e2e/a11y/a11y-report.json`、`.sdlc/evidence/e2e/a11y/a11y-run-after-fix.log`，exit 0）；修复后重跑 Playwright E2E 5/5 通过（`.sdlc/evidence/E2E-RBAC-junit.xml` timestamp 2027-01-02T09:36:29Z、`.sdlc/evidence/e2e/e2e-run.log`）作为核心流程回归冒烟证据；交付说明 `docs/tasks/rbac/rbac-task-audit-01-03-delivery.md` v1.1；独立 Critic 与 G5 以 `.sdlc/reviews/` 记录为准） |
 
 ## 3. 缺陷分析
 
-- **BUG-RBAC-001**：根因阶段为「实现（兼测试覆盖不足）」；逃逸的上游文档或任务为 TASK-DEPT-01-01 实现与并发测试；本应拦截的检查项为 Java 后端编码规范 9.9（重试次数/间隔与总耗时上限）、11.4（并发与缺陷覆盖）与《测试规范》第 10 章（缺陷管理与回归验证）；改进动作为 TASK-DEPT-01-03 以独立 `REQUIRES_NEW` 事务重试 `DuplicateKeyException`/`PessimisticLockingFailureException`（最多 5 次尝试、20/40/80/160ms 递增退避共 300ms），新增 20 轮并发回归与 4 个重试/中断分支单测，并执行 `mvnw clean verify` 重建 109 suites/676 testcases 真实 JUnit 验证稳定。
+- **BUG-RBAC-001**：根因阶段为「实现（兼测试覆盖不足）」；逃逸的上游文档或任务为 TASK-DEPT-01-01 实现与并发测试；本应拦截的检查项为 Java 后端编码规范 9.9（重试次数/间隔与总耗时上限）、10.2（并发验证）、11.1（缺陷复现测试）、11.4（方法/分支/异常/边界覆盖目标）与《测试规范》第 10 章（缺陷管理与回归验证）；改进动作为 TASK-DEPT-01-03 以独立 `REQUIRES_NEW` 事务重试 `DuplicateKeyException`/`PessimisticLockingFailureException`（最多 5 次尝试、20/40/80/160ms 递增退避共 300ms），新增 20 轮并发回归与 4 个重试/中断分支单测，执行 `mvnw clean verify` 重建 109 suites/676 testcases 真实 JUnit 并在修复后重跑 E2E 5/5 验证稳定。
 - **BUG-RBAC-002**：根因阶段为「实现（模板语义错误）」；逃逸的上游文档或任务为 TASK-AUDIT-01-01 前端视图；本应拦截的检查项为前端编码规范 11.1/11.6、G5 真实浏览器 axe 自动检查；改进动作为 TASK-AUDIT-01-03 为 chips 容器补 `role="group"`，并将真实 Chromium axe 扫描纳入 G6 证据。
 - **BUG-RBAC-003**：根因阶段为「实现（可访问名称未对齐 UIUX C-A-07 与可见文本）」；逃逸的上游文档或任务为 TASK-AUDIT-01-01 前端视图；本应拦截的检查项为前端编码规范 11.3/11.6、UIUX-RBAC-001 §5.4 C-A-07 与 axe `label-content-name-mismatch`；改进动作为 TASK-AUDIT-01-03 统一关闭按钮名称/可见文本为「关闭详情抽屉」、复制按钮可见文本对齐既有 aria-label、复制提示关闭按钮可见文本包含于名称，并新增 Vitest 与 axe 复扫。
 
@@ -86,6 +86,7 @@ title: RBAC 权限底座缺陷登记（G6 执行）
 | v1.0 | 2027-01-02 | Agent | 初始登记：G6 全量后端 verify 发现 BUG-RBAC-001，真实浏览器 axe-core 发现 BUG-RBAC-002/003，记录复现步骤、证据、根因与修复任务/回归条件 |
 | v1.1 | 2027-01-02 | Agent | TASK-DEPT-01-03 与 TASK-AUDIT-01-03 修复回归完成：BUG-RBAC-001 经 20 轮并发回归与全量 `mvnw verify` exit 0 关闭；BUG-RBAC-002/003 经 Vitest 94 文件/513 用例与真实 Chromium axe 30 次扫描 0 违规、14 项键盘/焦点检查通过关闭，回填回归证据 |
 | v1.2 | 2027-01-02 | Agent | 响应 TR/BUG 首轮独立 Critic：修正 BUG-RBAC-001 关闭验证为最终 clean 后 109 suites/676 testcases（剔除已删除探针旧报告、补充 4 个重试/中断分支单测使 DeptRootConcurrencyIT 共 5 用例）；更正缺陷分析引用为 Java 后端编码规范 9.9/11.4 与测试规范第 10 章（移除不可命中的 3.5/10.5 括注） |
+| v1.3 | 2027-01-02 | Agent | 响应 TR/BUG 第二轮独立 Critic：3 个缺陷关闭记录补充修复后重跑 Playwright E2E 5/5 通过（timestamp 2027-01-02T09:36:29Z）作为核心流程回归冒烟证据，满足测试规范 8.4/10.5；更正 BUG-RBAC-001 分析条款为 Java 后端编码规范 9.9/10.2/11.1/11.4（11.4 为方法/分支/异常/边界覆盖目标）与测试规范第 10 章；同步交付说明版本引用 |
 
 <!-- table:change-map -->
 

@@ -1,28 +1,19 @@
 {
   "schema_version": "critic-result/v1",
   "target": "docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md",
-  "target_hash": "sha256:f5a225adf988d54acbea724dfb4519a6743868de6750382ba3ba1c835d76f623",
-  "verdict": "revise",
-  "blocking_count": 1,
-  "finding_count": 2,
+  "target_hash": "sha256:d40b3e8d728013f709a577140fa062d2787c48f8356e883b333eb9811e8c6a84",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 1,
   "findings": [
-    {
-      "target": "docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md",
-      "severity": "major",
-      "dimension": "implementation-correctness",
-      "location": "§4 处置（第53行），对照 §3 方案 A（第42-46行）与两份 DELIVERY 草稿",
-      "summary": "CR §4 声称已创建对应“计划/实现/证据/交付说明”，但当前两份 DELIVERY 仍为“待 TDD 修复完成后回填”的草稿，TASK-DEPT-01-03-junit.xml 与 TASK-AUDIT-01-03-junit.xml 均不存在，属于未执行即写成已创建实现/证据。",
-      "evidence": "CR 第53行：“处置结论：已创建本 CR、BUG 登记、TASK-DEPT-01-03、TASK-AUDIT-01-03 与对应计划/实现/证据/交付说明（以实际落盘文件及门禁、独立 Critic 提交记录为准，当前不预填通过结论）”；但 docs/tasks/rbac/rbac-task-dept-01-03-delivery.md:14,30 与 docs/tasks/rbac/rbac-task-audit-01-03-delivery.md:14,30 均为“草稿：待 TDD 修复完成后回填…”；实测 `.sdlc/evidence/TASK-DEPT-01-03-junit.xml` 与 `.sdlc/evidence/TASK-AUDIT-01-03-junit.xml` 均不存在；CR §3 仍以“先…再…最后运行…归档真实 JUnit”描述待执行步骤。",
-      "suggestion": "将 §4 改为如实状态：已创建 CR、BUG 登记、TASK 包、计划与 DELIVERY 草稿，实现、JUnit 与 axe 复扫证据待 TASK 执行并通过门禁后回填；或等实现与证据真实落盘并校验后再保留“已创建实现/证据”的表述，避免未执行写成已完成。"
-    },
     {
       "target": "docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md",
       "severity": "minor",
       "dimension": "consistency-traceability",
-      "location": "文首依据行（第14行）与 §3/§4 的“小修复快车道”表述",
-      "summary": "CR 将“小修复快车道”归为《文档与知识管理规范》4.3 的依据，但该条款标题与正文是“变更流自上而下”，仓库内未定义“小修复快车道”流程，引用依据不可核对。",
-      "evidence": "CR 第14行写“《文档与知识管理规范》4.3（小修复快车道，无规格/接口/表结构变化）”；docs/standards/document-knowledge-management-standard.md:134 为“### 4.3 变更流自上而下”，正文未出现“小修复”或“快车道”；在 docs/ 与 contracts/ 全量检索“小修复/快车道”仅命中本 CR 与 task-list，无受控流程定义。",
-      "suggestion": "改引真实规定缺陷/CR 处置的条款（如文档规范 4.3 的变更流与基线保护、测试规范第 10 章缺陷管理），并删除“小修复快车道”或补充其在仓库内的受控依据。"
+      "location": "§3 方案 A（第43-44、46行）与 §4 处置（第53行）",
+      "summary": "CR §3/§4 残留草稿阶段的版本号与未来时表述，与当前已落盘的 TASK v1.1、TR v1.1、task-list v3.14 状态不一致。",
+      "evidence": "CR 第43-44行仍写“新增 TASK-DEPT-01-03（v1.0…）”“新增 TASK-AUDIT-01-03（v1.0…）”，而 CR §2 第33-34行及实际文件 `docs/tasks/rbac/rbac-task-dept-01-03-root-concurrency-fix.md:4`、`docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md:4` 的 frontmatter 均为 `version: v1.1`；CR 第46行写“TASK 完成后更新 task-list 与 TR”、第53行写“将在 G6 TR 中如实列为未验证与风险”，但 `docs/testing/rbac/rbac-tr-v1.0.0.md:4` 已落盘为 v1.1 且 §6（第114-123行）已列性能压测/EXPLAIN/渗透/人工读屏等未执行项与风险，`docs/tasks/rbac/task-list.md:3` 已为 v3.14 并已登记 TASK-DEPT-01-03、TASK-AUDIT-01-03 与证据。",
+      "suggestion": "将 §3 新 TASK 版本同步为 v1.1（或写为“初始 v1.0、当前 v1.1”），并将 §3/§4 的“完成后更新”“将在 G6 TR 中”更新为已落盘状态引用（TR-RBAC-v1.0.0 v1.1 §6、task-list v3.14），与 §2 与变更记录保持一致。"
     }
   ],
   "attempts": [
@@ -31,6 +22,12 @@
       "verdict": "revise",
       "blocking_count": 1,
       "finding_count": 2
+    },
+    {
+      "target_hash": "sha256:d40b3e8d728013f709a577140fa062d2787c48f8356e883b333eb9811e8c6a84",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 1
     }
   ],
   "provenance": {
@@ -39,15 +36,8 @@
     "template_version": "v4.0",
     "gate_bundle_sha256": "14d68127412c34bbb2e7f16caf486f30fc56a06de1e2cce2c6908167da9cf926",
     "node_version": "v24.21.0",
-    "timestamp": "2027-01-02T08:19:52.312Z"
+    "timestamp": "2027-01-02T09:34:02.173Z"
   },
-  "bundle_hash": "sha256:9c5d5a48386289d458e22fa879448fedb38410906485313d4276f8e724b2e662",
-  "bundle_size": 3,
-  "bundle_targets": [
-    "docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md",
-    "docs/tasks/rbac/rbac-task-dept-01-03-root-concurrency-fix.md",
-    "docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md"
-  ],
   "review_policy": {
     "source": "file",
     "sessionIsolation": "enforce",
@@ -59,123 +49,217 @@
   },
   "session": {
     "author_session": "ses_d2ab6f00bffesKkuWIuqRAiws6",
-    "critic_session": "ses_d2a91f6e3ffeNTg8KOf1532PZs",
+    "critic_session": "ses_d2a497d79ffehlohqHzkxe7CZX",
     "isolated": true
   },
   "standards_checked": [
     {
       "standard": "docs/standards/document-knowledge-management-standard.md",
       "clause": "4.3 变更流自上而下",
-      "verdict": "deviation",
-      "evidence": "两份新 TASK §2 均引用已归档旧版路径/版本（TD v2/v1.7、API-005 v1.0、API-007 v1.0、DB v4/v1.9），而活动基线为 TD v3/v1.8、API-005 revised/v1.1、API-007 revised/v1.1、DB v5/v1.10；4.3 要求上游变更后同步刷新下游文档与任务包切片，旧 TASK 才解析归档旧版本，新范围应引用活动上游。"
-    },
-    {
-      "standard": "docs/standards/agent-collaboration-guideline.md",
-      "clause": "2.2 上游依据",
-      "verdict": "deviation",
-      "evidence": "TASK-DEPT-01-03:53-56 与 TASK-AUDIT-01-03:57-61 的 `docs/design/rbac/...` 上游路径在活动目录不存在（仅存在于 docs/.archive/20270101/...），违反 2.2 检查要点“产出引用的上游编号、章节是否真实存在”；应在活动上游路径上核对。"
-    },
-    {
-      "standard": "docs/standards/agent-collaboration-guideline.md",
-      "clause": "2.3 超出范围的处理",
-      "verdict": "deviation",
-      "evidence": "TASK-DEPT-01-03 §4.5（:568）与 TASK-AUDIT-01-03 §4.5（:665）均要求更新 `docs/testing/rbac/rbac-bugs.md` 及 TR/矩阵，但两份 TASK 的 doc_scope 均仅列 task-list 与各自 delivery；执行该步骤会超出声明的允许改动范围并触发 G5 TASK-SCOPE-DIFF。"
-    },
-    {
-      "standard": "docs/standards/agent-collaboration-guideline.md",
-      "clause": "4.2 变更流自上而下",
-      "verdict": "deviation",
-      "evidence": "上游 TD/API/DB 已通过 CR-20270102-001 等更新为活动版本后，本次新建的两份 TASK 仍以归档旧版生成 §3 切片，未按 4.2 检查要点 2“上游变化后是否重新生成/校验下游切片与引用”使用活动上游刷新。"
-    },
-    {
-      "standard": "docs/standards/java-backend-coding-standard.md",
-      "clause": "9.9 重试策略",
-      "verdict": "deviation",
-      "evidence": "TASK-DEPT-01-03:567 与计划第18行写“最多重试 5 次（20ms、40ms、80ms、160ms 退避）”，只列出 4 个间隔且未给总耗时上限；9.9 强制要求“必须定义重试次数、重试间隔和总耗时上限…重试间隔必须递增”。"
-    },
-    {
-      "standard": "docs/standards/java-backend-coding-standard.md",
-      "clause": "11.4 覆盖目标",
       "verdict": "compliant",
-      "evidence": "TASK-DEPT-01-03 §4（:566）与 §6（:585）要求新增 20 轮并发回归并断言两次调用均成功、同一 deptId、created() 异或、未删除根部门行数=1、总行数=1，同时回归 DeptInternalApiIT/DeptConcurrencyIT 既有并发/幂等/不变量用例，覆盖成功、冲突路径与边界。"
-    },
-    {
-      "standard": "docs/standards/frontend-coding-standard.md",
-      "clause": "11.1 语义化结构",
-      "verdict": "compliant",
-      "evidence": "TASK-AUDIT-01-03 §4（:663-664）要求为 `.audit-filter__chips` 容器增加合法 `role=\"group\"` 并保留 `aria-label=\"已选条件\"`，针对当前 div 无合法 role 使用 aria-label 的 axe 违规给出符合语义化结构的修复方向。"
-    },
-    {
-      "standard": "docs/standards/frontend-coding-standard.md",
-      "clause": "11.6 可访问性验证",
-      "verdict": "deviation",
-      "evidence": "TASK-AUDIT-01-03 §4.5（:665）与 §6（:685）要求真实 Chromium+axe-core 复扫并保存报告/截图，但要求创建的计划验证命令指向不存在的 `.sdlc/evidence/e2e/a11y/a11y-check.cjs`（脚本实际在 `.sdlc/review-packs/tools/a11y-check.cjs`），且 allowed_commands 未含执行命令，验收所需自动检查按现任务包不可执行。"
-    },
-    {
-      "standard": "docs/standards/testing-standard.md",
-      "clause": "10.1 缺陷记录内容",
-      "verdict": "compliant",
-      "evidence": "CR 引用的 docs/testing/rbac/rbac-bugs.md 为 BUG-RBAC-001/002/003 逐条记录了唯一编号、标题、严重级别、优先级、复现步骤、预期/实际结果、发现环境、附件、关联需求或用例、发现人与当前状态，满足 10.1 的缺陷字段要求。"
+      "evidence": "CR 为轻量历史快照并按自上而下变更流登记：实跑 `change impact --file docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md --json` exit 0、complete=true，自动计算 2 个 targets（TASK-DEPT-01-01、TASK-AUDIT-01-01）、5 个 changed（两个新 TASK、两份新 DELIVERY、rbac-bugs.md）、1 个 related（task-list.md）、missing=[]，与 CR §2 change-impact 表 8 项一致；`git diff --name-status a94c6f7..HEAD` 显示既有 TASK-DEPT-01-01、TASK-AUDIT-01-01、旧 DELIVERY、旧 JUnit 基线及 PRD/MOD/FEAT/TD/API/DB/UIUX 上游文档均未修改；新增 TASK/DELIVERY/BUG 均带 `变更来源: CR-20270102-006`，task-list.md 活文档同步且版次 v3.14；改后 `lint` exit 0 findings=0。"
     },
     {
       "standard": "docs/standards/testing-standard.md",
       "clause": "8.4 回归范围",
       "verdict": "compliant",
-      "evidence": "TASK-DEPT-01-03 §4.5/§6 要求重跑目标并发测试、DeptInternalApiIT/DeptConcurrencyIT、`./backend/mvnw -q test`/`verify` 与前端 test/build；TASK-AUDIT-01-03 §4.5/§6 要求全量前后端回归与真实浏览器 axe 复扫，覆盖缺陷关联用例、同功能域及公共组件相关回归范围。"
+      "evidence": "缺陷关联用例与同域高优先级/核心回归均有真实证据：BUG-RBAC-001 红阶段 `DeptRootConcurrencyIT` 第7轮复现 DeadlockLoserDataAccessException（exit 1），绿阶段目标测试 5 用例通过，`TASK-DEPT-01-03-junit.xml` 实测 109 suites/676 testcases、0 failure/error/skipped（含 DeptRootConcurrencyIT 5 用例，无 ProbeIT），并回归 DeptConcurrencyIT/DeptInternalApiIT；BUG-RBAC-002/003 红阶段 4/4 失败、绿阶段 4/4 通过，`TASK-AUDIT-01-03-junit.xml` 94 suites/513 testcases、0 failure/error/skipped，后端 clean verify/test 回归 exit 0，修复后真实 Chromium axe 30 次扫描 0 违规且 failedChecks=[]（14 条 keyboardFlows）；E2E-RBAC-junit.xml 5/5 通过，`trace --repo-root . --junit .sdlc/evidence` exit 0。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "第 10 章 缺陷管理",
+      "verdict": "compliant",
+      "evidence": "`docs/testing/rbac/rbac-bugs.md` v1.2 登记 BUG-RBAC-001/002/003，均含唯一编号、标题、严重级别与判定依据、优先级、发现环境、复现步骤、预期结果、实际结果、附件、关联需求/用例、发现人、当前状态 10 项记录；10.3 关闭均附真实回归验证记录（红/绿日志、JUnit、axe 报告）；10.5 均有自动化回归用例并关联缺陷编号（`DeptRootConcurrencyIT.java:41` 注释 BUG-RBAC-001 且 5 个测试均 @Tag(\"AC-DEPT-01-01\")，`AuditAccessibilityFix.spec.ts:20` describe 标注 BUG-RBAC-002/003）；§3 缺陷分析给出根因阶段、逃逸上游与改进动作。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "9.9 重试策略",
+      "verdict": "compliant",
+      "evidence": "`backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java` 对数据库并发瞬态异常定义重试上限、间隔与总时长：ROOT_ENSURE_MAX_ATTEMPTS=5（第34-35行，首次+最多4次重试），`sleepBeforeRetry` 按 attempt 以 20/40/80/160ms 递增退避（第95-103行，注释累计 300ms），sleep 中断时恢复中断标志并抛原异常；重试以保证幂等为前提（REQUIRES_NEW 独立事务 + findRoot/唯一键幂等路径，第49-92行），业务/参数异常（resolveRootName 的 BusinessException）与不变量异常不进入重试分支；对应 5 个 DeptRootConcurrencyIT 用例覆盖正常并发、唯一键竞争、两类异常重试耗尽与中断分支并全部通过。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.2 上游依据",
+      "verdict": "compliant",
+      "evidence": "CR 引用上游编号/章节真实存在且为活动版本：TASK-DEPT-01-01 v1.1、TASK-AUDIT-01-01 v1.2、UIUX-RBAC-001 v1.4 §5.4 C-A-07（`rbac-uiux-001-admin-console.md:577` 含关闭按钮可访问名称「关闭详情抽屉」）、前端编码规范 11.1/11.3/11.6、Java 后端编码规范 11.4、测试规范第 8.4/10 章、文档与知识管理规范 4.3 均可在仓库命中；新增 TASK §2 引用 TD v1.8/API v1.1/DB v1.10/ADR v1.3，`docpack verify --task TASK-DEPT-01-03` 与 `--task TASK-AUDIT-01-03` 均 exit 0（生成区 24.2KB/59.4KB）；无未关闭开放问题。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.3 超出范围的处理",
+      "verdict": "compliant",
+      "evidence": "CR 明确不修改 PRD/MOD/FEAT/TD/API/DB/UIUX/ADR 上游基线与旧 TASK/DELIVERY/JUnit，`git diff --name-status a94c6f7..HEAD` 核对这些基线路径无改动；两个新 TASK 的直接代码/测试改动均在各自 `write_scope` 与计划 files 内（DeptRootService.java、DeptRootConcurrencyIT.java；OperationAuditFilter.vue、LoginAuditFilter.vue、OperationAuditDetailDrawer.vue、LoginAuditDetailDrawer.vue、AuditAccessibilityFix.spec.ts），文档改动在 TASK `doc_scope` 与 G6/CR-20270102-007 授权范围；共享工作区导致 `stage-check --phase G5 --task` 的跨任务 TASK-SCOPE-DIFF/TASK-PLAN-MISMATCH 已在两份 DELIVERY §3 偏差 5 如实披露，无隐藏越界。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "CR 作为轻量历史快照先评估影响再登记处置：§2 change-impact 表覆盖全部 targets/changed/related 文档（8 行），`change impact --json` exit 0 且 missing=[]；未反向修改上游或已定稿基线（git 基线核对无旧 TASK/DELIVERY/上游文档改动），新增 TASK/DELIVERY/BUG 使用 `变更来源: CR-20270102-006` 而非原地改写；`lint --path` exit 0、findings=0。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.6 可访问性验证",
+      "verdict": "compliant",
+      "evidence": "缺陷修复 4 组件后完成键盘与自动可访问性验证并记录于 TASK-AUDIT-01-03 DELIVERY：真实 Chromium + axe-core 4.14.0 报告 `.sdlc/evidence/e2e/a11y/a11y-report.json` 含 30 次 axe 扫描、summary.seriousCriticalViolations=0/totalViolations=0/failedChecks=[]，keyboardFlows 14 条（13 条 ok=true，focus-indicator-sample 所有 tabStops focusVisible=true），修复前报告 24 次扫描 7 条 serious 违规（aria-prohibited-attr 5 次命中、label-content-name-mismatch 2 次命中）；DELIVERY v1.1 §2/§5 记录验证结果与截图、日志路径，未执行项（人工读屏/跨浏览器）在 §4 如实标注。"
     }
   ],
   "verification_runs": [
     {
       "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md",
       "exit_code": 0,
-      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
-    },
-    {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-03-root-concurrency-fix.md",
-      "exit_code": 0,
-      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
-    },
-    {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md",
-      "exit_code": 0,
-      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
-    },
-    {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-03",
-      "exit_code": 0,
-      "summary": "ok=true tasks=1 exitCode=0；警告：生成区 89.3KB/总计 98.5KB 超过 64KB 建议上限（最大来源 UIUX-RBAC-001 43.7KB）"
-    },
-    {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-03",
-      "exit_code": 0,
-      "summary": "ok=true tasks=1 exitCode=0；警告：生成区 111.8KB/总计 122KB 超过 64KB 建议上限（最大来源 UIUX-RBAC-001 56.8KB）"
-    },
-    {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
-      "exit_code": 0,
-      "summary": "ok=true exitCode=0 checked=103 findings=0 errors=0 warnings=0"
+      "summary": "CR lint 通过：checked=1 findings=0 errors=0 warnings=0（26.0s）"
     },
     {
       "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md --json",
       "exit_code": 0,
-      "summary": "ok=true changed=5 related=1 missing=0 findings=0；目标 TASK-DEPT-01-01/TASK-AUDIT-01-01，关联 task-list.md"
+      "summary": "change impact 通过：complete=true, targets=2, changed=5, related=1, missing=[], findings=[]，与 CR §2 表一致"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-03",
+      "exit_code": 0,
+      "summary": "docpack verify 通过：生成区 24.2KB / 总计 34KB，coverage.complete=true"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-03",
+      "exit_code": 0,
+      "summary": "docpack verify 通过：生成区 59.4KB / 总计 70.6KB，coverage.complete=true"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence",
+      "exit_code": 0,
+      "summary": "trace 通过：checked=105 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-DEPT-01-03",
+      "exit_code": 0,
+      "summary": "G4 通过：findings=0，Critic 记录 .sdlc/reviews/53ae5f12ec8d7f51.json pass"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-AUDIT-01-03",
+      "exit_code": 0,
+      "summary": "G4 通过：findings=0，Critic 记录 .sdlc/reviews/525e3214aae1811b.json pass"
     }
   ],
   "manual_review": null,
   "coverage": {
     "dimensions": {
-      "spec-correctness": "reviewed",
-      "consistency-traceability": "reviewed",
-      "api-db-uiux": "reviewed",
-      "implementation-correctness": "reviewed",
-      "tests-evidence": "reviewed",
-      "security-readability": "reviewed"
+      "spec-correctness": {
+        "status": "pass",
+        "summary": "CR 为无规格/接口/表结构变更的缺陷修复申请；§1 三类缺陷的事实、复现数字与真实证据一致（verify 671 tests/1 failure、探针 20 轮 6 轮死锁、axe 修复前 7 条 serious 中 aria-prohibited-attr 5 次命中）；§3 采用/不采用方案边界与理由清晰；未引入新 FR/AC/阈值/字段。"
+      },
+      "consistency-traceability": {
+        "status": "pass_with_minor",
+        "summary": "§2 change-impact 与实际门禁输出及落盘文件一致；TASK-DEPT-01-03/TASK-AUDIT-01-03 v1.1、两份 DELIVERY v1.1、BUG v1.2、TR v1.1、task-list v3.14、CR-20270102-007 v1.1、两份计划均核对一致；109 suites/676 testcases、94 文件/513 用例、30 次 axe 扫描、14 条 keyboardFlows 与证据相符。发现 1 条 minor：§3 仍写新 TASK v1.0、§3/§4 仍用“完成后更新/将在 G6 TR 中”未来时，已在上方 findings 记录。"
+      },
+      "api-db-uiux": {
+        "status": "pass",
+        "summary": "CR 声明且实际无 API/OpenAPI/DB/DDL/UIUX 契约变更；DeptRootService 对外签名与异常语义不变，仅事务传播与有限重试；审计组件仅修正 ARIA role/可访问名称与可见文案，对齐 UIUX-RBAC-001 v1.4 §5.4 C-A-07；无新增依赖或表结构修改。"
+      },
+      "implementation-correctness": {
+        "status": "pass",
+        "summary": "previous major finding 已关闭：两份 DELIVERY v1.1 已是最终交付说明（无草稿/待回填占位），计划 .sdlc/plans/TASK-DEPT-01-03.json / TASK-AUDIT-01-03.json 存在且与实现一致，DeptRootService.java 实现 REQUIRES_NEW + 最多 5 次 20/40/80/160ms 重试与当前读幂等，4 个审计组件与 AuditAccessibilityFix.spec.ts 已落盘；CR 未提前宣称独立 Critic/G4/G5 已通过，均以 .sdlc/reviews/ 与实际门禁输出为准；G5 --task 共享工作区 scope 偏差已在 DELIVERY 如实披露。"
+      },
+      "tests-evidence": {
+        "status": "pass",
+        "summary": "实测解析 .sdlc/evidence/TASK-DEPT-01-03-junit.xml：109 suites/676 testcases/0 failure/0 error/0 skipped，DeptRootConcurrencyIT suite tests=5 且无 ProbeIT；TASK-AUDIT-01-03-junit.xml：94 suites/513 testcases/0 failure/0 error/0 skipped，AuditAccessibilityFix 4 用例；a11y-report.json：30 次 axe 扫描 0 违规、failedChecks=[]；红/绿日志与失败复现证据存在；BUG-RBAC-001/002/003 已关闭并附回归验证证据。"
+      },
+      "security-readability": {
+        "status": "pass",
+        "summary": "CR 与引用证据无明文真实凭据/密钥/个人敏感数据（E2E 使用随机 E2E_PASSWORD 环境变量注入，后端使用 Testcontainers 隔离库）；未改鉴权、租户/权限与脱敏逻辑；无模板填充占位、虚构命令输出或未执行写成通过（未执行的性能/EXPLAIN/渗透/读屏在 CR 与 TR §6 如实列为遗留）；仅存在已记录 minor 过时措辞。"
+      }
     },
+    "previous_blocking_findings": [
+      {
+        "index": 0,
+        "target": "docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md",
+        "severity": "major",
+        "original_summary": "CR §4 声称已创建对应“计划/实现/证据/交付说明”，但当时两份 DELIVERY 仍为“待 TDD 修复完成后回填”的草稿，TASK-DEPT-01-03-junit.xml 与 TASK-AUDIT-01-03-junit.xml 均不存在，属于未执行即写成已创建实现/证据。",
+        "status": "closed",
+        "closure_evidence": "1) `docs/tasks/rbac/rbac-task-dept-01-03-delivery.md` 与 `docs/tasks/rbac/rbac-task-audit-01-03-delivery.md` 均已为 v1.1 最终交付说明（frontmatter version: v1.1，正文记录实测命令/退出码/证据，无“草稿/待回填”占位）；2) 实测 `.sdlc/evidence/TASK-DEPT-01-03-junit.xml` 存在且 109 suites/676 testcases/0 failure/0 error/0 skipped（含 DeptRootConcurrencyIT 5 用例），`.sdlc/evidence/TASK-AUDIT-01-03-junit.xml` 存在且 94 suites/513 testcases/0 failure/0 error/0 skipped（含 AuditAccessibilityFix 4 用例）；3) `.sdlc/plans/TASK-DEPT-01-03.json` 与 `.sdlc/plans/TASK-AUDIT-01-03.json`（mode=bugfix）存在；4) 实现落盘：`DeptRootService.java` 为 REQUIRES_NEW + 有限退避重试修复，4 个审计前端组件与 `AuditAccessibilityFix.spec.ts` 已修改/新增；红/绿日志、axe 报告（30 扫描 0 违规）与截图均存在；5) BUG v1.2 已关闭并回填证据，TR v1.1、task-list v3.14、CR-20270102-007 v1.1 均已同步；6) CR §4 现明确“独立 Critic 复检与 G4/G5 门禁通过记录以 .sdlc/reviews/ 与实际门禁输出为准，不预填通过结论”，无提前宣称通过。"
+      }
+    ],
+    "verified_artifacts": {
+      "task_packs": [
+        "docs/tasks/rbac/rbac-task-dept-01-03-root-concurrency-fix.md v1.1（变更来源 CR-20270102-006，write_scope 2 文件，covers_ac AC-DEPT-01-01，blocked_by TASK-DEPT-01-01，docpack verify 生成区 24.2KB）",
+        "docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md v1.1（变更来源 CR-20270102-006，write_scope 4 组件+1 测试，covers_ac AC-AUDIT-01-01/02，blocked_by TASK-AUDIT-01-01，docpack verify 生成区 59.4KB）"
+      ],
+      "deliveries": [
+        "docs/tasks/rbac/rbac-task-dept-01-03-delivery.md v1.1（109 suites/676 testcases、5 个 DeptRootConcurrencyIT 用例、REQUIRES_NEW 重试与偏差/遗留）",
+        "docs/tasks/rbac/rbac-task-audit-01-03-delivery.md v1.1（94 文件/513 用例、axe 30 次扫描 0 违规、14 条键盘/焦点流、偏差/遗留）"
+      ],
+      "bug_tr_tasklist_cr007": [
+        "docs/testing/rbac/rbac-bugs.md v1.2：BUG-RBAC-001/002/003 均状态已关闭并附回归验证记录",
+        "docs/testing/rbac/rbac-tr-v1.0.0.md v1.1：§3 统计 291/291 TC、后端 109/676、前端 94/513、E2E 5/5、axe 30 次扫描 0 违规；§6 列明未执行专项与风险；§7 审慎准出建议",
+        "docs/tasks/rbac/task-list.md v3.14：19 个 TASK、173/173 AC 测试通过、291/291 TC 通过，含两新任务顺序 13/14、索引与证据",
+        "docs/00-governance/changes/cr-20270102-007-g6-tc-backfill.md v1.1：同步 109 suites/676 testcases 统计口径"
+      ],
+      "evidence_stats": {
+        "TASK-DEPT-01-03-junit.xml": "109 suites / 676 testcases / failure=0 / error=0 / skipped=0；DeptRootConcurrencyIT suite tests=5；ProbeIT 引用=0",
+        "TASK-AUDIT-01-03-junit.xml": "94 suites / 513 testcases / failure=0 / error=0 / skipped=0；AuditAccessibilityFix 4 用例",
+        "E2E-RBAC-junit.xml": "2 suites / 5 testcases / failure=0 / error=0 / skipped=0",
+        "a11y-report.json": "generatedAt=2027-01-02T08:25:41.890Z；axe scans=30；summary={seriousCriticalViolations:0,totalViolations:0,failedChecks:[]}；keyboardFlows=14（13 条 ok=true + focus-indicator-sample 全部 focusVisible=true）",
+        "a11y-report-before-fix.json": "generatedAt=2027-01-02T07:56:49.895Z；axe scans=24；summary.seriousCriticalViolations=7；aria-prohibited-attr 命中 5 个扫描、label-content-name-mismatch 命中 2 个扫描（节点数分别 5/7）",
+        "git_head": "80f7b8b（基线 a94c6f7；既有 TASK/DELIVERY/旧 JUnit 与上游 PRD/MOD/FEAT/TD/API/DB/UIUX 无改动）"
+      }
+    },
+    "machine_gates": [
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md",
+        "exit_code": 0,
+        "summary": "checked=1 findings=0 errors=0 warnings=0"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md --json",
+        "exit_code": 0,
+        "summary": "complete=true；2 targets / 5 changed / 1 related / missing=[] / findings=[]"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-03",
+        "exit_code": 0,
+        "summary": "OK 生成区 24.2KB / 总计 34KB"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-03",
+        "exit_code": 0,
+        "summary": "OK 生成区 59.4KB / 总计 70.6KB"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence",
+        "exit_code": 0,
+        "summary": "checked=105 findings=0 errors=0 warnings=0"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-DEPT-01-03",
+        "exit_code": 0,
+        "summary": "findings=0；review 53ae5f12ec8d7f51.json pass"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-AUDIT-01-03",
+        "exit_code": 0,
+        "summary": "findings=0；review 525e3214aae1811b.json pass"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-DEPT-01-03",
+        "exit_code": 1,
+        "summary": "findings=28（共享工作区跨任务/活文档 TASK-SCOPE-DIFF、TASK-PLAN-MISMATCH 与 DELIVERY 尚无 Critic 结果）；非 CR 内容矛盾：两份 DELIVERY §3 偏差 5 与 §5 已如实披露，CR §2/§4 不预填 G5 通过结论"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-AUDIT-01-03",
+        "exit_code": 1,
+        "summary": "findings=22（共享工作区跨任务/活文档 TASK-SCOPE-DIFF、TASK-PLAN-MISMATCH 与 DELIVERY 尚无 Critic 结果）；同上已如实披露，CR 未宣称 G5 已通过"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G6",
+        "exit_code": 1,
+        "summary": "findings=2：docs/testing/rbac/rbac-bugs.md 与 docs/testing/rbac/rbac-tr-v1.0.0.md 尚无独立 Critic 提交结果；属相邻交付物审查状态，CR §4 明确以 .sdlc/reviews/ 与实际门禁输出为准、不预填通过结论"
+      }
+    ],
     "not_covered": [
-      "未执行后端/前端构建与测试；目标为 CR/TASK 文档，实现与 DELIVERY 证据尚在回填中，仅核对证据文件与草稿状态",
-      "未执行真实浏览器 axe 复扫"
+      "未重新执行 mvnw verify/test、pnpm test/build 或真实浏览器 axe 复扫（只读审查，依据已落盘 JUnit/日志/报告与计划/交付核对；真实证据文件已存在且解析一致）",
+      "未对相邻交付物 docs/testing/rbac/rbac-bugs.md 与 docs/testing/rbac/rbac-tr-v1.0.0.md 进行 Critic 审查（本轮目标仅为 CR-20270102-006）；stage-check G6 exit 1 反映其当前尚无 Critic 结果",
+      "未复核 Playwright E2E 是否为修复后重跑（E2E-RBAC-junit.xml 时间戳早于修复时间 16:23/17:01，但 G6 另有修复后真实 Chromium axe/键盘 30 扫描 P01-P12 覆盖，且 TR §6 已披露 E2E mock 局限）",
+      "人工读屏软件、跨浏览器矩阵、性能压测、EXPLAIN、渗透测试未执行，CR/TR §6 已如实标注未验证"
     ]
   },
-  "prev_record_hash": null,
-  "record_hash": "sha256:7716e0fbe554abb10a811614c0424e8654ad08a722417a61f15b0f81148c4079"
+  "prev_record_hash": "sha256:1b5464d390255ff289b78e885eae993827ff60a115e8348c63486f989368013b",
+  "record_hash": "sha256:d649db5c6cdc51595d4cc7f2bd79f3453403139f9daefdd669946358121cfde8"
 }
