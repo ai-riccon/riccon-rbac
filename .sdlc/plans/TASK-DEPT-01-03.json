@@ -1,0 +1,66 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-DEPT-01-03",
+  "mode": "bugfix",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-dept-01-03-root-concurrency-fix.md",
+    "covers_ac": ["AC-DEPT-01-01"],
+    "note": "CR-20270102-006 授权：修复 BUG-RBAC-001（IF-DEPT-06 并发根部门初始化偶发 DeadlockLoserDataAccessException 导致第二个调用失败）。仅改 DeptRootService.java 并新增 20 轮并发回归测试 DeptRootConcurrencyIT.java；不改旧 TASK/DELIVERY/JUnit 基线、不改 DDL/API。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java"
+  ],
+  "new_test_files": [
+    "backend/src/test/java/com/riccon/rbac/dept/DeptRootConcurrencyIT.java"
+  ],
+  "steps": [
+    "红阶段：新增 backend/src/test/java/com/riccon/rbac/dept/DeptRootConcurrencyIT.java，20 轮清空 dept_node 后双线程并发 ensureRootDepartment(\"根部门\")，断言两次均成功、同一 deptId、created 异或 true、未删除根部门行为 1 且总行数为 1；执行 ./backend/mvnw -q -Dtest=DeptRootConcurrencyIT test 保留真实失败日志证明复现死锁缺陷。",
+    "绿阶段：最小修改 DeptRootService.ensureRootDepartment，使用 TransactionTemplate(PROPAGATION_REQUIRES_NEW) 对每次尝试使用独立事务；捕获 DuplicateKeyException 当前读 lockRootForUpdate 幂等返回并校验不变量；捕获 PessimisticLockingFailureException 最多尝试 5 次（首次 + 最多 4 次重试，重试前依次等待 20/40/80/160ms，累计退避上限 300ms）；名称/不变量失败不重试。",
+    "回归：重跑 DeptRootConcurrencyIT 与 DeptConcurrencyIT、DeptInternalApiIT 多次验证稳定；执行 ./backend/mvnw -q test 与 ./backend/mvnw -q verify 记录真实退出码与 Surefire 报告，按真实报告等价聚合 .sdlc/evidence/TASK-DEPT-01-03-junit.xml；执行 pnpm --dir frontend test 与 pnpm --dir frontend build 回归。",
+    "证据与交付：撰写 docs/tasks/rbac/rbac-task-dept-01-03-delivery.md 真实记录红绿证据/偏差/验证记录，更新 docs/testing/rbac/rbac-bugs.md（BUG-RBAC-001 回归验证与关闭）、docs/tasks/rbac/task-list.md（新任务索引/AC 开发任务/版本）、TR 与矩阵；执行 lint/docpack verify/trace/stage-check G4/G5/G6 与全新独立 Critic，完成后清理 .sdlc/active-task.json。"
+  ],
+  "risks": [
+    {
+      "risk": "并发唯一键插入仍偶发死锁或重试次数不足",
+      "mitigation": "每次尝试独立新事务，捕获 PessimisticLockingFailureException 最多尝试 5 次（首次 + 最多 4 次重试，重试前依次等待 20/40/80/160ms，累计退避上限 300ms），DuplicateKeyException 当前读幂等返回；20 轮并发回归 + 全量 verify 多次复跑验证",
+      "rollback": "恢复原 @Transactional 单事务实现与删除新增回归测试（不推荐，会重新引入 BUG-RBAC-001）"
+    },
+    {
+      "risk": "REQUIRES_NEW 改变 SystemInitializationService 外层事务语义",
+      "mitigation": "仅根部门幂等引导操作使用独立事务，失败时抛出原异常；回归 SystemInitialization 相关全量测试",
+      "rollback": "调整事务模板传播行为并复核初始化测试（需另行评审）"
+    },
+    {
+      "risk": "修改既有 TASK-DEPT-01-01 代码使旧 G5 证据失效",
+      "mitigation": "保持旧 TASK/DELIVERY/计划/JUnit 基线不变；新 TASK 独立计划与 JUnit，审查通过后按跨任务继承规则复核 stage-check --phase G5",
+      "rollback": "回退 DeptRootService.java 修改并删除新 TASK 产物（不推荐）"
+    }
+  ],
+  "verification": [
+    {
+      "command": "./backend/mvnw -q -Dtest=DeptRootConcurrencyIT test",
+      "expected": "红阶段真实失败退出码 1 复现死锁；绿阶段退出码 0 且 20 轮并发断言全部通过"
+    },
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "全量后端单元/集成/契约/ArchUnit 测试通过，0 failure/error/skipped"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "完整构建、测试与打包通过；从真实 Surefire 报告等价聚合 .sdlc/evidence/TASK-DEPT-01-03-junit.xml",
+      "evidence": ".sdlc/evidence/TASK-DEPT-01-03-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "前端全量 Vitest 回归通过"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc 与 Vite 生产构建通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-DEPT-01-03",
+      "expected": "exitCode=0 findings=0：计划/证据/写域/独立 Critic 绑定通过"
+    }
+  ]
+}

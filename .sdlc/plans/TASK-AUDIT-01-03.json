@@ -1,0 +1,65 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-AUDIT-01-03",
+  "mode": "bugfix",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md",
+    "covers_ac": ["AC-AUDIT-01-01", "AC-AUDIT-01-02"],
+    "note": "CR-20270102-006 授权：修复 BUG-RBAC-002（审计筛选已选条件容器 aria-prohibited-attr）与 BUG-RBAC-003（详情抽屉关闭/复制按钮及复制提示关闭按钮 label-content-name-mismatch）。仅改 4 个审计前端组件并新增 Vitest 回归 AuditAccessibilityFix.spec.ts；不改 API/store/既有测试/依赖。"
+  },
+  "files": [
+    "frontend/src/views/audit/OperationAuditFilter.vue",
+    "frontend/src/views/audit/LoginAuditFilter.vue",
+    "frontend/src/views/audit/OperationAuditDetailDrawer.vue",
+    "frontend/src/views/audit/LoginAuditDetailDrawer.vue"
+  ],
+  "new_test_files": [
+    "frontend/tests/unit/audit/AuditAccessibilityFix.spec.ts"
+  ],
+  "steps": [
+    "红阶段：先新增 frontend/tests/unit/audit/AuditAccessibilityFix.spec.ts，挂载两个审计筛选组件断言 .audit-filter__chips 具备 role=group 与 aria-label=已选条件；挂载两个详情抽屉断言关闭按钮可访问名称/可见文本为「关闭详情抽屉」、操作审计复制按钮可见文本与 aria-label 一致且包含可见文本、复制提示关闭按钮名称包含可见文本；执行 pnpm --dir frontend test -- tests/unit/audit/AuditAccessibilityFix.spec.ts 保留真实红灯日志。",
+    "绿阶段：最小修改 OperationAuditFilter.vue/LoginAuditFilter.vue 为 .audit-filter__chips 增加 role=group；修改 OperationAuditDetailDrawer.vue/LoginAuditDetailDrawer.vue 使关闭按钮可访问名称与可见文本均为「关闭详情抽屉」、操作审计三个复制按钮可见文本分别对齐既有 aria-label「复制变更前值 JSON」「复制变更后值 JSON」「复制扩展信息 JSON」、复制提示关闭按钮可见文本为「关闭」以包含于 aria-label「关闭复制提示」；不改既有 aria-label 选择器、焦点/复制逻辑与既有测试。",
+    "回归：执行 pnpm --dir frontend test（全量 Vitest 通过并输出真实 JUnit 到 .sdlc/evidence/TASK-AUDIT-01-03-junit.xml，使用受控命令参数）；执行 pnpm --dir frontend build；执行 ./backend/mvnw -q test 与 ./backend/mvnw -q verify 回归；真实启动 Vite 并使用受控 E2E_PASSWORD 与 Playwright/axe-core 重跑审计页面（含操作审计/登录日志标签、详情抽屉、导出弹窗、复制提示、完整账号弹窗）确认无 serious/critical 违规，保存报告/截图/日志。",
+    "证据与交付：撰写 docs/tasks/rbac/rbac-task-audit-01-03-delivery.md，更新 docs/testing/rbac/rbac-bugs.md（BUG-RBAC-002/003 回归验证与关闭）、docs/tasks/rbac/task-list.md、TR 与矩阵；执行 lint/trace/stage-check G4/G5/G6 与全新独立 Critic，完成后清理 .sdlc/active-task.json 与临时工具链接/后台进程。"
+  ],
+  "risks": [
+    {
+      "risk": "修改可见文本/aria-label 破坏既有审计 Vitest 选择器",
+      "mitigation": "保留既有 aria-label 值「复制变更前值 JSON」等不变，仅改可见文本使其一致；关闭按钮无既有测试引用；全量 Vitest 回归",
+      "rollback": "恢复 4 个组件模板原内容并删除新增回归测试（不推荐，会重新触发 axe serious）"
+    },
+    {
+      "risk": "axe 扫描仍有未覆盖交互态（筛选 chips/复制提示/完整账号弹窗）",
+      "mitigation": "扩展真实浏览器 a11y 脚本覆盖筛选应用后的 chips、复制提示与完整账号弹窗并如实记录结果",
+      "rollback": "如实记录未覆盖项与遗留风险，不声称通过"
+    },
+    {
+      "risk": "修复既有 TASK-AUDIT-01-01 代码使旧 G5 证据失效",
+      "mitigation": "不修改旧 TASK/DELIVERY/计划/JUnit；新 TASK 独立计划/JUnit/审查，按跨任务继承规则复核 G5",
+      "rollback": "回退 4 个组件修改并删除新 TASK 产物（不推荐）"
+    }
+  ],
+  "verification": [
+    {
+      "command": "pnpm --dir frontend test -- --reporter=default --reporter=junit --outputFile=../.sdlc/evidence/TASK-AUDIT-01-03-junit.xml",
+      "expected": "红阶段目标新测试真实失败退出码 1；绿阶段全量 Vitest 通过，产出真实 JUnit 证据文件",
+      "evidence": ".sdlc/evidence/TASK-AUDIT-01-03-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 与 Vite 构建通过"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "后端全量回归通过（与 TASK-DEPT-01-03 修复后一致）"
+    },
+    {
+      "command": "node .sdlc/evidence/e2e/a11y/a11y-check.cjs",
+      "expected": "真实 Chromium + axe-core 对 P01/P02/P03-P12 关键页面与覆盖层扫描无 serious/critical 违规、键盘/焦点检查全部通过，保存真实报告/截图"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-AUDIT-01-03",
+      "expected": "exitCode=0 findings=0：计划/证据/写域/独立 Critic 绑定通过"
+    }
+  ]
+}

@@ -98,7 +98,7 @@ onBeforeUnmount(clearCopyMessage);
     >
       <header class="audit-drawer__header">
         <h2 id="login-audit-detail-title">登录日志详情</h2>
-        <button type="button" aria-label="关闭登录日志详情" @click="handleClose">关闭抽屉</button>
+        <button type="button" aria-label="关闭详情抽屉" @click="handleClose">关闭详情抽屉</button>
       </header>
       <p class="audit-drawer__readonly">只读详情：日志不可修改或删除。</p>
       <p class="audit-drawer__readonly">登录日志不包含变更前后值；仅记录登录事件事实。</p>
@@ -126,7 +126,7 @@ onBeforeUnmount(clearCopyMessage);
         >
           查看完整账号
         </button>
-        <button type="button" aria-label="关闭登录日志详情" @click="handleClose">关闭抽屉</button>
+        <button type="button" aria-label="关闭详情抽屉" @click="handleClose">关闭详情抽屉</button>
       </div>
       <div
         v-if="copyMessage"
@@ -136,7 +136,7 @@ onBeforeUnmount(clearCopyMessage);
         aria-live="polite"
       >
         <span>{{ copyMessage }}</span>
-        <button type="button" aria-label="关闭复制提示" @click="clearCopyMessage">×</button>
+        <button type="button" aria-label="关闭复制提示" @click="clearCopyMessage">关闭</button>
       </div>
     </section>
   </div>

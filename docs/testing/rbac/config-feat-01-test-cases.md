@@ -1,14 +1,15 @@
 ---
 template_version: v4.0
-version: v1.0
+version: v1.1
 title: 字典管理特性测试用例集
 特性: FEAT-CONFIG-01
 被测版本: v1.0.0
+变更来源: CR-20270102-007
 ---
 
 # 字典管理特性测试用例集
 
-> 本文档由 Agent 生成，依据：FEAT-CONFIG-01《字典管理特性》v1.0 第 4、6 节、API-RBAC-006 v1.1 §2.3 API-RBAC-006-01 至 API-RBAC-006-10；TD-RBAC-001 v1.7 §4.6；DB-RBAC-001 v1.9 §3、§4.2、DB-RBAC-001 v1.9 与《测试规范》。用例编号按 `TC-CONFIG-01-NNN` 规则编制，未执行用例的“结果”为“未执行”、“证据”为“—”，自动化测试标识为后续实现阶段必须落地的 JUnit 标识。
+> 本文档由 Agent 生成，依据：FEAT-CONFIG-01《字典管理特性》v1.0 第 4、6 节、API-RBAC-006 v1.1 §2.3 API-RBAC-006-01 至 API-RBAC-006-10；TD-RBAC-001 v1.7 §4.6；DB-RBAC-001 v1.9 §3、§4.2、DB-RBAC-001 v1.9 与《测试规范》。用例编号按 `TC-CONFIG-01-NNN` 规则编制，本版按 G6 真实执行回填用例结果与证据，自动化测试标识为 JUnit/Playwright 实际测试标识。
 
 ## 1. 用例索引
 
@@ -16,37 +17,37 @@ title: 字典管理特性测试用例集
 
 | 用例编号 | 名称 | 类型 | 优先级 | 关联验收标准 | 结果 | 自动化测试标识 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-CONFIG-01-001 | 字典类型列表分页查询与按名称状态筛选返回匹配记录 | 接口-正向 | P1 | AC-CONFIG-01-01 | 未执行 | com.riccon.rbac.config.DictApiIT#listDictTypesPagedAndFiltersByNameStatus | — |
-| TC-CONFIG-01-002 | 新增字典类型未指定状态时默认启用并记录审计 | 接口-正向 | P0 | AC-CONFIG-01-02 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictTypeDefaultsEnabledAndAudits | — |
-| TC-CONFIG-01-003 | 新增字典类型使用已存在编码被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-03 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictTypeDuplicateCodeRejected | — |
-| TC-CONFIG-01-004 | 新增字典类型名称为空被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-03 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictTypeBlankNameRejected | — |
-| TC-CONFIG-01-005 | 新增字典类型状态为非法值被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-03 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictTypeInvalidStatusRejected | — |
-| TC-CONFIG-01-006 | 编辑字典类型修改编码被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-03 | 未执行 | com.riccon.rbac.config.DictApiIT#updateDictTypeCodeImmutableRejected | — |
-| TC-CONFIG-01-007 | 新增两个字典项未指定状态时默认启用且列表按显示顺序升序返回 | 接口-正向 | P0 | AC-CONFIG-01-04 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictItemsDefaultEnabledAndSorted | — |
-| TC-CONFIG-01-008 | 同一字典类型下新增重复字典项值被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-05 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictItemDuplicateValueRejected | — |
-| TC-CONFIG-01-009 | 新增字典项值为空被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-05 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictItemBlankValueRejected | — |
-| TC-CONFIG-01-010 | 新增字典项标签为空被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-05 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictItemBlankLabelRejected | — |
-| TC-CONFIG-01-011 | 新增字典项显示顺序为 0 被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-05 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictItemZeroDisplayOrderRejected | — |
-| TC-CONFIG-01-012 | 编辑字典项标签与显示顺序成功并记录变更前后值 | 接口-正向 | P1 | AC-CONFIG-01-06 | 未执行 | com.riccon.rbac.config.DictApiIT#updateDictItemLabelOrderSucceedsWithAudit | — |
-| TC-CONFIG-01-013 | 删除字典项成功并从列表移除且审计记录删除前值 | 接口-正向 | P1 | AC-CONFIG-01-06 | 未执行 | com.riccon.rbac.config.DictApiIT#deleteDictItemSucceedsAndAuditsBeforeValue | — |
-| TC-CONFIG-01-014 | 按字典类型编码获取启用字典项仅返回启用项并按显示顺序升序排列 | 接口-正向 | P0 | AC-CONFIG-01-07 | 未执行 | com.riccon.rbac.config.DictApiIT#getEnabledDictItemsReturnsEnabledSortedOnly | — |
-| TC-CONFIG-01-015 | 停用字典类型返回空列表且重新启用后停用字典项被过滤 | 接口-边界 | P0 | AC-CONFIG-01-08 | 未执行 | com.riccon.rbac.config.DictApiIT#disabledDictTypeReturnsEmptyThenReenableFiltersDisabledItem | — |
-| TC-CONFIG-01-016 | 按不存在的字典类型编码获取字典项返回空列表 | 接口-边界 | P1 | AC-CONFIG-01-09 | 未执行 | com.riccon.rbac.config.DictApiIT#getEnabledDictItemsUnknownCodeReturnsEmpty | — |
-| TC-CONFIG-01-017 | 删除存在字典项的字典类型被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-10 | 未执行 | com.riccon.rbac.config.DictApiIT#deleteDictTypeWithItemsRejected | — |
-| TC-CONFIG-01-018 | 删除无字典项的字典类型成功并从列表移除 | 接口-正向 | P1 | AC-CONFIG-01-11 | 未执行 | com.riccon.rbac.config.DictApiIT#deleteEmptyDictTypeSucceedsAndAudits | — |
-| TC-CONFIG-01-019 | 无字典管理权限用户删除字典类型被拒绝 | 接口-权限 | P1 | AC-CONFIG-01-12 | 未执行 | com.riccon.rbac.config.DictApiIT#deleteDictTypeForbiddenWithoutPermission | — |
-| TC-CONFIG-01-020 | 无字典管理权限用户新增字典类型与删除字典项均被拒绝 | 接口-权限 | P0 | AC-CONFIG-01-13 | 未执行 | com.riccon.rbac.config.DictApiIT#dictTypeCreateAndDictItemDeleteForbiddenWithoutPermission | — |
-| TC-CONFIG-01-021 | 字典类型列表按编码精确筛选与不存在编码返回空分页且详情返回字段 | 接口-正向 | P1 | AC-CONFIG-01-14 | 未执行 | com.riccon.rbac.config.DictApiIT#filterDictTypeByCodeAndDetailReturnsFields | — |
-| TC-CONFIG-01-022 | 字典类型与字典项停用成功及重复编码失败写入操作审计 | 接口-正向 | P1 | AC-CONFIG-01-15 | 未执行 | com.riccon.rbac.config.DictApiIT#dictWritesAndFailureWriteAuditRecords | — |
-| TC-CONFIG-01-023 | 具备与不具备字典读取权限项的用户按编码获取字典项结果不同 | 接口-权限 | P0 | AC-CONFIG-01-16 | 未执行 | com.riccon.rbac.config.DictApiIT#dictReadPermissionControlsEnabledItemsAccess | — |
-| TC-CONFIG-01-024 | API-RBAC-006 文档与 OpenAPI 3.1 契约一致 | 契约-正向 | P0 | AC-CONFIG-01-01 | 未执行 | com.riccon.rbac.contract.Api006ConfigContractTest#openapiMatchesApiDoc | — |
-| TC-CONFIG-01-025 | 新增字典类型同键同参重放返回首次结果且不重复创建类型 | 接口-正向 | P1 | AC-CONFIG-01-02 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictTypeSameKeyReplayReturnsFirstResult | — |
-| TC-CONFIG-01-026 | 新增字典类型同键不同参数返回幂等冲突且不创建类型 | 接口-异常 | P1 | AC-CONFIG-01-02 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictTypeSameKeyDifferentPayloadConflict | — |
-| TC-CONFIG-01-027 | 不同管理员复用同一字典类型幂等键按冲突拒绝且不重放 | 接口-异常 | P1 | AC-CONFIG-01-02 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictTypeCrossUserSameKeyConflict | — |
-| TC-CONFIG-01-028 | 编辑删除字典类型携带过期版本均返回乐观锁冲突且类型不变 | 接口-边界 | P0 | AC-CONFIG-01-03 | 未执行 | com.riccon.rbac.config.DictApiIT#dictTypeWriteStaleVersionConflict | — |
-| TC-CONFIG-01-029 | 新增字典类型缺失 Idempotency-Key 返回参数校验错误 | 接口-异常 | P1 | AC-CONFIG-01-02 | 未执行 | com.riccon.rbac.config.DictApiIT#createDictTypeMissingIdempotencyKeyRejected | — |
-| TC-CONFIG-01-030 | 字典项筛选参数 itemLabel 或 itemValue 超过长度上限返回参数校验错误 | 接口-边界 | P1 | AC-CONFIG-01-07 | 未执行 | com.riccon.rbac.config.DictApiIT#dictItemFilterParamOverLengthRejected | — |
-| TC-CONFIG-01-031 | API-RBAC-006 全部非豁免写接口幂等重放与冲突矩阵 | 集成-正向 | P0 | AC-CONFIG-01-02 | 未执行 | com.riccon.rbac.config.DictApiIT#dictWriteEndpointsIdempotencyMatrix | — |
+| TC-CONFIG-01-001 | 字典类型列表分页查询与按名称状态筛选返回匹配记录 | 接口-正向 | P1 | AC-CONFIG-01-01 | 通过 | com.riccon.rbac.config.DictApiIT#listDictTypesPagedAndFiltersByNameStatus | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-002 | 新增字典类型未指定状态时默认启用并记录审计 | 接口-正向 | P0 | AC-CONFIG-01-02 | 通过 | com.riccon.rbac.config.DictApiIT#createDictTypeDefaultsEnabledAndAudits | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-003 | 新增字典类型使用已存在编码被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-03 | 通过 | com.riccon.rbac.config.DictApiIT#createDictTypeDuplicateCodeRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-004 | 新增字典类型名称为空被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-03 | 通过 | com.riccon.rbac.config.DictApiIT#createDictTypeBlankNameRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-005 | 新增字典类型状态为非法值被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-03 | 通过 | com.riccon.rbac.config.DictApiIT#createDictTypeInvalidStatusRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-006 | 编辑字典类型修改编码被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-03 | 通过 | com.riccon.rbac.config.DictApiIT#updateDictTypeCodeImmutableRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-007 | 新增两个字典项未指定状态时默认启用且列表按显示顺序升序返回 | 接口-正向 | P0 | AC-CONFIG-01-04 | 通过 | com.riccon.rbac.config.DictApiIT#createDictItemsDefaultEnabledAndSorted | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-008 | 同一字典类型下新增重复字典项值被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-05 | 通过 | com.riccon.rbac.config.DictApiIT#createDictItemDuplicateValueRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-009 | 新增字典项值为空被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-05 | 通过 | com.riccon.rbac.config.DictApiIT#createDictItemBlankValueRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-010 | 新增字典项标签为空被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-05 | 通过 | com.riccon.rbac.config.DictApiIT#createDictItemBlankLabelRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-011 | 新增字典项显示顺序为 0 被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-05 | 通过 | com.riccon.rbac.config.DictApiIT#createDictItemZeroDisplayOrderRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-012 | 编辑字典项标签与显示顺序成功并记录变更前后值 | 接口-正向 | P1 | AC-CONFIG-01-06 | 通过 | com.riccon.rbac.config.DictApiIT#updateDictItemLabelOrderSucceedsWithAudit | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-013 | 删除字典项成功并从列表移除且审计记录删除前值 | 接口-正向 | P1 | AC-CONFIG-01-06 | 通过 | com.riccon.rbac.config.DictApiIT#deleteDictItemSucceedsAndAuditsBeforeValue | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-014 | 按字典类型编码获取启用字典项仅返回启用项并按显示顺序升序排列 | 接口-正向 | P0 | AC-CONFIG-01-07 | 通过 | com.riccon.rbac.config.DictApiIT#getEnabledDictItemsReturnsEnabledSortedOnly | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-015 | 停用字典类型返回空列表且重新启用后停用字典项被过滤 | 接口-边界 | P0 | AC-CONFIG-01-08 | 通过 | com.riccon.rbac.config.DictApiIT#disabledDictTypeReturnsEmptyThenReenableFiltersDisabledItem | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-016 | 按不存在的字典类型编码获取字典项返回空列表 | 接口-边界 | P1 | AC-CONFIG-01-09 | 通过 | com.riccon.rbac.config.DictApiIT#getEnabledDictItemsUnknownCodeReturnsEmpty | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-017 | 删除存在字典项的字典类型被拒绝 | 接口-异常 | P1 | AC-CONFIG-01-10 | 通过 | com.riccon.rbac.config.DictApiIT#deleteDictTypeWithItemsRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-018 | 删除无字典项的字典类型成功并从列表移除 | 接口-正向 | P1 | AC-CONFIG-01-11 | 通过 | com.riccon.rbac.config.DictApiIT#deleteEmptyDictTypeSucceedsAndAudits | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-019 | 无字典管理权限用户删除字典类型被拒绝 | 接口-权限 | P1 | AC-CONFIG-01-12 | 通过 | com.riccon.rbac.config.DictApiIT#deleteDictTypeForbiddenWithoutPermission | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-020 | 无字典管理权限用户新增字典类型与删除字典项均被拒绝 | 接口-权限 | P0 | AC-CONFIG-01-13 | 通过 | com.riccon.rbac.config.DictApiIT#dictTypeCreateAndDictItemDeleteForbiddenWithoutPermission | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-021 | 字典类型列表按编码精确筛选与不存在编码返回空分页且详情返回字段 | 接口-正向 | P1 | AC-CONFIG-01-14 | 通过 | com.riccon.rbac.config.DictApiIT#filterDictTypeByCodeAndDetailReturnsFields | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-022 | 字典类型与字典项停用成功及重复编码失败写入操作审计 | 接口-正向 | P1 | AC-CONFIG-01-15 | 通过 | com.riccon.rbac.config.DictApiIT#dictWritesAndFailureWriteAuditRecords | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-023 | 具备与不具备字典读取权限项的用户按编码获取字典项结果不同 | 接口-权限 | P0 | AC-CONFIG-01-16 | 通过 | com.riccon.rbac.config.DictApiIT#dictReadPermissionControlsEnabledItemsAccess | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-024 | API-RBAC-006 文档与 OpenAPI 3.1 契约一致 | 契约-正向 | P0 | AC-CONFIG-01-01 | 通过 | com.riccon.rbac.contract.Api006ConfigContractTest#openapiMatchesApiDoc | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-025 | 新增字典类型同键同参重放返回首次结果且不重复创建类型 | 接口-正向 | P1 | AC-CONFIG-01-02 | 通过 | com.riccon.rbac.config.DictApiIT#createDictTypeSameKeyReplayReturnsFirstResult | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-026 | 新增字典类型同键不同参数返回幂等冲突且不创建类型 | 接口-异常 | P1 | AC-CONFIG-01-02 | 通过 | com.riccon.rbac.config.DictApiIT#createDictTypeSameKeyDifferentPayloadConflict | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-027 | 不同管理员复用同一字典类型幂等键按冲突拒绝且不重放 | 接口-异常 | P1 | AC-CONFIG-01-02 | 通过 | com.riccon.rbac.config.DictApiIT#createDictTypeCrossUserSameKeyConflict | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-028 | 编辑删除字典类型携带过期版本均返回乐观锁冲突且类型不变 | 接口-边界 | P0 | AC-CONFIG-01-03 | 通过 | com.riccon.rbac.config.DictApiIT#dictTypeWriteStaleVersionConflict | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-029 | 新增字典类型缺失 Idempotency-Key 返回参数校验错误 | 接口-异常 | P1 | AC-CONFIG-01-02 | 通过 | com.riccon.rbac.config.DictApiIT#createDictTypeMissingIdempotencyKeyRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-030 | 字典项筛选参数 itemLabel 或 itemValue 超过长度上限返回参数校验错误 | 接口-边界 | P1 | AC-CONFIG-01-07 | 通过 | com.riccon.rbac.config.DictApiIT#dictItemFilterParamOverLengthRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-01-031 | API-RBAC-006 全部非豁免写接口幂等重放与冲突矩阵 | 集成-正向 | P0 | AC-CONFIG-01-02 | 通过 | com.riccon.rbac.config.DictApiIT#dictWriteEndpointsIdempotencyMatrix | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
 
 ## 2. 用例详情
 
@@ -431,7 +432,7 @@ title: 字典管理特性测试用例集
 - 状态迁移分析：TC-CONFIG-01-002（新增字典类型未指定状态时默认启用并记录审计）；TC-CONFIG-01-007（新增两个字典项未指定状态时默认启用且列表按显示顺序升序返回）；TC-CONFIG-01-013（删除字典项成功并从列表移除且审计记录删除前值）；TC-CONFIG-01-014（按字典类型编码获取启用字典项仅返回启用项并按显示顺序升序排列）；TC-CONFIG-01-015（停用字典类型返回空列表且重新启用后停用字典项被过滤）；TC-CONFIG-01-017（删除存在字典项的字典类型被拒绝）；TC-CONFIG-01-018（删除无字典项的字典类型成功并从列表移除）；TC-CONFIG-01-019（无字典管理权限用户删除字典类型被拒绝）；TC-CONFIG-01-020（无字典管理权限用户新增字典类型与删除字典项均被拒绝）；TC-CONFIG-01-022（字典类型与字典项停用成功及重复编码失败写入操作审计）；TC-CONFIG-01-028（编辑删除字典类型携带过期版本均返回乐观锁冲突且类型不变）。
 - 条件组合分析：TC-CONFIG-01-001（字典类型列表分页查询与按名称状态筛选返回匹配记录）；TC-CONFIG-01-008（同一字典类型下新增重复字典项值被拒绝）；TC-CONFIG-01-009（新增字典项值为空被拒绝）；TC-CONFIG-01-010（新增字典项标签为空被拒绝）；TC-CONFIG-01-011（新增字典项显示顺序为 0 被拒绝）；TC-CONFIG-01-012（编辑字典项标签与显示顺序成功并记录变更前后值）；TC-CONFIG-01-016（按不存在的字典类型编码获取字典项返回空列表）；TC-CONFIG-01-021（字典类型列表按编码精确筛选与不存在编码返回空分页且详情返回字段）；TC-CONFIG-01-023（具备与不具备字典读取权限项的用户按编码获取字典项结果不同）；TC-CONFIG-01-025（新增字典类型同键同参重放返回首次结果且不重复创建类型）；TC-CONFIG-01-030（字典项筛选参数 itemLabel 或 itemValue 超过长度上限返回参数校验错误）。
 - 异常注入与失败路径：本特性未设计下游依赖故障注入用例；异常/约束拒绝用例 12 条见等价类清单，覆盖本特性非法输入、约束拒绝与越权请求。
-- 测试层级与目的：本文件共 31 条用例，分布为接口测试 29 条、契约测试 1 条、集成测试 1 条；每条用例只验证一个明确目的，步骤数不超过 15 步，未执行结果与证据均未填写为通过。
+- 测试层级与目的：本文件共 31 条用例，分布为接口测试 29 条、契约测试 1 条、集成测试 1 条；每条用例只验证一个明确目的，步骤数不超过 15 步，G6 已按真实 JUnit/Playwright 执行回填结果与证据。
 
 ## 4. 覆盖统计
 
@@ -439,19 +440,22 @@ title: 字典管理特性测试用例集
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | FEAT-CONFIG-01 | 16 | 16 | 31 | 9 | 22 | 12 | 4 | 12 | 3 |
 
-覆盖结论：FEAT-CONFIG-01 的 16 条 AC 均至少在“关联验收标准”列被一条用例引用；全部用例当前结果均为“未执行”，未产生 JUnit 或人工证据。
+覆盖结论：FEAT-CONFIG-01 的 16 条 AC 均至少在“关联验收标准”列被一条用例引用；G6 实际执行 31 条用例全部通过（31/31，失败 0、阻塞 0、未执行 0），P0 9 条、P1 22 条全部通过。
+
+**执行统计：** 用例总数 31，已执行 31，通过 31，失败 0，阻塞 0，未执行 0，通过率 100%；P0 9 条通过 9，P1 22 条通过 22。后端/契约/集成用例证据 `.sdlc/evidence/TASK-DEPT-01-03-junit.xml`（109 suites、676 testcases，0 failure/error/skipped）。 完整测试报告：`docs/testing/rbac/rbac-tr-v1.0.0.md`。
 
 ## 5. 未覆盖项
 
 - 本特性 16 条 AC 全部有用例覆盖，无未覆盖 AC。
 - 不覆盖 PRD-100 第 2 节本期范围之外的能力（多因素认证、单点登录、第三方账号登录、自助注册、短信或邮件找回密码、多租户隔离、批量导入导出模板、通知公告、文件管理、定时任务、代码生成、灰度发布与特性开关）；这些能力不参与本特性验收。
-- 本文件不执行测试，不产出 TR 与 BUG；执行结果与缺陷由后续 sdlc-test-execution 按 TASK 归档到 TR/BUG 与 JUnit 证据。
+- 本文件已在 G6 按 TP-RBAC-001 执行并回填结果与证据；测试报告见 `docs/testing/rbac/rbac-tr-v1.0.0.md`，缺陷登记见 `docs/testing/rbac/rbac-bugs.md`；性能压测/EXPLAIN/渗透测试/人工读屏等未执行专项在 TR §6 如实披露。
 
 ## 变更记录
 
 | 版本 | 日期 | 修改人 | 变更说明 |
 | --- | --- | --- | --- |
 | v1.0 | 2026-12-31 | Agent | 初始起草：覆盖 FEAT-CONFIG-01 的 16 条 AC 与 31 条用例 |
+| v1.1 | 2027-01-02 | Agent（G6 测试执行） | G6 真实执行回填：31 条用例结果全部改为「通过」并回填真实 JUnit/E2E/axe 证据路径与执行统计（31/31 通过，失败 0、阻塞 0、未执行 0） |
 
 <!-- table:change-map -->
 

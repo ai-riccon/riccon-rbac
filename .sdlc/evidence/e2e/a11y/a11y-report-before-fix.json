@@ -1,0 +1,937 @@
+{
+  "generatedAt": "2027-01-02T07:56:49.895Z",
+  "baseUrl": "http://127.0.0.1:5173",
+  "axeVersion": null,
+  "pages": [
+    {
+      "key": "P01-login",
+      "heading": "登录",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "登录"
+        ],
+        "headingSkips": [],
+        "navCount": 0,
+        "mainCount": 1,
+        "liveRegionCount": 0,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P03-user",
+      "heading": "用户管理",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "用户管理"
+        ],
+        "headingSkips": [],
+        "navCount": 1,
+        "mainCount": 2,
+        "liveRegionCount": 0,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P04-role",
+      "heading": "角色管理",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "角色管理"
+        ],
+        "headingSkips": [],
+        "navCount": 1,
+        "mainCount": 2,
+        "liveRegionCount": 0,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P05-menu",
+      "heading": "菜单管理",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "菜单管理"
+        ],
+        "headingSkips": [],
+        "navCount": 1,
+        "mainCount": 2,
+        "liveRegionCount": 0,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P06-dept",
+      "heading": "部门管理",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "部门管理"
+        ],
+        "headingSkips": [],
+        "navCount": 1,
+        "mainCount": 2,
+        "liveRegionCount": 0,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P07-session",
+      "heading": "在线会话",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "在线会话"
+        ],
+        "headingSkips": [],
+        "navCount": 1,
+        "mainCount": 2,
+        "liveRegionCount": 0,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P08-security-policy",
+      "heading": "安全策略",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "安全策略"
+        ],
+        "headingSkips": [],
+        "navCount": 1,
+        "mainCount": 2,
+        "liveRegionCount": 0,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P11-audit",
+      "heading": "审计日志",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "审计日志"
+        ],
+        "headingSkips": [],
+        "navCount": 2,
+        "mainCount": 2,
+        "liveRegionCount": 1,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P09-dict",
+      "heading": "字典管理",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "字典管理"
+        ],
+        "headingSkips": [],
+        "navCount": 1,
+        "mainCount": 2,
+        "liveRegionCount": 0,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P10-param",
+      "heading": "参数管理",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "参数管理"
+        ],
+        "headingSkips": [],
+        "navCount": 1,
+        "mainCount": 2,
+        "liveRegionCount": 0,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P02-password",
+      "heading": "修改密码",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "修改密码"
+        ],
+        "headingSkips": [],
+        "navCount": 0,
+        "mainCount": 1,
+        "liveRegionCount": 1,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P12-forbidden",
+      "heading": "无权限访问",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "无权限访问"
+        ],
+        "headingSkips": [],
+        "navCount": 1,
+        "mainCount": 2,
+        "liveRegionCount": 0,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    },
+    {
+      "key": "P11-audit-login-tab",
+      "heading": "审计日志",
+      "skipped": false,
+      "dom": {
+        "htmlLang": "zh-CN",
+        "h1Count": 1,
+        "h1Texts": [
+          "审计日志"
+        ],
+        "headingSkips": [],
+        "navCount": 2,
+        "mainCount": 2,
+        "liveRegionCount": 1,
+        "unlabeledControls": [],
+        "unnamedInteractive": [],
+        "imgsWithoutAlt": [],
+        "positiveTabindex": [],
+        "clickableDivSpan": []
+      }
+    }
+  ],
+  "keyboardFlows": [
+    {
+      "label": "P01-privacy-dialog",
+      "ok": true,
+      "activeInDialogAfterOpen": true,
+      "tabStayedInside": true,
+      "closedByEsc": true,
+      "focusReturned": true
+    },
+    {
+      "label": "P01-keyboard-login",
+      "steps": [],
+      "ok": true,
+      "focusedStyles": [
+        {
+          "tag": "INPUT",
+          "id": "loginAccount",
+          "text": "",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "INPUT",
+          "id": "password",
+          "text": "",
+          "outlineStyle": "none",
+          "outlineWidth": "3px",
+          "boxShadow": "none"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "text": "登录",
+          "outlineStyle": "solid",
+          "outlineWidth": "2px",
+          "boxShadow": "none"
+        }
+      ]
+    },
+    {
+      "label": "sidebar-keyboard-navigation",
+      "ok": true,
+      "currentAfterEnter": "角色管理"
+    },
+    {
+      "label": "P03-user-create-drawer",
+      "ok": true,
+      "activeInDialogAfterOpen": true,
+      "tabStayedInside": true,
+      "closedByEsc": true,
+      "focusReturned": true
+    },
+    {
+      "label": "P04-role-create-drawer",
+      "ok": true,
+      "activeInDialogAfterOpen": true,
+      "tabStayedInside": true,
+      "closedByEsc": true,
+      "focusReturned": true
+    },
+    {
+      "label": "P05-menu-create-drawer",
+      "ok": true,
+      "activeInDialogAfterOpen": true,
+      "tabStayedInside": true,
+      "closedByEsc": true,
+      "focusReturned": true
+    },
+    {
+      "label": "P06-dept-create-drawer",
+      "ok": true,
+      "activeInDialogAfterOpen": true,
+      "tabStayedInside": true,
+      "closedByEsc": true,
+      "focusReturned": true
+    },
+    {
+      "label": "P09-dict-create-drawer",
+      "ok": true,
+      "activeInDialogAfterOpen": true,
+      "tabStayedInside": true,
+      "closedByEsc": true,
+      "focusReturned": true
+    },
+    {
+      "label": "P10-param-create-drawer",
+      "ok": true,
+      "activeInDialogAfterOpen": true,
+      "tabStayedInside": true,
+      "closedByEsc": true,
+      "focusReturned": true
+    },
+    {
+      "label": "P11-audit-detail-drawer",
+      "ok": true,
+      "activeInDialogAfterOpen": true,
+      "tabStayedInside": true,
+      "closedByEsc": true,
+      "focusReturned": true
+    },
+    {
+      "label": "P11-audit-export-dialog",
+      "ok": true,
+      "activeInDialogAfterOpen": true,
+      "tabStayedInside": true,
+      "closedByEsc": true,
+      "focusReturned": true
+    },
+    {
+      "label": "P12-forbidden-logout-dialog",
+      "ok": true,
+      "activeInDialogAfterOpen": true,
+      "tabStayedInside": true,
+      "closedByEsc": true,
+      "focusReturned": true
+    },
+    {
+      "label": "P11-audit-login-detail-drawer",
+      "ok": true,
+      "activeInDialogAfterOpen": true,
+      "tabStayedInside": true,
+      "closedByEsc": true,
+      "focusReturned": true
+    },
+    {
+      "label": "focus-indicator-sample",
+      "tabStops": [
+        {
+          "tag": "A",
+          "id": "",
+          "text": "用户管理",
+          "focusVisible": true,
+          "chain": [
+            {
+              "tag": "A",
+              "cls": "router-link-active router-link-exact-act",
+              "outlineStyle": "solid",
+              "outlineWidth": "2px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "LI",
+              "cls": "nav-group",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "UL",
+              "cls": "nav-list",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "NAV",
+              "cls": "nav",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            }
+          ]
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "text": "角色管理",
+          "focusVisible": true,
+          "chain": [
+            {
+              "tag": "A",
+              "cls": "nav-link nav-link--top",
+              "outlineStyle": "solid",
+              "outlineWidth": "2px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "LI",
+              "cls": "nav-group",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "UL",
+              "cls": "nav-list",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "NAV",
+              "cls": "nav",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            }
+          ]
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "text": "菜单管理",
+          "focusVisible": true,
+          "chain": [
+            {
+              "tag": "A",
+              "cls": "nav-link nav-link--top",
+              "outlineStyle": "solid",
+              "outlineWidth": "2px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "LI",
+              "cls": "nav-group",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "UL",
+              "cls": "nav-list",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "NAV",
+              "cls": "nav",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            }
+          ]
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "text": "部门管理",
+          "focusVisible": true,
+          "chain": [
+            {
+              "tag": "A",
+              "cls": "nav-link nav-link--top",
+              "outlineStyle": "solid",
+              "outlineWidth": "2px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "LI",
+              "cls": "nav-group",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "UL",
+              "cls": "nav-list",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "NAV",
+              "cls": "nav",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            }
+          ]
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "text": "在线会话",
+          "focusVisible": true,
+          "chain": [
+            {
+              "tag": "A",
+              "cls": "nav-link nav-link--top",
+              "outlineStyle": "solid",
+              "outlineWidth": "2px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "LI",
+              "cls": "nav-group",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "UL",
+              "cls": "nav-list",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "NAV",
+              "cls": "nav",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            }
+          ]
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "text": "安全策略",
+          "focusVisible": true,
+          "chain": [
+            {
+              "tag": "A",
+              "cls": "nav-link nav-link--top",
+              "outlineStyle": "solid",
+              "outlineWidth": "2px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "LI",
+              "cls": "nav-group",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "UL",
+              "cls": "nav-list",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "NAV",
+              "cls": "nav",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            }
+          ]
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "text": "审计日志",
+          "focusVisible": true,
+          "chain": [
+            {
+              "tag": "A",
+              "cls": "nav-link nav-link--top",
+              "outlineStyle": "solid",
+              "outlineWidth": "2px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "LI",
+              "cls": "nav-group",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "UL",
+              "cls": "nav-list",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "NAV",
+              "cls": "nav",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            }
+          ]
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "text": "字典管理",
+          "focusVisible": true,
+          "chain": [
+            {
+              "tag": "A",
+              "cls": "nav-link nav-link--top",
+              "outlineStyle": "solid",
+              "outlineWidth": "2px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "LI",
+              "cls": "nav-group",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "UL",
+              "cls": "nav-list",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            },
+            {
+              "tag": "NAV",
+              "cls": "nav",
+              "outlineStyle": "none",
+              "outlineWidth": "3px",
+              "boxShadow": "none"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "axe": [
+    {
+      "label": "P01-login",
+      "violations": []
+    },
+    {
+      "label": "P01-privacy-dialog-open",
+      "violations": []
+    },
+    {
+      "label": "P03-user",
+      "violations": []
+    },
+    {
+      "label": "P04-role",
+      "violations": []
+    },
+    {
+      "label": "P05-menu",
+      "violations": []
+    },
+    {
+      "label": "P06-dept",
+      "violations": []
+    },
+    {
+      "label": "P07-session",
+      "violations": []
+    },
+    {
+      "label": "P08-security-policy",
+      "violations": []
+    },
+    {
+      "label": "P11-audit",
+      "violations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "description": "Ensure ARIA attributes are not prohibited for an element's role",
+          "nodes": [
+            {
+              "target": [
+                ".audit-filter__chips"
+              ],
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "P09-dict",
+      "violations": []
+    },
+    {
+      "label": "P10-param",
+      "violations": []
+    },
+    {
+      "label": "P02-password",
+      "violations": []
+    },
+    {
+      "label": "P12-forbidden",
+      "violations": []
+    },
+    {
+      "label": "P03-user-create-drawer-open",
+      "violations": []
+    },
+    {
+      "label": "P04-role-create-drawer-open",
+      "violations": []
+    },
+    {
+      "label": "P05-menu-create-drawer-open",
+      "violations": []
+    },
+    {
+      "label": "P06-dept-create-drawer-open",
+      "violations": []
+    },
+    {
+      "label": "P09-dict-create-drawer-open",
+      "violations": []
+    },
+    {
+      "label": "P10-param-create-drawer-open",
+      "violations": []
+    },
+    {
+      "label": "P11-audit-detail-drawer-open",
+      "violations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "description": "Ensure ARIA attributes are not prohibited for an element's role",
+          "nodes": [
+            {
+              "target": [
+                ".audit-filter__chips"
+              ],
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".audit-drawer__header > button[aria-label=\"关闭操作审计详情\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"复制变更前值 JSON\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"复制变更后值 JSON\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "button[aria-label=\"复制扩展信息 JSON\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                "footer > button[aria-label=\"关闭操作审计详情\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "P11-audit-export-dialog-open",
+      "violations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "description": "Ensure ARIA attributes are not prohibited for an element's role",
+          "nodes": [
+            {
+              "target": [
+                ".audit-filter__chips"
+              ],
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "P12-forbidden-logout-dialog-open",
+      "violations": []
+    },
+    {
+      "label": "P11-audit-login-tab",
+      "violations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "description": "Ensure ARIA attributes are not prohibited for an element's role",
+          "nodes": [
+            {
+              "target": [
+                ".audit-filter__chips"
+              ],
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "P11-audit-login-detail-drawer-open",
+      "violations": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "description": "Ensure ARIA attributes are not prohibited for an element's role",
+          "nodes": [
+            {
+              "target": [
+                ".audit-filter__chips"
+              ],
+              "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "nodes": [
+            {
+              "target": [
+                ".audit-drawer__header > button[aria-label=\"关闭登录日志详情\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            },
+            {
+              "target": [
+                ".audit-drawer__footer > button[aria-label=\"关闭登录日志详情\"]"
+              ],
+              "failureSummary": "Fix any of the following:\n  Text inside the element is not included in the accessible name"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unmatchedRequests": [],
+  "consoleErrors": [],
+  "summary": {
+    "seriousCriticalViolations": 7,
+    "totalViolations": 7,
+    "failedChecks": []
+  }
+}

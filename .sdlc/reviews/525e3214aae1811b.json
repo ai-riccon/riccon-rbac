@@ -1,0 +1,203 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md",
+  "target_hash": "sha256:ffe03f96e7a65f12d59c1d4d9943bd28db2906c8d00633ce3ca3a23472e53e23",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:50bacc0bf579c3cf926d1e6f6c433f905e33c83915f68b829bfacc390e66e1f3",
+      "verdict": "revise",
+      "blocking_count": 4,
+      "finding_count": 6
+    },
+    {
+      "target_hash": "sha256:ffe03f96e7a65f12d59c1d4d9943bd28db2906c8d00633ce3ca3a23472e53e23",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "14d68127412c34bbb2e7f16caf486f30fc56a06de1e2cce2c6908167da9cf926",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T08:46:39.427Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2ab6f00bffesKkuWIuqRAiws6",
+    "critic_session": "ses_d2a74992dffdWxJwzBuZD3dl5x",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "已读标准第134-141行。TASK v1.1 §2 task-refs（第55-65行）全部指向活动基线：TD-RBAC-001 docs/design/rbac/rbac-td-001-architecture-revised-v3.md v1.8、API-RBAC-007 docs/design/rbac/rbac-api-007-audit-revised.md v1.1、DB-RBAC-001 docs/design/rbac/rbac-db-001-architecture-revised-v5.md v1.10、UIUX-RBAC-001 v1.4；实测旧归档路径命中 0（rbac-td-001-architecture-revised-v2.md / rbac-api-007-audit.md / rbac-db-001-architecture-revised-v4.md），9 个上游文件均存在且 frontmatter 版本与引用一致。未原地改写上游定稿文档，新增任务标注 变更来源: CR-20270102-006，活文档 docs/tasks/rbac/task-list.md 与 docs/testing/rbac/rbac-bugs.md 已同步更新；docpack 生成区校验 exit 0。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.2 上游依据",
+      "verdict": "compliant",
+      "evidence": "已读标准第61-67行。TASK §2（第55-65行）声明 PRD-100 v1.0、MOD-AUDIT v1.0、FEAT-AUDIT-01 v1.0、TD-RBAC-001 v1.8、ADR-0006 v1.4、ADR-0009 v1.4、API-RBAC-007 v1.1、DB-RBAC-001 v1.10、UIUX-RBAC-001 v1.4，均经实测文件存在且版本匹配；§1 covers_ac 绑定 FEAT-AUDIT-01 的 AC-AUDIT-01-01/02，§3 生成区由 docpack build 生成并通过 `docpack verify --task TASK-AUDIT-01-03`（exit 0）；§9 开放问题表为空，无待确认项。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.3 超出范围的处理",
+      "verdict": "compliant",
+      "evidence": "已读标准第69-75行。frontmatter write_scope 仅含 4 个审计 Vue 组件与新增 AuditAccessibilityFix.spec.ts（第9-14行），与 §5 write-scope 表逐项一致且 gate lint exit 0；doc_scope 含 task-list.md、rbac-task-audit-01-03-delivery.md、docs/testing/rbac/rbac-bugs.md（第15-18行），覆盖 §4 第5步要求的缺陷/任务清单/DELIVERY 更新。git diff 实测组件仅改 role/aria-label/可见文本：OperationAuditFilter/LoginAuditFilter 仅新增 role=\"group\"，OperationAuditDetailDrawer/LoginAuditDetailDrawer 仅调整关闭按钮与复制按钮/提示关闭按钮可见文本与 aria-label；未改 API/store/router/依赖/既有测试。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "已读标准第123-130行。git status 显示 PRD/MOD/FEAT/TD/ADR/API/DB/UIUX 上游基线文档均未修改；变更由 CR-20270102-006 授权新建 TASK-AUDIT-01-03（变更来源字段存在），并按《文档与知识管理规范》4.3 将缺陷与回归证据登记至活文档 rbac-bugs.md 与 task-list.md；§2 引用活动基线且 docpack verify exit 0（生成区 59.4KB / 总计 70.6KB）。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.1 语义化结构",
+      "verdict": "compliant",
+      "evidence": "已读标准第616-624行。git diff 显示 OperationAuditFilter.vue:111 与 LoginAuditFilter.vue:109 的 .audit-filter__chips 容器新增 role=\"group\" 并保留 aria-label=\"已选条件\"，消除无合法 role 的 div 使用 aria-label；新增回归测试 AuditAccessibilityFix.spec.ts:38-40、55-57 断言 role=group 与 aria-label=已选条件；真实浏览器报告 .sdlc/evidence/e2e/a11y/a11y-report.json 的 DOM 检查 clickableDivSpan/unlabeledControls/unnamedInteractive 均为空，summary 0 违规。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.3 替代文本与表单标签",
+      "verdict": "compliant",
+      "evidence": "已读标准第636-645行。git diff 显示 OperationAuditDetailDrawer.vue 与 LoginAuditDetailDrawer.vue 头部/底部关闭按钮 aria-label 与可见文本均为「关闭详情抽屉」（与 UIUX-RBAC-001 §5.4 C-A-07 一致）；操作审计三个复制按钮保留既有 aria-label（复制变更前值/后值/扩展信息 JSON）且可见文本与之完全一致；两抽屉复制提示关闭按钮 aria-label=\"关闭复制提示\"、可见文本「关闭」包含于可访问名称；AuditAccessibilityFix.spec.ts:74-129 对上述名称与可见文本做具体断言并通过（绿灯日志 exit 0）。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.6 可访问性验证",
+      "verdict": "compliant",
+      "evidence": "已读标准第666-673行。真实浏览器验证证据齐全：.sdlc/evidence/e2e/a11y/a11y-report.json 显示 generatedAt=2027-01-02T08:25:41.890Z、30 次 axe 扫描、summary={seriousCriticalViolations:0,totalViolations:0,failedChecks:[]}、14 项 keyboardFlows 全部通过、P11 操作审计/登录日志标签/筛选 chips/详情抽屉/复制提示/导出弹窗/完整账号弹窗均在覆盖页内；修复前报告 seriousCriticalViolations=7；a11y 脚本归档在 .sdlc/evidence/e2e/a11y/a11y-check.cjs（34712 字节，SHA-256 476948849D49C5C629FCEB70B6EBD5EB6997B6566EB81C6F1FF6F9B83B7DE61F 与 .sdlc/review-packs/tools/a11y-check.cjs 一致）；日志 .sdlc/evidence/e2e/a11y/a11y-run-after-fix.log exit 0；另外 DELIVERY §4 如实标注读屏人工验证/跨浏览器未执行。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "8.4 回归范围",
+      "verdict": "compliant",
+      "evidence": "已读标准第410-416行。缺陷关联用例：新增 AuditAccessibilityFix.spec.ts 4 用例，红阶段日志 .sdlc/evidence/g6/TASK-AUDIT-01-03-red-target.log 显示 4 failed/exit 1，绿阶段日志 TASK-AUDIT-01-03-green-target.log 显示 4 passed/exit 0；全量回归：.sdlc/evidence/TASK-AUDIT-01-03-junit.xml 实测 tests=513 failures=0 errors=0 skipped=0（94 个测试文件，含新增 4 用例）；核心流程端到端冒烟：真实 Chromium axe/键盘复扫 30 次扫描 0 违规、14 项键盘/焦点检查通过；后端回归 ./backend/mvnw -q verify 见 DELIVERY 记录 exit 0。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "第 10 章 缺陷管理",
+      "verdict": "compliant",
+      "evidence": "已读标准第460-520行。docs/testing/rbac/rbac-bugs.md 第42-74行完整登记 BUG-RBAC-002/003：唯一编号、标题、严重级别（一般，附 10.2 判定依据）、优先级 P2、发现环境（commit a94c6f7 + Chromium 1.65.1 + axe-core 4.14.0）、复现步骤、预期/实际结果、附件路径、关联需求/用例、发现人、当前状态；状态已关闭且附真实回归验证证据（红 exit1/绿 exit0、Vitest JUnit 513 用例 0 failure、axe 报告 0 违规）；10.5 回归用例 AuditAccessibilityFix.spec.ts describe 关联 BUG-RBAC-002/003 且自动化执行通过。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0; errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-03",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] docpack verify: ok=true tasks=1 exitCode=0; OK docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md [生成区 59.4KB / 总计 70.6KB]"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "previous_blocking_findings": [
+      {
+        "index": 1,
+        "original_severity": "major",
+        "original_dimension": "consistency-traceability",
+        "original_summary": "TASK §2 引用已归档旧版上游路径与版本（TD v2/v1.7、API-RBAC-007 v1.0、DB v4/v1.9），§3 绑定旧归档切片。",
+        "status": "closed",
+        "evidence": "TASK v1.1 §2 task-refs（第55-65行）已改为活动基线：TD docs/design/rbac/rbac-td-001-architecture-revised-v3.md v1.8、API-RBAC-007 docs/design/rbac/rbac-api-007-audit-revised.md v1.1、DB-RBAC-001 docs/design/rbac/rbac-db-001-architecture-revised-v5.md v1.10，同时 PRD/MOD/FEAT/ADR/UIUX 指向活动文件；实测 9 个路径均存在且 frontmatter 版本一致，旧归档路径在目标文档中 0 命中；§3 manifest doc_hash/slice_hash 已重建，docpack verify exit 0。"
+      },
+      {
+        "index": 2,
+        "original_severity": "major",
+        "original_dimension": "consistency-traceability",
+        "original_summary": "§3 生成区 111.8KB 超过 64KB 上限，§2 需读章节范围过宽。",
+        "status": "closed",
+        "evidence": "docpack verify 实测输出 `OK docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md [生成区 59.4KB / 总计 70.6KB]`（exit 0）；生成区实测 60830 字节=59.4KiB < 64KB（65536 字节），manifest 第79行 `budget=65536 total_bytes=57412 complete=true`；§2 需读章节已收窄：UIUX 4.2/5.4/7.2/7.3、TD 4.1/4.2/6.1/8.2、DB 2/4.1、API 1-3，Top 来源 API-RBAC-007 20.9KB、UIUX 15.1KB、DB 8.1KB、TD 4.9KB。"
+      },
+      {
+        "index": 3,
+        "original_severity": "major",
+        "original_dimension": "implementation-correctness",
+        "original_summary": "§4.5 要求更新 docs/testing/rbac/rbac-bugs.md，但 frontmatter doc_scope 仅含 task-list.md 与 delivery.md，G5 写域校验会拒绝。",
+        "status": "closed",
+        "evidence": "TASK 第15-18行 doc_scope 已补充 `docs/testing/rbac/rbac-bugs.md`（共 3 项：task-list.md、rbac-task-audit-01-03-delivery.md、docs/testing/rbac/rbac-bugs.md），与 §4 第5步（更新 BUG-RBAC-002/003 回归验证与状态、task-list、本任务 DELIVERY）对应；git status 实测 docs/testing/rbac/rbac-bugs.md 已修改且 BUG-RBAC-002/003 已回填回归关闭证据（第57、74行），DELIVERY frontmatter 提交范围第7行同步列明该文件；lint exit 0。"
+      },
+      {
+        "index": 4,
+        "original_severity": "major",
+        "original_dimension": "implementation-correctness",
+        "original_summary": "axe 复扫命令指向不存在的 .sdlc/evidence/e2e/a11y/a11y-check.cjs，且 allowed_commands 未含该命令。",
+        "status": "closed",
+        "evidence": "实测 `.sdlc/evidence/e2e/a11y/a11y-check.cjs` 已归档存在（34712 字节），SHA-256 476948849D49C5C629FCEB70B6EBD5EB6997B6566EB81C6F1FF6F9B83B7DE61F 与 `.sdlc/review-packs/tools/a11y-check.cjs` 完全一致；TASK allowed_commands 第25行已含 `node .sdlc/evidence/e2e/a11y/a11y-check.cjs`；计划 verification[3].command 与之相同；§4 第5步与 §6 要求真实 Chromium+axe 复扫并保存报告/截图至 `.sdlc/evidence/e2e/a11y/`；实际执行证据 a11y-report.json（30 次扫描 0 违规、14 项 keyboardFlows 通过、failedChecks=[]）、a11y-run-after-fix.log 与修复前报告（7 条 serious）均存在。"
+      }
+    ],
+    "previous_minor_findings_recheck": [
+      {
+        "original_summary": "covers_ac 绑定 AC-AUDIT-01-01/02 与 P11A/P11B 页面可访问性缺乏 AC 依据说明。",
+        "status": "addressed_with_clarification",
+        "evidence": "TASK 第47行已补充 `本任务覆盖 FEAT-AUDIT-01 的 AC-AUDIT-01-01、AC-AUDIT-01-02（登录日志与操作审计记录查询展示页面 P11A/P11B）的可访问性缺陷修复`，change record v1.1 记录补充 binds 口径；task-list.md 第256行映射 TASK-AUDIT-01-03 至 AC-AUDIT-01-01/AC-AUDIT-01-02/FR-AUDIT-01-01，与 frontmatter covers_ac 一致；属于表述澄清，不构成阻断。"
+      },
+      {
+        "original_summary": "§6 称 pnpm --dir frontend test 直接产出 JUnit XML 但 package.json test 脚本仅为 vitest run。",
+        "status": "closed",
+        "evidence": "TASK §4 第5步（第451行）与 §6（第471行）已显式写明 `pnpm --dir frontend test -- --reporter=default --reporter=junit --outputFile=../.sdlc/evidence/TASK-AUDIT-01-03-junit.xml`；frontend/package.json 的 test 脚本为 `vitest run`，计划 verification[0].command 与之一致，实测 `.sdlc/evidence/TASK-AUDIT-01-03-junit.xml` 存在且 tests=513 failures=0 errors=0 skipped=0。"
+      }
+    ],
+    "dimensions": {
+      "spec-correctness": {
+        "verdict": "pass",
+        "summary": "TASK §1/§4 对问题与修改口径可观察可判定；covers_ac 绑定口径已补充说明，未引入上游未定义的角色/阈值/字段。"
+      },
+      "consistency-traceability": {
+        "verdict": "pass",
+        "summary": "§2 全部引用活动基线且版本匹配，§3 生成区 59.4KB 与 docpack verify exit 0；covers_ac/blocked_by/write_scope/doc_scope 与 task-list、计划、DELIVERY、rbac-bugs 一致。"
+      },
+      "api-db-uiux": {
+        "verdict": "pass",
+        "summary": "本任务仅调整前端模板可访问语义/可见文案，不改 API/DB/权限/脱敏/交互逻辑；关闭按钮名称与 UIUX-RBAC-001 §5.4 C-A-07 一致，无新增契约偏差。"
+      },
+      "implementation-correctness": {
+        "verdict": "pass",
+        "summary": "git diff 仅涉及 write_scope 内 4 个审计 Vue 组件及新增回归测试；doc_scope 覆盖需更新的 task-list/delivery/rbac-bugs；allowed_commands 已含目标 Vitest 与 axe 命令并归档脚本；计划/交付说明与实现一致。"
+      },
+      "tests-evidence": {
+        "verdict": "pass",
+        "summary": "红阶段 4 failed/exit 1、绿阶段 4 passed/exit 0 日志真实存在；JUnit XML 实测 513 testcases 0 failure/error/skipped；真实 Chromium axe 报告 30 次扫描 0 违规、14 项键盘/焦点检查通过；BUG-RBAC-002/003 已附证据关闭。"
+      },
+      "security-readability": {
+        "verdict": "pass",
+        "summary": "未引入凭据/敏感数据；未改动鉴权/脱敏边界；文档无模板占位或待确认项，§9 开放问题为空，变更记录完整。"
+      }
+    },
+    "fix_region_regression_check": {
+      "result": "no_new_blocking_findings",
+      "details": "核对修复改动区：§2 引用表/需读章节、frontmatter doc_scope/allowed_commands/covers_ac、§4/§6 JUnit 与 axe 说明；关联文件 rbac-bugs.md、task-list.md、DELIVERY、计划 JSON、JUnit XML、a11y 报告与脚本均与 TASK 口径一致，未发现新 blocker/major 回归。受保护路径/上游基线未修改，§3 生成区无手改（docpack verify exit 0）。"
+    },
+    "not_covered": [
+      "未重新执行前端 Vitest/后端 Maven/真实浏览器 axe 全量复跑（本次为只读 Task 文档复检，仅只读核对已有证据文件与内容统计；机器门禁 lint 与 docpack verify 已实跑）",
+      "未验证读屏软件人工走查、跨浏览器矩阵、性能压测等 DELIVERY §4 已声明未执行项",
+      "未提交 review submit（由协调者补充 critic_session 后执行）"
+    ],
+    "residual_notes": [
+      "TASK §4/§6 明确 JUnit 命令含 `--reporter=default --reporter=junit --outputFile=...`，allowed_commands 第22行已含基础命令 `pnpm --dir frontend test`（未单列带 reporter 参数的命令形式），属可执行的同一 pnpm test 命令变体，不构成阻断；如需严格白名单可后续补充。",
+      "DELIVERY 正文仍引用 TASK-AUDIT-01-03 v1.0（TASK 当前为 v1.1），属关联文档次要版本引用滞后，不影响本次 TASK 任务口径与证据链，不构成阻断。"
+    ]
+  },
+  "prev_record_hash": "sha256:af198c11a3179dc71526edb5839c6695ee55d8c9c4f6025f78076badd1747c2e",
+  "record_hash": "sha256:6079076959c9067e64267879b0eb7c3892693f2d25184c745c7dce0ee3bef70a"
+}

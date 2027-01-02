@@ -1,14 +1,15 @@
 ---
 template_version: v4.0
-version: v1.0
+version: v1.1
 title: 权限校验与数据范围特性测试用例集
 特性: FEAT-ROLE-02
 被测版本: v1.0.0
+变更来源: CR-20270102-007
 ---
 
 # 权限校验与数据范围特性测试用例集
 
-> 本文档由 Agent 生成，依据：FEAT-ROLE-02《权限校验与数据范围特性》v1.0 第 4、6 节、API-RBAC-003 v1.0 §2.2、§2.3 API-RBAC-003-09 至 API-RBAC-003-13；API-RBAC-002 §2.3 API-RBAC-002-01、API-RBAC-002-07；TD-RBAC-001 v1.7 §4.5、§5.2；ADR-0005、DB-RBAC-001 v1.9 与《测试规范》。用例编号按 `TC-ROLE-02-NNN` 规则编制，未执行用例的“结果”为“未执行”、“证据”为“—”，自动化测试标识为后续实现阶段必须落地的 JUnit 标识。
+> 本文档由 Agent 生成，依据：FEAT-ROLE-02《权限校验与数据范围特性》v1.0 第 4、6 节、API-RBAC-003 v1.0 §2.2、§2.3 API-RBAC-003-09 至 API-RBAC-003-13；API-RBAC-002 §2.3 API-RBAC-002-01、API-RBAC-002-07；TD-RBAC-001 v1.7 §4.5、§5.2；ADR-0005、DB-RBAC-001 v1.9 与《测试规范》。用例编号按 `TC-ROLE-02-NNN` 规则编制，本版按 G6 真实执行回填用例结果与证据，自动化测试标识为 JUnit/Playwright 实际测试标识。
 
 ## 1. 用例索引
 
@@ -16,31 +17,31 @@ title: 权限校验与数据范围特性测试用例集
 
 | 用例编号 | 名称 | 类型 | 优先级 | 关联验收标准 | 结果 | 自动化测试标识 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-ROLE-02-001 | 拥有用户查询权限项的用户访问用户查询被允许并返回数据 | 接口-正向 | P0 | AC-ROLE-02-01 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#userWithQueryPermissionCanListUsersAndPassPermissionCheck | — |
-| TC-ROLE-02-002 | 未登录访问受保护操作与权限集合被拒绝且不返回数据 | 接口-异常 | P0 | AC-ROLE-02-02 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#unauthenticatedProtectedOperationRejected | — |
-| TC-ROLE-02-003 | 已登录但无用户删除权限项的用户删除用户被拒绝且目标不变 | 接口-权限 | P0 | AC-ROLE-02-03 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#deleteUserForbiddenWithoutPermissionTargetUnchanged | — |
-| TC-ROLE-02-004 | 内置超级管理员无需单独分配权限项即可删除普通目标用户 | 接口-正向 | P0 | AC-ROLE-02-04 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#builtinAdminCanDeleteNormalUserWithoutExplicitPermission | — |
-| TC-ROLE-02-005 | 角色被停用后关联用户无需重登访问用户查询被拒绝 | 接口-正向 | P0 | AC-ROLE-02-05 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#roleDisabledRevokesPermissionWithoutRelogin | — |
-| TC-ROLE-02-006 | 角色权限项被取消后关联用户无需重登访问用户查询被拒绝 | 接口-正向 | P0 | AC-ROLE-02-05 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#permissionRevokedFromRoleDeniesAccessWithoutRelogin | — |
-| TC-ROLE-02-007 | 菜单节点被停用后关联用户无需重登访问该菜单受保护操作被拒绝 | 接口-正向 | P0 | AC-ROLE-02-06 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#menuDisabledRevokesProtectedOperationWithoutRelogin | — |
-| TC-ROLE-02-008 | 多角色权限集合仅返回启用角色下生效节点权限标识并去重 | 接口-正向 | P0 | AC-ROLE-02-07 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#currentPermissionsUnionFiltersDisabledRoleButtonMenuAndDedupes | — |
-| TC-ROLE-02-009 | 内置超级管理员权限集合返回全部生效菜单与按钮权限标识 | 接口-正向 | P0 | AC-ROLE-02-08 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#superAdminPermissionsIncludeAllEffectiveNodesOnly | — |
-| TC-ROLE-02-010 | 本部门与仅本人两个启用角色合并后数据范围为本部门 | 接口-正向 | P0 | AC-ROLE-02-09 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#deptAndSelfScopesMergeToDeptScope | — |
-| TC-ROLE-02-011 | 任一启用角色数据范围为全部时用户数据范围为全部 | 接口-正向 | P0 | AC-ROLE-02-10 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#anyAllScopeRoleYieldsAllScope | — |
-| TC-ROLE-02-012 | 自定义部门与本部门及子部门并集合并去重 | 接口-正向 | P0 | AC-ROLE-02-11 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#customAndDeptChildrenScopesUnionDedupes | — |
-| TC-ROLE-02-013 | 唯一角色被停用后数据范围为空且判定拒绝 | 接口-边界 | P0 | AC-ROLE-02-12 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#onlyRoleDisabledYieldsEmptyScopeAndDeniedCheck | — |
-| TC-ROLE-02-014 | 本部门及子部门数据范围判定下级部门允许无关部门拒绝 | 接口-正向 | P0 | AC-ROLE-02-13 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#deptChildrenScopeAllowsChildDeniesUnrelated | — |
-| TC-ROLE-02-015 | 仅本人数据范围判定当前用户允许同部门其他用户拒绝 | 接口-边界 | P0 | AC-ROLE-02-14 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#selfScopeAllowsCurrentUserDeniesSameDeptPeer | — |
-| TC-ROLE-02-016 | 全部数据范围判定任意有效部门与用户归属数据均允许 | 接口-正向 | P0 | AC-ROLE-02-15 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#allScopeAllowsAnyValidDepartmentAndUser | — |
-| TC-ROLE-02-017 | 管理端导航显示有权限菜单与查询按钮且隐藏新增删除按钮 | 系统-正向 | P0 | AC-ROLE-02-16 | 未执行 | e2e/rbac/authorization.spec.ts › menuAndButtonVisibilityMatchesPermissions | — |
-| TC-ROLE-02-018 | 无用户管理菜单权限用户导航不显示且直接访问页面被拒绝 | 系统-权限 | P0 | AC-ROLE-02-17 | 未执行 | e2e/rbac/authorization.spec.ts › hiddenMenuAndDirectRouteDenied | — |
-| TC-ROLE-02-019 | 其它项目接入规范与初始化说明覆盖五类场景与初始化数据 | 文档核验-正向 | P1 | AC-ROLE-02-18 | 未执行 | com.riccon.rbac.docs.IntegrationGuideContractTest#integrationGuideCoversFiveScenarios | — |
-| TC-ROLE-02-020 | 自定义部门数据范围仅允许所选部门本身不允许其下级与无关部门 | 接口-边界 | P0 | AC-ROLE-02-19 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#customScopeAllowsOnlySelectedDeptNotChildren | — |
-| TC-ROLE-02-021 | 内置超级管理员数据范围为全部且判定有效归属数据允许 | 接口-正向 | P0 | AC-ROLE-02-20 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#superAdminDataScopeIsAllAndCheckAllows | — |
-| TC-ROLE-02-022 | 内置超级管理员管理端导航与按钮显示全部生效节点且隐藏停用节点 | 系统-正向 | P0 | AC-ROLE-02-20 | 未执行 | e2e/rbac/authorization.spec.ts › superAdminUiShowsAllEffectiveNodesOnly | — |
-| TC-ROLE-02-023 | 本部门数据范围判定本部门允许下级与其他部门拒绝 | 接口-边界 | P0 | AC-ROLE-02-21 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#deptScopeAllowsOwnDeptOnlyDeniesChildAndOther | — |
-| TC-ROLE-02-024 | 用户唯一角色被停用后权限集合为空数组 | 接口-边界 | P1 | AC-ROLE-02-07 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#onlyRoleDisabledYieldsEmptyPermissionSet | — |
-| TC-ROLE-02-025 | 权限集合菜单树与权限校验及数据范围判定口径一致 | 集成-正向 | P1 | AC-ROLE-02-07 | 未执行 | com.riccon.rbac.role.AuthorizationApiIT#permissionsMenusCheckAndDataScopeConsistent | — |
+| TC-ROLE-02-001 | 拥有用户查询权限项的用户访问用户查询被允许并返回数据 | 接口-正向 | P0 | AC-ROLE-02-01 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#userWithQueryPermissionCanListUsersAndPassPermissionCheck | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-002 | 未登录访问受保护操作与权限集合被拒绝且不返回数据 | 接口-异常 | P0 | AC-ROLE-02-02 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#unauthenticatedProtectedOperationRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-003 | 已登录但无用户删除权限项的用户删除用户被拒绝且目标不变 | 接口-权限 | P0 | AC-ROLE-02-03 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#deleteUserForbiddenWithoutPermissionTargetUnchanged | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-004 | 内置超级管理员无需单独分配权限项即可删除普通目标用户 | 接口-正向 | P0 | AC-ROLE-02-04 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#builtinAdminCanDeleteNormalUserWithoutExplicitPermission | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-005 | 角色被停用后关联用户无需重登访问用户查询被拒绝 | 接口-正向 | P0 | AC-ROLE-02-05 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#roleDisabledRevokesPermissionWithoutRelogin | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-006 | 角色权限项被取消后关联用户无需重登访问用户查询被拒绝 | 接口-正向 | P0 | AC-ROLE-02-05 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#permissionRevokedFromRoleDeniesAccessWithoutRelogin | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-007 | 菜单节点被停用后关联用户无需重登访问该菜单受保护操作被拒绝 | 接口-正向 | P0 | AC-ROLE-02-06 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#menuDisabledRevokesProtectedOperationWithoutRelogin | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-008 | 多角色权限集合仅返回启用角色下生效节点权限标识并去重 | 接口-正向 | P0 | AC-ROLE-02-07 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#currentPermissionsUnionFiltersDisabledRoleButtonMenuAndDedupes | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-009 | 内置超级管理员权限集合返回全部生效菜单与按钮权限标识 | 接口-正向 | P0 | AC-ROLE-02-08 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#superAdminPermissionsIncludeAllEffectiveNodesOnly | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-010 | 本部门与仅本人两个启用角色合并后数据范围为本部门 | 接口-正向 | P0 | AC-ROLE-02-09 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#deptAndSelfScopesMergeToDeptScope | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-011 | 任一启用角色数据范围为全部时用户数据范围为全部 | 接口-正向 | P0 | AC-ROLE-02-10 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#anyAllScopeRoleYieldsAllScope | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-012 | 自定义部门与本部门及子部门并集合并去重 | 接口-正向 | P0 | AC-ROLE-02-11 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#customAndDeptChildrenScopesUnionDedupes | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-013 | 唯一角色被停用后数据范围为空且判定拒绝 | 接口-边界 | P0 | AC-ROLE-02-12 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#onlyRoleDisabledYieldsEmptyScopeAndDeniedCheck | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-014 | 本部门及子部门数据范围判定下级部门允许无关部门拒绝 | 接口-正向 | P0 | AC-ROLE-02-13 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#deptChildrenScopeAllowsChildDeniesUnrelated | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-015 | 仅本人数据范围判定当前用户允许同部门其他用户拒绝 | 接口-边界 | P0 | AC-ROLE-02-14 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#selfScopeAllowsCurrentUserDeniesSameDeptPeer | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-016 | 全部数据范围判定任意有效部门与用户归属数据均允许 | 接口-正向 | P0 | AC-ROLE-02-15 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#allScopeAllowsAnyValidDepartmentAndUser | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-017 | 管理端导航显示有权限菜单与查询按钮且隐藏新增删除按钮 | 系统-正向 | P0 | AC-ROLE-02-16 | 通过 | menuAndButtonVisibilityMatchesPermissions | .sdlc/evidence/E2E-RBAC-junit.xml、.sdlc/evidence/e2e/e2e-run.log、.sdlc/evidence/e2e/artifacts/rbac-authorization-menuAndButtonVisibilityMatchesPermissions/trace.zip |
+| TC-ROLE-02-018 | 无用户管理菜单权限用户导航不显示且直接访问页面被拒绝 | 系统-权限 | P0 | AC-ROLE-02-17 | 通过 | hiddenMenuAndDirectRouteDenied | .sdlc/evidence/E2E-RBAC-junit.xml、.sdlc/evidence/e2e/e2e-run.log、.sdlc/evidence/e2e/artifacts/rbac-authorization-hiddenMenuAndDirectRouteDenied/trace.zip |
+| TC-ROLE-02-019 | 其它项目接入规范与初始化说明覆盖五类场景与初始化数据 | 文档核验-正向 | P1 | AC-ROLE-02-18 | 通过 | com.riccon.rbac.docs.IntegrationGuideContractTest#integrationGuideCoversFiveScenarios | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-020 | 自定义部门数据范围仅允许所选部门本身不允许其下级与无关部门 | 接口-边界 | P0 | AC-ROLE-02-19 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#customScopeAllowsOnlySelectedDeptNotChildren | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-021 | 内置超级管理员数据范围为全部且判定有效归属数据允许 | 接口-正向 | P0 | AC-ROLE-02-20 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#superAdminDataScopeIsAllAndCheckAllows | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-022 | 内置超级管理员管理端导航与按钮显示全部生效节点且隐藏停用节点 | 系统-正向 | P0 | AC-ROLE-02-20 | 通过 | superAdminUiShowsAllEffectiveNodesOnly | .sdlc/evidence/E2E-RBAC-junit.xml、.sdlc/evidence/e2e/e2e-run.log、.sdlc/evidence/e2e/artifacts/rbac-authorization-superAdminUiShowsAllEffectiveNodesOnly/trace.zip |
+| TC-ROLE-02-023 | 本部门数据范围判定本部门允许下级与其他部门拒绝 | 接口-边界 | P0 | AC-ROLE-02-21 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#deptScopeAllowsOwnDeptOnlyDeniesChildAndOther | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-024 | 用户唯一角色被停用后权限集合为空数组 | 接口-边界 | P1 | AC-ROLE-02-07 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#onlyRoleDisabledYieldsEmptyPermissionSet | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-02-025 | 权限集合菜单树与权限校验及数据范围判定口径一致 | 集成-正向 | P1 | AC-ROLE-02-07 | 通过 | com.riccon.rbac.role.AuthorizationApiIT#permissionsMenusCheckAndDataScopeConsistent | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
 
 ## 2. 用例详情
 
@@ -353,7 +354,7 @@ title: 权限校验与数据范围特性测试用例集
 - 状态迁移分析：TC-ROLE-02-003（已登录但无用户删除权限项的用户删除用户被拒绝且目标不变）；TC-ROLE-02-004（内置超级管理员无需单独分配权限项即可删除普通目标用户）；TC-ROLE-02-005（角色被停用后关联用户无需重登访问用户查询被拒绝）；TC-ROLE-02-006（角色权限项被取消后关联用户无需重登访问用户查询被拒绝）；TC-ROLE-02-007（菜单节点被停用后关联用户无需重登访问该菜单受保护操作被拒绝）；TC-ROLE-02-008（多角色权限集合仅返回启用角色下生效节点权限标识并去重）；TC-ROLE-02-010（本部门与仅本人两个启用角色合并后数据范围为本部门）；TC-ROLE-02-011（任一启用角色数据范围为全部时用户数据范围为全部）；TC-ROLE-02-013（唯一角色被停用后数据范围为空且判定拒绝）；TC-ROLE-02-017（管理端导航显示有权限菜单与查询按钮且隐藏新增删除按钮）；TC-ROLE-02-022（内置超级管理员管理端导航与按钮显示全部生效节点且隐藏停用节点）；TC-ROLE-02-024（用户唯一角色被停用后权限集合为空数组）。
 - 条件组合分析：TC-ROLE-02-012（自定义部门与本部门及子部门并集合并去重）；TC-ROLE-02-014（本部门及子部门数据范围判定下级部门允许无关部门拒绝）；TC-ROLE-02-015（仅本人数据范围判定当前用户允许同部门其他用户拒绝）；TC-ROLE-02-016（全部数据范围判定任意有效部门与用户归属数据均允许）；TC-ROLE-02-020（自定义部门数据范围仅允许所选部门本身不允许其下级与无关部门）；TC-ROLE-02-021（内置超级管理员数据范围为全部且判定有效归属数据允许）；TC-ROLE-02-023（本部门数据范围判定本部门允许下级与其他部门拒绝）；TC-ROLE-02-025（权限集合菜单树与权限校验及数据范围判定口径一致）。
 - 异常注入与失败路径：本特性未设计下游依赖故障注入用例；异常/约束拒绝用例 1 条见等价类清单，覆盖本特性非法输入、约束拒绝与越权请求。
-- 测试层级与目的：本文件共 25 条用例，分布为接口测试 20 条、集成测试 1 条、端到端测试 3 条、静态文档核验 1 条；每条用例只验证一个明确目的，步骤数不超过 15 步，未执行结果与证据均未填写为通过。
+- 测试层级与目的：本文件共 25 条用例，分布为接口测试 20 条、集成测试 1 条、端到端测试 3 条、静态文档核验 1 条；每条用例只验证一个明确目的，步骤数不超过 15 步，G6 已按真实 JUnit/Playwright 执行回填结果与证据。
 
 ## 4. 覆盖统计
 
@@ -361,19 +362,22 @@ title: 权限校验与数据范围特性测试用例集
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | FEAT-ROLE-02 | 21 | 21 | 25 | 22 | 3 | 17 | 5 | 1 | 2 |
 
-覆盖结论：FEAT-ROLE-02 的 21 条 AC 均至少在“关联验收标准”列被一条用例引用；全部用例当前结果均为“未执行”，未产生 JUnit 或人工证据。
+覆盖结论：FEAT-ROLE-02 的 21 条 AC 均至少在“关联验收标准”列被一条用例引用；G6 实际执行 25 条用例全部通过（25/25，失败 0、阻塞 0、未执行 0），P0 22 条、P1 3 条全部通过。
+
+**执行统计：** 用例总数 25，已执行 25，通过 25，失败 0，阻塞 0，未执行 0，通过率 100%；P0 22 条通过 22，P1 3 条通过 3。后端/契约/集成用例证据 `.sdlc/evidence/TASK-DEPT-01-03-junit.xml`（109 suites、676 testcases，0 failure/error/skipped）。 3 条端到端用例（TC-ROLE-02-017/018/022）证据 `.sdlc/evidence/E2E-RBAC-junit.xml`（Playwright 5/5 通过，含 3 条授权端到端用例）与 `.sdlc/evidence/e2e/e2e-run.log`/trace。 完整测试报告：`docs/testing/rbac/rbac-tr-v1.0.0.md`。
 
 ## 5. 未覆盖项
 
 - 本特性 21 条 AC 全部有用例覆盖，无未覆盖 AC。
 - 不覆盖 PRD-100 第 2 节本期范围之外的能力（多因素认证、单点登录、第三方账号登录、自助注册、短信或邮件找回密码、多租户隔离、批量导入导出模板、通知公告、文件管理、定时任务、代码生成、灰度发布与特性开关）；这些能力不参与本特性验收。
-- 本文件不执行测试，不产出 TR 与 BUG；执行结果与缺陷由后续 sdlc-test-execution 按 TASK 归档到 TR/BUG 与 JUnit 证据。
+- 本文件已在 G6 按 TP-RBAC-001 执行并回填结果与证据；测试报告见 `docs/testing/rbac/rbac-tr-v1.0.0.md`，缺陷登记见 `docs/testing/rbac/rbac-bugs.md`；性能压测/EXPLAIN/渗透测试/人工读屏等未执行专项在 TR §6 如实披露。
 
 ## 变更记录
 
 | 版本 | 日期 | 修改人 | 变更说明 |
 | --- | --- | --- | --- |
 | v1.0 | 2026-12-31 | Agent | 初始起草：覆盖 FEAT-ROLE-02 的 21 条 AC 与 25 条用例 |
+| v1.1 | 2027-01-02 | Agent（G6 测试执行） | G6 真实执行回填：25 条用例结果全部改为「通过」并回填真实 JUnit/E2E/axe 证据路径与执行统计（25/25 通过，失败 0、阻塞 0、未执行 0）；TC-ROLE-02-017/018/022 自动化标识规范化为真实 Playwright 单 token 测试名（仅证据绑定规范化，用例步骤/预期/关联 AC 等测试设计不变；依据《文档与知识管理规范》4.3 G6 可原地回填 TC 结果/证据与执行统计条款） |
 
 <!-- table:change-map -->
 

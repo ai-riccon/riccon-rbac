@@ -1,14 +1,15 @@
 ---
 template_version: v4.0
-version: v1.0
+version: v1.1
 title: 角色管理与权限分配特性测试用例集
 特性: FEAT-ROLE-01
 被测版本: v1.0.0
+变更来源: CR-20270102-007
 ---
 
 # 角色管理与权限分配特性测试用例集
 
-> 本文档由 Agent 生成，依据：FEAT-ROLE-01《角色管理与权限分配特性》v1.0 第 4、6 节、API-RBAC-003 v1.0 §2.3 API-RBAC-003-01 至 API-RBAC-003-08；TD-RBAC-001 v1.7 §4.5、§5.2；DB-RBAC-001 v1.9 §3、DB-RBAC-001 v1.9 与《测试规范》。用例编号按 `TC-ROLE-01-NNN` 规则编制，未执行用例的“结果”为“未执行”、“证据”为“—”，自动化测试标识为后续实现阶段必须落地的 JUnit 标识。
+> 本文档由 Agent 生成，依据：FEAT-ROLE-01《角色管理与权限分配特性》v1.0 第 4、6 节、API-RBAC-003 v1.0 §2.3 API-RBAC-003-01 至 API-RBAC-003-08；TD-RBAC-001 v1.7 §4.5、§5.2；DB-RBAC-001 v1.9 §3、DB-RBAC-001 v1.9 与《测试规范》。用例编号按 `TC-ROLE-01-NNN` 规则编制，本版按 G6 真实执行回填用例结果与证据，自动化测试标识为 JUnit/Playwright 实际测试标识。
 
 ## 1. 用例索引
 
@@ -16,36 +17,36 @@ title: 角色管理与权限分配特性测试用例集
 
 | 用例编号 | 名称 | 类型 | 优先级 | 关联验收标准 | 结果 | 自动化测试标识 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-ROLE-01-001 | 角色列表分页查询按名称编码状态筛选并返回完整摘要字段 | 接口-正向 | P1 | AC-ROLE-01-01 | 未执行 | com.riccon.rbac.role.RoleApiIT#listAndFilterRolesReturnSummaryFieldsAndDetail | — |
-| TC-ROLE-01-002 | 新增角色成功默认启用且数据范围为仅本人并分配生效权限项 | 接口-正向 | P0 | AC-ROLE-01-02 | 未执行 | com.riccon.rbac.role.RoleApiIT#createRoleDefaultsEnabledSelfScopeAndAssignsMenus | — |
-| TC-ROLE-01-003 | 新增角色使用已存在编码被拒绝 | 接口-异常 | P1 | AC-ROLE-01-03 | 未执行 | com.riccon.rbac.role.RoleApiIT#createRoleDuplicateCodeRejected | — |
-| TC-ROLE-01-004 | 新增角色名称为空或编码为空被拒绝 | 接口-异常 | P1 | AC-ROLE-01-03 | 未执行 | com.riccon.rbac.role.RoleApiIT#createRoleBlankNameOrCodeRejected | — |
-| TC-ROLE-01-005 | 编辑普通角色名称与说明成功并记录变更前后值 | 接口-正向 | P1 | AC-ROLE-01-04 | 未执行 | com.riccon.rbac.role.RoleApiIT#updateRoleNameAndRemarkSucceedsWithAudit | — |
-| TC-ROLE-01-006 | 编辑普通角色修改角色编码被拒绝 | 接口-异常 | P1 | AC-ROLE-01-05 | 未执行 | com.riccon.rbac.role.RoleApiIT#updateRoleCodeImmutableRejected | — |
-| TC-ROLE-01-007 | 编辑内置超级管理员角色被拒绝 | 接口-异常 | P0 | AC-ROLE-01-05 | 未执行 | com.riccon.rbac.role.RoleApiIT#updateBuiltinRoleRejected | — |
-| TC-ROLE-01-008 | 为角色分配用户管理菜单与新增用户按钮后关联用户无需重登即可访问 | 接口-正向 | P0 | AC-ROLE-01-06 | 未执行 | com.riccon.rbac.role.RoleApiIT#assignMenuAndButtonGrantsAccessWithoutRelogin | — |
-| TC-ROLE-01-009 | 取消角色新增用户按钮权限后关联用户无需重登访问被拒绝 | 接口-正向 | P0 | AC-ROLE-01-07 | 未执行 | com.riccon.rbac.role.RoleApiIT#revokeButtonPermissionDeniesAccessWithoutRelogin | — |
-| TC-ROLE-01-010 | 为角色分配停用菜单或停用菜单下的启用按钮被拒绝且原权限不变 | 接口-异常 | P1 | AC-ROLE-01-08 | 未执行 | com.riccon.rbac.role.RoleApiIT#assignDisabledMenuOrButtonUnderDisabledMenuRejected | — |
-| TC-ROLE-01-011 | 修改内置超级管理员角色权限项被拒绝 | 接口-异常 | P0 | AC-ROLE-01-09 | 未执行 | com.riccon.rbac.role.RoleApiIT#modifyBuiltinRoleMenusRejected | — |
-| TC-ROLE-01-012 | 角色数据范围设置为自定义部门并选择多部门保存成功 | 接口-正向 | P1 | AC-ROLE-01-10 | 未执行 | com.riccon.rbac.role.RoleApiIT#setCustomDataScopeWithTwoDeptsSucceeds | — |
-| TC-ROLE-01-013 | 自定义数据范围未选择部门被拒绝 | 接口-异常 | P1 | AC-ROLE-01-11 | 未执行 | com.riccon.rbac.role.RoleApiIT#customDataScopeWithoutDeptRejected | — |
-| TC-ROLE-01-014 | 自定义数据范围选择不存在部门被拒绝 | 接口-异常 | P1 | AC-ROLE-01-11 | 未执行 | com.riccon.rbac.role.RoleApiIT#customDataScopeWithMissingDeptRejected | — |
-| TC-ROLE-01-015 | 停用角色后关联用户访问被拒绝且重新启用后恢复 | 接口-正向 | P0 | AC-ROLE-01-12 | 未执行 | com.riccon.rbac.role.RoleApiIT#disableRoleRevokesAccessAndEnableRestores | — |
-| TC-ROLE-01-016 | 删除存在关联用户的普通角色被拒绝 | 接口-异常 | P1 | AC-ROLE-01-13 | 未执行 | com.riccon.rbac.role.RoleApiIT#deleteRoleWithUsersRejected | — |
-| TC-ROLE-01-017 | 停用或删除内置超级管理员角色均被拒绝 | 接口-异常 | P0 | AC-ROLE-01-13 | 未执行 | com.riccon.rbac.role.RoleApiIT#disableOrDeleteBuiltinRoleRejected | — |
-| TC-ROLE-01-018 | 删除无关联用户的普通角色成功并从列表移除 | 接口-正向 | P1 | AC-ROLE-01-14 | 未执行 | com.riccon.rbac.role.RoleApiIT#deleteRoleWithoutUsersSucceedsAndAudits | — |
-| TC-ROLE-01-019 | 新增或编辑角色使用已存在名称被拒绝 | 接口-异常 | P1 | AC-ROLE-01-15 | 未执行 | com.riccon.rbac.role.RoleApiIT#duplicateRoleNameOnCreateOrUpdateRejected | — |
-| TC-ROLE-01-020 | 无角色管理权限用户新增分配权限删除角色均被拒绝 | 接口-权限 | P0 | AC-ROLE-01-16 | 未执行 | com.riccon.rbac.role.RoleApiIT#roleManagementOperationsForbiddenWithoutPermission | — |
-| TC-ROLE-01-021 | API-RBAC-003 文档与 OpenAPI 3.1 契约一致 | 契约-正向 | P0 | AC-ROLE-01-01 | 未执行 | com.riccon.rbac.contract.Api003RoleContractTest#openapiMatchesApiDoc | — |
-| TC-ROLE-01-022 | 角色数据范围类型非法值被拒绝 | 接口-异常 | P1 | AC-ROLE-01-10 | 未执行 | com.riccon.rbac.role.RoleApiIT#updateRoleDataScopeInvalidTypeRejected | — |
-| TC-ROLE-01-023 | 非自定义数据范围忽略传入的自定义部门并返回空数组 | 接口-正向 | P1 | AC-ROLE-01-10 | 未执行 | com.riccon.rbac.role.RoleApiIT#nonCustomDataScopeIgnoresCustomDeptIds | — |
-| TC-ROLE-01-024 | 新增角色同键同参重放返回首次结果且不重复创建角色 | 接口-正向 | P1 | AC-ROLE-01-02 | 未执行 | com.riccon.rbac.role.RoleApiIT#createRoleSameKeyReplayReturnsFirstResult | — |
-| TC-ROLE-01-025 | 新增角色同键不同参数返回幂等冲突且不创建角色 | 接口-异常 | P1 | AC-ROLE-01-02 | 未执行 | com.riccon.rbac.role.RoleApiIT#createRoleSameKeyDifferentPayloadConflict | — |
-| TC-ROLE-01-026 | 不同管理员复用同一新增角色幂等键按冲突拒绝且不重放 | 接口-异常 | P1 | AC-ROLE-01-02 | 未执行 | com.riccon.rbac.role.RoleApiIT#createRoleCrossUserSameKeyConflict | — |
-| TC-ROLE-01-027 | 编辑停用删除角色携带过期版本均返回乐观锁冲突且数据不变 | 接口-边界 | P0 | AC-ROLE-01-04 | 未执行 | com.riccon.rbac.role.RoleApiIT#roleWriteStaleVersionConflict | — |
-| TC-ROLE-01-028 | 新增角色缺失 Idempotency-Key 返回参数校验错误 | 接口-异常 | P1 | AC-ROLE-01-02 | 未执行 | com.riccon.rbac.role.RoleApiIT#createRoleMissingIdempotencyKeyRejected | — |
-| TC-ROLE-01-029 | 角色关联用户计数与删除保护经内部接口保持一致 | 集成-正向 | P1 | AC-ROLE-01-13 | 未执行 | com.riccon.rbac.role.RoleApiIT#roleUserCountAndDeleteGuardViaInternalUserApi | — |
-| TC-ROLE-01-030 | API-RBAC-003 全部非豁免写接口幂等重放与冲突矩阵 | 集成-正向 | P0 | AC-ROLE-01-02 | 未执行 | com.riccon.rbac.role.RoleApiIT#roleWriteEndpointsIdempotencyMatrix | — |
+| TC-ROLE-01-001 | 角色列表分页查询按名称编码状态筛选并返回完整摘要字段 | 接口-正向 | P1 | AC-ROLE-01-01 | 通过 | com.riccon.rbac.role.RoleApiIT#listAndFilterRolesReturnSummaryFieldsAndDetail | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-002 | 新增角色成功默认启用且数据范围为仅本人并分配生效权限项 | 接口-正向 | P0 | AC-ROLE-01-02 | 通过 | com.riccon.rbac.role.RoleApiIT#createRoleDefaultsEnabledSelfScopeAndAssignsMenus | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-003 | 新增角色使用已存在编码被拒绝 | 接口-异常 | P1 | AC-ROLE-01-03 | 通过 | com.riccon.rbac.role.RoleApiIT#createRoleDuplicateCodeRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-004 | 新增角色名称为空或编码为空被拒绝 | 接口-异常 | P1 | AC-ROLE-01-03 | 通过 | com.riccon.rbac.role.RoleApiIT#createRoleBlankNameOrCodeRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-005 | 编辑普通角色名称与说明成功并记录变更前后值 | 接口-正向 | P1 | AC-ROLE-01-04 | 通过 | com.riccon.rbac.role.RoleApiIT#updateRoleNameAndRemarkSucceedsWithAudit | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-006 | 编辑普通角色修改角色编码被拒绝 | 接口-异常 | P1 | AC-ROLE-01-05 | 通过 | com.riccon.rbac.role.RoleApiIT#updateRoleCodeImmutableRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-007 | 编辑内置超级管理员角色被拒绝 | 接口-异常 | P0 | AC-ROLE-01-05 | 通过 | com.riccon.rbac.role.RoleApiIT#updateBuiltinRoleRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-008 | 为角色分配用户管理菜单与新增用户按钮后关联用户无需重登即可访问 | 接口-正向 | P0 | AC-ROLE-01-06 | 通过 | com.riccon.rbac.role.RoleApiIT#assignMenuAndButtonGrantsAccessWithoutRelogin | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-009 | 取消角色新增用户按钮权限后关联用户无需重登访问被拒绝 | 接口-正向 | P0 | AC-ROLE-01-07 | 通过 | com.riccon.rbac.role.RoleApiIT#revokeButtonPermissionDeniesAccessWithoutRelogin | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-010 | 为角色分配停用菜单或停用菜单下的启用按钮被拒绝且原权限不变 | 接口-异常 | P1 | AC-ROLE-01-08 | 通过 | com.riccon.rbac.role.RoleApiIT#assignDisabledMenuOrButtonUnderDisabledMenuRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-011 | 修改内置超级管理员角色权限项被拒绝 | 接口-异常 | P0 | AC-ROLE-01-09 | 通过 | com.riccon.rbac.role.RoleApiIT#modifyBuiltinRoleMenusRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-012 | 角色数据范围设置为自定义部门并选择多部门保存成功 | 接口-正向 | P1 | AC-ROLE-01-10 | 通过 | com.riccon.rbac.role.RoleApiIT#setCustomDataScopeWithTwoDeptsSucceeds | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-013 | 自定义数据范围未选择部门被拒绝 | 接口-异常 | P1 | AC-ROLE-01-11 | 通过 | com.riccon.rbac.role.RoleApiIT#customDataScopeWithoutDeptRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-014 | 自定义数据范围选择不存在部门被拒绝 | 接口-异常 | P1 | AC-ROLE-01-11 | 通过 | com.riccon.rbac.role.RoleApiIT#customDataScopeWithMissingDeptRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-015 | 停用角色后关联用户访问被拒绝且重新启用后恢复 | 接口-正向 | P0 | AC-ROLE-01-12 | 通过 | com.riccon.rbac.role.RoleApiIT#disableRoleRevokesAccessAndEnableRestores | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-016 | 删除存在关联用户的普通角色被拒绝 | 接口-异常 | P1 | AC-ROLE-01-13 | 通过 | com.riccon.rbac.role.RoleApiIT#deleteRoleWithUsersRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-017 | 停用或删除内置超级管理员角色均被拒绝 | 接口-异常 | P0 | AC-ROLE-01-13 | 通过 | com.riccon.rbac.role.RoleApiIT#disableOrDeleteBuiltinRoleRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-018 | 删除无关联用户的普通角色成功并从列表移除 | 接口-正向 | P1 | AC-ROLE-01-14 | 通过 | com.riccon.rbac.role.RoleApiIT#deleteRoleWithoutUsersSucceedsAndAudits | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-019 | 新增或编辑角色使用已存在名称被拒绝 | 接口-异常 | P1 | AC-ROLE-01-15 | 通过 | com.riccon.rbac.role.RoleApiIT#duplicateRoleNameOnCreateOrUpdateRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-020 | 无角色管理权限用户新增分配权限删除角色均被拒绝 | 接口-权限 | P0 | AC-ROLE-01-16 | 通过 | com.riccon.rbac.role.RoleApiIT#roleManagementOperationsForbiddenWithoutPermission | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-021 | API-RBAC-003 文档与 OpenAPI 3.1 契约一致 | 契约-正向 | P0 | AC-ROLE-01-01 | 通过 | com.riccon.rbac.contract.Api003RoleContractTest#openapiMatchesApiDoc | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-022 | 角色数据范围类型非法值被拒绝 | 接口-异常 | P1 | AC-ROLE-01-10 | 通过 | com.riccon.rbac.role.RoleApiIT#updateRoleDataScopeInvalidTypeRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-023 | 非自定义数据范围忽略传入的自定义部门并返回空数组 | 接口-正向 | P1 | AC-ROLE-01-10 | 通过 | com.riccon.rbac.role.RoleApiIT#nonCustomDataScopeIgnoresCustomDeptIds | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-024 | 新增角色同键同参重放返回首次结果且不重复创建角色 | 接口-正向 | P1 | AC-ROLE-01-02 | 通过 | com.riccon.rbac.role.RoleApiIT#createRoleSameKeyReplayReturnsFirstResult | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-025 | 新增角色同键不同参数返回幂等冲突且不创建角色 | 接口-异常 | P1 | AC-ROLE-01-02 | 通过 | com.riccon.rbac.role.RoleApiIT#createRoleSameKeyDifferentPayloadConflict | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-026 | 不同管理员复用同一新增角色幂等键按冲突拒绝且不重放 | 接口-异常 | P1 | AC-ROLE-01-02 | 通过 | com.riccon.rbac.role.RoleApiIT#createRoleCrossUserSameKeyConflict | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-027 | 编辑停用删除角色携带过期版本均返回乐观锁冲突且数据不变 | 接口-边界 | P0 | AC-ROLE-01-04 | 通过 | com.riccon.rbac.role.RoleApiIT#roleWriteStaleVersionConflict | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-028 | 新增角色缺失 Idempotency-Key 返回参数校验错误 | 接口-异常 | P1 | AC-ROLE-01-02 | 通过 | com.riccon.rbac.role.RoleApiIT#createRoleMissingIdempotencyKeyRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-029 | 角色关联用户计数与删除保护经内部接口保持一致 | 集成-正向 | P1 | AC-ROLE-01-13 | 通过 | com.riccon.rbac.role.RoleApiIT#roleUserCountAndDeleteGuardViaInternalUserApi | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-ROLE-01-030 | API-RBAC-003 全部非豁免写接口幂等重放与冲突矩阵 | 集成-正向 | P0 | AC-ROLE-01-02 | 通过 | com.riccon.rbac.role.RoleApiIT#roleWriteEndpointsIdempotencyMatrix | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
 
 ## 2. 用例详情
 
@@ -418,7 +419,7 @@ title: 角色管理与权限分配特性测试用例集
 - 状态迁移分析：TC-ROLE-01-002（新增角色成功默认启用且数据范围为仅本人并分配生效权限项）；TC-ROLE-01-009（取消角色新增用户按钮权限后关联用户无需重登访问被拒绝）；TC-ROLE-01-010（为角色分配停用菜单或停用菜单下的启用按钮被拒绝且原权限不变）；TC-ROLE-01-015（停用角色后关联用户访问被拒绝且重新启用后恢复）；TC-ROLE-01-016（删除存在关联用户的普通角色被拒绝）；TC-ROLE-01-017（停用或删除内置超级管理员角色均被拒绝）；TC-ROLE-01-018（删除无关联用户的普通角色成功并从列表移除）；TC-ROLE-01-020（无角色管理权限用户新增分配权限删除角色均被拒绝）；TC-ROLE-01-027（编辑停用删除角色携带过期版本均返回乐观锁冲突且数据不变）；TC-ROLE-01-029（角色关联用户计数与删除保护经内部接口保持一致）。
 - 条件组合分析：TC-ROLE-01-001（角色列表分页查询按名称编码状态筛选并返回完整摘要字段）；TC-ROLE-01-012（角色数据范围设置为自定义部门并选择多部门保存成功）；TC-ROLE-01-013（自定义数据范围未选择部门被拒绝）；TC-ROLE-01-014（自定义数据范围选择不存在部门被拒绝）；TC-ROLE-01-022（角色数据范围类型非法值被拒绝）；TC-ROLE-01-023（非自定义数据范围忽略传入的自定义部门并返回空数组）；TC-ROLE-01-024（新增角色同键同参重放返回首次结果且不重复创建角色）。
 - 异常注入与失败路径：本特性未设计下游依赖故障注入用例；异常/约束拒绝用例 15 条见等价类清单，覆盖本特性非法输入、约束拒绝与越权请求。
-- 测试层级与目的：本文件共 30 条用例，分布为接口测试 27 条、契约测试 1 条、集成测试 2 条；每条用例只验证一个明确目的，步骤数不超过 15 步，未执行结果与证据均未填写为通过。
+- 测试层级与目的：本文件共 30 条用例，分布为接口测试 27 条、契约测试 1 条、集成测试 2 条；每条用例只验证一个明确目的，步骤数不超过 15 步，G6 已按真实 JUnit/Playwright 执行回填结果与证据。
 
 ## 4. 覆盖统计
 
@@ -426,19 +427,22 @@ title: 角色管理与权限分配特性测试用例集
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | FEAT-ROLE-01 | 16 | 16 | 30 | 11 | 19 | 13 | 1 | 15 | 1 |
 
-覆盖结论：FEAT-ROLE-01 的 16 条 AC 均至少在“关联验收标准”列被一条用例引用；全部用例当前结果均为“未执行”，未产生 JUnit 或人工证据。
+覆盖结论：FEAT-ROLE-01 的 16 条 AC 均至少在“关联验收标准”列被一条用例引用；G6 实际执行 30 条用例全部通过（30/30，失败 0、阻塞 0、未执行 0），P0 11 条、P1 19 条全部通过。
+
+**执行统计：** 用例总数 30，已执行 30，通过 30，失败 0，阻塞 0，未执行 0，通过率 100%；P0 11 条通过 11，P1 19 条通过 19。后端/契约/集成用例证据 `.sdlc/evidence/TASK-DEPT-01-03-junit.xml`（109 suites、676 testcases，0 failure/error/skipped）。 完整测试报告：`docs/testing/rbac/rbac-tr-v1.0.0.md`。
 
 ## 5. 未覆盖项
 
 - 本特性 16 条 AC 全部有用例覆盖，无未覆盖 AC。
 - 不覆盖 PRD-100 第 2 节本期范围之外的能力（多因素认证、单点登录、第三方账号登录、自助注册、短信或邮件找回密码、多租户隔离、批量导入导出模板、通知公告、文件管理、定时任务、代码生成、灰度发布与特性开关）；这些能力不参与本特性验收。
-- 本文件不执行测试，不产出 TR 与 BUG；执行结果与缺陷由后续 sdlc-test-execution 按 TASK 归档到 TR/BUG 与 JUnit 证据。
+- 本文件已在 G6 按 TP-RBAC-001 执行并回填结果与证据；测试报告见 `docs/testing/rbac/rbac-tr-v1.0.0.md`，缺陷登记见 `docs/testing/rbac/rbac-bugs.md`；性能压测/EXPLAIN/渗透测试/人工读屏等未执行专项在 TR §6 如实披露。
 
 ## 变更记录
 
 | 版本 | 日期 | 修改人 | 变更说明 |
 | --- | --- | --- | --- |
 | v1.0 | 2026-12-31 | Agent | 初始起草：覆盖 FEAT-ROLE-01 的 16 条 AC 与 30 条用例 |
+| v1.1 | 2027-01-02 | Agent（G6 测试执行） | G6 真实执行回填：30 条用例结果全部改为「通过」并回填真实 JUnit/E2E/axe 证据路径与执行统计（30/30 通过，失败 0、阻塞 0、未执行 0） |
 
 <!-- table:change-map -->
 

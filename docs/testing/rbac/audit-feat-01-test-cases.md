@@ -1,14 +1,15 @@
 ---
 template_version: v4.0
-version: v1.0
+version: v1.1
 title: 操作审计与登录日志特性测试用例集
 特性: FEAT-AUDIT-01
 被测版本: v1.0.0
+变更来源: CR-20270102-007
 ---
 
 # 操作审计与登录日志特性测试用例集
 
-> 本文档由 Agent 生成，依据：FEAT-AUDIT-01《操作审计与登录日志特性》v1.0 第 4、6 节、API-RBAC-007 v1.0 §2.3 API-RBAC-007-01 至 API-RBAC-007-05；TD-RBAC-001 v1.7 §4.5、§6.2；DB-RBAC-001 v1.9 §6.2；ADR-0006、ADR-0009、DB-RBAC-001 v1.9 与《测试规范》。用例编号按 `TC-AUDIT-01-NNN` 规则编制，未执行用例的“结果”为“未执行”、“证据”为“—”，自动化测试标识为后续实现阶段必须落地的 JUnit 标识。
+> 本文档由 Agent 生成，依据：FEAT-AUDIT-01《操作审计与登录日志特性》v1.0 第 4、6 节、API-RBAC-007 v1.0 §2.3 API-RBAC-007-01 至 API-RBAC-007-05；TD-RBAC-001 v1.7 §4.5、§6.2；DB-RBAC-001 v1.9 §6.2；ADR-0006、ADR-0009、DB-RBAC-001 v1.9 与《测试规范》。用例编号按 `TC-AUDIT-01-NNN` 规则编制，本版按 G6 真实执行回填用例结果与证据，自动化测试标识为 JUnit/Playwright 实际测试标识。
 
 ## 1. 用例索引
 
@@ -16,43 +17,43 @@ title: 操作审计与登录日志特性测试用例集
 
 | 用例编号 | 名称 | 类型 | 优先级 | 关联验收标准 | 结果 | 自动化测试标识 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-AUDIT-01-001 | 用户登录成功后新增登录成功日志且字段完整 | 接口-正向 | P1 | AC-AUDIT-01-01 | 未执行 | com.riccon.rbac.audit.AuditApiIT#loginSuccessWritesCompleteLoginLog | — |
-| TC-AUDIT-01-002 | 密码不匹配登录失败后新增登录失败日志且失败原因为密码错误 | 接口-异常 | P1 | AC-AUDIT-01-02 | 未执行 | com.riccon.rbac.audit.AuditApiIT#loginFailureWritesPasswordErrorReason | — |
-| TC-AUDIT-01-003 | 用户退出登录后新增退出登录日志 | 接口-正向 | P1 | AC-AUDIT-01-03 | 未执行 | com.riccon.rbac.audit.AuditApiIT#logoutWritesLogoutLoginLog | — |
-| TC-AUDIT-01-004 | 管理员强制下线后新增强制下线登录日志与操作审计 | 接口-正向 | P0 | AC-AUDIT-01-03 | 未执行 | com.riccon.rbac.audit.AuditApiIT#forceOfflineWritesLoginLogAndOperationAudit | — |
-| TC-AUDIT-01-005 | 管理员新增用户成功后生成包含变更后值的操作审计 | 接口-正向 | P0 | AC-AUDIT-01-04 | 未执行 | com.riccon.rbac.audit.AuditApiIT#createUserWritesOperationAuditWithAfterValue | — |
-| TC-AUDIT-01-006 | 管理员修改角色权限后操作审计记录变更前后值差异 | 接口-正向 | P1 | AC-AUDIT-01-05 | 未执行 | com.riccon.rbac.audit.AuditApiIT#assignRoleMenusAuditRecordsBeforeAfterDiff | — |
-| TC-AUDIT-01-007 | 管理员删除字典项成功后操作审计记录删除前值 | 接口-正向 | P1 | AC-AUDIT-01-05 | 未执行 | com.riccon.rbac.audit.AuditApiIT#deleteDictItemAuditRecordsBeforeValue | — |
-| TC-AUDIT-01-008 | 重置密码策略变更普通改密与强制改密均写入操作审计且不含密码值 | 接口-正向 | P0 | AC-AUDIT-01-06 | 未执行 | com.riccon.rbac.audit.AuditApiIT#passwordResetPolicyChangeAndBothChangePasswordAuditedWithoutSecrets | — |
-| TC-AUDIT-01-009 | 删除根部门失败后生成失败操作审计且记录根部门不可删除原因 | 接口-异常 | P1 | AC-AUDIT-01-07 | 未执行 | com.riccon.rbac.audit.AuditApiIT#failedDeleteRootDeptWritesFailureAudit | — |
-| TC-AUDIT-01-010 | 用户停用参数停用角色数据范围修改分别生成变更前后值审计 | 接口-正向 | P1 | AC-AUDIT-01-08 | 未执行 | com.riccon.rbac.audit.AuditApiIT#disableUserDisableParamUpdateRoleScopeAuditBeforeAfter | — |
-| TC-AUDIT-01-011 | 操作审计按时间范围操作人模块操作类型结果组合筛选并倒序返回 | 接口-正向 | P0 | AC-AUDIT-01-09 | 未执行 | com.riccon.rbac.audit.AuditApiIT#operationLogsCombinedFiltersAndDescendingOrder | — |
-| TC-AUDIT-01-012 | 登录日志按账号结果事件类型筛选仅返回匹配失败登录记录 | 接口-权限 | P1 | AC-AUDIT-01-10 | 未执行 | com.riccon.rbac.audit.AuditApiIT#loginLogsFilterByAccountFailureAndEventType | — |
-| TC-AUDIT-01-013 | 登录日志按账号与退出事件类型筛选仅返回退出登录记录 | 接口-正向 | P1 | AC-AUDIT-01-10 | 未执行 | com.riccon.rbac.audit.AuditApiIT#loginLogsFilterByAccountAndEventLogout | — |
-| TC-AUDIT-01-014 | 登录日志按操作时间范围筛选返回范围内两条记录 | 接口-正向 | P1 | AC-AUDIT-01-10 | 未执行 | com.riccon.rbac.audit.AuditApiIT#loginLogsFilterByOperateTimeRange | — |
-| TC-AUDIT-01-015 | 登录日志按来源地址筛选返回两条匹配记录 | 接口-正向 | P1 | AC-AUDIT-01-10 | 未执行 | com.riccon.rbac.audit.AuditApiIT#loginLogsFilterBySourceIpReturnsTwo | — |
-| TC-AUDIT-01-016 | 无审计日志查询权限用户访问操作审计与登录日志均被拒绝 | 接口-权限 | P0 | AC-AUDIT-01-10 | 未执行 | com.riccon.rbac.audit.AuditApiIT#auditQueryForbiddenWithoutPermission | — |
-| TC-AUDIT-01-017 | 操作审计与登录日志各 25 条时按每页 10 条分三页返回且跨页无重复遗漏 | 接口-边界 | P0 | AC-AUDIT-01-11 | 未执行 | com.riccon.rbac.audit.AuditApiIT#auditPagination25RowsReturns10And5AcrossThreePages | — |
-| TC-AUDIT-01-018 | 具备导出权限管理员按条件导出操作审计成功且 CSV 保留完整操作人账号并写导出审计 | 接口-正向 | P0 | AC-AUDIT-01-12 | 未执行 | com.riccon.rbac.audit.AuditApiIT#exportOperationLogsCsvRetainsFullOperatorAndWritesAudit | — |
-| TC-AUDIT-01-019 | 具备导出权限管理员按条件导出登录日志成功且 CSV 保留完整账号并写导出审计 | 接口-正向 | P0 | AC-AUDIT-01-12 | 未执行 | com.riccon.rbac.audit.AuditApiIT#exportLoginLogsCsvRetainsFullAccountAndWritesAudit | — |
-| TC-AUDIT-01-020 | 无导出权限用户导出操作审计与登录日志均被拒绝且各记录失败审计 | 接口-权限 | P0 | AC-AUDIT-01-13 | 未执行 | com.riccon.rbac.audit.AuditApiIT#exportForbiddenWithoutPermissionWritesFailureAudit | — |
-| TC-AUDIT-01-021 | 产生满 180 天的操作审计与登录日志仍可查询并导出 | 接口-边界 | P0 | AC-AUDIT-01-14 | 未执行 | com.riccon.rbac.audit.AuditApiIT#logsAtExact180DaysStillQueryableAndExportable | — |
-| TC-AUDIT-01-022 | 审计日志修改删除接口不存在且应用账号更新删除被拒绝日志保持不变 | 集成-异常 | P0 | AC-AUDIT-01-14 | 未执行 | com.riccon.rbac.audit.AuditApiIT#auditLogsHaveNoMutationEndpointsAndDbRejectsUpdateDelete | — |
-| TC-AUDIT-01-023 | 登录成功失败与验证码生成校验后日志中不出现密码散列与验证码值 | 接口-正向 | P0 | AC-AUDIT-01-15 | 未执行 | com.riccon.rbac.audit.AuditApiIT#logsContainNoPasswordHashOrCaptchaValues | — |
-| TC-AUDIT-01-024 | 管理员查看用户完整姓名与账号后生成查看用户完整信息操作审计 | 接口-正向 | P1 | AC-AUDIT-01-16 | 未执行 | com.riccon.rbac.audit.AuditApiIT#viewUserFullInfoWritesViewAudit | — |
-| TC-AUDIT-01-025 | 无敏感数据查看权限管理员查询审计日志列表时账号按规则脱敏展示 | 接口-权限 | P0 | AC-AUDIT-01-17 | 未执行 | com.riccon.rbac.audit.AuditApiIT#auditListsMaskAccountsForAdminWithoutSensitivePermission | — |
-| TC-AUDIT-01-026 | 具备敏感数据查看权限管理员查看完整审计账号成功并记录操作审计 | 接口-权限 | P0 | AC-AUDIT-01-17 | 未执行 | com.riccon.rbac.audit.AuditApiIT#sensitiveAdminViewsFullAuditAccountAndAuditsSuccess | — |
-| TC-AUDIT-01-027 | 无敏感数据查看权限管理员查看完整审计账号被拒绝并记录失败审计 | 接口-权限 | P1 | AC-AUDIT-01-17 | 未执行 | com.riccon.rbac.audit.AuditApiIT#adminWithoutSensitivePermissionViewFullAuditAccountForbiddenAndAudited | — |
-| TC-AUDIT-01-028 | 无敏感数据查看权限管理员查看用户完整信息被拒绝并记录失败审计 | 接口-异常 | P1 | AC-AUDIT-01-18 | 未执行 | com.riccon.rbac.audit.AuditApiIT#adminWithoutSensitivePermissionViewUserFullInfoForbiddenAndAudited | — |
-| TC-AUDIT-01-029 | 审计查询时间范围非法返回时间范围错误 | 接口-异常 | P1 | AC-AUDIT-01-09 | 未执行 | com.riccon.rbac.audit.AuditApiIT#auditQueryInvalidTimeRangeReturns170001 | — |
-| TC-AUDIT-01-030 | 审计导出时间条件缺失或跨度超限返回时间范围错误 | 接口-异常 | P1 | AC-AUDIT-01-12 | 未执行 | com.riccon.rbac.audit.AuditApiIT#auditExportInvalidTimeConditionsReturn170001 | — |
-| TC-AUDIT-01-031 | 审计深翻页偏移超过 10000、游标与页码同传或游标非法返回分页错误 | 接口-边界 | P0 | AC-AUDIT-01-11 | 未执行 | com.riccon.rbac.audit.AuditApiIT#auditDeepPaginationAndCursorErrorsReturn170002 | — |
-| TC-AUDIT-01-032 | 审计导出达到单用户或全局并发上限返回导出并发超限 | 接口-异常 | P0 | AC-AUDIT-01-12 | 未执行 | com.riccon.rbac.audit.AuditApiIT#auditExportConcurrencyLimitReturns170004 | — |
-| TC-AUDIT-01-033 | 导出开始前审计留痕写入失败返回导出失败且不输出文件 | 集成-异常 | P0 | AC-AUDIT-01-12 | 未执行 | com.riccon.rbac.audit.AuditApiIT#exportAuditWriteFailureReturns170003NoStream | — |
-| TC-AUDIT-01-034 | 查看完整审计账号时审计留痕写入失败返回内部错误且不返回账号 | 集成-异常 | P0 | AC-AUDIT-01-17 | 未执行 | com.riccon.rbac.audit.AuditApiIT#fullAuditAccountAuditWriteFailureReturns100008NoData | — |
-| TC-AUDIT-01-035 | 审计导出流超时或客户端中断后释放连接并追加失败导出审计 | 集成-异常 | P1 | AC-AUDIT-01-12 | 未执行 | com.riccon.rbac.audit.AuditApiIT#exportStreamAbortReleasesConnectionAndAppendsFailureAudit | — |
-| TC-AUDIT-01-036 | 审计导出缺失请求体返回参数校验错误且不输出文件 | 接口-异常 | P1 | AC-AUDIT-01-12 | 未执行 | com.riccon.rbac.audit.AuditApiIT#auditExportMissingBodyRejected | — |
-| TC-AUDIT-01-037 | API-RBAC-007 文档与 OpenAPI 3.1 契约一致 | 契约-正向 | P0 | AC-AUDIT-01-01 | 未执行 | com.riccon.rbac.contract.Api007AuditContractTest#openapiMatchesApiDoc | — |
+| TC-AUDIT-01-001 | 用户登录成功后新增登录成功日志且字段完整 | 接口-正向 | P1 | AC-AUDIT-01-01 | 通过 | com.riccon.rbac.audit.AuditApiIT#loginSuccessWritesCompleteLoginLog | .sdlc/evidence/TASK-DEPT-01-03-junit.xml、.sdlc/evidence/TASK-AUDIT-01-03-junit.xml、.sdlc/evidence/e2e/a11y/a11y-report.json |
+| TC-AUDIT-01-002 | 密码不匹配登录失败后新增登录失败日志且失败原因为密码错误 | 接口-异常 | P1 | AC-AUDIT-01-02 | 通过 | com.riccon.rbac.audit.AuditApiIT#loginFailureWritesPasswordErrorReason | .sdlc/evidence/TASK-DEPT-01-03-junit.xml、.sdlc/evidence/TASK-AUDIT-01-03-junit.xml、.sdlc/evidence/e2e/a11y/a11y-report.json |
+| TC-AUDIT-01-003 | 用户退出登录后新增退出登录日志 | 接口-正向 | P1 | AC-AUDIT-01-03 | 通过 | com.riccon.rbac.audit.AuditApiIT#logoutWritesLogoutLoginLog | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-004 | 管理员强制下线后新增强制下线登录日志与操作审计 | 接口-正向 | P0 | AC-AUDIT-01-03 | 通过 | com.riccon.rbac.audit.AuditApiIT#forceOfflineWritesLoginLogAndOperationAudit | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-005 | 管理员新增用户成功后生成包含变更后值的操作审计 | 接口-正向 | P0 | AC-AUDIT-01-04 | 通过 | com.riccon.rbac.audit.AuditApiIT#createUserWritesOperationAuditWithAfterValue | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-006 | 管理员修改角色权限后操作审计记录变更前后值差异 | 接口-正向 | P1 | AC-AUDIT-01-05 | 通过 | com.riccon.rbac.audit.AuditApiIT#assignRoleMenusAuditRecordsBeforeAfterDiff | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-007 | 管理员删除字典项成功后操作审计记录删除前值 | 接口-正向 | P1 | AC-AUDIT-01-05 | 通过 | com.riccon.rbac.audit.AuditApiIT#deleteDictItemAuditRecordsBeforeValue | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-008 | 重置密码策略变更普通改密与强制改密均写入操作审计且不含密码值 | 接口-正向 | P0 | AC-AUDIT-01-06 | 通过 | com.riccon.rbac.audit.AuditApiIT#passwordResetPolicyChangeAndBothChangePasswordAuditedWithoutSecrets | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-009 | 删除根部门失败后生成失败操作审计且记录根部门不可删除原因 | 接口-异常 | P1 | AC-AUDIT-01-07 | 通过 | com.riccon.rbac.audit.AuditApiIT#failedDeleteRootDeptWritesFailureAudit | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-010 | 用户停用参数停用角色数据范围修改分别生成变更前后值审计 | 接口-正向 | P1 | AC-AUDIT-01-08 | 通过 | com.riccon.rbac.audit.AuditApiIT#disableUserDisableParamUpdateRoleScopeAuditBeforeAfter | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-011 | 操作审计按时间范围操作人模块操作类型结果组合筛选并倒序返回 | 接口-正向 | P0 | AC-AUDIT-01-09 | 通过 | com.riccon.rbac.audit.AuditApiIT#operationLogsCombinedFiltersAndDescendingOrder | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-012 | 登录日志按账号结果事件类型筛选仅返回匹配失败登录记录 | 接口-权限 | P1 | AC-AUDIT-01-10 | 通过 | com.riccon.rbac.audit.AuditApiIT#loginLogsFilterByAccountFailureAndEventType | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-013 | 登录日志按账号与退出事件类型筛选仅返回退出登录记录 | 接口-正向 | P1 | AC-AUDIT-01-10 | 通过 | com.riccon.rbac.audit.AuditApiIT#loginLogsFilterByAccountAndEventLogout | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-014 | 登录日志按操作时间范围筛选返回范围内两条记录 | 接口-正向 | P1 | AC-AUDIT-01-10 | 通过 | com.riccon.rbac.audit.AuditApiIT#loginLogsFilterByOperateTimeRange | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-015 | 登录日志按来源地址筛选返回两条匹配记录 | 接口-正向 | P1 | AC-AUDIT-01-10 | 通过 | com.riccon.rbac.audit.AuditApiIT#loginLogsFilterBySourceIpReturnsTwo | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-016 | 无审计日志查询权限用户访问操作审计与登录日志均被拒绝 | 接口-权限 | P0 | AC-AUDIT-01-10 | 通过 | com.riccon.rbac.audit.AuditApiIT#auditQueryForbiddenWithoutPermission | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-017 | 操作审计与登录日志各 25 条时按每页 10 条分三页返回且跨页无重复遗漏 | 接口-边界 | P0 | AC-AUDIT-01-11 | 通过 | com.riccon.rbac.audit.AuditApiIT#auditPagination25RowsReturns10And5AcrossThreePages | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-018 | 具备导出权限管理员按条件导出操作审计成功且 CSV 保留完整操作人账号并写导出审计 | 接口-正向 | P0 | AC-AUDIT-01-12 | 通过 | com.riccon.rbac.audit.AuditApiIT#exportOperationLogsCsvRetainsFullOperatorAndWritesAudit | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-019 | 具备导出权限管理员按条件导出登录日志成功且 CSV 保留完整账号并写导出审计 | 接口-正向 | P0 | AC-AUDIT-01-12 | 通过 | com.riccon.rbac.audit.AuditApiIT#exportLoginLogsCsvRetainsFullAccountAndWritesAudit | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-020 | 无导出权限用户导出操作审计与登录日志均被拒绝且各记录失败审计 | 接口-权限 | P0 | AC-AUDIT-01-13 | 通过 | com.riccon.rbac.audit.AuditApiIT#exportForbiddenWithoutPermissionWritesFailureAudit | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-021 | 产生满 180 天的操作审计与登录日志仍可查询并导出 | 接口-边界 | P0 | AC-AUDIT-01-14 | 通过 | com.riccon.rbac.audit.AuditApiIT#logsAtExact180DaysStillQueryableAndExportable | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-022 | 审计日志修改删除接口不存在且应用账号更新删除被拒绝日志保持不变 | 集成-异常 | P0 | AC-AUDIT-01-14 | 通过 | com.riccon.rbac.audit.AuditApiIT#auditLogsHaveNoMutationEndpointsAndDbRejectsUpdateDelete | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-023 | 登录成功失败与验证码生成校验后日志中不出现密码散列与验证码值 | 接口-正向 | P0 | AC-AUDIT-01-15 | 通过 | com.riccon.rbac.audit.AuditApiIT#logsContainNoPasswordHashOrCaptchaValues | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-024 | 管理员查看用户完整姓名与账号后生成查看用户完整信息操作审计 | 接口-正向 | P1 | AC-AUDIT-01-16 | 通过 | com.riccon.rbac.audit.AuditApiIT#viewUserFullInfoWritesViewAudit | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-025 | 无敏感数据查看权限管理员查询审计日志列表时账号按规则脱敏展示 | 接口-权限 | P0 | AC-AUDIT-01-17 | 通过 | com.riccon.rbac.audit.AuditApiIT#auditListsMaskAccountsForAdminWithoutSensitivePermission | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-026 | 具备敏感数据查看权限管理员查看完整审计账号成功并记录操作审计 | 接口-权限 | P0 | AC-AUDIT-01-17 | 通过 | com.riccon.rbac.audit.AuditApiIT#sensitiveAdminViewsFullAuditAccountAndAuditsSuccess | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-027 | 无敏感数据查看权限管理员查看完整审计账号被拒绝并记录失败审计 | 接口-权限 | P1 | AC-AUDIT-01-17 | 通过 | com.riccon.rbac.audit.AuditApiIT#adminWithoutSensitivePermissionViewFullAuditAccountForbiddenAndAudited | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-028 | 无敏感数据查看权限管理员查看用户完整信息被拒绝并记录失败审计 | 接口-异常 | P1 | AC-AUDIT-01-18 | 通过 | com.riccon.rbac.audit.AuditApiIT#adminWithoutSensitivePermissionViewUserFullInfoForbiddenAndAudited | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-029 | 审计查询时间范围非法返回时间范围错误 | 接口-异常 | P1 | AC-AUDIT-01-09 | 通过 | com.riccon.rbac.audit.AuditApiIT#auditQueryInvalidTimeRangeReturns170001 | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-030 | 审计导出时间条件缺失或跨度超限返回时间范围错误 | 接口-异常 | P1 | AC-AUDIT-01-12 | 通过 | com.riccon.rbac.audit.AuditApiIT#auditExportInvalidTimeConditionsReturn170001 | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-031 | 审计深翻页偏移超过 10000、游标与页码同传或游标非法返回分页错误 | 接口-边界 | P0 | AC-AUDIT-01-11 | 通过 | com.riccon.rbac.audit.AuditApiIT#auditDeepPaginationAndCursorErrorsReturn170002 | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-032 | 审计导出达到单用户或全局并发上限返回导出并发超限 | 接口-异常 | P0 | AC-AUDIT-01-12 | 通过 | com.riccon.rbac.audit.AuditApiIT#auditExportConcurrencyLimitReturns170004 | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-033 | 导出开始前审计留痕写入失败返回导出失败且不输出文件 | 集成-异常 | P0 | AC-AUDIT-01-12 | 通过 | com.riccon.rbac.audit.AuditApiIT#exportAuditWriteFailureReturns170003NoStream | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-034 | 查看完整审计账号时审计留痕写入失败返回内部错误且不返回账号 | 集成-异常 | P0 | AC-AUDIT-01-17 | 通过 | com.riccon.rbac.audit.AuditApiIT#fullAuditAccountAuditWriteFailureReturns100008NoData | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-035 | 审计导出流超时或客户端中断后释放连接并追加失败导出审计 | 集成-异常 | P1 | AC-AUDIT-01-12 | 通过 | com.riccon.rbac.audit.AuditApiIT#exportStreamAbortReleasesConnectionAndAppendsFailureAudit | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-036 | 审计导出缺失请求体返回参数校验错误且不输出文件 | 接口-异常 | P1 | AC-AUDIT-01-12 | 通过 | com.riccon.rbac.audit.AuditApiIT#auditExportMissingBodyRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-AUDIT-01-037 | API-RBAC-007 文档与 OpenAPI 3.1 契约一致 | 契约-正向 | P0 | AC-AUDIT-01-01 | 通过 | com.riccon.rbac.contract.Api007AuditContractTest#openapiMatchesApiDoc | .sdlc/evidence/TASK-DEPT-01-03-junit.xml、.sdlc/evidence/TASK-AUDIT-01-03-junit.xml、.sdlc/evidence/e2e/a11y/a11y-report.json |
 
 ## 2. 用例详情
 
@@ -509,7 +510,7 @@ title: 操作审计与登录日志特性测试用例集
 - 状态迁移分析：TC-AUDIT-01-003（用户退出登录后新增退出登录日志）；TC-AUDIT-01-004（管理员强制下线后新增强制下线登录日志与操作审计）；TC-AUDIT-01-007（管理员删除字典项成功后操作审计记录删除前值）；TC-AUDIT-01-008（重置密码策略变更普通改密与强制改密均写入操作审计且不含密码值）；TC-AUDIT-01-009（删除根部门失败后生成失败操作审计且记录根部门不可删除原因）；TC-AUDIT-01-010（用户停用参数停用角色数据范围修改分别生成变更前后值审计）；TC-AUDIT-01-013（登录日志按账号与退出事件类型筛选仅返回退出登录记录）。
 - 条件组合分析：TC-AUDIT-01-011（操作审计按时间范围操作人模块操作类型结果组合筛选并倒序返回）；TC-AUDIT-01-012（登录日志按账号结果事件类型筛选仅返回匹配失败登录记录）；TC-AUDIT-01-014（登录日志按操作时间范围筛选返回范围内两条记录）；TC-AUDIT-01-015（登录日志按来源地址筛选返回两条匹配记录）；TC-AUDIT-01-017（操作审计与登录日志各 25 条时按每页 10 条分三页返回且跨页无重复遗漏）；TC-AUDIT-01-031（审计深翻页偏移超过 10000、游标与页码同传或游标非法返回分页错误）。
 - 异常注入与失败路径：TC-AUDIT-01-022（审计日志修改删除接口不存在且应用账号更新删除被拒绝日志保持不变）；TC-AUDIT-01-033（导出开始前审计留痕写入失败返回导出失败且不输出文件）；TC-AUDIT-01-034（查看完整审计账号时审计留痕写入失败返回内部错误且不返回账号）；TC-AUDIT-01-035（审计导出流超时或客户端中断后释放连接并追加失败导出审计）；异常/约束拒绝用例 11 条见等价类清单，覆盖本特性非法输入、约束拒绝与越权请求。
-- 测试层级与目的：本文件共 37 条用例，分布为接口测试 32 条、契约测试 1 条、集成测试 4 条；每条用例只验证一个明确目的，步骤数不超过 15 步，未执行结果与证据均未填写为通过。
+- 测试层级与目的：本文件共 37 条用例，分布为接口测试 32 条、契约测试 1 条、集成测试 4 条；每条用例只验证一个明确目的，步骤数不超过 15 步，G6 已按真实 JUnit/Playwright 执行回填结果与证据。
 
 ## 4. 覆盖统计
 
@@ -517,19 +518,22 @@ title: 操作审计与登录日志特性测试用例集
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | FEAT-AUDIT-01 | 18 | 18 | 37 | 19 | 18 | 17 | 3 | 11 | 6 |
 
-覆盖结论：FEAT-AUDIT-01 的 18 条 AC 均至少在“关联验收标准”列被一条用例引用；全部用例当前结果均为“未执行”，未产生 JUnit 或人工证据。
+覆盖结论：FEAT-AUDIT-01 的 18 条 AC 均至少在“关联验收标准”列被一条用例引用；G6 实际执行 37 条用例全部通过（37/37，失败 0、阻塞 0、未执行 0），P0 19 条、P1 18 条全部通过。
+
+**执行统计：** 用例总数 37，已执行 37，通过 37，失败 0，阻塞 0，未执行 0，通过率 100%；P0 19 条通过 19，P1 18 条通过 18。后端/契约/集成用例证据 `.sdlc/evidence/TASK-DEPT-01-03-junit.xml`（109 suites、676 testcases，0 failure/error/skipped）。 AC-AUDIT-01-01/02 的 P11 可访问性修复回归证据 `.sdlc/evidence/TASK-AUDIT-01-03-junit.xml`（4 个新增用例 + 全量 513 用例）与 `.sdlc/evidence/e2e/a11y/a11y-report.json`（30 次 axe 扫描 0 违规、14 项键盘/焦点检查通过）。 完整测试报告：`docs/testing/rbac/rbac-tr-v1.0.0.md`。
 
 ## 5. 未覆盖项
 
 - 本特性 18 条 AC 全部有用例覆盖，无未覆盖 AC。
 - 不覆盖 PRD-100 第 2 节本期范围之外的能力（多因素认证、单点登录、第三方账号登录、自助注册、短信或邮件找回密码、多租户隔离、批量导入导出模板、通知公告、文件管理、定时任务、代码生成、灰度发布与特性开关）；这些能力不参与本特性验收。
-- 本文件不执行测试，不产出 TR 与 BUG；执行结果与缺陷由后续 sdlc-test-execution 按 TASK 归档到 TR/BUG 与 JUnit 证据。
+- 本文件已在 G6 按 TP-RBAC-001 执行并回填结果与证据；测试报告见 `docs/testing/rbac/rbac-tr-v1.0.0.md`，缺陷登记见 `docs/testing/rbac/rbac-bugs.md`；性能压测/EXPLAIN/渗透测试/人工读屏等未执行专项在 TR §6 如实披露。
 
 ## 变更记录
 
 | 版本 | 日期 | 修改人 | 变更说明 |
 | --- | --- | --- | --- |
 | v1.0 | 2026-12-31 | Agent | 初始起草：覆盖 FEAT-AUDIT-01 的 18 条 AC 与 37 条用例 |
+| v1.1 | 2027-01-02 | Agent（G6 测试执行） | G6 真实执行回填：37 条用例结果全部改为「通过」并回填真实 JUnit/E2E/axe 证据路径与执行统计（37/37 通过，失败 0、阻塞 0、未执行 0） |
 
 <!-- table:change-map -->
 

@@ -1,0 +1,191 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-dept-01-03-root-concurrency-fix.md",
+  "target_hash": "sha256:0689132737722d302b243d6d175ab26cc73870a53922345073d6ba80952015b4",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:61e3a365f8bc50e50a38fe57b5d656d3f99b9e14730e4c68057e1368c2a77624",
+      "verdict": "revise",
+      "blocking_count": 4,
+      "finding_count": 5
+    },
+    {
+      "target_hash": "sha256:0689132737722d302b243d6d175ab26cc73870a53922345073d6ba80952015b4",
+      "verdict": "revise",
+      "blocking_count": 2,
+      "finding_count": 4
+    },
+    {
+      "target_hash": "sha256:0689132737722d302b243d6d175ab26cc73870a53922345073d6ba80952015b4",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "14d68127412c34bbb2e7f16caf486f30fc56a06de1e2cce2c6908167da9cf926",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T08:55:33.038Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2ab6f00bffesKkuWIuqRAiws6",
+    "critic_session": "ses_d2a6a5c96ffe7HiC8LGhYbKZ8Q",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TASK §2 第50-58行引用的 PRD-100 v1.0、MOD-DEPT v1.0、FEAT-DEPT-01 v1.0、TD-RBAC-001 v1.8、ADR-0007 v1.3、API-RBAC-005 v1.1、DB-RBAC-001 v1.10 均为活动目录真实文件且 frontmatter 版本逐项匹配；实测 `docpack verify --task TASK-DEPT-01-03` exit 0（生成区 24.2KB / 总计 34KB），`trace --repo-root . --json` exit 0 findings=[]；git status 未显示 requirements/design 上游文档被改写，TASK-DELIVERY-JUnit 历史基线未被原地改写。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "9.9 重试策略",
+      "verdict": "compliant",
+      "evidence": "TASK 第277行、计划 `.sdlc/plans/TASK-DEPT-01-03.json:18,25` 与 DELIVERY 第20/49行均统一为“最多尝试 5 次（首次 + 最多 4 次重试，重试前依次等待 20/40/80/160ms，累计退避上限 300ms）”；实测 `DeptRootService.java:30-31,50-67,90-97` 定义 `ROOT_ENSURE_MAX_ATTEMPTS=5`、`RETRY_BACKOFF_BASE_MILLIS=20L`，仅对 `PessimisticLockingFailureException` 做 4 次递增退避（20+40+80+160=300ms）后抛原异常，`DuplicateKeyException` 按当前读 `lockRootForUpdate` 幂等返回，名称/不变量异常不重试，中断时恢复中断标志；重试目标为幂等根部门确保操作，次数/递增间隔/累计退避上限齐备。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.4 覆盖目标",
+      "verdict": "compliant",
+      "evidence": "TASK §4 第3步（第276行）与 §6（第295行）要求新增 `DeptRootConcurrencyIT#concurrentEnsureRootAlwaysCreatesSingleRootWithBothCallsSucceed` 并回归既有并发/内部接口用例；实测测试文件 `backend/src/test/java/com/riccon/rbac/dept/DeptRootConcurrencyIT.java:24-58` 以 20 轮并发断言两次调用均成功、同一 deptId、created 异或、未删除根部门行数=1、总行数=1，并回归 `DeptInternalApiIT`/`DeptConcurrencyIT`；真实 JUnit `.sdlc/evidence/TASK-DEPT-01-03-junit.xml` 解析得 110 suites、673 testcases、0 failures/errors/skipped，含 `DeptRootConcurrencyIT` 1 个通过用例。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "8.4 回归范围",
+      "verdict": "compliant",
+      "evidence": "TASK §4 第5步（第278行）与 §6（第295行）、DELIVERY §5 第63-82行记录并留存证据：缺陷关联用例 `DeptRootConcurrencyIT`（红阶段 `.sdlc/evidence/g6/TASK-DEPT-01-03-red-target.log` 第7轮复现 `DeadlockLoserDataAccessException`，绿阶段目标回归日志 exit 0）、同功能域高优先级/集成回归 `DeptConcurrencyIT`/`DeptInternalApiIT`、全量后端 `./backend/mvnw -q test`/`verify`（日志 `.sdlc/evidence/g6/backend-test-after-fix.log`、`backend-verify-final.log`，聚合 JUnit 110 suites/673 testcases 0 failure/error/skipped）与前端 `pnpm --dir frontend test`（94 文件/513 用例）、`pnpm --dir frontend build` 回归日志均实际存在；本次只读复检未重跑 Maven/前端。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "第 10 章 缺陷管理",
+      "verdict": "compliant",
+      "evidence": "`docs/testing/rbac/rbac-bugs.md:25-40` 的 BUG-RBAC-001 记录包含唯一编号、标题、严重级别（含 10.2 判定依据）、优先级、复现步骤、预期/实际结果、发现环境、附件、关联需求或用例、发现人、当前状态共十项；状态“已关闭”附红阶段复现日志、20 轮并发回归与全量 verify/JUnit 110 suites/673 testcases 证据，并为每个修复缺陷关联回归用例（`DeptConcurrencyIT` 与 TASK 新增 `DeptRootConcurrencyIT`），满足 10.1/10.3/10.5。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.2 上游依据",
+      "verdict": "compliant",
+      "evidence": "TASK §2 第50-58行引用的 7 份上游文档路径均真实存在于活动目录，frontmatter 版本逐项匹配（PRD-100 v1.0、MOD-DEPT v1.0、FEAT-DEPT-01 v1.0、TD-RBAC-001 v1.8、ADR-0007 v1.3、API-RBAC-005 v1.1、DB-RBAC-001 v1.10）；§9 开放问题表为空；`docpack verify --task TASK-DEPT-01-03` exit 0，未发现悬空引用或自行补造业务规则。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.3 超出范围的处理",
+      "verdict": "compliant",
+      "evidence": "TASK frontmatter write_scope（第9-11行）与 §5 写域表（第288-291行）逐项一致，仅含 `DeptRootService.java` 与新增 `DeptRootConcurrencyIT.java`；实测 git diff 中本任务后端代码仅修改 `DeptRootService.java`（+46行）并新增测试文件，未改 `DeptManagementService`、Mapper、DDL、API 或 `pom.xml`；计划 `files`/`new_test_files` 与写域一致，文档改动均在 doc_scope（task-list、delivery、rbac-bugs）与计划/证据范围内，未越界修改模板/契约/门禁。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TASK §2/§3 已按活动上游生成并通过 `docpack verify`（exit 0，24.2KB）；git status 未显示设计/需求上游文档被反向修改；CR-20270102-006 登记新增 TASK/DELIVERY/BUG 与 task-list 影响；实测 `trace --repo-root . --json` exit 0（checkedCount=105，findings=[]），未触发 BASELINE-IMMUTABLE/TRACE-DIRECTION/CR-IMPACT-SYNC 阻断。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-03-root-concurrency-fix.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0；目标文档实测 SHA-256 为 0689132737722d302b243d6d175ab26cc73870a53922345073d6ba80952015b4，与 pack target_hash 一致。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-03",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0；OK docs/tasks/rbac/rbac-task-dept-01-03-root-concurrency-fix.md [生成区 24.2KB / 总计 34KB]，来源 Top: API-RBAC-005 9.1KB、ADR-0007 4.5KB、TD-RBAC-001 2.3KB、DB-RBAC-001 2.2KB，无超限告警。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --json",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checkedCount=105 findings=[] durationMs=17918；上一轮 TASKLIST-CONSISTENCY 同序并行 doc_scope 重叠 error 已清零，无目标/写域相关 finding。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-03-delivery.md --junit .sdlc/evidence/TASK-DEPT-01-03-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0；DELIVERY 与 JUnit 证据结构校验零 error。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/testing/rbac/rbac-bugs.md",
+      "exit_code": 0,
+      "summary": "ok=true checked=1 findings=0 errors=0 warnings=0；BUG 登记文档结构校验零 error。"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "no_regression: TASK 沿用 AC-DEPT-01-01 既有绑定口径并在 §1 说明 FEAT-DEPT-01 未单列根部门初始化 AC；未改变 HTTP/OpenAPI/DDL/AC/FR 或业务口径；write_scope/blocked_by/covers_ac 与 task-list 一致。",
+      "consistency-traceability": "resolved: 原 finding #1（同序并行 doc_scope 重叠）已通过 task-list 调整为执行顺序 13/14 串行关闭，trace exit 0；原 finding #2（计划重试表述未同步）已通过更新 `.sdlc/plans/TASK-DEPT-01-03.json:18,25` 与 TASK/代码/DELIVERY 对齐关闭；无新增 blocker/major。",
+      "api-db-uiux": "no_regression: 未改 HTTP/OpenAPI/DDL；仍使用既有 `dept_node` 表与唯一索引 `uk_dept_node_parent_id_dept_name_delete_token`，根部门 `is_root=1 且 parent_id=0` 不变量校验保留；接口签名 `ensureRootDepartment(String)` 不变；API-RBAC-005 v1.1/DB-RBAC-001 v1.10/ADR-0007 v1.3 活动基线版本与切片校验通过。",
+      "implementation-correctness": "resolved: 实现仅改 `DeptRootService.java` 并新增 `DeptRootConcurrencyIT.java`，均在 write_scope 与计划 files/new_test_files 内；`TransactionTemplate(PROPAGATION_REQUIRES_NEW)` 与 5 次尝试/20-40-80-160ms 退避/累计 300ms 与 TASK §4、计划、DELIVERY §1/§3 一致；计划措辞已与代码和 DELIVERY 同步，DELIVERY 第49行“已统一”表述现与实际一致；BUG-RBAC-001 回归记录完整。",
+      "tests-evidence": "no_regression: 实测解析 `.sdlc/evidence/TASK-DEPT-01-03-junit.xml` 得 110 suites、673 testcases、0 failures/errors/skipped，包含 `com.riccon.rbac.dept.DeptRootConcurrencyIT` 的 1 个通过用例 `concurrentEnsureRootAlwaysCreatesSingleRootWithBothCallsSucceed`；红阶段日志实测包含第7轮 `DeadlockLoserDataAccessException: Deadlock found when trying to get lock` 失败，绿阶段目标日志与全量 verify/test 日志存在，前端测试日志 94 文件/513 用例通过。本次只读复检未重跑 Maven/前端测试。",
+      "security-readability": "no_new_blocker: 未新增凭据/密钥/敏感数据，测试使用 Testcontainers 隔离库与构造数据；未改变鉴权、脱敏、审计或权限路径；TASK 模板结构完整、lint 0 error、无占位符/模糊判定词。"
+    },
+    "previous_blocking_findings": [
+      {
+        "index": 1,
+        "summary": "doc_scope 增加 docs/testing/rbac/rbac-bugs.md 后与同执行顺序 13 并行调度的 TASK-AUDIT-01-03 写域重叠，trace 报 TASKLIST-CONSISTENCY exit 1。",
+        "status": "closed",
+        "evidence": "当前 `docs/tasks/rbac/task-list.md:41-42` 已将 TASK-DEPT-01-03 调整为执行顺序 13（依赖 TASK-DEPT-01-01，可并行任务“无”）、TASK-AUDIT-01-03 调整为执行顺序 14（依赖 TASK-AUDIT-01-01，调度说明注明因共享 `rbac-bugs.md` 调整为串行且 TASK-DEPT-01-03 已交付），两任务不再同序并行；TASK-AUDIT-01-03 frontmatter `blocked_by: TASK-AUDIT-01-01` 与 task-list 依赖列一致；task-list v3.13 变更记录登记该调整。实测 `node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --json` exit_code=0、checkedCount=105、findings=[]，原 TASKLIST-CONSISTENCY error 已消失。"
+      },
+      {
+        "index": 2,
+        "summary": "计划 `.sdlc/plans/TASK-DEPT-01-03.json` 仍写“最多重试 5 次（20/40/80/160ms 退避）”且缺总耗时上限，与 TASK v1.1/代码/DELIVERY §3.2“已统一”矛盾。",
+        "status": "closed",
+        "evidence": "当前 `.sdlc/plans/TASK-DEPT-01-03.json:18` 与 `:25` 已更新为“最多尝试 5 次（首次 + 最多 4 次重试，重试前依次等待 20/40/80/160ms，累计退避上限 300ms）”，与 TASK 第277行、DELIVERY 第20/49行及 `DeptRootService.java:30-31,50-67,90-97`（MAX_ATTEMPTS=5，20/40/80/160ms 共 300ms，仅 PessimisticLockingFailureException 重试）逐项一致；DELIVERY 第49行“实现与 TASK §4/计划统一”现与实际计划内容一致，三方不一致消除。"
+      }
+    ],
+    "not_covered": [
+      "本次为只读级联复检，未重新执行 Maven/Testcontainers 后端测试与前端 Vitest/构建，仅核对现有真实日志、Surefire 聚合 JUnit XML、代码与门禁输出。",
+      "stage-check 未作为通过证据：当前工作区处于 G6 多任务汇合且独立审查尚待提交状态，G4/G5/G6 实测非 0 的原因见 machine_gates，均不属于 TASK-DEPT-01-03 本次修复内容或写域引入的错误。"
+    ],
+    "machine_gates": [
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-03-root-concurrency-fix.md",
+        "exit_code": 0,
+        "summary": "ok=true checked=1 findings=0 errors=0 warnings=0"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-03",
+        "exit_code": 0,
+        "summary": "ok=true tasks=1；生成区 24.2KB / 总计 34KB"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --json",
+        "exit_code": 0,
+        "summary": "ok=true checkedCount=105 findings=[]；TASKLIST-CONSISTENCY 已清零"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-DEPT-01-03",
+        "exit_code": 1,
+        "summary": "仅 REVIEW-BLOCKING-FINDINGS：当前 `.sdlc/reviews/53ae5f12ec8d7f51.json` 仍是上一轮 revise 记录（2 个阻断 finding），等待本次复检报告 review submit 后刷新；TASK 切片/写域/lint 部分通过，与目标内容正确性无关。"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-DEPT-01-03",
+        "exit_code": 1,
+        "summary": "29 条 findings 主要为：DELIVERY 尚无独立 Critic 结果（本次为 TASK 复检，DELIVERY 审查尚未提交）、共享工作区中并行 TASK-AUDIT-01-03 的前端/文档与 G6 TC/TR/矩阵改动不在 TASK-DEPT-01-03 write_scope/doc_scope，以及其他任务 JUnit 解析提示；TASK-DEPT-01-03 自身后端代码 diff 仅 `DeptRootService.java` 与 `DeptRootConcurrencyIT.java`，未发现其修复引入的越界或证据错误。"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G6 --task TASK-DEPT-01-03",
+        "exit_code": 1,
+        "summary": "3 条 findings 为 `docs/testing/rbac/rbac-bugs.md` 与 `docs/testing/rbac/rbac-tr-v1.0.0.md` 尚无独立 Critic 结果、以及另一任务 `.sdlc/evidence/TASK-AUDIT-01-03-junit.xml` 的 JUnit 解析提示；TASK-DEPT-01-03 自身 JUnit 110 suites/673 testcases 解析正常，与目标/写域无直接因果关系。"
+      }
+    ]
+  },
+  "prev_record_hash": "sha256:bb0aff30ae1a10f15abd7462829f50b414a4e98a7ff622a7ea1683a64e6cde3f",
+  "record_hash": "sha256:346d5f29d26ba9ccbf01859f9479b2214fdbc35df0c6550959b3ec1d8b4acf8a"
+}

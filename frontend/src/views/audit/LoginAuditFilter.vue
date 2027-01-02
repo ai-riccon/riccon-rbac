@@ -106,7 +106,7 @@ function update<K extends keyof LoginFilters>(field: K, value: LoginFilters[K]):
       {{ props.timeError }}
     </p>
     <div class="audit-filter__actions">
-      <div class="audit-filter__chips" aria-label="已选条件">
+      <div class="audit-filter__chips" role="group" aria-label="已选条件">
         <span v-for="chip in props.selectedConditions" :key="chip.field" class="audit-chip">
           {{ chip.label }}
           <button type="button" aria-label="移除筛选" @click="emit('remove-condition', chip.field)">×</button>

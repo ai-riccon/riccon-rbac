@@ -90,7 +90,7 @@ function copySnapshot(value: string): void {
     >
       <header class="audit-drawer__header">
         <h2 id="operation-audit-detail-title">操作审计详情</h2>
-        <button type="button" aria-label="关闭操作审计详情" @click="handleClose">关闭抽屉</button>
+        <button type="button" aria-label="关闭详情抽屉" @click="handleClose">关闭详情抽屉</button>
       </header>
       <p class="audit-drawer__readonly">只读详情：日志不可修改或删除。</p>
       <dl class="audit-detail-list">
@@ -116,7 +116,7 @@ function copySnapshot(value: string): void {
               aria-label="复制变更前值 JSON"
               @click="copySnapshot(props.item.changeBefore)"
             >
-              复制 JSON
+              复制变更前值 JSON
             </button>
           </dd>
         </div>
@@ -130,7 +130,7 @@ function copySnapshot(value: string): void {
               aria-label="复制变更后值 JSON"
               @click="copySnapshot(props.item.changeAfter)"
             >
-              复制 JSON
+              复制变更后值 JSON
             </button>
           </dd>
         </div>
@@ -144,7 +144,7 @@ function copySnapshot(value: string): void {
               aria-label="复制扩展信息 JSON"
               @click="copySnapshot(props.item.extraInfo)"
             >
-              复制 JSON
+              复制扩展信息 JSON
             </button>
           </dd>
         </div>
@@ -158,7 +158,7 @@ function copySnapshot(value: string): void {
         >
           查看完整操作人账号
         </button>
-        <button type="button" aria-label="关闭操作审计详情" @click="handleClose">关闭抽屉</button>
+        <button type="button" aria-label="关闭详情抽屉" @click="handleClose">关闭详情抽屉</button>
       </footer>
       <div
         v-if="copyMessage"
@@ -168,7 +168,7 @@ function copySnapshot(value: string): void {
         aria-live="polite"
       >
         <span>{{ copyMessage }}</span>
-        <button type="button" aria-label="关闭复制提示" @click="clearCopyMessage">×</button>
+        <button type="button" aria-label="关闭复制提示" @click="clearCopyMessage">关闭</button>
       </div>
     </section>
   </div>

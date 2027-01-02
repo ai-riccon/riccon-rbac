@@ -1,14 +1,15 @@
 ---
 template_version: v4.0
-version: v1.0
+version: v1.1
 title: 参数管理特性测试用例集
 特性: FEAT-CONFIG-02
 被测版本: v1.0.0
+变更来源: CR-20270102-007
 ---
 
 # 参数管理特性测试用例集
 
-> 本文档由 Agent 生成，依据：FEAT-CONFIG-02《参数管理特性》v1.0 第 4、6 节、API-RBAC-006 v1.1 §2.3 API-RBAC-006-11 至 API-RBAC-006-17；TD-RBAC-001 v1.7 §4.6；DB-RBAC-001 v1.9 §3、DB-RBAC-001 v1.9 与《测试规范》。用例编号按 `TC-CONFIG-02-NNN` 规则编制，未执行用例的“结果”为“未执行”、“证据”为“—”，自动化测试标识为后续实现阶段必须落地的 JUnit 标识。
+> 本文档由 Agent 生成，依据：FEAT-CONFIG-02《参数管理特性》v1.0 第 4、6 节、API-RBAC-006 v1.1 §2.3 API-RBAC-006-11 至 API-RBAC-006-17；TD-RBAC-001 v1.7 §4.6；DB-RBAC-001 v1.9 §3、DB-RBAC-001 v1.9 与《测试规范》。用例编号按 `TC-CONFIG-02-NNN` 规则编制，本版按 G6 真实执行回填用例结果与证据，自动化测试标识为 JUnit/Playwright 实际测试标识。
 
 ## 1. 用例索引
 
@@ -16,28 +17,28 @@ title: 参数管理特性测试用例集
 
 | 用例编号 | 名称 | 类型 | 优先级 | 关联验收标准 | 结果 | 自动化测试标识 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TC-CONFIG-02-001 | 参数列表分页查询与按名称状态筛选返回匹配记录 | 接口-正向 | P1 | AC-CONFIG-02-01 | 未执行 | com.riccon.rbac.config.ParamApiIT#listParamsPagedAndFiltersByNameStatus | — |
-| TC-CONFIG-02-002 | 新增参数未指定状态时默认启用并记录审计 | 接口-正向 | P0 | AC-CONFIG-02-02 | 未执行 | com.riccon.rbac.config.ParamApiIT#createParamDefaultsEnabledAndAudits | — |
-| TC-CONFIG-02-003 | 新增参数使用已存在编码被拒绝 | 接口-异常 | P1 | AC-CONFIG-02-03 | 未执行 | com.riccon.rbac.config.ParamApiIT#createParamDuplicateCodeRejected | — |
-| TC-CONFIG-02-004 | 新增参数值为空被拒绝 | 接口-异常 | P1 | AC-CONFIG-02-03 | 未执行 | com.riccon.rbac.config.ParamApiIT#createParamBlankValueRejected | — |
-| TC-CONFIG-02-005 | 新增参数名称为空被拒绝 | 接口-异常 | P1 | AC-CONFIG-02-03 | 未执行 | com.riccon.rbac.config.ParamApiIT#createParamBlankNameRejected | — |
-| TC-CONFIG-02-006 | 新增参数状态为非法值被拒绝 | 接口-异常 | P1 | AC-CONFIG-02-03 | 未执行 | com.riccon.rbac.config.ParamApiIT#createParamInvalidStatusRejected | — |
-| TC-CONFIG-02-007 | 编辑参数修改编码被拒绝 | 接口-异常 | P1 | AC-CONFIG-02-03 | 未执行 | com.riccon.rbac.config.ParamApiIT#updateParamCodeImmutableRejected | — |
-| TC-CONFIG-02-008 | 编辑参数名称参数值与备注成功并记录变更前后值 | 接口-正向 | P1 | AC-CONFIG-02-04 | 未执行 | com.riccon.rbac.config.ParamApiIT#updateParamNameValueRemarkSucceedsWithAudit | — |
-| TC-CONFIG-02-009 | 停用参数后按编码读取返回已停用且重新启用后返回原值 | 接口-正向 | P0 | AC-CONFIG-02-05 | 未执行 | com.riccon.rbac.config.ParamApiIT#disableParamBlocksReadAndEnableRestoresValue | — |
-| TC-CONFIG-02-010 | 按启用参数编码读取返回参数值 | 接口-正向 | P0 | AC-CONFIG-02-06 | 未执行 | com.riccon.rbac.config.ParamApiIT#getEnabledParamByCodeReturnsValue | — |
-| TC-CONFIG-02-011 | 按不存在参数编码读取返回未找到 | 接口-边界 | P1 | AC-CONFIG-02-07 | 未执行 | com.riccon.rbac.config.ParamApiIT#getParamByCodeUnknownReturnsNotFound | — |
-| TC-CONFIG-02-012 | 删除参数成功并从列表移除且按编码读取返回未找到 | 接口-正向 | P1 | AC-CONFIG-02-08 | 未执行 | com.riccon.rbac.config.ParamApiIT#deleteParamSucceedsAndReadReturnsNotFound | — |
-| TC-CONFIG-02-013 | 无参数管理权限用户新增与删除参数均被拒绝 | 接口-权限 | P0 | AC-CONFIG-02-09 | 未执行 | com.riccon.rbac.config.ParamApiIT#paramCreateAndDeleteForbiddenWithoutPermission | — |
-| TC-CONFIG-02-014 | 参数列表按编码精确筛选与不存在编码返回空分页且详情返回字段 | 接口-正向 | P1 | AC-CONFIG-02-10 | 未执行 | com.riccon.rbac.config.ParamApiIT#filterParamByCodeAndDetailReturnsFields | — |
-| TC-CONFIG-02-015 | 参数停用成功与重复编码失败均写入操作审计 | 接口-正向 | P1 | AC-CONFIG-02-11 | 未执行 | com.riccon.rbac.config.ParamApiIT#paramWritesAndFailureWriteAuditRecords | — |
-| TC-CONFIG-02-016 | 具备与不具备参数读取权限项的用户按编码读取结果不同 | 接口-权限 | P0 | AC-CONFIG-02-12 | 未执行 | com.riccon.rbac.config.ParamApiIT#paramReadPermissionControlsByCodeAccess | — |
-| TC-CONFIG-02-017 | 新增参数同键同参重放返回首次结果且不重复创建参数 | 接口-正向 | P1 | AC-CONFIG-02-02 | 未执行 | com.riccon.rbac.config.ParamApiIT#createParamSameKeyReplayReturnsFirstResult | — |
-| TC-CONFIG-02-018 | 新增参数同键不同参数返回幂等冲突且不创建参数 | 接口-异常 | P1 | AC-CONFIG-02-02 | 未执行 | com.riccon.rbac.config.ParamApiIT#createParamSameKeyDifferentPayloadConflict | — |
-| TC-CONFIG-02-019 | 不同管理员复用同一参数幂等键按冲突拒绝且不重放 | 接口-异常 | P1 | AC-CONFIG-02-02 | 未执行 | com.riccon.rbac.config.ParamApiIT#createParamCrossUserSameKeyConflict | — |
-| TC-CONFIG-02-020 | 编辑启停删除参数携带过期版本均返回乐观锁冲突且参数不变 | 接口-边界 | P0 | AC-CONFIG-02-04 | 未执行 | com.riccon.rbac.config.ParamApiIT#paramWriteStaleVersionConflict | — |
-| TC-CONFIG-02-021 | 新增参数缺失 Idempotency-Key 返回参数校验错误 | 接口-异常 | P1 | AC-CONFIG-02-02 | 未执行 | com.riccon.rbac.config.ParamApiIT#createParamMissingIdempotencyKeyRejected | — |
-| TC-CONFIG-02-022 | API-RBAC-006 参数全部非豁免写接口幂等重放与冲突矩阵 | 集成-正向 | P0 | AC-CONFIG-02-02 | 未执行 | com.riccon.rbac.config.ParamApiIT#paramWriteEndpointsIdempotencyMatrix | — |
+| TC-CONFIG-02-001 | 参数列表分页查询与按名称状态筛选返回匹配记录 | 接口-正向 | P1 | AC-CONFIG-02-01 | 通过 | com.riccon.rbac.config.ParamApiIT#listParamsPagedAndFiltersByNameStatus | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-002 | 新增参数未指定状态时默认启用并记录审计 | 接口-正向 | P0 | AC-CONFIG-02-02 | 通过 | com.riccon.rbac.config.ParamApiIT#createParamDefaultsEnabledAndAudits | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-003 | 新增参数使用已存在编码被拒绝 | 接口-异常 | P1 | AC-CONFIG-02-03 | 通过 | com.riccon.rbac.config.ParamApiIT#createParamDuplicateCodeRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-004 | 新增参数值为空被拒绝 | 接口-异常 | P1 | AC-CONFIG-02-03 | 通过 | com.riccon.rbac.config.ParamApiIT#createParamBlankValueRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-005 | 新增参数名称为空被拒绝 | 接口-异常 | P1 | AC-CONFIG-02-03 | 通过 | com.riccon.rbac.config.ParamApiIT#createParamBlankNameRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-006 | 新增参数状态为非法值被拒绝 | 接口-异常 | P1 | AC-CONFIG-02-03 | 通过 | com.riccon.rbac.config.ParamApiIT#createParamInvalidStatusRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-007 | 编辑参数修改编码被拒绝 | 接口-异常 | P1 | AC-CONFIG-02-03 | 通过 | com.riccon.rbac.config.ParamApiIT#updateParamCodeImmutableRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-008 | 编辑参数名称参数值与备注成功并记录变更前后值 | 接口-正向 | P1 | AC-CONFIG-02-04 | 通过 | com.riccon.rbac.config.ParamApiIT#updateParamNameValueRemarkSucceedsWithAudit | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-009 | 停用参数后按编码读取返回已停用且重新启用后返回原值 | 接口-正向 | P0 | AC-CONFIG-02-05 | 通过 | com.riccon.rbac.config.ParamApiIT#disableParamBlocksReadAndEnableRestoresValue | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-010 | 按启用参数编码读取返回参数值 | 接口-正向 | P0 | AC-CONFIG-02-06 | 通过 | com.riccon.rbac.config.ParamApiIT#getEnabledParamByCodeReturnsValue | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-011 | 按不存在参数编码读取返回未找到 | 接口-边界 | P1 | AC-CONFIG-02-07 | 通过 | com.riccon.rbac.config.ParamApiIT#getParamByCodeUnknownReturnsNotFound | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-012 | 删除参数成功并从列表移除且按编码读取返回未找到 | 接口-正向 | P1 | AC-CONFIG-02-08 | 通过 | com.riccon.rbac.config.ParamApiIT#deleteParamSucceedsAndReadReturnsNotFound | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-013 | 无参数管理权限用户新增与删除参数均被拒绝 | 接口-权限 | P0 | AC-CONFIG-02-09 | 通过 | com.riccon.rbac.config.ParamApiIT#paramCreateAndDeleteForbiddenWithoutPermission | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-014 | 参数列表按编码精确筛选与不存在编码返回空分页且详情返回字段 | 接口-正向 | P1 | AC-CONFIG-02-10 | 通过 | com.riccon.rbac.config.ParamApiIT#filterParamByCodeAndDetailReturnsFields | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-015 | 参数停用成功与重复编码失败均写入操作审计 | 接口-正向 | P1 | AC-CONFIG-02-11 | 通过 | com.riccon.rbac.config.ParamApiIT#paramWritesAndFailureWriteAuditRecords | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-016 | 具备与不具备参数读取权限项的用户按编码读取结果不同 | 接口-权限 | P0 | AC-CONFIG-02-12 | 通过 | com.riccon.rbac.config.ParamApiIT#paramReadPermissionControlsByCodeAccess | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-017 | 新增参数同键同参重放返回首次结果且不重复创建参数 | 接口-正向 | P1 | AC-CONFIG-02-02 | 通过 | com.riccon.rbac.config.ParamApiIT#createParamSameKeyReplayReturnsFirstResult | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-018 | 新增参数同键不同参数返回幂等冲突且不创建参数 | 接口-异常 | P1 | AC-CONFIG-02-02 | 通过 | com.riccon.rbac.config.ParamApiIT#createParamSameKeyDifferentPayloadConflict | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-019 | 不同管理员复用同一参数幂等键按冲突拒绝且不重放 | 接口-异常 | P1 | AC-CONFIG-02-02 | 通过 | com.riccon.rbac.config.ParamApiIT#createParamCrossUserSameKeyConflict | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-020 | 编辑启停删除参数携带过期版本均返回乐观锁冲突且参数不变 | 接口-边界 | P0 | AC-CONFIG-02-04 | 通过 | com.riccon.rbac.config.ParamApiIT#paramWriteStaleVersionConflict | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-021 | 新增参数缺失 Idempotency-Key 返回参数校验错误 | 接口-异常 | P1 | AC-CONFIG-02-02 | 通过 | com.riccon.rbac.config.ParamApiIT#createParamMissingIdempotencyKeyRejected | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
+| TC-CONFIG-02-022 | API-RBAC-006 参数全部非豁免写接口幂等重放与冲突矩阵 | 集成-正向 | P0 | AC-CONFIG-02-02 | 通过 | com.riccon.rbac.config.ParamApiIT#paramWriteEndpointsIdempotencyMatrix | .sdlc/evidence/TASK-DEPT-01-03-junit.xml |
 
 ## 2. 用例详情
 
@@ -314,7 +315,7 @@ title: 参数管理特性测试用例集
 - 状态迁移分析：TC-CONFIG-02-002（新增参数未指定状态时默认启用并记录审计）；TC-CONFIG-02-009（停用参数后按编码读取返回已停用且重新启用后返回原值）；TC-CONFIG-02-010（按启用参数编码读取返回参数值）；TC-CONFIG-02-012（删除参数成功并从列表移除且按编码读取返回未找到）；TC-CONFIG-02-013（无参数管理权限用户新增与删除参数均被拒绝）；TC-CONFIG-02-015（参数停用成功与重复编码失败均写入操作审计）；TC-CONFIG-02-020（编辑启停删除参数携带过期版本均返回乐观锁冲突且参数不变）。
 - 条件组合分析：TC-CONFIG-02-001（参数列表分页查询与按名称状态筛选返回匹配记录）；TC-CONFIG-02-014（参数列表按编码精确筛选与不存在编码返回空分页且详情返回字段）；TC-CONFIG-02-017（新增参数同键同参重放返回首次结果且不重复创建参数）。
 - 异常注入与失败路径：本特性未设计下游依赖故障注入用例；异常/约束拒绝用例 8 条见等价类清单，覆盖本特性非法输入、约束拒绝与越权请求。
-- 测试层级与目的：本文件共 22 条用例，分布为接口测试 21 条、集成测试 1 条；每条用例只验证一个明确目的，步骤数不超过 15 步，未执行结果与证据均未填写为通过。
+- 测试层级与目的：本文件共 22 条用例，分布为接口测试 21 条、集成测试 1 条；每条用例只验证一个明确目的，步骤数不超过 15 步，G6 已按真实 JUnit/Playwright 执行回填结果与证据。
 
 ## 4. 覆盖统计
 
@@ -322,19 +323,22 @@ title: 参数管理特性测试用例集
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | FEAT-CONFIG-02 | 12 | 12 | 22 | 7 | 15 | 10 | 2 | 8 | 2 |
 
-覆盖结论：FEAT-CONFIG-02 的 12 条 AC 均至少在“关联验收标准”列被一条用例引用；全部用例当前结果均为“未执行”，未产生 JUnit 或人工证据。
+覆盖结论：FEAT-CONFIG-02 的 12 条 AC 均至少在“关联验收标准”列被一条用例引用；G6 实际执行 22 条用例全部通过（22/22，失败 0、阻塞 0、未执行 0），P0 7 条、P1 15 条全部通过。
+
+**执行统计：** 用例总数 22，已执行 22，通过 22，失败 0，阻塞 0，未执行 0，通过率 100%；P0 7 条通过 7，P1 15 条通过 15。后端/契约/集成用例证据 `.sdlc/evidence/TASK-DEPT-01-03-junit.xml`（109 suites、676 testcases，0 failure/error/skipped）。 完整测试报告：`docs/testing/rbac/rbac-tr-v1.0.0.md`。
 
 ## 5. 未覆盖项
 
 - 本特性 12 条 AC 全部有用例覆盖，无未覆盖 AC。
 - 不覆盖 PRD-100 第 2 节本期范围之外的能力（多因素认证、单点登录、第三方账号登录、自助注册、短信或邮件找回密码、多租户隔离、批量导入导出模板、通知公告、文件管理、定时任务、代码生成、灰度发布与特性开关）；这些能力不参与本特性验收。
-- 本文件不执行测试，不产出 TR 与 BUG；执行结果与缺陷由后续 sdlc-test-execution 按 TASK 归档到 TR/BUG 与 JUnit 证据。
+- 本文件已在 G6 按 TP-RBAC-001 执行并回填结果与证据；测试报告见 `docs/testing/rbac/rbac-tr-v1.0.0.md`，缺陷登记见 `docs/testing/rbac/rbac-bugs.md`；性能压测/EXPLAIN/渗透测试/人工读屏等未执行专项在 TR §6 如实披露。
 
 ## 变更记录
 
 | 版本 | 日期 | 修改人 | 变更说明 |
 | --- | --- | --- | --- |
 | v1.0 | 2026-12-31 | Agent | 初始起草：覆盖 FEAT-CONFIG-02 的 12 条 AC 与 22 条用例 |
+| v1.1 | 2027-01-02 | Agent（G6 测试执行） | G6 真实执行回填：22 条用例结果全部改为「通过」并回填真实 JUnit/E2E/axe 证据路径与执行统计（22/22 通过，失败 0、阻塞 0、未执行 0） |
 
 <!-- table:change-map -->
 
