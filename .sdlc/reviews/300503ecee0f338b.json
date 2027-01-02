@@ -1,0 +1,646 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-config-02-01-delivery.md",
+  "target_hash": "sha256:501f68a2644f4895e43388587dde933927d457a6686ac1caf8dfc2e8aa0237c7",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 2,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "frontend/src/views/config/param/ParamFormDrawer.vue:235；frontend/tests/unit/config-param/ParamOverlays.spec.ts:153；docs/design/rbac/rbac-uiux-001-admin-console.md:569,245",
+      "summary": "上一轮针对编辑抽屉状态只读提示文案的修复引入与 UIUX-RBAC-001 C-PARAM-02 固定文案不一致：当前实现为“状态变更请在列表通过停用或启用操作完成”，C-PARAM-02 固定文案为“状态变更可在列表通过停用或启用操作完成”（P10 说明 §2.3 则为“状态变更请在列表中通过停用或启用操作完成”），修复后文本同时不等于上述两处上游原文；修复前实现原本与 C-PARAM-02 文案表格一致。",
+      "evidence": "`ParamFormDrawer.vue:235` 现渲染 `<p class=\"field-hint\">状态变更请在列表通过停用或启用操作完成</p>`，`ParamOverlays.spec.ts:153` 断言 `状态变更请在列表通过停用或启用操作完成`；上游 `docs/design/rbac/rbac-uiux-001-admin-console.md:569`（C-PARAM-02 字段与按钮固定文案）为“编辑提示「状态变更可在列表通过停用或启用操作完成」”，同文件 `:245`（P10 抽屉说明）为“状态只读并提示「状态变更请在列表中通过停用或启用操作完成」”，TASK v1.1 生成区 `rbac-task-config-02-01-parameter-revised.md:662`（C-PARAM-02）同为“状态变更可在列表通过停用或启用操作完成”。上一轮报告对该固定文案的引文本身有误（把“可在列表”记为“请在列表”），本次修复按错误引文修改后偏离了 C-PARAM-02 文案清单。",
+      "suggestion": "以 UIUX-RBAC-001 §5.4 C-PARAM-02 文案清单为准统一为“状态变更可在列表通过停用或启用操作完成”（若坚持 P10 说明口径“请在列表中”，需先走 CR 统一上游两处文案），同步更新 `ParamOverlays.spec.ts:153` 断言与 DELIVERY 文案说明；不影响功能与门禁，可按项目策略作为非阻断 minor 处理。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "tests-evidence",
+      "location": "frontend/src/views/config/param/ParamFormDrawer.vue:99-106；frontend/tests/unit/config-param/ParamOverlays.spec.ts:67-111,113-193",
+      "summary": "上一轮要求“服务端 fieldErrors/submitError 变化后将焦点移至错误摘要并补充对应 Vitest 断言”：实现侧已新增 `watch(() => [props.submitError, props.fieldErrors])` 在服务端错误时聚焦 `summaryRef`，但 Vitest 仅断言本地提交校验失败后的摘要聚焦（ParamOverlays.spec.ts:91），未覆盖服务端返回 160009 等字段错误或 100005 提交错误后错误摘要获得焦点的行为，该修复分支缺少自动化回归保护。",
+      "evidence": "`ParamFormDrawer.vue:99-106` 的 watch 在 `submitError` 非空或 `fieldErrors` 有键时 `nextTick(() => summaryRef.value?.focus())`；`ParamOverlays.spec.ts:113-134`（100005 场景②）与 `:160-193`（网络失败重试重放）均只断言错误文案与输入保留，未断言 `document.activeElement`；现有唯一摘要聚焦断言在 `:91`，触发条件是本地 `handleSubmit` 全量校验失败（`:84-88` 点击创建参数且本地字段为空），未经过 `submitError`/`fieldErrors` 服务端通道；全 `frontend/tests/unit/config-param` 检索无 `field-errors`/`submit-error`/服务端 160009 焦点断言（仅 `configParamStore.spec.ts:134` 有 160009 异常断言，非抽屉焦点）。",
+      "suggestion": "在 `ParamOverlays.spec.ts` 增加用例：模拟 POST `/v1/params` 返回 409/160009（或 100005）后，断言 `[role=\"alert\"].form-error-summary` 存在且 `document.activeElement` 为其容器，同时字段错误文本与输入保留；实现无需改动。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:501f68a2644f4895e43388587dde933927d457a6686ac1caf8dfc2e8aa0237c7",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 2
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T04:50:17.856Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2b96a938ffexCLe62bncSLpcl",
+    "critic_session": "ses_d2b4a4e9effeTz8DkVNPlLyRDg",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY 给出红/绿阶段真实命令、退出码与日志路径（red-backend/red-frontend 日志尾部确认为编译/解析失败退出码 1；green 日志 104 suites/642 tests、Vitest 88 文件/479 用例）；§4 如实将性能压测、Playwright/真实浏览器/axe 可访问性、独立渗透测试标注未验证；本次实测 JUnit XML 104 suites/642 testcases/0 failure/error/skipped 与 104 个 Surefire TEST-*.xml 的 642 tests/0/0/0 完全一致。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "v2 pack delivery_evidence.changed_files=61 与 plan_files=61 完全一致（无 changed-not-plan / plan-not-changed 项），`.sdlc/active-task.json` 已不存在且不在 changed_files；`git status --porcelain` 与 `git diff --stat 817fe3a` 显示已跟踪改动仅 task-list.md、frontend/src/layout/navigation.ts、frontend/src/router/index.ts 3 个写域/文档范围内文件，其余均为 write_scope 新文件；DELIVERY §3 偏差 1/2 已登记 JUnit 聚合与清理结果。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 2.2 依赖方向",
+      "verdict": "compliant",
+      "evidence": "参数子域按 domain/application/infra/interfaces 分层；Surefire 中 ParamModuleBoundaryArchTest tests=3 failures=0 errors=0 skipped=0（ArchUnit 模块边界与分层方向）；ParamController 仅依赖 application/platform，ParamRepositoryImpl 实现 domain 仓储接口，domain 仅枚举/值对象/规则/接口。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 5.6 幂等记录与业务操作的一致性",
+      "verdict": "compliant",
+      "evidence": "ParamManagementService 4 个写操作经 IdempotencyService 在同一事务内完成业务变更、成功审计与幂等记录；ParamApiIT 的 createParamSameKeyReplayReturnsFirstResult/createParamSameKeyDifferentPayloadConflict/createParamCrossUserSameKeyConflict/paramWriteEndpointsIdempotencyMatrix 均真实通过，断言 JUnit 中 ParamApiIT 24 用例 0 失败。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 6.7 读改写与先查后改",
+      "verdict": "compliant",
+      "evidence": "ParamMapper 更新/逻辑删除 SQL 均带 `version = #{expectedVersion}` 条件（WHERE 主键 + version + is_deleted=0），ParamRepositoryImpl 检查影响行数并映射 100005；paramWriteStaleVersionConflict（TC-CONFIG-02-020）断言编辑/启停/删除过期版本均返回 409/100005 且 version=3 不变。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 9.5 错误响应",
+      "verdict": "compliant",
+      "evidence": "ParamExceptionHandler 与全局处理输出统一信封 code/message/data/traceId；ParamError 集中定义 160008–160013；ParamApiIT 断言 HTTP 400/404/409 与 160008/160009/160010/160011/160012/160013 及中文 message、data=null。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 2.2 文件规模",
+      "verdict": "compliant",
+      "evidence": "实测组件文件均 ≤300 行（ParamManagementPage 269、ParamFormDrawer 291、ParamTable 210、ParamConfirmDialog 97、ParamDiscardDialog 59）；其他新增源文件均 ≤500 行（config-param.ts 354、store 204、useParamManagement 254、useParamWriteActions 265、useParamQueryControls 94、useParamOverlayFocus 91、configParamFormat 199）；views/config/param 直接文件 10 个、styles 子目录 3 个，均 ≤20。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 8.4 写操作",
+      "verdict": "compliant",
+      "evidence": "提交中按钮禁用且 aria-busy，成功后刷新列表并 4s 轻提示；删除/停用经确认框说明对象与后果；Store 网络失败保留 pendingWrite 且重试复用同一 Idempotency-Key（ParamOverlays.spec.ts:160-192 断言 keys[0]===keys[1]）；重试成功分支已按 `retried.result.replay` 输出 C-G-11 重放文案（useParamWriteActions.ts:127-133、224-252），并有 ParamOverlays.spec.ts:191 断言“该请求已处理（重放响应），未重复执行操作。”。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 11.3 替代文本与表单标签",
+      "verdict": "compliant",
+      "evidence": "表单控件均有 label 关联；必填星号改为 `aria-hidden=\"true\"` 独立标记（ParamFormDrawer.vue:157/181/200），paramName/paramValue 含 required+aria-required，新建 paramCode 含 `:required` 与 `:aria-required=\"mode === 'create' ? 'true' : undefined\"`（:168-169）；各字段增加 @blur 单字段校验（:172/192/211/249），错误通过 aria-invalid/aria-describedby 关联；提交校验失败与服务端 submitError/fieldErrors 变化均聚焦错误摘要（:99-106、:114-116）；ParamOverlays.spec.ts:78-91 断言 aria-required、星号 aria-hidden、失焦单字段错误与摘要聚焦。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 11.6 可访问性验证",
+      "verdict": "deviation",
+      "evidence": "真实浏览器键盘全量走查与 axe/读屏自动检查未执行；DELIVERY §3 偏差 4 与 §4 已登记原因（项目未安装 Playwright/axe，依赖与 E2E 路径不在 write_scope/allowed_commands）、影响、关闭条件（G6 或上线前经授权 CR/环境补齐）与回滚说明，§2 前端编码规范与 UIUX 行结论标为“部分偏离”，符合偏离登记要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 2.2 授权",
+      "verdict": "compliant",
+      "evidence": "7 个参数接口全部标注 @RequiresPermission（sys:param:list/create/update/status/delete/read），平台拦截器默认拒绝；身份仅取自 AuthContext；新增 ParamApiIT#paramEndpointsRequireAuthentication 覆盖全部 7 接口未登录 401/100002，ParamApiIT#paramManagementEndpointsRequirePermission 覆盖 list/detail/update/status 无权限 403/100003（另 create/delete 见 TC-013、by-code 见 TC-016 的 403/100003）；JUnit 中两新增用例真实通过。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 4.1 存储",
+      "verdict": "compliant",
+      "evidence": "核对本次 changed_files 未发现明文凭据/密钥/令牌或真实个人敏感数据；测试账号密码由夹具 newTestPassword() 按环境注入/生成；ParamAuditLogger 仅按审计快照记录参数值，应用日志不输出参数值；前端令牌仅内存持有，无 console.log 输出敏感信息。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 3.4 接口测试",
+      "verdict": "compliant",
+      "evidence": "ParamApiIT 使用真实 Testcontainers MySQL 8.4/Redis 7.4；22 条 TC 覆盖 7 个接口正向/异常/边界/权限与 4 写接口重复调用幂等矩阵；新增 paramEndpointsRequireAuthentication 覆盖 7 接口 401/100002，paramManagementEndpointsRequirePermission 覆盖 list/detail/update/status 403/100003，加上既有 create/delete（TC-013）与 by-code（TC-016）403/100003，实现 7 接口未登录与无权限用例全覆盖；失败断言同时校验 HTTP 状态码、业务码、message 与 data=null；JUnit 中 ParamApiIT tests=24 failures=0。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 5.2 数据隔离",
+      "verdict": "compliant",
+      "evidence": "AbstractDictIntegrationTest/AbstractParamIntegrationTest 每用例 @BeforeEach 清理数据库表与 Redis，ParamApiIT 各用例独立 seed 参数编码、独立登录账号并断言本用例数据；无共享可变状态依赖。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "实测 `.sdlc/evidence/TASK-CONFIG-02-01-junit.xml` suites=104/testcases=642/failures=0/errors=0/skipped=0，与 `backend/target/surefire-reports/TEST-*.xml` 104 文件/642 tests/0/0/0 一致；ParamApiIT=24、ParamQueryServiceTest=7、ParamRequestParserTest=6、ParamModuleBoundaryArchTest=3（新增 4 类共 40 用例，642-40=602 为既有基线）；JUnit XML 含新增 paramEndpointsRequireAuthentication 与 paramManagementEndpointsRequirePermission 且无 failure；前端 green 日志 88 测试文件/479 用例，页内 config-param 6 个 spec 实测 29 个 it() 用例（既有 450 零回归）；红阶段日志真实记录 6 文件解析失败/82 文件 450 用例通过与后端编译失败。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 2.3 幂等声明",
+      "verdict": "compliant",
+      "evidence": "POST /v1/params、PUT /v1/params/{paramId}、PUT /v1/params/{paramId}/status、DELETE /v1/params/{paramId} 均读取必需 Idempotency-Key 并交 IdempotencyService，缺失返回 400/100001（TC-021）；GET list/detail/by-code 为查询接口不要求幂等键；前端 api/config-param.ts 统一封装幂等头与重放头解析。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 3.1 统一响应结构",
+      "verdict": "compliant",
+      "evidence": "所有接口返回 code/message/data/traceId，成功 message=success，失败 data=null；ParamExceptionHandler 保留约定 HTTP 状态；ParamApiIT 断言信封字段、错误码与 data=null，前端 createEnvelopeSchema Zod 校验外层信封并解包。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "### 5.4 幂等键的处理",
+      "verdict": "compliant",
+      "evidence": "同键同参重放返回首次状态码/响应体与 `Idempotent-Replay: true`；同键异参与跨用户复用返回 409/100006 且不重放；ParamApiIT TC-017/018/019/022 与 ParamWriteMatrixSupport 覆盖 POST/PUT/status/DELETE 四接口矩阵，均真实通过。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 5.4 逻辑删除",
+      "verdict": "compliant",
+      "evidence": "未新增/修改 DDL；ParamMapper 查询均过滤 is_deleted=0，逻辑删除置 is_deleted=1、delete_token=id 并递增 version；唯一键 (param_code, delete_token) 兜底并由 DuplicateKeyException 转 160009；ParamApiIT deleteParamSucceedsAndReadReturnsNotFound 断言数据库行 is_deleted=1、delete_token=paramId 及按编码读取 404/100004。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 7.4 行锁与并发控制",
+      "verdict": "compliant",
+      "evidence": "并发控制采用 version 乐观锁条件更新并检查影响行数（ParamMapper/ParamRepositoryImpl），未引入 FOR UPDATE；更新/删除 WHERE 使用主键 id + version + is_deleted 条件；TC-020 过期版本冲突用例通过。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 8.1 参数化",
+      "verdict": "compliant",
+      "evidence": "ParamMapper 全部 SQL 使用 #{} 参数绑定，显式列名无 SELECT *，过滤/插入/更新均参数化，无 LIKE/函数/外部输入拼接；排序固定为 create_time DESC, id DESC，分页 LIMIT/OFFSET 参数化。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "### 11.3 查询性能验证",
+      "verdict": "deviation",
+      "evidence": "核心查询 EXPLAIN 抽样与 1,000 条参数/50 并发性能验证未执行；DELIVERY §3 偏差 5（含原因、影响、关闭条件：G6 补齐 1,000 条参数/50 并发 EXPLAIN 抽样与平均响应≤2 秒、失败率<1% 记录、回滚）与 §4 未验证清单、§2 MySQL 行“部分偏离”均已如实登记（规范 11.3 边界说明配置表低行数允许全表扫描，但交付仍按未执行验证保守登记）。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=96 findings=0 errors=0 warnings=0，与 DELIVERY §2/§5 记录的 checked=96 一致。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-config-02-01-delivery.md --junit .sdlc/evidence/TASK-CONFIG-02-01-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-CONFIG-02-01-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-CONFIG-02-01",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0；生成区 95.2KB 超 64KB 软告警沿用 TASK v1.1 §7 风险，覆盖完整。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/config-feat-02-test-cases.md --junit .sdlc/evidence/TASK-CONFIG-02-01-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0，22 条 TC-CONFIG-02 自动化标识在真实 JUnit 中匹配且通过。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G3",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-CONFIG-02-01",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0，TASK-CONFIG-02-01 就绪且 Critic 记录 3154f46fa346bd96 有效。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-CONFIG-02-01",
+    "base_commit": "817fe3a9bc1869b060bff40199d3543c95defbb8",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamPageView.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamRequestParser.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamStatusResultView.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamValueView.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamView.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/Param.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamEnableStatus.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamError.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamPolicy.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamRepository.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/infra/ParamMapper.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/infra/ParamRecord.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/infra/ParamRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/CreateParamRequest.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamController.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamPageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamStatusResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamValueResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/UpdateParamRequest.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/UpdateParamStatusRequest.java",
+      "backend/src/test/java/com/riccon/rbac/config/ParamApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/config/param/AbstractParamIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/param/ParamModuleBoundaryArchTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/param/ParamQueryServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/param/ParamRequestParserTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/param/ParamWriteMatrixSupport.java",
+      "docs/tasks/rbac/rbac-task-config-02-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/config-param.ts",
+      "frontend/src/layout/navigation.ts",
+      "frontend/src/router/index.ts",
+      "frontend/src/router/modules/config-param.ts",
+      "frontend/src/stores/config-param.ts",
+      "frontend/src/views/config/param/ParamConfirmDialog.vue",
+      "frontend/src/views/config/param/ParamDiscardDialog.vue",
+      "frontend/src/views/config/param/ParamFormDrawer.vue",
+      "frontend/src/views/config/param/ParamManagementPage.vue",
+      "frontend/src/views/config/param/ParamTable.vue",
+      "frontend/src/views/config/param/configParamFormat.ts",
+      "frontend/src/views/config/param/styles/ParamConfirmDialog.scss",
+      "frontend/src/views/config/param/styles/ParamFormDrawer.scss",
+      "frontend/src/views/config/param/styles/ParamManagementPage.scss",
+      "frontend/src/views/config/param/useParamManagement.ts",
+      "frontend/src/views/config/param/useParamOverlayFocus.ts",
+      "frontend/src/views/config/param/useParamQueryControls.ts",
+      "frontend/src/views/config/param/useParamWriteActions.ts",
+      "frontend/tests/unit/config-param/ParamManagementPage.spec.ts",
+      "frontend/tests/unit/config-param/ParamOverlays.spec.ts",
+      "frontend/tests/unit/config-param/configParamApi.spec.ts",
+      "frontend/tests/unit/config-param/configParamFormat.spec.ts",
+      "frontend/tests/unit/config-param/configParamRouter.spec.ts",
+      "frontend/tests/unit/config-param/configParamStore.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/application/ParamAuditLogger.java",
+        "sha256": "sha256:b1f685583e544d86ae7e001a8af8cc49ae291a67c0d9ebc5fb751a21555beed3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/application/ParamIdVersionView.java",
+        "sha256": "sha256:812f82ac671262017553716b56d5e070001fc23332bceb8fe7df1070a82b7ceb"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/application/ParamManagementService.java",
+        "sha256": "sha256:27c2519bfe4b7c96a926157ccc79199b0201ef33dfb50dc32bc07f5607f62f0a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/application/ParamOperationException.java",
+        "sha256": "sha256:773a97c75e0234f04730c175e970fb86d9cfd10e1206279fdf56bddfbdf5af43"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/application/ParamPageView.java",
+        "sha256": "sha256:7faf92b762a173224a65d7244501cc7b50e768c19852c8919acd839a2414e913"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/application/ParamQueryService.java",
+        "sha256": "sha256:d534e8f425373f2391c47586121e8df53b354429e05aefd47ab9583749c46925"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/application/ParamRequestParser.java",
+        "sha256": "sha256:fc30b023580370b2e0a31244991136c8d9a79154ce7fcd6a1d2e9f340982fb72"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/application/ParamStatusResultView.java",
+        "sha256": "sha256:3be130fe3ad54f7fa7a13d502231135ccd13a77f18f0aa7f3937ae5803eecf96"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/application/ParamValueView.java",
+        "sha256": "sha256:a372c1c242871a7c93f3b803803befdfab13220fc2741b84f89a082b2933ed1e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/application/ParamView.java",
+        "sha256": "sha256:99b5e0476a1cdc0deb290832955668a4972fef5f15a4213cb3502ff62002bbe3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/domain/Param.java",
+        "sha256": "sha256:8e9998a4a71edfb28011f796b9b591fa629ca085732d395e16cdc6468e803111"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamEnableStatus.java",
+        "sha256": "sha256:63849c76d882d5d1e70c80528d65b5f30ede3f2ee10e535ce0ac20bc1db6558a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamError.java",
+        "sha256": "sha256:2724ea22b72f8032942aea3af69d92ac4e5f302bc5fa72008342c94886fbb6d7"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamPolicy.java",
+        "sha256": "sha256:e089174da316fed9e00bd70419515b8f941869cd70e5ac8e62e12cfb95f5c0f5"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamRepository.java",
+        "sha256": "sha256:58e26b6ea509ac2619f5d94b43ebb1742b93f83f2ae1535309214242a23c74a4"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamRuleException.java",
+        "sha256": "sha256:91fa0dce7ffa7c03f5a14d3f63b85df5b1c597739c0a96b8a2ea21f792a7d9e6"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/infra/ParamMapper.java",
+        "sha256": "sha256:38b1b9943d7f1c58c208c81b5d550a92d2e559935cdd638f74141a82a1baeea9"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/infra/ParamRecord.java",
+        "sha256": "sha256:c308393d13b7ca1c81dde75a99cdb40ce8067d6f383e8f6612f4affde850d4a7"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/infra/ParamRepositoryImpl.java",
+        "sha256": "sha256:f0c7605f9f0c119d3172bfa9eac74a263c563f503e55beed966979152e339bb9"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/interfaces/CreateParamRequest.java",
+        "sha256": "sha256:068e692d14ecbe339c1d715e0a79972146ce9d177037fd1c5d3fe13939c8caf0"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamController.java",
+        "sha256": "sha256:6a4709ddc4f7b3c475648ed0caf1a7d3d9a208995b3d7c6d29b001e08d720b14"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamExceptionHandler.java",
+        "sha256": "sha256:5c93f186b0e4a1829b847d5e32bc63886566fd76123d853561046ca9e886255d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamIdVersionResponse.java",
+        "sha256": "sha256:6b3e6b41e0efdd9dc3d5687905886ade02dea2e0cb986e19110c4cba306482a8"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamItemResponse.java",
+        "sha256": "sha256:2537f906e77ad8ca19e54b73f36f3b98112a194a9fd3f6300c34f7c871741c06"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamPageResponse.java",
+        "sha256": "sha256:bfb60c82f7b86079b61cf13d8e9459104ff84871cedb0840b98550efb34cd209"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamStatusResultResponse.java",
+        "sha256": "sha256:ded203d235c34b2e75098b1e60ee75c91c61e15f80be858bbdd242705b865804"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamValueResultResponse.java",
+        "sha256": "sha256:b204fea45a5eb1df6e1f64286ed04b625cb92894cbfc9d5d2dea4c8f7bded5c6"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/interfaces/UpdateParamRequest.java",
+        "sha256": "sha256:ebec58bf9d56dcd692f5be1847f66b2fce083cbd8b67e3f868c492e2e01861e0"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/config/param/interfaces/UpdateParamStatusRequest.java",
+        "sha256": "sha256:1e3b19784446080ab01aeb1d552df44c07c06d2b9d61228e921b434091a2a252"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/ParamApiIT.java",
+        "sha256": "sha256:a45f7248c6d5c97c28c4779627d0c7bc4d016ea37956a02b5057992946ed7fc9"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/param/AbstractParamIntegrationTest.java",
+        "sha256": "sha256:fec2b06f038dbd0853188228bb3509b39d1bc10001c32658101d81c2c0e3e7dd"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/param/ParamModuleBoundaryArchTest.java",
+        "sha256": "sha256:fb835003cd36addbe9d16507a1fc8be3369b83b8e1c6881191407c312ccb7376"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/param/ParamQueryServiceTest.java",
+        "sha256": "sha256:b479f39f21502a7d284fc1fbe45a8fd620d72575fcfb5eb63e0a15178cf78001"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/param/ParamRequestParserTest.java",
+        "sha256": "sha256:4ea821a3c94981eeb5385fa443fe37b603a91432c971ab457cf9a6f6b0c9e4a8"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/config/param/ParamWriteMatrixSupport.java",
+        "sha256": "sha256:26afd975fd45ba620325e156756ae61c672c201a82be381afb3137b33a5320af"
+      },
+      {
+        "path": "frontend/src/api/config-param.ts",
+        "sha256": "sha256:63f8ecef15bab11c6f404f84ca2b6125f1efee1d24227d0593a159f157be83d0"
+      },
+      {
+        "path": "frontend/src/layout/navigation.ts",
+        "sha256": "sha256:2f89a5485f1b09bafa174b6a8f226f67f4c229d4a755163dfb639ac49b89a65a"
+      },
+      {
+        "path": "frontend/src/router/index.ts",
+        "sha256": "sha256:7a7515bb33f6396e4e6fd6784fc309aadbadfc2c047aa39c8c9efce557ebdb2b"
+      },
+      {
+        "path": "frontend/src/router/modules/config-param.ts",
+        "sha256": "sha256:6fdabd8437e1eba313af8ee7d139c709f3540b12e0eb49e4029e699a18638911"
+      },
+      {
+        "path": "frontend/src/stores/config-param.ts",
+        "sha256": "sha256:64834cf825568d4048f96aca4af52e0fac75bf678c65d0f4bb2e9152d84a4de1"
+      },
+      {
+        "path": "frontend/src/views/config/param/ParamConfirmDialog.vue",
+        "sha256": "sha256:426497bcfdb6d670408ddca8dd774c62e8a791d585b56e0ff45b1d470c6ef14a"
+      },
+      {
+        "path": "frontend/src/views/config/param/ParamDiscardDialog.vue",
+        "sha256": "sha256:67148dcbdd2e89c6647bafceefd30403e4758f349b88dce28d24f1e7baa389d0"
+      },
+      {
+        "path": "frontend/src/views/config/param/ParamFormDrawer.vue",
+        "sha256": "sha256:a127455973d583f8ecc9cec798b79057070ff163a9a5998b15953ff9c1135874"
+      },
+      {
+        "path": "frontend/src/views/config/param/ParamManagementPage.vue",
+        "sha256": "sha256:81ec53ad427478067dce7dfcd2133364e79c0c521a89ed21833901a705e44aab"
+      },
+      {
+        "path": "frontend/src/views/config/param/ParamTable.vue",
+        "sha256": "sha256:a77b15583356897e22a38253a943e374619d04a012dae7fd973532721eed566b"
+      },
+      {
+        "path": "frontend/src/views/config/param/configParamFormat.ts",
+        "sha256": "sha256:97b7294d4bd314a4ff3d79cd33f1e2a32df6fc060dfb963b95e44627e600c401"
+      },
+      {
+        "path": "frontend/src/views/config/param/styles/ParamConfirmDialog.scss",
+        "sha256": "sha256:8c5526b13d237a4c1001724b9b1c2084a52d2dc0c7389661cb65cfb2064ef647"
+      },
+      {
+        "path": "frontend/src/views/config/param/styles/ParamFormDrawer.scss",
+        "sha256": "sha256:755cec8df9480610cd8fe227916a66e36f0b3d278befac711a5032c3a9301178"
+      },
+      {
+        "path": "frontend/src/views/config/param/styles/ParamManagementPage.scss",
+        "sha256": "sha256:3bfdb6cf75a3e69442ccb70d2a33cb6937fc0b06250a762e473f82cef49facf2"
+      },
+      {
+        "path": "frontend/src/views/config/param/useParamManagement.ts",
+        "sha256": "sha256:500aeea4d3add18ff2f1985479f7c0b4a9461f253e475af6666f9711130d47b1"
+      },
+      {
+        "path": "frontend/src/views/config/param/useParamOverlayFocus.ts",
+        "sha256": "sha256:017de130f17b740dc0e4e36deb18e14f60a2e0205f7ad37c195035ee6033c41d"
+      },
+      {
+        "path": "frontend/src/views/config/param/useParamQueryControls.ts",
+        "sha256": "sha256:05a683e3dcba77fd2102e9244817cd8195233f8acf369dcd79292eda563a0306"
+      },
+      {
+        "path": "frontend/src/views/config/param/useParamWriteActions.ts",
+        "sha256": "sha256:123f5e00b5434f3d4855b253b39853ae0337b7249be947c1291a4eb6231c031e"
+      },
+      {
+        "path": "frontend/tests/unit/config-param/ParamManagementPage.spec.ts",
+        "sha256": "sha256:c8e8ae05d5ab3175c2619f61231f791666dc374aa1157b3cbf5f7a4dd69ad73b"
+      },
+      {
+        "path": "frontend/tests/unit/config-param/ParamOverlays.spec.ts",
+        "sha256": "sha256:15457d73a2a57c655ad10b566fcc707b74dfc34b5dbc439ad5afab58869e7780"
+      },
+      {
+        "path": "frontend/tests/unit/config-param/configParamApi.spec.ts",
+        "sha256": "sha256:5914cda6aaa6a8ba9cc08482112f8ec6ca5afb9e01738103edecafe80c6583f1"
+      },
+      {
+        "path": "frontend/tests/unit/config-param/configParamFormat.spec.ts",
+        "sha256": "sha256:a911bb32a1a628799d445171ff1eb0c7b9ed537fb6b05eb168430d9eda0a8fa9"
+      },
+      {
+        "path": "frontend/tests/unit/config-param/configParamRouter.spec.ts",
+        "sha256": "sha256:f0a913c836c619f49857c2037114f3fb492763b80226fb2458f61ba4c527b113"
+      },
+      {
+        "path": "frontend/tests/unit/config-param/configParamStore.spec.ts",
+        "sha256": "sha256:b69770d3f9b0a70738de1170ef003cc78ef5ab9dae775c623001a62a4bcced3f"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-CONFIG-02-01-junit.xml",
+        "sha256": "sha256:d373dbca7a966d892d67e31869ee66f3bf0064832e29d908cfd31d617d1d82a1"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-CONFIG-02-01.json",
+    "plan_hash": "sha256:06fd121108fbe684154451b183888853381d3375a73aa955a882bdff8ef418d2",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamIdVersionView.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamManagementService.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamPageView.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamRequestParser.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamStatusResultView.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamValueView.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/application/ParamView.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/Param.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamEnableStatus.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamError.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamPolicy.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamRepository.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/domain/ParamRuleException.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/infra/ParamMapper.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/infra/ParamRecord.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/infra/ParamRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/CreateParamRequest.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamController.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamIdVersionResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamPageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamStatusResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/ParamValueResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/UpdateParamRequest.java",
+      "backend/src/main/java/com/riccon/rbac/config/param/interfaces/UpdateParamStatusRequest.java",
+      "backend/src/test/java/com/riccon/rbac/config/ParamApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/config/param/AbstractParamIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/param/ParamModuleBoundaryArchTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/param/ParamQueryServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/param/ParamRequestParserTest.java",
+      "backend/src/test/java/com/riccon/rbac/config/param/ParamWriteMatrixSupport.java",
+      "docs/tasks/rbac/rbac-task-config-02-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/config-param.ts",
+      "frontend/src/layout/navigation.ts",
+      "frontend/src/router/index.ts",
+      "frontend/src/router/modules/config-param.ts",
+      "frontend/src/stores/config-param.ts",
+      "frontend/src/views/config/param/ParamConfirmDialog.vue",
+      "frontend/src/views/config/param/ParamDiscardDialog.vue",
+      "frontend/src/views/config/param/ParamFormDrawer.vue",
+      "frontend/src/views/config/param/ParamManagementPage.vue",
+      "frontend/src/views/config/param/ParamTable.vue",
+      "frontend/src/views/config/param/configParamFormat.ts",
+      "frontend/src/views/config/param/styles/ParamConfirmDialog.scss",
+      "frontend/src/views/config/param/styles/ParamFormDrawer.scss",
+      "frontend/src/views/config/param/styles/ParamManagementPage.scss",
+      "frontend/src/views/config/param/useParamManagement.ts",
+      "frontend/src/views/config/param/useParamOverlayFocus.ts",
+      "frontend/src/views/config/param/useParamQueryControls.ts",
+      "frontend/src/views/config/param/useParamWriteActions.ts",
+      "frontend/tests/unit/config-param/ParamManagementPage.spec.ts",
+      "frontend/tests/unit/config-param/ParamOverlays.spec.ts",
+      "frontend/tests/unit/config-param/configParamApi.spec.ts",
+      "frontend/tests/unit/config-param/configParamFormat.spec.ts",
+      "frontend/tests/unit/config-param/configParamRouter.spec.ts",
+      "frontend/tests/unit/config-param/configParamStore.spec.ts"
+    ]
+  },
+  "evidence_hash": "sha256:6de18d05e3a879367815bd1bd918e501348c21795a8d50ddab0f6af539a28d57",
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "通过：AC-CONFIG-02-01 至 12 与 FR-CONFIG-02-01 至 05 对应完整，错误码/默认值/权限/无缓存语义均有实现与测试断言支撑。",
+      "consistency-traceability": "通过：TASK v1.1 / FEAT-CONFIG-02 / API-RBAC-006 v1.2 / DB-RBAC-001 / UIUX-RBAC-001 / TC-CONFIG-02-001 至 022 / task-list 追溯闭合；DELIVERY 计数与证据一致，trace checked=96 已修正。",
+      "api-db-uiux": "存在 1 个 minor：编辑抽屉状态只读提示文案修复后为“请在列表”，与 UIUX C-PARAM-02 固定文案“可在列表”及 §2.3“请在列表中”均不一致（见 findings[0]）；其余 P10 页面/10 状态/确认对话框默认焦点取消/令牌/语义、API 与 DB 契约一致。",
+      "implementation-correctness": "通过：上一轮 major 已关闭（`.sdlc/active-task.json` 不存在且不在 changed_files，changed_files 61 与 plan_files 61 完全一致，G5 TASK-SCOPE-DIFF 清零）；修复改动位于 write_scope/doc_scope，无受保护路径、模板、契约、门禁脚本或历史证据修改。",
+      "tests-evidence": "存在 1 个 minor：服务端 submitError/fieldErrors 触发错误摘要聚焦的 watch 已实现，但 Vitest 未断言服务端错误场景的焦点行为（见 findings[1]）；其余证据计数全部一致：JUnit 104 suites/642 testcases（Surefire 104 文件/642 tests，0 failure/error/skipped），ParamApiIT 24（新增 2 个 401/403 鉴权用例）、ParamQueryServiceTest 7、ParamRequestParserTest 6、ParamModuleBoundaryArchTest 3，前端 Vitest 88 文件/479 用例（config-param 6 文件 29 用例）。",
+      "security-readability": "通过：7 接口全部 @RequiresPermission（401/403 全接口新覆盖）、身份取自 AuthContext、成功/失败审计完整、无明文凭据或真实敏感数据、DELIVERY 无模板占位残留。"
+    },
+    "previous_round_closure": {
+      "major_active_task_cleanup": "已关闭：`Test-Path .sdlc/active-task.json` = False，`git status --porcelain` 无该文件，v2 pack changed_files/code_files 均不含该路径，changed_files(61)=plan_files(61)；实测 `stage-check --phase G5 --task TASK-CONFIG-02-01`（审查提交前）仅剩 1 条“DELIVERY 尚无 Critic 结果”的正常审查前提示，原 TASK-SCOPE-DIFF 已清零。",
+      "minor_retry_replay_message": "已关闭：useParamWriteActions.ts:127-133 重试抽屉写操作与 :224-252 重试页面写操作均按 `retried.result.replay ? PARAM_REPLAY_MESSAGE : 对应成功文案` 输出；ParamOverlays.spec.ts:160-193 断言网络失败重试复用同一幂等键且重放响应提示“该请求已处理（重放响应），未重复执行操作。”。",
+      "minor_drawer_blur_focus_aria": "已关闭（实现）：ParamFormDrawer.vue 增加 @blur 单字段校验（:172/192/211/249），服务端 submitError/fieldErrors 变化聚焦错误摘要（:99-106），必填星号 aria-hidden（:157/181/200），新建 paramCode 增加 aria-required（:168-169）；ParamOverlays.spec.ts:78-91 断言 aria 与本地校验聚焦；服务端错误焦点仅有静态实现，测试断言覆盖不足见 findings[1]。",
+      "minor_status_hint_text": "部分关闭/回退：ParamFormDrawer.vue:235 已由“可在列表”改为“请在列表”，但仍不等于 C-PARAM-02 固定文案“可在列表”（亦不等于 §2.3“请在列表中”），见 findings[0]。",
+      "minor_401_403_tests": "已关闭：ParamApiIT.java:420-451 新增 paramEndpointsRequireAuthentication（7 接口 401/100002）与 paramManagementEndpointsRequirePermission（list/detail/update/status 403/100003），结合既有 create/delete（TC-013）与 by-code（TC-016）403 用例实现 7 接口全覆盖；Surefire/JUnit 中 ParamApiIT 24 用例全部通过（总 642）。",
+      "minor_trace_checked_count": "已关闭：DELIVERY 第 43、78 行均记录 checked=96；本次实测 `trace --repo-root .` 输出 checked=96 findings=0。"
+    },
+    "not_covered": [
+      "未重跑后端全量 Maven/Testcontainers 测试（交叉核对真实 Surefire 104 个 TEST-*.xml 与聚合 JUnit XML 的 suites/testcases/failure/error/skipped、ParamApiIT 24 用例及新增 2 个鉴权用例名称/结果一致，修改时间线为源码 12:17:20 → 后端测试 12:35:55 → verify 12:40:23 → JUnit 12:40:30）",
+      "未重跑前端 Vitest/build（核对 green 日志时间 12:18:08 晚于前端修复时刻 12:17:30、统计 88 文件/479 用例与 spec 用例数 29/既有 450 一致、build 日志含 ParamManagementPage 独立分包 39.09 kB）",
+      "未执行真实浏览器键盘全量走查、axe/读屏可访问性自动检查（DELIVERY §3 偏差 4、§4 已登记未验证）",
+      "未执行 MySQL EXPLAIN 抽样与 1,000 条参数/50 并发性能压测（DELIVERY §3 偏差 5、§4 已登记未验证）",
+      "未执行独立渗透测试（DELIVERY §4 已登记未验证）",
+      "未逐行复核本次未改动的历史模块与全部 104 个历史测试类，仅核对新增/修改文件、新增 4 个后端测试类与 6 个前端测试文件及全量 XML 统计"
+    ],
+    "machine_gates": {
+      "lint_delivery": "exit 0 findings=0",
+      "lint_task_list": "exit 0 findings=0",
+      "docpack_verify": "exit 0 tasks=1（生成区 95.2KB 软告警，coverage.complete=true）",
+      "trace_config_feat_02": "exit 0 checked=1 findings=0",
+      "trace_repo_root": "exit 0 checked=96 findings=0",
+      "stage_check_G3": "exit 0 findings=0",
+      "stage_check_G4": "exit 0 findings=0",
+      "stage_check_G5": "exit 1 findings=1：仅“docs/tasks/rbac/rbac-task-config-02-01-delivery.md 尚无结果（待 review submit）”的审查前正常状态；TASK-SCOPE-DIFF 已清零，evidence_hash 与 61 个变更文件绑定一致"
+    },
+    "evidence_checks": "v2 pack target_hash=sha256:501f68a2644f4895e43388587dde933927d457a6686ac1caf8dfc2e8aa0237c7、evidence_hash=sha256:6de18d05e3a879367815bd1bd918e501348c21795a8d50ddab0f6af539a28d57，base_commit=817fe3a9bc1869b060bff40199d3543c95defbb8，changed_files=61/code_files=59/plan_files=61，active-task 不在其中；JUnit XML suites=104 cases=642 failures=0 errors=0 skipped=0；Surefire files=104 tests=642 failures=0 errors=0 skipped=0；ParamApiIT=24（含 paramEndpointsRequireAuthentication、paramManagementEndpointsRequirePermission）、ParamQueryServiceTest=7、ParamRequestParserTest=6、ParamModuleBoundaryArchTest=3；前端 green 日志 Test Files 88 passed / Tests 479 passed；DELIVERY 文件行数自述与实际一致（ParamManagementPage 269、ParamFormDrawer 291、ParamTable 210、api 354、store 204、useParamManagement 254、useParamWriteActions 265、format 199，views 10 文件 + styles 3 文件）；无 any/@ts-ignore/console.log 命中。"
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:067531e92fd1ff5506c4d8d9cacfa0664efe19ed6ac90cefedcad2327e9054bd"
+}

@@ -2,6 +2,7 @@ import type { MenuTreeNode } from '@/api/authz';
 import { auditRoutes } from '@/router/modules/audit';
 import { authSessionRoutes } from '@/router/modules/auth-session';
 import { configDictRoutes } from '@/router/modules/config-dict';
+import { configParamRoutes } from '@/router/modules/config-param';
 import { deptRoutes } from '@/router/modules/dept';
 import { menuRoutes } from '@/router/modules/menu';
 import { roleRoutes } from '@/router/modules/role';
@@ -25,6 +26,7 @@ const ROUTE_GROUPS: RouteRecordRaw[][] = [
   securityPolicyRoutes,
   auditRoutes,
   configDictRoutes,
+  configParamRoutes,
 ];
 
 function normalizePath(path: string): string {

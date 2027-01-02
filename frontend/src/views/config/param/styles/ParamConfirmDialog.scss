@@ -1,0 +1,65 @@
+.param-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ric-space-16);
+  background: var(--ric-color-overlay);
+}
+
+.param-dialog {
+  width: min(var(--ric-layout-dialog-width), 100%);
+  padding: var(--ric-space-24);
+  border-radius: var(--ric-radius-md);
+  background: var(--ric-color-bg-surface);
+  box-shadow: var(--ric-shadow-overlay);
+  color: var(--ric-color-text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-12);
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: var(--ric-font-size-20);
+  font-weight: var(--ric-font-weight-semibold);
+  line-height: var(--ric-line-height-heading);
+}
+
+.dialog-message {
+  margin: 0;
+  color: var(--ric-color-text-secondary);
+  line-height: var(--ric-line-height-body);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ric-space-8);
+}
+
+.primary-button,
+.secondary-button,
+.danger-button {
+  min-height: var(--ric-control-height);
+  padding: 0 var(--ric-space-12);
+  border-radius: var(--ric-radius-sm);
+  border: var(--ric-border-width) solid var(--ric-color-border-control);
+  background: var(--ric-color-bg-surface);
+  color: var(--ric-color-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.danger-button {
+  background: var(--ric-color-danger-default);
+  border-color: var(--ric-color-danger-default);
+  color: var(--ric-color-on-danger);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
