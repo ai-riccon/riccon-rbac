@@ -34,12 +34,12 @@ title: G5/G6 遗留 minor 缺陷与测试证据补齐变更申请
 | TASK-AUDIT-01-02 | 本CR修订 | 核对无需修改 | 核对 `docs/tasks/rbac/rbac-task-audit-01-02-export-retention.md`（v1.0）：`frontend/src/views/audit/**`、`frontend/tests/unit/audit-export/**`、`backend/src/test/java/com/riccon/rbac/audit/**` 已在写域；不原地改写 TASK 基线，导出遗留由 `TASK-AUDIT-01-04` 承接，BUG-RBAC-004/005/011 见 2027-01-02 周期缺陷登记 `docs/testing/rbac/rbac-20270102-bugs.md` |
 | TASK-CONFIG-01-01 | 本CR修订 | 核对无需修改 | 核对 `docs/tasks/rbac/rbac-task-config-01-01-dictionary-revised.md`（v1.1）：`frontend/src/views/config/dict/**`、`frontend/tests/unit/config-dict/**` 已在写域；不原地改写 TASK 基线，字典遗留由新增 `TASK-CONFIG-01-02` 承接，BUG-RBAC-008/009/011 见 2027-01-02 周期缺陷登记 `docs/testing/rbac/rbac-20270102-bugs.md` |
 | TASK-CONFIG-02-01 | 本CR修订 | 核对无需修改 | 核对 `docs/tasks/rbac/rbac-task-config-02-01-parameter-revised.md`（v1.1）：`frontend/src/views/config/param/**`、`frontend/tests/unit/config-param/**` 已在写域；不原地改写 TASK 基线，参数遗留由新增 `TASK-CONFIG-02-02` 承接，BUG-RBAC-010/011 见 2027-01-02 周期缺陷登记 `docs/testing/rbac/rbac-20270102-bugs.md` |
-| docs/tasks/rbac/rbac-task-audit-01-04-minor-remediation.md | 新增 | 新增 | 新增 AUDIT 遗留修复任务包（当前 v1.1，初始 v1.0，frontmatter 变更来源 CR-20270102-008），covers_ac AC-AUDIT-01-01/02/12，窄写域覆盖审计导出/详情/焦点/100002 与后端登录导出测试；docpack build/verify 与 G3/G4 以实际门禁输出为准 |
-| docs/tasks/rbac/rbac-task-config-01-02-dict-minor-remediation.md | 新增 | 新增 | 新增 P09 字典遗留修复任务包（当前 v1.2，初始 v1.0），covers_ac AC-CONFIG-01-01/06，窄写域覆盖 `useDictWriteActions.ts`、P09 三组件（实际修复 4 个生产源文件）与新增 Vitest；docpack build/verify 与 G3/G4 以实际门禁输出为准 |
-| docs/tasks/rbac/rbac-task-config-02-02-param-minor-remediation.md | 新增 | 新增 | 新增 P10 参数遗留修复任务包（当前 v1.1，初始 v1.0），covers_ac AC-CONFIG-02-02/03/04，窄写域覆盖 `ParamFormDrawer.vue` 与 `ParamOverlays.spec.ts`；docpack build/verify 与 G3/G4 以实际门禁输出为准 |
-| docs/testing/rbac/rbac-20270102-bugs.md | 新增 | 新增 | 新增 2027-01-02 周期缺陷登记（当前 v1.1，初始 v1.0，变更来源 CR-20270102-008），登记 BUG-RBAC-004 至 011 及复现/根因/修复回归；既有已审查 `docs/testing/rbac/rbac-bugs.md`（BUG-RBAC-001 至 003 基线）保持不动，独立 Critic 与 G6 以 `.sdlc/reviews/` 与实际输出为准 |
-| docs/testing/rbac/rbac-tr-v1.0.0-revised.md | 下游 | 已同步 | 替代已审查基线 `docs/testing/rbac/rbac-tr-v1.0.0.md`（v1.2 原样归档 `docs/.archive/20270101/docs/testing/rbac/rbac-tr-v1.0.0.md`），新文件 v1.3 标注原文档版本/变更来源/替代文档，并在本轮 3 个 TASK 真实执行完成后按全量测试结果刷新 §3/§4/§5/§7/§8 统计、BUG-RBAC-004 至 011 关闭状态与证据说明；独立 Critic 与 G6 以实际输出为准 |
-| docs/tasks/rbac/task-list.md | 下游 | 活文档更新 | 活文档登记执行顺序 15/16/17 串行、新 TASK 清单/索引/受影响 AC 开发任务与证据、进度与缺陷/G6 结论、版本与变更记录；TASKLIST-CONSISTENCY 以实际 lint 输出为准 |
+| docs/tasks/rbac/rbac-task-audit-01-04-minor-remediation.md | 新增 | 新增 | 新增 AUDIT 遗留修复任务包（当前 v1.1，初始 v1.0，frontmatter 变更来源 CR-20270102-008），covers_ac AC-AUDIT-01-01/02/12，窄写域覆盖审计导出/详情/焦点/100002 与后端登录导出测试；docpack build/verify 与 G3/G4 以实际门禁输出为准（G4 --task 实测 exit 0） |
+| docs/tasks/rbac/rbac-task-config-01-02-dict-minor-remediation.md | 新增 | 新增 | 新增 P09 字典遗留修复任务包（当前 v1.2，初始 v1.0），covers_ac AC-CONFIG-01-01/06，窄写域覆盖 `useDictWriteActions.ts`、P09 三组件（实际修复 4 个生产源文件）与新增 Vitest；docpack build/verify 与 G3/G4 以实际门禁输出为准（G4 --task 实测 exit 0） |
+| docs/tasks/rbac/rbac-task-config-02-02-param-minor-remediation.md | 新增 | 新增 | 新增 P10 参数遗留修复任务包（当前 v1.1，初始 v1.0），covers_ac AC-CONFIG-02-02/03/04，窄写域覆盖 `ParamFormDrawer.vue` 与 `ParamOverlays.spec.ts`；docpack build/verify 与 G3/G4 以实际门禁输出为准（G4 --task 实测 exit 0） |
+| docs/testing/rbac/rbac-20270102-bugs.md | 新增 | 新增 | 新增 2027-01-02 周期缺陷登记（当前 v1.1，初始 v1.0，变更来源 CR-20270102-008），登记 BUG-RBAC-004 至 011 及复现/根因/修复回归；既有已审查 `docs/testing/rbac/rbac-bugs.md`（BUG-RBAC-001 至 003 基线）保持不动，独立 Critic pass 记录 `.sdlc/reviews/4249ca6312ef7f85.json`，`stage-check --phase G6` 实测 exit 0 |
+| docs/testing/rbac/rbac-tr-v1.0.0-revised.md | 下游 | 已同步 | 替代已审查基线 `docs/testing/rbac/rbac-tr-v1.0.0.md`（v1.2 原样归档 `docs/.archive/20270101/docs/testing/rbac/rbac-tr-v1.0.0.md`），新文件 v1.3 标注原文档版本/变更来源/替代文档，并在本轮 3 个 TASK 真实执行完成后按全量测试结果刷新 §3/§4/§5/§7/§8 统计、BUG-RBAC-004 至 011 关闭状态与证据说明；TR v1.3 经独立 Critic 复检 pass（记录 `.sdlc/reviews/cf991d8a032cf409.json`，0 findings），`stage-check --phase G6` 实测 exit 0 |
+| docs/tasks/rbac/task-list.md | 下游 | 活文档更新 | 活文档登记执行顺序 15/16/17 串行、新 TASK 清单/索引/受影响 AC 开发任务与证据、进度与缺陷/G6 结论、版本与变更记录（当前 v3.17）；TASKLIST-CONSISTENCY 与 `trace --repo-root . --junit .sdlc/evidence` 实测 exit 0；三任务 G4 --task 与全局 G5 实测 exit 0（三任务/三份 DELIVERY/TR/BUG 独立 Critic pass 记录见 `.sdlc/reviews/`；共享工作区下 G5 --task 单任务 scope 机器校验收同分支跨任务改动影响，已在 task-list §6 登记且与既有 TASK-DEPT-01-03/TASK-AUDIT-01-03 偏差一致） |
 | TP-RBAC-001 | 同级 | 核对无需修改 | 测试计划范围、阈值与用例映射不变，不修改 TP 基线；10 份 TC 用例集（auth/config/dept/menu/role/user/audit-feat-*-test-cases.md）设计与 291 条执行结果不变，本轮仅新增回归测试映射 AC，不修改 TC 基线 |
 | PRD-100 | 同级 | 核对无需修改 | 业务规则总纲无变化，不修改 PRD-100 基线 |
 | MOD-AUDIT | 同级 | 核对无需修改 | 审计模块业务规则/需求无变化，不修改 MOD-AUDIT 基线 |
@@ -66,7 +66,7 @@ title: G5/G6 遗留 minor 缺陷与测试证据补齐变更申请
 
 ## 4. 处置
 
-处置结论：已创建本 CR（CR-20270102-008）并授权新增 TASK-AUDIT-01-04、TASK-CONFIG-01-02、TASK-CONFIG-02-02、BUG-RBAC-004 至 011 及对应计划/实现/测试/证据/交付与活文档同步；BUG 新增 2027-01-02 周期登记、TR 替代版本及真实测试退出码、独立 Critic 记录与 G0–G6 门禁结果以新 TASK DELIVERY、`docs/testing/rbac/rbac-20270102-bugs.md`、`docs/testing/rbac/rbac-tr-v1.0.0-revised.md`、`.sdlc/reviews/` 与实际门禁输出为准，不预填通过结论。遗留项：既有 TR 已登记的性能压测/EXPLAIN/独立渗透/人工读屏/跨浏览器/真实后端 E2E 未执行项不在本 CR 范围，仍按 TR §6 保留。
+处置结论：已创建本 CR（CR-20270102-008）并授权新增 TASK-AUDIT-01-04、TASK-CONFIG-01-02、TASK-CONFIG-02-02、BUG-RBAC-004 至 011 及对应计划/实现/测试/证据/交付与活文档同步；BUG 新增 2027-01-02 周期登记、TR 替代版本及真实测试退出码、独立 Critic 记录与 G0–G6 门禁结果以新 TASK DELIVERY、`docs/testing/rbac/rbac-20270102-bugs.md`、`docs/testing/rbac/rbac-tr-v1.0.0-revised.md`、`.sdlc/reviews/` 与实际门禁输出为准，不预填通过结论；当轮实测：三任务 G4 --task exit 0、G5 全局 exit 0、G6 exit 0。遗留项：既有 TR 已登记的性能压测/EXPLAIN/独立渗透/人工读屏/跨浏览器/真实后端 E2E 未执行项不在本 CR 范围，仍按 TR §6 保留。
 
 ## 变更记录
 
@@ -74,4 +74,4 @@ title: G5/G6 遗留 minor 缺陷与测试证据补齐变更申请
 | --- | --- | --- | --- |
 | v1.0 | 2027-01-02 | Agent（用户确认） | 初始起草：记录 G5/G6 遗留 minor 行为/测试项，授权新增 3 个 remediation TASK、BUG-RBAC-004 至 011 与活文档同步，BUG/TR 替代版本保留原基线归档，既有 TASK/DELIVERY/TC 基线与历史证据不变 |
 | v1.1 | 2027-01-02 | Agent（用户确认） | 响应基线独立 Critic：统一 BUG 基线处置为新增 `rbac-20270102-bugs.md` 周期文件且旧 `rbac-bugs.md` 保持不动、仅 TR 走替代版本归档；修正 §2 缺陷编号归属（TASK-AUDIT-01-01=006/007/011、TASK-AUDIT-01-02=004/005/011）；3 个新 TASK doc_scope 纳入 TR 替代版本以承接 G6 回填 |
-| v1.2 | 2027-01-02 | Agent（用户确认） | 响应独立 Critic 复检：统一 CR 全文 BUG 新增周期文件/TR 替代版本口径；更新新 TASK/BUG 当前版本（AUDIT v1.1、CONFIG-01 v1.2、CONFIG-02 v1.1、BUG v1.1）与 TASK-CONFIG-01-02 计划模式/生产修复事实；核查并同步 TR/BUG/TASK/DELIVERY 独立 Critic 记录与 G4/G5/G6 门禁结果 |
+| v1.2 | 2027-01-02 | Agent（用户确认） | 响应独立 Critic 复检：统一 CR 全文 BUG 新增周期文件/TR 替代版本口径；更新新 TASK/BUG 当前版本（AUDIT v1.1、CONFIG-01 v1.2、CONFIG-02 v1.1、BUG v1.1）与 TASK-CONFIG-01-02 计划模式/生产修复事实；回填 TR/BUG/TASK/DELIVERY 独立 Critic pass 记录与 G4/G5/G6 门禁实测结果 |

@@ -1,27 +1,17 @@
 {
   "schema_version": "critic-result/v1",
   "target": "docs/tasks/rbac/rbac-task-config-01-02-dict-minor-remediation.md",
-  "target_hash": "sha256:5cc30db649f6ffff45fb4cee9ad12bab2cd1917ee83ae9ca9395c751e8bf5cd9",
+  "target_hash": "sha256:c93a270923efde8f3dba33c95f33ecf43229a145795035a6add1dff036ef838b",
   "verdict": "pass",
   "blocking_count": 0,
-  "finding_count": 1,
-  "findings": [
-    {
-      "target": "docs/tasks/rbac/rbac-task-config-01-02-dict-minor-remediation.md",
-      "severity": "minor",
-      "dimension": "consistency-traceability",
-      "location": "docs/tasks/rbac/rbac-task-config-01-02-dict-minor-remediation.md（对应 docs/tasks/rbac/rbac-task-config-01-02-delivery.md:11,37,57,72）",
-      "summary": "关联 DELIVERY 仍引用本 TASK 的旧版本 v1.0，且记录的 docpack 生成区/总计大小（38.1KB/48.6KB）与本 TASK v1.1 当前实测（49.1KB/60.5KB）不一致",
-      "evidence": "目标 TASK frontmatter 为 version: v1.1，变更记录含 v1.1 补 DictItemTable 空态按钮与 UIUX 需读章节并刷新生成区；而 docs/tasks/rbac/rbac-task-config-01-02-delivery.md:11 写“依据：TASK-CONFIG-01-02 v1.0”、:72 写“按 TASK-CONFIG-01-02 v1.0”、:37 与 :57 写“生成区 38.1KB / 总计 48.6KB”。实际执行 `node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-CONFIG-01-02` 输出“OK ... [生成区 49.1KB / 总计 60.5KB]”。",
-      "suggestion": "更新该 DELIVERY 的 TASK 版本引用为 v1.1 与 docpack verify 实测大小（49.1KB/60.5KB），随后重新 pack 并审查 DELIVERY 以刷新证据绑定。"
-    }
-  ],
+  "finding_count": 0,
+  "findings": [],
   "attempts": [
     {
-      "target_hash": "sha256:5cc30db649f6ffff45fb4cee9ad12bab2cd1917ee83ae9ca9395c751e8bf5cd9",
+      "target_hash": "sha256:c93a270923efde8f3dba33c95f33ecf43229a145795035a6add1dff036ef838b",
       "verdict": "pass",
       "blocking_count": 0,
-      "finding_count": 1
+      "finding_count": 0
     }
   ],
   "provenance": {
@@ -30,17 +20,8 @@
     "template_version": "v4.0",
     "gate_bundle_sha256": "14d68127412c34bbb2e7f16caf486f30fc56a06de1e2cce2c6908167da9cf926",
     "node_version": "v24.21.0",
-    "timestamp": "2027-01-02T10:47:05.253Z"
+    "timestamp": "2027-01-02T10:59:10.194Z"
   },
-  "bundle_hash": "sha256:2d35f493e790f4a89b21bea3d0e2badeac19afc5566f45a9ea3e4155a8c88a89",
-  "bundle_size": 5,
-  "bundle_targets": [
-    "docs/tasks/rbac/rbac-task-audit-01-04-minor-remediation.md",
-    "docs/tasks/rbac/rbac-task-config-01-02-dict-minor-remediation.md",
-    "docs/tasks/rbac/rbac-task-config-02-02-param-minor-remediation.md",
-    "docs/testing/rbac/rbac-tr-v1.0.0-revised.md",
-    "docs/testing/rbac/rbac-20270102-bugs.md"
-  ],
   "review_policy": {
     "source": "file",
     "sessionIsolation": "enforce",
@@ -52,78 +33,67 @@
   },
   "session": {
     "author_session": "ses_d2a2d63f5ffe9PrmVBwkM2WflN",
-    "critic_session": "ses_d2a0715b4ffeqONb5zBTH9JTC2",
+    "critic_session": "ses_d29f75d69ffe5s1E3NMxKO6YsJ",
     "isolated": true
   },
   "standards_checked": [
     {
       "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.1 变更记录",
+      "verdict": "compliant",
+      "evidence": "目标 TASK frontmatter 为 version: v1.2，变更记录连续含 v1.0/v1.1/v1.2 且与当前版本一致；关联 DELIVERY v1.1 变更记录连续（v1.0/v1.1）；task-list v3.17 变更记录登记同步 TASK v1.2 与 DELIVERY v1.1 版本引用；lint 实测 exit 0 findings=0。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
       "clause": "### 4.3 变更流自上而下",
       "verdict": "compliant",
-      "evidence": "TR v1.3 frontmatter 含 version: v1.3、原文档版本: v1.2、变更来源: CR-20270102-008、替代文档: docs/.archive/20270101/docs/testing/rbac/rbac-tr-v1.0.0.md，含 change-map 表；旧 TR v1.2 以 rename 方式原样归档（git diff --cached --stat 显示 0 内容变更）；旧 docs/testing/rbac/rbac-bugs.md v1.3 未修改、按 CR 采用新增周期文件 rbac-20270102-bugs.md。"
+      "evidence": "目标 TASK frontmatter 变更来源为 CR-20270102-008，CR v1.2 §2 change-impact 登记该 TASK 为新增且当前 v1.2，§2 task-refs 仅引用 PRD/MOD/FEAT/TD/ADR/API/DB/UIUX 上游；TASK §1/§5 明确不改变 HTTP/OpenAPI/DDL/权限/审计/AC/FR，未反向改写上游或旧 TASK/DELIVERY/历史 JUnit/审查记录基线。"
     },
     {
       "standard": "docs/standards/testing-standard.md",
       "clause": "### 9.2 数据真实性",
       "verdict": "compliant",
-      "evidence": "统计与真实证据一致：TASK-AUDIT-01-04-junit.xml=111 suites/716 testcases/0 failure/error/skipped；TASK-AUDIT-01-04-frontend-junit.xml、TASK-CONFIG-01-02-junit.xml、TASK-CONFIG-02-02-junit.xml 均 95 suites/525 testcases/0 failure/error/skipped；E2E-RBAC-junit.xml 5 testcases/0 失败；TR §3 291 条 TC/§5 173 条 AC 表与归档 v1.2 逐项一致；trace --repo-root . --junit .sdlc/evidence exit 0、findings=0。注：TR 中“本地提交未推送/已审查留证”的非统计状态声明另见 findings。"
+      "evidence": "实测 JUnit .sdlc/evidence/TASK-CONFIG-01-02-junit.xml 为 95 suites/525 testcases/0 failure/0 error/0 skipped（含 DictRemediation.spec.ts 6 个用例）；红日志 red-target 为 5/5 failed、red-empty 为 1 failed/5 passed，绿日志 green 为 6/6 passed，日志行号与当前测试文件（新增 DictItemTable 导入后 +1 行）一致；DELIVERY §1/§5、BUG-RBAC-008/009/011 与 task-list §6 的 95 文件/525 用例统计一致且证据文件均存在。"
     },
     {
       "standard": "docs/standards/testing-standard.md",
       "clause": "### 8.4 回归范围",
       "verdict": "compliant",
-      "evidence": "BUG v1.1 的 BUG-RBAC-004 至 011 逐项给出复现步骤、预期/实际、修复任务、红阶段/直接绿日志与目标/全量回归、JUnit 证据及关闭状态；TR 记录目标测试（审计 12 文件/72 用例、config-dict 6/6、config-param 6/6）与全量前后端回归及 Playwright E2E 5/5 复跑证据；TASK §4/§6 要求真实退出码且纯覆盖分支如实直接绿。"
+      "evidence": "缺陷修复回归覆盖 100005 刷新（当前筛选排除目标、20,000 容量 itemValue 精确定位、第 52 页非法故兜底仅至第 51 页、未找到明确错误并刷新列表）、P09 右面板 aria-busy 与面板/行内/空态写按钮禁用/aria-busy/处理中态，并有全量 Vitest 95 文件/525 用例与 build 日志；c1e615c 相对父提交在 config-dict 下仅新增 DictRemediation.spec.ts，既有测试文件未修改；BUG-RBAC-008/009/011 关闭记录与红/绿日志及 JUnit 对应。"
     },
     {
-      "standard": "docs/standards/testing-standard.md",
-      "clause": "### 10.2 严重级别",
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.4 证据分级与可核对",
       "verdict": "compliant",
-      "evidence": "rbac-20270102-bugs.md 为每条缺陷记录严重级别及判定依据（BUG-RBAC-004/009/010/011 提示，BUG-RBAC-005/006/007/008 一般）；TR §4 汇总严重 1、一般 6、提示 4、合计 11 与旧 BUG 文件 BUG-RBAC-001/002/003 及新登记 004 至 011 一致，全部为已关闭且无遗留。"
-    },
-    {
-      "standard": "docs/standards/ui-ux-design-standard.md",
-      "clause": "### 6.5 消息提示",
-      "verdict": "compliant",
-      "evidence": "对照代码与测试：OperationAuditDetailDrawer.vue/LoginAuditDetailDrawer.vue 的 showCopyMessage 在 failed 分支直接 return，不启动 4000ms 定时器，失败提示为持久 role=alert；成功提示仍 4 秒关闭；AuditPanels.spec.ts 使用 fake timers 断言 4000ms 后失败提示仍在、成功提示 4 秒关闭；AuditExportDialog.vue loading 标题为“正在导出 CSV”匹配 UIUX-RBAC-001 C-A-11。"
+      "evidence": "TASK §4/§5/§6 要求真实退出码与证据归档且不得把未执行写成通过；DELIVERY §5 列出命令、真实退出码与证据路径，§4 如实将真实浏览器视觉走查/axe/人工读屏列为未执行沿用既有 G6 边界；本次只读复核 lint/docpack verify/trace 均 exit 0，stage-check G4 的 REVIEW-RESULT-STALE 与 G5 跨任务基线 scope diff/待审 DELIVERY 属审查流程尚未提交的预期状态（详见 coverage.gates），不构成文档伪造或虚报。"
     },
     {
       "standard": "docs/standards/frontend-coding-standard.md",
       "clause": "### 12.1 测试范围",
       "verdict": "compliant",
-      "evidence": "新增/修改测试真实挂载组件并通过 axios adapter 模拟网络：DictRemediation.spec.ts 6 用例覆盖 100005 刷新/20,000 容量/第 51 页兜底/未找到错误/aria-busy 与全部写按钮「处理中…」；ParamOverlays.spec.ts 6 用例覆盖固定文案与服务端 100005/160009 摘要聚焦；AuditPanels/AuditLogPage/AuditLogPageExport/AuditExportDialog 断言具体标题、role、store 状态、activeElement、scrollTo 与定时器边界；Vitest JUnit 95 suites/525 testcases 0 failure。"
-    },
-    {
-      "standard": "docs/standards/agent-collaboration-guideline.md",
-      "clause": "### 5.1 禁止事项",
-      "verdict": "deviation",
-      "evidence": "TR v1.3 :18 宣称本轮变更已“本地提交未推送”但 git status 显示全部未提交；:163 声称 CR/三份 TASK/DELIVERY 与 TR/BUG 均已审查并 review submit 留证，而 .sdlc/reviews/ 无 TR/BUG/DELIVERY 记录且 CR 记录哈希过期，stage-check G6 实测 exit 1。详见 findings。"
+      "evidence": "新增 DictRemediation.spec.ts 先红后绿，真实挂载 DictManagementPage/DictTypePanel/DictItemTable 并使用 axios adapter 模拟网络，断言精确请求参数（itemValue/pageNum/pageSize）、后续 PUT 提交 version=7 与最新标签/显示顺序、错误文案「目标资源不存在或已被删除，请刷新列表后重试。」、按钮 disabled/aria-busy/「处理中…」与 section aria-busy 属性；未只测 mock、未修改既有测试迁就缺陷。"
     }
   ],
   "verification_runs": [
     {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path <5 份目标文档逐一执行>",
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-config-01-02-dict-minor-remediation.md",
       "exit_code": 0,
-      "summary": "5 份目标文档 lint 全部 ok=true exitCode=0 findings=0 errors=0 warnings=0（每份约 40-43s）"
+      "summary": "sdlc-gate lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
     },
     {
-      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-04 / TASK-CONFIG-01-02 / TASK-CONFIG-02-02",
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-CONFIG-01-02",
       "exit_code": 0,
-      "summary": "三任务 docpack verify 均 exit 0：生成区/总计 63.6KB/76.8KB、49.1KB/60.5KB、33.5KB/42.6KB"
+      "summary": "docpack verify ok=true tasks=1 exitCode=0；OK docs/tasks/rbac/rbac-task-config-01-02-dict-minor-remediation.md [生成区 49.1KB / 总计 61KB]（文件 62499 字节，生成区 50305 字节 <64KB；manifest coverage complete=true）"
     },
     {
       "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence",
       "exit_code": 0,
-      "summary": "trace ok=true checked=113 findings=0 errors=0 warnings=0"
+      "summary": "trace ok=true exitCode=0 checked=113 findings=0 errors=0 warnings=0"
     },
     {
-      "command": "node -e <解析 .sdlc/evidence/TASK-AUDIT-01-04-junit.xml、TASK-AUDIT-01-04-frontend-junit.xml、TASK-CONFIG-01-02-junit.xml、TASK-CONFIG-02-02-junit.xml、TASK-DEPT-01-03-junit.xml、E2E-RBAC-junit.xml 的 testsuite/testcase 计数>",
+      "command": "PowerShell 解析 .sdlc/evidence/TASK-CONFIG-01-02-junit.xml 与目标文档哈希/生成区大小、git log/status 只读核对",
       "exit_code": 0,
-      "summary": "后端本轮 JUnit 111 suites/716 testcases/0 failure/error/skipped；前端三份 JUnit 各 95 suites/525 testcases/0 failure/error/skipped；历史 G6 109/676；E2E 5 testcases/0 失败；AuditExportLoginFailureIT 35 用例（含继承）、AuditExportStreamerLoginTest 5 用例、DictRemediation.spec.ts 6 用例均在 JUnit 中"
-    },
-    {
-      "command": "git status --short; git log --oneline -1; git diff --stat",
-      "exit_code": 0,
-      "summary": "HEAD=d4d515a；本轮 5 份目标文档及三份 DELIVERY/CR 等为未跟踪（??），9 个前端源码/测试文件为未暂存修改（M），旧 TR 为暂存 rename，无本轮本地提交"
+      "summary": "JUnit 95 suites/525 testcases/0 failure/0 error/0 skipped 且含 DictRemediation 6 用例；目标 sha256=c93a270923efde8f3dba33c95f33ecf43229a145795035a6add1dff036ef838b 与 pack 一致；HEAD=c1e615c、工作区干净、.sdlc/active-task.json 已清理；config-dict 生产改动仅 4 个 write_scope 源文件并新增 1 个测试文件"
     }
   ],
   "manual_review": null,
@@ -136,8 +106,21 @@
       "tests-evidence",
       "security-readability"
     ],
-    "notes": "已核对 §1/§2/§4/§5/§6、BUG-RBAC-008/009/011、UIUX-RBAC-001 v1.4 需读章节（2.1/2.3/4.2/4.3/5.4/7.1/7.2）、DB-RBAC-001 20,000 容量基线；基线 minor（DictItemTable 空态新增按钮、UIUX §2.1/§4.3 依据）已修复（§1/§4/§5/§6 与代码、red-empty 1/6 失败、green 6/6 通过；注意 docpack focused 投影仍按工具结构省略 4.3 正文但 §2.1 已投影且 §2 已声明 4.3）；仅关联 DELIVERY 存在旧版本/大小引用 minor。"
+    "conclusion": "目标 TASK v1.2 相对已通过 v1.1 仅更正 §5 约束表述（bugfix 计划 + new_test_files，既有测试不改、新增 DictRemediation.spec.ts，实际修复 4 个 P09 字典生产源文件）并补充 version/变更记录，与 CR-20270102-008 v1.2、计划 mode=bugfix/new_test_files、DELIVERY v1.1（依据 TASK v1.2、49.1KB/61KB）及实际代码/测试/证据一致；未发现 blocker/major/minor 正确性问题。",
+    "gates": {
+      "lint": "exit 0 findings=0",
+      "docpack_verify": "exit 0 生成区 49.1KB / 总计 61KB",
+      "trace": "exit 0 checked=113 findings=0",
+      "stage_check_G4": "exit 1 findings=1：REVIEW-RESULT-STALE（旧审查记录哈希 5cc30db6… 对应 v1.1，当前文档哈希 c93a2709… 为 v1.2；须提交本次新审查记录后刷新，属审查流程预期状态，非文档正确性缺陷）",
+      "stage_check_G5": "exit 1 findings=34：含 DELIVERY 尚无独立 Critic 记录（本次仅审查 TASK，DELIVERY 需另行 pack/审查），以及共享提交 c1e615c 内其他任务文件/TASK 自身相对基线触发的 TASK-SCOPE-DIFF/TASK-PLAN-MISMATCH（CR-20270102-008 三任务共享提交与基线对比所致，非本 TASK 写域越界；本任务实际代码改动严格位于 write_scope 4 生产文件 + config-dict 新增测试）"
+    },
+    "notes": "已核对目标文档全文（含 §3 生成区、§4/§5/§6/§7/§8/§9 与变更记录）、CR-20270102-008 v1.2、BUG 登记 rbac-20270102-bugs.md v1.1（BUG-RBAC-008/009/011）、计划 .sdlc/plans/TASK-CONFIG-01-02.json、DELIVERY v1.1、实际 4 个生产源文件与新增测试 DictRemediation.spec.ts、JUnit 证据、三份 g6 红/绿/增量红日志、task-list v3.17；确认 §5 已更正为 bugfix 计划 + new_test_files 与 4 个实际修复生产文件，DELIVERY 版本与体积摘要一致；未修改任何被审查文档、代码、计划或证据。",
+    "not_covered": [
+      "真实浏览器视觉走查/axe 与人工读屏未在本轮 Critic 只读范围单独执行（DELIVERY §4 已如实列为未执行并沿用既有 G6 边界）",
+      "后端测试未复跑（本任务无后端改动，CR-20270102-008 后端证据属其他任务 DELIVERY 范围）",
+      "stage-check G6 未运行（本次目标为 TASK G4/G5 就绪与交付证据一致性审查）"
+    ]
   },
-  "prev_record_hash": "sha256:97980ee72059b84571c4d1363f55a0276f41757083773bbcf1b2174f8dad5e14",
-  "record_hash": "sha256:7215a3866b9593363739f435f03f44af521d16aafb6fa1144b0821772ef7d074"
+  "prev_record_hash": "sha256:432709285a772dca88271f67ff3bcae4b51cb7ddc98905e3fedf6efe58f3ae09",
+  "record_hash": "sha256:d3d550aa13e3cb15e863918dcfd04116306e48d9f5674ac8f0598056e558de82"
 }

@@ -1,0 +1,289 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-config-01-02-delivery.md",
+  "target_hash": "sha256:c127c18dbe2c7c838da2b4686e0fe534368b0302e958f058895829578e4d200f",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:c127c18dbe2c7c838da2b4686e0fe534368b0302e958f058895829578e4d200f",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "14d68127412c34bbb2e7f16caf486f30fc56a06de1e2cce2c6908167da9cf926",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T11:00:28.211Z"
+  },
+  "bundle_hash": "sha256:37a79dff8edec7d2257c0a5fe3f672e506486f0748ff0efd9763242c2bd4d59b",
+  "bundle_size": 3,
+  "bundle_targets": [
+    "docs/tasks/rbac/rbac-task-audit-01-04-delivery.md",
+    "docs/tasks/rbac/rbac-task-config-01-02-delivery.md",
+    "docs/tasks/rbac/rbac-task-config-02-02-delivery.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2a2d63f5ffe9PrmVBwkM2WflN",
+    "critic_session": "ses_d29f75d68ffeosh43lvlZ4rmCM",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 12.1 测试范围",
+      "verdict": "compliant",
+      "evidence": "修改的组件/状态逻辑均有真实 Vitest 组件测试：AuditExportDialog.spec.ts、AuditPanels.spec.ts、AuditLogPage.spec.ts、AuditLogPageExport.spec.ts、DictRemediation.spec.ts（6 用例）、ParamOverlays.spec.ts（6 用例）经 axios adapter 挂载真实组件；红阶段日志 TASK-AUDIT-01-04-red-target.log 5 失败、TASK-CONFIG-01-02-red-target.log 5/5 失败与 red-empty-target.log 1/6 失败、TASK-CONFIG-02-02-red-target.log 1/6 失败均为真实断言失败；绿阶段目标 72/72、6/6、6/6 通过；三份前端 JUnit 均 95 suites/525 testcases/0 failure/error/skipped。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 12.3 模拟对象与断言",
+      "verdict": "compliant",
+      "evidence": "测试仅 mock 网络（axios adapter）、定时器、剪贴板等外部边界；断言针对可见结果与公开输出：AuditExportDialog 断言标题文本「正在导出 CSV」，AuditPanels 断言 role=alert 在 4000ms 后仍存在、role=status 在 3999/4000ms 边界关闭、document.activeElement 与 window.scrollTo(120,340) 参数，AuditLogPage 断言 store.$reset 后 ready/list/fullAccountOpen/exportErrorCode 等公开状态与重新加载请求次数，DictRemediation 断言请求 params（itemValue/pageNum/pageSize）与 PUT version=7，ParamOverlays 断言 form-error-summary 文本/焦点/输入保留。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 11.5 动态内容通知",
+      "verdict": "compliant",
+      "evidence": "OperationAuditDetailDrawer.vue:170 与 LoginAuditDetailDrawer.vue:138 使用 :role=\"copyFailed ? 'alert' : 'status'\"，失败提示持久且可手动关闭、成功提示 role=status 4 秒关闭；AuditLogPage.vue:114 导出轻提示 role=status；AuditExportDialog.vue 进度标题按 loading 切换为「正在导出 CSV」；DictItemPanel.vue:73 右面板 :aria-busy=\"loading || submitting ? 'true' : undefined\"，行内/面板/空态写按钮提交中 disabled/aria-busy/「处理中…」。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "### 6.5 消息提示",
+      "verdict": "compliant",
+      "evidence": "需要用户处理的复制失败提示已改为不自动消失的持久 role=alert（showCopyMessage 失败分支直接 return 不启动 4000ms 定时器），成功提示保持 4 秒自动关闭；导出成功轻提示重入后重新计时 4 秒并在卸载清理；参数编辑状态只读提示与 UIUX-RBAC-001 v1.4 §5.4 C-PARAM-02 固定文案逐字一致；UIUX §2.3 与 C-PARAM-02 的重复表述差异已在 CR-20270102-008 与 DELIVERY §3 登记且未改上游基线。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "实测统计与交付说明一致：TASK-AUDIT-01-04-junit.xml=111 suites/716 testcases/0 failure/error/skipped；TASK-AUDIT-01-04-frontend-junit.xml、TASK-CONFIG-01-02-junit.xml、TASK-CONFIG-02-02-junit.xml 均 95 suites/525 testcases/0 failure/error/skipped；三任务红/绿/增量红/直接绿日志与全量日志真实留存；历史 TASK-AUTH-01-01-junit.xml 与基线 d4d515a 内容哈希相同（git hash-object 均为 f3bbe2332e2a018dbf325db07d3e4c9bd9135576，diff 0 行），未被改写。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 8.4 回归范围",
+      "verdict": "compliant",
+      "evidence": "缺陷修复回归覆盖关联用例（审计 12 文件/72 用例、config-dict 6/6、config-param 6/6）、全量前端 Vitest 95 文件/525 用例、前端 build 与后端 clean verify/test 111 suites/716 testcases，并保留既有 G6 E2E 5/5 与 axe 30 次扫描 0 违规证据（E2E-RBAC-junit.xml/a11y-report.json）；三份 DELIVERY §4 如实列明本轮未单独执行真实浏览器/axe/人工读屏与 E2E；BUG v1.1 逐项登记红/直接绿与关闭验证证据。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "三份 DELIVERY §5 均列出真实命令、退出码与证据路径（docpack/红绿目标/全量 JUnit/build/后端 verify+test/聚合脚本），本轮实际复跑 docpack verify（63.6KB/76.8KB、49.1KB/61KB、33.5KB/42.6KB）、三份 DELIVERY lint 带对应 JUnit 与 trace 全部 exit 0/findings 0；stage-check G4/G5 行分别写「以门禁实测为准」「独立 Critic 通过并 review submit 后复跑」，未预填通过；未执行项在 §4 如实披露。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "上一轮两份 DELIVERY minor 已关闭：rbac-task-config-01-02-delivery.md v1.1 依据更新为当前 TASK-CONFIG-01-02 v1.2（兼含 v1.2 修订后当前实测生成区 49.1KB/总计 61KB），docpack verify --task TASK-CONFIG-01-02 实测完全一致；rbac-task-config-02-02-delivery.md v1.1 依据更新为当前 TASK-CONFIG-02-02 v1.1 且实测 33.5KB/42.6KB 一致；三份 DELIVERY 的 target_hash 与 pack 一致；旧 TR v1.2 以 100% 相同内容 rename 归档 docs/.archive/20270101/docs/testing/rbac/rbac-tr-v1.0.0.md，旧 rbac-bugs.md v1.3 未修改，无基线原地改写。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "### 4.1 存储",
+      "verdict": "compliant",
+      "evidence": "本轮改动仅涉及审计前端交互/测试、字典刷新定位与按钮状态、参数固定文案及后端测试；git diff 无凭据、密钥或真实敏感数据，测试使用构造账号（zhangsan/admin 等）与构造令牌（expired-token），未修改认证/授权/脱敏/审计生产规则；100002 仅清理内存态与 Pinia store 并跳转登录；后端新增测试使用 Mockito spy/MutableClock，无明文凭据入库。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "### 11.5 断言要求",
+      "verdict": "compliant",
+      "evidence": "AuditExportStreamerLoginTest 5 个方法均断言具体值：Content-Type text/csv、Content-Disposition attachment; filename=\"login-logs.csv\"、body 行数 202 与完整首行/表头、调用次数 findExportBatch(...,300)、异常类型 AuditExportAbortedException 且消息含「超时」；AuditExportLoginFailureIT 断言 status=200、Content-Disposition、capturedQueryTimeout=300、activeConnections=baseline、审计记录 operationType=EXPORT/targetType=AUDIT_LOG/resultStatus=FAILURE/failureReason 含「超时」、输出不含 P1-ALERT；JUnit 中 AuditExportStreamerLoginTest 5/5、AuditExportLoginFailureIT 35/35（含链上 34 个既有继承用例+1 新增）通过。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-audit-01-04-delivery.md --junit .sdlc/evidence/TASK-AUDIT-01-04-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0（duration=45693ms），DELIVERY 与 111 suites/716 testcases JUnit 证据绑定通过。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-config-01-02-delivery.md --junit .sdlc/evidence/TASK-CONFIG-01-02-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0（duration=45835ms），DELIVERY 与 95 suites/525 testcases JUnit 证据绑定通过。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-config-02-02-delivery.md --junit .sdlc/evidence/TASK-CONFIG-02-02-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0（duration=46287ms），DELIVERY 与 95 suites/525 testcases JUnit 证据绑定通过。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-04; node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-CONFIG-01-02; node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-CONFIG-02-02",
+      "exit_code": 0,
+      "summary": "三任务均 ok=true exitCode=0：TASK-AUDIT-01-04 生成区 63.6KB/总计 76.8KB、TASK-CONFIG-01-02 生成区 49.1KB/总计 61KB、TASK-CONFIG-02-02 生成区 33.5KB/总计 42.6KB，与三份 DELIVERY 记载完全一致。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=113 findings=0 errors=0 warnings=0（duration=37122ms）。"
+    },
+    {
+      "command": "node -e \"const fs=require('fs');for(const f of process.argv.slice(1)){const s=fs.readFileSync(f,'utf8');console.log(f,'suites='+(s.match(/<testsuite /g)||[]).length,'cases='+(s.match(/<testcase /g)||[]).length,'failure='+(s.match(/<failure/g)||[]).length,'error='+(s.match(/<error/g)||[]).length,'skipped='+(s.match(/<skipped/g)||[]).length)}\" .sdlc/evidence/TASK-AUDIT-01-04-junit.xml .sdlc/evidence/TASK-AUDIT-01-04-frontend-junit.xml .sdlc/evidence/TASK-CONFIG-01-02-junit.xml .sdlc/evidence/TASK-CONFIG-02-02-junit.xml",
+      "exit_code": 0,
+      "summary": "TASK-AUDIT-01-04-junit.xml：111 suites/716 cases/0 failure/0 error/0 skipped；三份前端 JUnit 各 95 suites/525 cases/0 failure/0 error/0 skipped；后端 JUnit 中 AuditExportLoginFailureIT 35 用例、AuditExportStreamerLoginTest 5 用例；backend/target/surefire-reports 现有 111 个 TEST-*.xml。"
+    },
+    {
+      "command": "Get-FileHash -Algorithm SHA256 docs/tasks/rbac/rbac-task-audit-01-04-delivery.md,docs/tasks/rbac/rbac-task-config-01-02-delivery.md,docs/tasks/rbac/rbac-task-config-02-02-delivery.md; git diff d4d515a HEAD -- .sdlc/evidence/TASK-AUTH-01-01-junit.xml; git hash-object .sdlc/evidence/TASK-AUTH-01-01-junit.xml; git show d4d515a:.sdlc/evidence/TASK-AUTH-01-01-junit.xml | git hash-object --stdin",
+      "exit_code": 0,
+      "summary": "三份目标文档 sha256 与 pack 中 target_hash 完全一致（b715ffdc…、c127c18d…、621b1de5…）；历史 TASK-AUTH-01-01-junit.xml 与 d4d515a 基线哈希相同（f3bbe2332e2a018dbf325db07d3e4c9bd9135576）、diff 0 行，未被本轮改写。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-CONFIG-01-02",
+    "base_commit": "d4d515a748de90df7ee40627c04d8d5b9194981a",
+    "changed_files": [
+      "backend/src/test/java/com/riccon/rbac/audit/AuditExportLoginFailureIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportStreamerLoginTest.java",
+      "docs/.archive/20270101/docs/testing/rbac/rbac-tr-v1.0.0.md",
+      "docs/00-governance/changes/cr-20270102-008-g5-g6-minor-remediation.md",
+      "docs/00-governance/traceability-matrix.md",
+      "docs/tasks/rbac/rbac-task-audit-01-04-delivery.md",
+      "docs/tasks/rbac/rbac-task-audit-01-04-minor-remediation.md",
+      "docs/tasks/rbac/rbac-task-config-01-02-delivery.md",
+      "docs/tasks/rbac/rbac-task-config-01-02-dict-minor-remediation.md",
+      "docs/tasks/rbac/rbac-task-config-02-02-delivery.md",
+      "docs/tasks/rbac/rbac-task-config-02-02-param-minor-remediation.md",
+      "docs/tasks/rbac/task-list.md",
+      "docs/testing/rbac/rbac-20270102-bugs.md",
+      "docs/testing/rbac/rbac-tr-v1.0.0-revised.md",
+      "docs/testing/rbac/rbac-tr-v1.0.0.md",
+      "frontend/src/views/audit/AuditExportDialog.vue",
+      "frontend/src/views/audit/AuditLogPage.vue",
+      "frontend/src/views/audit/LoginAuditDetailDrawer.vue",
+      "frontend/src/views/audit/OperationAuditDetailDrawer.vue",
+      "frontend/src/views/config/dict/DictItemPanel.vue",
+      "frontend/src/views/config/dict/DictItemTable.vue",
+      "frontend/src/views/config/dict/DictTypePanel.vue",
+      "frontend/src/views/config/dict/useDictWriteActions.ts",
+      "frontend/src/views/config/param/ParamFormDrawer.vue",
+      "frontend/tests/unit/audit-export/AuditExportDialog.spec.ts",
+      "frontend/tests/unit/audit-export/AuditLogPageExport.spec.ts",
+      "frontend/tests/unit/audit/AuditLogPage.spec.ts",
+      "frontend/tests/unit/audit/AuditPanels.spec.ts",
+      "frontend/tests/unit/config-dict/DictRemediation.spec.ts",
+      "frontend/tests/unit/config-param/ParamOverlays.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AuditExportLoginFailureIT.java",
+        "sha256": "sha256:4bd85f4aa419524f9b342e245b721b7ce3fe298347670df9fb566589fb678fc3"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportStreamerLoginTest.java",
+        "sha256": "sha256:b1815704162e31b93b8ab4fb93e450853baea23f06d970f7cfa07f0b95ecaf83"
+      },
+      {
+        "path": "frontend/src/views/audit/AuditExportDialog.vue",
+        "sha256": "sha256:d231f85fc03628438d73947d14a8074a5a4632a183cd905a3d5ac14d78579bbf"
+      },
+      {
+        "path": "frontend/src/views/audit/AuditLogPage.vue",
+        "sha256": "sha256:b12225c9b7e6b3b38976e20e069c180798ef17f82a89ff4d805fc05c1f6eae8e"
+      },
+      {
+        "path": "frontend/src/views/audit/LoginAuditDetailDrawer.vue",
+        "sha256": "sha256:b18d176ae5da2db71ec02375d2a2b48c9fcd186991c1b8c98ae9aa50b21b06fe"
+      },
+      {
+        "path": "frontend/src/views/audit/OperationAuditDetailDrawer.vue",
+        "sha256": "sha256:3ae42a2331b9a9a9501f1bd7ccc45ade4f3c2bf22ca2c228907a3a995d716ca0"
+      },
+      {
+        "path": "frontend/src/views/config/dict/DictItemPanel.vue",
+        "sha256": "sha256:322daeab53115724cdd0c81de518f63a9b2ea4373f4a5e989dbb43a3e9e9a351"
+      },
+      {
+        "path": "frontend/src/views/config/dict/DictItemTable.vue",
+        "sha256": "sha256:232de2cbcd44355d39922ec942f1cbfe802e7ef68e61bf5007463593ddba4773"
+      },
+      {
+        "path": "frontend/src/views/config/dict/DictTypePanel.vue",
+        "sha256": "sha256:53fa1260ea49706039e8dc0e4909cb1f7b11e4e2f3f71b2b712083785584c4e2"
+      },
+      {
+        "path": "frontend/src/views/config/dict/useDictWriteActions.ts",
+        "sha256": "sha256:d15402e895df0f117090ab253508996ddcadf5e1c70b2be7eab0158e1057ab6f"
+      },
+      {
+        "path": "frontend/src/views/config/param/ParamFormDrawer.vue",
+        "sha256": "sha256:66c1c34bd10bfb5a4c6b0ddb8d07d11df2c67834516e705015e45b132c54f464"
+      },
+      {
+        "path": "frontend/tests/unit/audit-export/AuditExportDialog.spec.ts",
+        "sha256": "sha256:a077b7058e455db0510fc8f444130c3b004982dcb2faa8281d58bf913f72d014"
+      },
+      {
+        "path": "frontend/tests/unit/audit-export/AuditLogPageExport.spec.ts",
+        "sha256": "sha256:000bb518e0e5e1ade202a8a4100cdd2b2ba62263e62894ff3f18db18b776dd5b"
+      },
+      {
+        "path": "frontend/tests/unit/audit/AuditLogPage.spec.ts",
+        "sha256": "sha256:c53c175a2f087a0ba7644ee29bbb40fb9c21a85d0a6259688be382862dbaa40f"
+      },
+      {
+        "path": "frontend/tests/unit/audit/AuditPanels.spec.ts",
+        "sha256": "sha256:fce835cc64168906bda6261fdbda95b039b49543fe58edecb9a3bcf3f4575ad2"
+      },
+      {
+        "path": "frontend/tests/unit/config-dict/DictRemediation.spec.ts",
+        "sha256": "sha256:1553c6a2113cf2149c514f76c3cae32f610979d9f8ca6898dda8819df085168f"
+      },
+      {
+        "path": "frontend/tests/unit/config-param/ParamOverlays.spec.ts",
+        "sha256": "sha256:590237d07f3c455008b5f1b42f36368f98a7c95f6153ea945d33ebcfb304b7b4"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-CONFIG-01-02-junit.xml",
+        "sha256": "sha256:d69d585b87c1155c8de3c00b1c7f7c77ea495e4e89dac2afcf60aed6179dc6e3"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-CONFIG-01-02.json",
+    "plan_hash": "sha256:60f4f45f6013a9f456696005efa9797c1c92a04a4f583b50241cd98c4fb0f68d",
+    "plan_files": [
+      "docs/tasks/rbac/rbac-task-config-01-02-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "docs/testing/rbac/rbac-20270102-bugs.md",
+      "frontend/src/views/config/dict/DictItemPanel.vue",
+      "frontend/src/views/config/dict/DictItemTable.vue",
+      "frontend/src/views/config/dict/DictTypePanel.vue",
+      "frontend/src/views/config/dict/useDictWriteActions.ts"
+    ]
+  },
+  "evidence_hash": "sha256:261429900e3f6b6fc6e17a6094c864f11b44b7b8c995c37dddc7652c675913de",
+  "coverage": {
+    "dimensions": [
+      "spec-correctness",
+      "consistency-traceability",
+      "api-db-uiux",
+      "implementation-correctness",
+      "tests-evidence",
+      "security-readability"
+    ],
+    "summary": "核对 TASK-CONFIG-01-02 v1.2、计划（bugfix + new_test_files）、useDictWriteActions.ts 精确 itemValue 查询与 51 页兜底/未找到错误、P09 三组件 aria-busy/处理中/disabled、DictRemediation.spec.ts 6 用例、红 5/5/增量红 1/6/绿 6/6 日志与 95/525 JUnit；上一轮 minor（TASK 旧版本 v1.0 与 38.1KB/48.6KB 体积）已关闭，当前依据 v1.2 与实测 49.1KB/61KB 完全一致；未发现正确性问题。",
+    "not_covered": [
+      "未重新执行真实浏览器/axe 与人工读屏（DELIVERY §4 已如实声明）",
+      "未重跑前端全量 Vitest/build（本轮以三份 95/525 JUnit、全量日志与 build 日志及 lint/docpack/trace 实测核对）"
+    ]
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:c70bad3778921297e99204cb85b3a8a70d978811535118fbe418ce473ebed8eb"
+}
