@@ -1,4 +1,5 @@
 import type { MenuTreeNode } from '@/api/authz';
+import { auditRoutes } from '@/router/modules/audit';
 import { authSessionRoutes } from '@/router/modules/auth-session';
 import { deptRoutes } from '@/router/modules/dept';
 import { menuRoutes } from '@/router/modules/menu';
@@ -21,6 +22,7 @@ const ROUTE_GROUPS: RouteRecordRaw[][] = [
   deptRoutes,
   authSessionRoutes,
   securityPolicyRoutes,
+  auditRoutes,
 ];
 
 function normalizePath(path: string): string {

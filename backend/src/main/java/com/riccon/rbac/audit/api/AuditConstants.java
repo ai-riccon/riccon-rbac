@@ -14,6 +14,7 @@ public final class AuditConstants {
     public static final int RESULT_FAILURE = 2;
 
     public static final int MODULE_AUTH = 1;
+    public static final int MODULE_AUDIT = 7;
     public static final int OPERATION_CREATE = 1;
     public static final int OPERATION_UPDATE = 2;
     public static final int OPERATION_DELETE = 3;

@@ -12,6 +12,7 @@ import {
 import { apiClient, setUnauthorizedHandler } from '@/api/http';
 import AdminLayout from '@/layout/AdminLayout.vue';
 import { firstVisibleLeafRoute } from '@/layout/navigation';
+import { auditRoutes } from '@/router/modules/audit';
 import { authLoginRoutes } from '@/router/modules/auth-login';
 import { authSessionRoutes } from '@/router/modules/auth-session';
 import { deptRoutes } from '@/router/modules/dept';
@@ -85,6 +86,7 @@ export const routes: RouteRecordRaw[] = [
       ...deptRoutes,
       ...authSessionRoutes,
       ...securityPolicyRoutes,
+      ...auditRoutes,
       ...forbiddenRoutes,
     ],
   },

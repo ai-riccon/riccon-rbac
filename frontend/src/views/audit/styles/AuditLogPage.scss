@@ -1,0 +1,59 @@
+.audit-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ric-space-16);
+  padding: var(--ric-space-24);
+  color: var(--ric-color-text-primary);
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ric-space-4);
+
+    h1 {
+      margin: 0;
+      font-size: var(--ric-font-size-24);
+      font-weight: var(--ric-font-weight-semibold);
+      line-height: var(--ric-line-height-heading);
+    }
+
+    p {
+      margin: 0;
+      color: var(--ric-color-text-secondary);
+      font-size: var(--ric-font-size-14);
+      line-height: var(--ric-line-height-body);
+    }
+  }
+
+  &__banner {
+    margin: 0;
+    padding: var(--ric-space-8) var(--ric-space-12);
+    border-radius: var(--ric-radius-sm);
+    background: var(--ric-color-info-subtle);
+    color: var(--ric-color-info-text);
+    font-size: var(--ric-font-size-12);
+  }
+
+  &__tabs {
+    display: flex;
+    gap: var(--ric-space-4);
+    border-bottom: var(--ric-border-width) solid var(--ric-color-border-default);
+
+    button {
+      min-height: var(--ric-control-height);
+      padding: 0 var(--ric-space-16);
+      border: 0;
+      border-bottom: var(--ric-nav-indicator-width) solid transparent;
+      background: transparent;
+      color: var(--ric-color-text-secondary);
+      font: inherit;
+      cursor: pointer;
+
+      &.is-active {
+        border-bottom-color: var(--ric-color-primary-default);
+        color: var(--ric-color-text-primary);
+        font-weight: var(--ric-font-weight-semibold);
+      }
+    }
+  }
+}

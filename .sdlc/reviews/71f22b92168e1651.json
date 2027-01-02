@@ -1,0 +1,929 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-audit-01-01-delivery.md",
+  "target_hash": "sha256:38dc6bded582c878d67888a91578becdc1109f2523743af7ac429d43a09c5aea",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 3,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "frontend/src/views/audit/OperationAuditDetailDrawer.vue:40-49,58-60；frontend/src/views/audit/LoginAuditDetailDrawer.vue:56-65,74-76",
+      "summary": "复制失败提示仍按 4 秒自动关闭，不符合 UIUX-RBAC-001 §2.1/§4.3 与《UI/UX 设计规范》6.5 对需要用户处理的失败信息使用持久 alert（不自动消失）的要求。",
+      "evidence": "两个详情抽屉的 showCopyMessage 对成功与失败共用 4000ms setTimeout（OperationAuditDetailDrawer.vue:40-49、LoginAuditDetailDrawer.vue:56-65），失败时仅把 role 设为 alert（OperationAuditDetailDrawer.vue:163-172、LoginAuditDetailDrawer.vue:131-140），4 秒后即清空。docs/design/rbac/rbac-uiux-001-admin-console.md:97 与 430 明确「轻提示 4 秒自动关闭且可手动关闭；页内持久提示（错误、无权限、部分失败）不自动消失」；docs/standards/ui-ux-design-standard.md 6.5 要求「需要用户处理的信息必须使用对话框或页内提示，不得使用自动消失的提示」。frontend/tests/unit/audit/AuditPanels.spec.ts:155-159 仅断言失败文案出现，未验证其持续性。",
+      "suggestion": "将复制失败提示改为持久 alert（失败分支不启动自动关闭定时器，保留手动关闭按钮，关闭抽屉/卸载时清理），仅成功提示保持 4 秒自动消失；补充 fake timers 用例断言失败提示 4 秒后仍可见。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "tests-evidence",
+      "location": "frontend/src/views/audit/useAuditOverlayFocus.ts:57-60,96-102；frontend/tests/unit/audit/AuditPanels.spec.ts:189-251",
+      "summary": "新增共享焦点 hook 的「Esc 仅最上层覆盖层关闭」与滚动位置恢复分支没有 Vitest 断言，现有测试只覆盖单覆盖层 Esc 与 body overflow 恢复。",
+      "evidence": "useAuditOverlayFocus.ts:57-60 通过 overlayStack[overlayStack.length - 1] !== token 实现仅顶层响应 Esc；96-102 在关闭时比对并调用 window.scrollTo 恢复滚动位置。AuditPanels.spec.ts:189-251 的三个焦点用例每次只打开一个覆盖层，未构造详情抽屉与完整账号弹窗同时打开后连续 Esc 的场景，也未设置 window.scrollX/Y 或断言 scrollTo 被调用；DELIVERY 第 38 行以 pnpm --dir frontend test 作为「弹窗/抽屉打开聚焦、Tab 循环、Esc 关闭、关闭焦点返回与滚动恢复」的验证证据。",
+      "suggestion": "补充嵌套覆盖层用例：打开详情抽屉后再打开完整账号弹窗，首次 Esc 仅关闭弹窗并把焦点返回抽屉内触发按钮，第二次 Esc 才关闭抽屉；另设置滚动位置并断言关闭后调用 window.scrollTo 恢复原位置。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "implementation-correctness",
+      "location": "frontend/src/views/audit/AuditLogPage.vue:31-50；frontend/src/stores/audit.ts:222-231,259-265,359-365,444-483；frontend/src/stores/auth.ts:36-43",
+      "summary": "100002 跳转登录后未重置 audit Pinia store；重新登录返回保留的 /audit 地址时，操作/登录列表因 ready=true 不会重新加载而停留在旧错误态，完整账号 100002 场景还会重新弹出残留错误弹窗。",
+      "evidence": "AuditLogPage.vue:31-38 的 redirectToLogin 仅调用 authStore.signOut()/authzStore.reset() 与 router.replace('/login?redirect=' + fullPath)，未清理 useAuditStore()；auth.ts:36-43 的 signOut 不重置 audit store；LoginPage.vue:153-157 登录后 router.push(redirect) 回到 /audit；stores/audit.ts:222-231 的 ensureOperationLogs/ensureLoginLogs 仅在 !ready 时加载，而失败路径的 finally（259-265、359-365）已置 ready=true；openFullAccount 写入的 fullAccountOpen/fullAccountError/fullAccountErrorCode（444-483）只在 closeFullAccount 清除。现有测试（AuditLogPage.spec.ts:196-215、auditApi.spec.ts:94-104）只断言即时跳转与清令牌，未验证重新登录返回后的页面状态。",
+      "suggestion": "在 100002 处理或退出登录时重置 audit store（如 redirectToLogin 中调用 useAuditStore().$reset() 或统一登出清理），并补充「100002 → 登录 → 返回 /audit 自动重新加载且无残留弹窗/错误」的测试。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:38dc6bded582c878d67888a91578becdc1109f2523743af7ac429d43a09c5aea",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 3
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T01:36:27.147Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2c513fc5ffex2QXnRV69Uoqk1",
+    "critic_session": "ses_d2c01a529ffeEX6DW7iWokpxSN",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY v1.1 §2 已改用总行数口径（实测 stores/audit.ts 485、api/audit.ts 279、auditFormat.ts 210、useAuditOverlayFocus.ts 125，组件最大 OperationAuditPanel 187/LoginAuditPanel 186/OperationAuditDetailDrawer 177，均与文档一致）；未执行的 11.6 可访问性验证在 §2 标为「部分偏离」并在 §3 偏差 6、§4 如实登记；§5 命令/退出码与真实日志、JUnit（94 suites/555 testcases 0 failure/error/skipped）及本次实跑 pnpm --dir frontend test（76 文件/420 用例）一致，未把未验证项写成通过。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "pack changed_files=86 与计划 files=80 对比为少 1 个未创建文件 frontend/src/views/audit/AuditDetailDrawer.vue、多 7 个文件（OperationLogQuery.java、LoginLogQuery.java、OperationLogQueryServiceTest.java、LoginLogQueryServiceTest.java、OperationAuditDetailDrawer.vue、LoginAuditDetailDrawer.vue、useAuditOverlayFocus.ts），均已在 DELIVERY §3 偏差 2 登记；全部改动路径落在 TASK v1.2 write_scope/doc_scope 内（脚本核对 outside scope 为空），无受保护路径/模板/门禁/契约改动。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "1.4 Agent 生成代码的要求",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §1/§2 与本次核对显示仅改动任务写域内文件，未改 frontend/package.json 与锁文件，未新增依赖；源码检索无 any/@ts-ignore/@ts-expect-error/console.log/debugger；实跑 pnpm --dir frontend test exit 0（76 文件/420 用例）与 pnpm --dir frontend build exit 0（2004 modules，生成 AuditLogPage-tQ3qa0PT.js 独立分包，与既有构建日志一致）。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "2.2 文件规模",
+      "verdict": "compliant",
+      "evidence": "Node 统计总行数：stores/audit.ts=485（≤500，旧 506 行问题已修复）、api/audit.ts=279、auditFormat.ts=210、useAuditOverlayFocus.ts=125、router/index.ts=168、layout/navigation.ts=164；组件最大 OperationAuditPanel.vue=187、LoginAuditPanel.vue=186、OperationAuditDetailDrawer.vue=177（均≤300）；views/audit 直接文件 13 个（另 styles 子目录 4 个）≤20；所有改动文件无超限，DELIVERY §2 第 38 行数字与实测一致。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.1 统一请求模块",
+      "verdict": "compliant",
+      "evidence": "列表查询经 api/http.ts 的 request()（api/audit.ts:203-215），完整账号 POST 位于接口模块 api/audit.ts:220-279 并经 api/http.ts 导出的 apiClient 发起，组件内无裸请求/硬编码地址（检索 views/audit 无 axios/fetch/接口路径）。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.2 请求与响应处理",
+      "verdict": "deviation",
+      "evidence": "frontend/src/api/audit.ts:220-279 对 POST /v1/audit/full-accounts 手工构造 Authorization/X-Trace-Id/Content-Type 并自行解包信封，未复用 request() 的统一注入与解包；因该接口按 API-RBAC-007-05 豁免 Idempotency-Key 且 http.ts 不在 TASK v1.2 write_scope，DELIVERY §3 偏差 7 已登记原因、处理、验证与回滚，并补充 100002 时 clearMemoryToken() 与页面跳转；属已登记偏离，非阻断。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.3 加载、失败与竞态",
+      "verdict": "compliant",
+      "evidence": "stores/audit.ts:232-265、332-365 使用 requestSeq、444-483 使用 fullAccountSeq 忽略旧响应/关闭后迟到响应；frontend/tests/unit/audit/auditStore.spec.ts:151-202 覆盖操作审计乱序响应、完整账号旧响应与关闭后迟到响应；面板提供加载/失败/重试/空态；实跑 pnpm --dir frontend test 420 用例通过。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "8.6 鉴权与敏感信息",
+      "verdict": "compliant",
+      "evidence": "frontend/src/api/audit.ts:257-268 对 100002 调用 clearMemoryToken() 并抛出业务异常；AuditLogPage.vue:31-50 监听 operation/login/fullAccount 的 100002，清理 auth/authz 并 router.replace 到 /login?redirect=<current.fullPath>；auditApi.spec.ts:94-104 断言令牌清空，AuditLogPage.spec.ts:196-215 断言跳转 /login 且 redirect=/audit；代码/日志无密码、令牌、密钥输出；重新登录后的残留 store 状态为 minor finding，不影响即时鉴权失败处理。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.2 键盘操作与焦点",
+      "verdict": "compliant",
+      "evidence": "useAuditOverlayFocus.ts:24-125 实现打开 nextTick 聚焦容器、Tab 前后循环（31-55）、overlayStack 控制 Esc 仅最上层关闭（57-69）、关闭后焦点返回触发元素（103-107）与滚动/overflow 恢复（78-80,95-102）；OperationAuditDetailDrawer.vue:68/84-90、LoginAuditDetailDrawer.vue:84/91-98、AuditFullAccountDialog.vue:19/24-32 均绑定该 hook；AuditPanels.spec.ts:189-251 覆盖打开聚焦、Tab 循环、Esc 关闭与焦点返回（嵌套 Esc/滚动恢复分支缺测见 minor finding）。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.6 可访问性验证",
+      "verdict": "deviation",
+      "evidence": "规范要求交付前完成键盘完整操作与可访问性自动检查（必须）；DELIVERY §2 第 38 行已将前端规范结论改为「部分偏离」，§3 偏差 6 记录条款 11.6、原因（无 Playwright/axe 且依赖与配置不在写域）、影响、G6/上线前补齐并归档结果后关闭的条件，§4 列为未执行；本次审查未发现真实浏览器全量键盘走查或 axe/读屏结果，故如实记为 deviation，不阻断本次交付说明自检真实性的整改闭合。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.2 组件测试",
+      "verdict": "deviation",
+      "evidence": "AuditPanels.spec.ts/AuditLogPage.spec.ts 渲染真实 Vue 组件，仅模拟 apiClient adapter 与 navigator.clipboard，覆盖筛选、分页、170002、复制成功/失败、焦点、100002 等；实跑 76 文件/420 用例通过（audit 6 文件 33 用例）。但 useAuditOverlayFocus 的嵌套覆盖层 Esc 仅关最上层（57-60）与 scrollTo 恢复（96-102）两个交互分支尚无断言，不满足检查要点「每个交互分支和渲染分支是否有用例」，见 minor finding。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.4 接口测试",
+      "verdict": "compliant",
+      "evidence": "backend/target/surefire-reports 核实 AuditApiIT 24 用例、Api007AuditContractTest 1 用例、AuditPartitionIT 2 用例，0 failure/error；覆盖未认证/无权限/参数非法/时间倒置/偏移超限/游标非法/脱敏/完整账号成功与无权限/100008 故障注入等；.sdlc/review-packs/TASK-AUDIT-01-01-green-backend-test.log 显示真实 Testcontainers MySQL 8.4 与 Redis 7.4-alpine 启动。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "3.5 集成测试",
+      "verdict": "compliant",
+      "evidence": "JUnit/surefire 显示 AuditApiIT 继承 AbstractAuditIntegrationTest/AbstractAuditWriteIT/AbstractAuditQueryIT/AbstractAuditFullAccountIT，AuditPartitionIT 验证两审计表动态月度分区与 (id, operate_time) 复合主键；green-backend-test.log 有 Testcontainers Docker、mysql:8.4、redis:7.4-alpine 记录；现有后端测试未在本次复跑（只读核验日志、Surefire 报告与 JUnit 一致）。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "用脚本逐文件核对 backend/target/surefire-reports 94 个 TEST-*.xml 与 .sdlc/evidence/TASK-AUDIT-01-01-junit.xml：均 94 suites、555 testcases、0 failure/error/skipped；新增 10 个测试类用例数 24+2+1+7+2+3+4+2+2+2=49 与 DELIVERY 一致；红阶段日志真实失败（red-backend 编译错误、red-frontend 6 suites failed/387 passed）；本次实跑 pnpm --dir frontend test 76 文件/420 用例与 DELIVERY 第 29/77 行一致。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.2 禁止的操作",
+      "verdict": "compliant",
+      "evidence": "未发现伪造/篡改执行结果或弱化断言：JUnit 与 Surefire 原始 XML 逐 suite 一致（0 不一致），前端 33 个 audit 用例本次实跑全部通过，测试断言具体属性/可见文本/焦点元素/复制参数；文档中未把未执行项写成已执行（11.6/性能/Playwright/渗透测试列未验证）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "2.2 依赖方向",
+      "verdict": "compliant",
+      "evidence": "审查 backend/src/main/java/com/riccon/rbac/audit：domain 仅含记录/过滤器/脱敏/游标/错误码与仓储接口（AuditCursor/AuditMasker/AuditError 无框架/ORM 依赖）；application/query 依赖 domain 与 api 的 PermissionCheckService；infra 实现 domain 仓储接口并映射 MyBatis Mapper；interfaces 仅 AuditController/AuditExceptionHandler/响应记录；surefire 中 com.riccon.rbac.arch.ModuleBoundaryArchTest 4 用例通过。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "7.7 事务传播与读取一致性",
+      "verdict": "compliant",
+      "evidence": "AuditAccountAuditLogger.java:40-43 显式设置 PROPAGATION_REQUIRES_NEW 并以注释说明原因（40-42），成功留痕首次+最多 3 次重试失败抛 COMMON_AUDIT_WRITE_FAILED(100008)，拒绝类失败重试失败仅记录 ERROR/P1-ALERT 不改变原 4xx；OperationLogQueryService/LoginLogQueryService 使用 @Transactional(readOnly = true)；符合审计留痕新建事务的边界说明。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "7.9 数据访问约束",
+      "verdict": "compliant",
+      "evidence": "AuditOperationLogMapper.java:16-64 与 AuditLoginLogMapper.java:16-62 全部使用 #{...} 参数绑定、显式列常量、无 SELECT *、无循环 SQL、无 UPDATE/DELETE；ORDER BY operate_time DESC, id DESC 唯一排序，LIMIT/OFFSET 与 (operate_time,id) 复合游标，封顶计数 LIMIT 10001；AuditApiIT 分页 25 条与深翻页/游标用例通过。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "10.2 编译与测试",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §5 第 5/6 项记录 ./backend/mvnw -q test 与 ./backend/mvnw -q verify exit 0，日志 .sdlc/review-packs/TASK-AUDIT-01-01-green-backend-test.log / -verify.log 存在；现有 backend/target/surefire-reports 94 个 XML 均 0 failure/error，JUnit 聚合一致（本次未重跑后端 mvnw）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "10.4 交付说明",
+      "verdict": "compliant",
+      "evidence": "docs/tasks/rbac/rbac-task-audit-01-01-delivery.md 含 §1 改动摘要、§2 逐章自检（逐章标注符合/部分偏离）、§3 偏差与处理（7 项含原因/处理/验证/回滚）、§4 遗留清单与 §5 验证记录，满足四部分要求。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "2.2 授权",
+      "verdict": "compliant",
+      "evidence": "AuditController.java:56-57、85-86 对 GET /operation-logs、GET /login-logs 标注 @RequiresPermission(\"sys:audit:query\")；POST /full-accounts 仅 AUTHENTICATED（113-114），AuditFullAccountService.java:69-72 经 PermissionCheckService 实时校验 sys:sensitive-data:view；Api007AuditContractTest 与 AuditApiIT 覆盖未认证 401/100002 与无权限 403/100003，身份来自 AuthContext 而非请求参数。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.4 展示与导出",
+      "verdict": "compliant",
+      "evidence": "AuditLogViewAssembler.java:31-65 默认对操作人/登录账号/姓名脱敏（AuditMasker.java:14-42），SnapshotMasker.java:22-79 递归脱敏 loginAccount/operatorAccount/realName/targetName；完整账号需单独权限且成功先留痕后返回、失败关闭不返回敏感值（AuditFullAccountService/AuditAccountAuditLogger）；AuditApiIT 断言无敏感权限列表脱敏且完整账号 403/100008；导出及导出权限属 TASK-AUDIT-01-02，DELIVERY §4 已登记。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "4.1 存储",
+      "verdict": "compliant",
+      "evidence": "新增源码、测试、计划、DELIVERY 与 JUnit 中未发现真实密钥/令牌/数据库密码；SensitiveDataSanitizer.java:11-31 过滤 password/passwordHash/captcha/token/secret 与 BCrypt 散列；测试夹具为合成数据（admin/zhangsan/a***n 等）；前端令牌仅存内存（auth.ts 使用 clearMemoryToken/setMemoryToken）。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "7.4 日志与审计保留",
+      "verdict": "compliant",
+      "evidence": "AuditPartitionIT 2 用例（surefire 确认通过）验证 audit_operation_log/audit_login_log 各 10 个动态月度分区与 (id, operate_time) 复合主键，对应 180 天在线保留基线；DELIVERY §4 将 180 天导出验证列给 TASK-AUDIT-01-02 并如实留待后续。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "2.3 幂等声明",
+      "verdict": "compliant",
+      "evidence": "API-RBAC-007 v1.1/OpenAPI 对 POST /v1/audit/full-accounts 明确 x-idempotent:false；Api007AuditContractTest 断言 63-65 行 x-idempotent=false；AuditController.java:112-125 不调用 IdempotencyService；frontend/src/api/audit.ts:220-242 不发送 Idempotency-Key，auditApi.spec.ts:66-82 断言 headers['Idempotency-Key'] undefined。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "2.5 分页",
+      "verdict": "compliant",
+      "evidence": "AuditQueryParser.java:102-124 实现 pageNum 默认1、pageSize 默认20/最大200、偏移>10000 返回170002、cursor 与 pageNum>1 同传或非法游标返回170002；OperationLogPage/LoginLogPage 返回 total/totalCapped/list/nextCursor；nextCursor 的 camelCase 与规范 next_cursor 字面差异已由 API 文档 Q-API-06 登记；AuditApiIT 25 条三页 10/10/5 与游标错误返回170002用例通过。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "3.1 统一响应结构",
+      "verdict": "compliant",
+      "evidence": "AuditController.java:79-81、107-109、124 返回 ApiResponse.success(..., TraceContext.current(request))；AuditExceptionHandler.java:25-31 构造 code/message/data=null/traceId 信封并设置 X-Trace-Id；Api007AuditContractTest 断言 x-envelope-fields=[code,message,data,traceId]，接口测试断言四字段结构。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "3.3 时间与金额",
+      "verdict": "compliant",
+      "evidence": "AuditQueryParser.java:79-88 解析 OffsetDateTime 并转换到 Asia/Shanghai；AuditLogViewAssembler.java:20-21,67-70 输出 +08:00 偏移 ISO 8601；AuditApiIT 断言 operateTime=2026-12-01T10:00:00+08:00；本任务无金额接口。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "4.1 状态码与错误码的分工",
+      "verdict": "compliant",
+      "evidence": "AuditError.java:8-10 定义 100001/170001/170002 与 HTTP 400；AuditExceptionHandler 映射对应状态；平台 BusinessException 映射 100003/100004/100008 对应 403/404/500；Api007AuditContractTest#openapiMatchesApiDoc 的 assertRuntimeGuards 与 AuditApiIT 同时断言 HTTP 状态与业务码（401/100002、403/100003、400/100001、170001、170002、404/100004、500/100008）。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "5.2 权限声明",
+      "verdict": "compliant",
+      "evidence": "API-RBAC-007 v1.1 §2 对查询接口声明 sys:audit:query、完整账号声明 sys:sensitive-data:view；AuditController.java:56-57,85-86 使用 @RequiresPermission 实时校验，AuditFullAccountService.java:69 校验敏感权限；AuditApiIT/Api007AuditContractTest 覆盖无权限 403 且不返回数据。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "6.5 排序与覆盖",
+      "verdict": "compliant",
+      "evidence": "AuditOperationLogMapper.java:33-34 与 AuditLoginLogMapper.java:31-32 使用 ORDER BY operate_time DESC, id DESC 唯一确定排序（主键兜底）；cursor 条件 (operate_time,id) 与复合主键排序一致；过滤条件对应 DB-RBAC-001 DQ-13 索引（operate_time/(operator_account)/(login_account)/source_ip 等）。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.1 参数化",
+      "verdict": "compliant",
+      "evidence": "AuditOperationLogMapper.java:22-30,48-49 与 AuditLoginLogMapper.java:20-28,46-47 的所有筛选值/游标/LIMIT/OFFSET 均使用 #{...} 绑定，<if> 仅拼接静态白名单 SQL 片段，无外部输入字符串拼接或动态表名/列名。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.2 查询列",
+      "verdict": "compliant",
+      "evidence": "AuditOperationLogMapper.java:16-20 与 AuditLoginLogMapper.java:16-18 使用显式列常量 COLUMNS（无 SELECT *），列集合与响应视图字段一一对应，未返回无用大字段；countCapped 使用 SELECT 1 子查询。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.5 分页",
+      "verdict": "compliant",
+      "evidence": "AuditQueryParser.java:108-124 限制 pageSize≤200、偏移>10000 返回170002；OperationLogQueryService.java:50-63 以 pageSize+1 探测 nextCursor 并映射 LIMIT/OFFSET，深翻页使用 (operateTime,logId) 游标；AuditApiIT#auditPagination25RowsReturns10And5AcrossThreePages 与深翻页游标用例通过验证 10/10/5、无重复遗漏与 170002。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "8.8 聚合与统计",
+      "verdict": "compliant",
+      "evidence": "AuditOperationLogMapper.java:47-49 与 AuditLoginLogMapper.java:45-47 使用 SELECT COUNT(*) FROM (SELECT 1 FROM ... LIMIT 10001) t 封顶计数；RepositoryImpl.countCapped（43-54 行）忽略 cursor 参数保证 total 为条件匹配总数；QueryService 将 >10000 映射 total=10001、totalCapped=true，与 DB/API 契约一致。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "6.4 页面状态",
+      "verdict": "compliant",
+      "evidence": "AuditLogPage/OperationAuditPanel/LoginAuditPanel/AuditFullAccountDialog 提供加载（role=status aria-busy）、空态（有无筛选文案）、失败（重试/返回）、403（返回/退出）、只读提示条与详情只读说明；AuditLogPage.spec.ts 覆盖空态、403、100500、170002、100002；加载态以文本状态卡代替骨架屏，规范「优先使用骨架屏」非强制。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "6.5 消息提示",
+      "verdict": "deviation",
+      "evidence": "成功复制提示 4 秒自动消失符合规定，但失败复制提示「复制失败，请手动选择文本复制。」在 OperationAuditDetailDrawer.vue:40-49/LoginAuditDetailDrawer.vue:56-65 同样 4000ms 自动消失；该文案要求用户手动处理，按 6.5 不得使用自动消失提示，应为页内/弹窗内持久 alert（另见 minor finding）。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "6.6 键盘与焦点",
+      "verdict": "compliant",
+      "evidence": "useAuditOverlayFocus.ts 实现弹窗打开焦点移入容器（82 行）、Tab 循环（31-55）、Esc 仅最上层关闭（57-69）、关闭后焦点返回触发元素（103-107）；三个覆盖层均绑定 containerRef 与 role=dialog/aria-modal/aria-labelledby；全局 styles/global.scss:48-50 提供 :focus-visible 样式；AuditPanels.spec.ts:189-251 覆盖打开聚焦/Tab/Esc/焦点返回。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "8.4 状态切换",
+      "verdict": "compliant",
+      "evidence": "useAuditOverlayFocus.ts:78-80 记录并锁定 body overflow，95-102 关闭时恢复 overflow 并比对 scrollX/scrollY 后调用 window.scrollTo 还原；103-107 恢复焦点到触发元素；AuditPanels.spec.ts:211-212 断言关闭后焦点回到触发按钮且 body overflow 非 hidden（滚动恢复分支实测代码存在但测试未断言，见 minor finding）。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-audit-01-01-delivery.md --junit .sdlc/evidence/TASK-AUDIT-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0，DELIVERY 结构与 JUnit 证据校验通过。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-AUDIT-01-01-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0，task-list v3.6 状态/索引/证据一致。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-01",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0；TASK-AUDIT-01-01 生成区 136.3KB 超 64KB 软告警（DELIVERY §5 已登记），无 error。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=92 findings=0 errors=0 warnings=0，全库文档引用/任务清单/追溯校验通过。"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "exit_code": 0,
+      "summary": "Vitest 实跑：Test Files 76 passed (76)，Tests 420 passed (420)；audit 6 个 spec 共 33 个用例（api 5、format 4、router 3、store 6、page 7、panels 8），与 DELIVERY v1.1 记录一致。"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "exit_code": 0,
+      "summary": "vue-tsc --noEmit 与 Vite 构建实跑通过（2004 modules transformed），生成 AuditLogPage-tQ3qa0PT.js 独立懒加载分包，与 DELIVERY §5 第 8 项日志一致。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-AUDIT-01-01",
+    "base_commit": "7496e4da07e5ff89da430061bd94486a78322790",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/audit/api/AuditConstants.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditAccountAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditFullAccountService.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditLogViewAssembler.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditQueryParser.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditSnapshotMasker.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/FullAccountView.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/LoginLogItemView.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/LoginLogPageView.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/LoginLogQuery.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/LoginLogQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/OperationLogItemView.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/OperationLogPageView.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/OperationLogQuery.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/OperationLogQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/writer/SensitiveDataSanitizer.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditCursor.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditEnumCodec.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditError.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLog.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLogFilter.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLogRepository.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditMasker.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLog.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLogFilter.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLogRepository.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogMapper.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogRecord.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogMapper.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogRecord.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/AuditController.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/AuditExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/FullAccountRequest.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/FullAccountResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/LoginLogItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/LoginLogPageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/OperationLogItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/OperationLogPageResponse.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditFullAccountIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditQueryIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditWriteIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AuditApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AuditPartitionIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/query/AuditQueryParserTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/query/AuditSnapshotMaskerTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/query/LoginLogQueryServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/query/OperationLogQueryServiceTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/writer/SensitiveDataSanitizerTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/domain/AuditCursorTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/domain/AuditMaskerTest.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api007AuditContractTest.java",
+      "docs/tasks/rbac/rbac-task-audit-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/audit.ts",
+      "frontend/src/layout/navigation.ts",
+      "frontend/src/router/index.ts",
+      "frontend/src/router/modules/audit.ts",
+      "frontend/src/stores/audit.ts",
+      "frontend/src/views/audit/AuditFullAccountDialog.vue",
+      "frontend/src/views/audit/AuditLogPage.vue",
+      "frontend/src/views/audit/AuditPagination.vue",
+      "frontend/src/views/audit/LoginAuditDetailDrawer.vue",
+      "frontend/src/views/audit/LoginAuditFilter.vue",
+      "frontend/src/views/audit/LoginAuditPanel.vue",
+      "frontend/src/views/audit/LoginAuditTable.vue",
+      "frontend/src/views/audit/OperationAuditDetailDrawer.vue",
+      "frontend/src/views/audit/OperationAuditFilter.vue",
+      "frontend/src/views/audit/OperationAuditPanel.vue",
+      "frontend/src/views/audit/OperationAuditTable.vue",
+      "frontend/src/views/audit/auditFormat.ts",
+      "frontend/src/views/audit/styles/AuditDetailDrawer.scss",
+      "frontend/src/views/audit/styles/AuditFullAccountDialog.scss",
+      "frontend/src/views/audit/styles/AuditLogPage.scss",
+      "frontend/src/views/audit/styles/AuditPanels.scss",
+      "frontend/src/views/audit/useAuditOverlayFocus.ts",
+      "frontend/tests/unit/audit/AuditLogPage.spec.ts",
+      "frontend/tests/unit/audit/AuditPanels.spec.ts",
+      "frontend/tests/unit/audit/auditApi.spec.ts",
+      "frontend/tests/unit/audit/auditFormat.spec.ts",
+      "frontend/tests/unit/audit/auditRouter.spec.ts",
+      "frontend/tests/unit/audit/auditStore.spec.ts",
+      "frontend/tests/unit/audit/testHelpers.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/api/AuditConstants.java",
+        "sha256": "sha256:4aaa43588c1b03fc524ffca8ee77082e2e94cbaf9d1ef5b8626a60b69f5ddd8c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditAccountAuditLogger.java",
+        "sha256": "sha256:a1ce5f7cf377a1b0771f0f064f142e2ba69977377c67357ac68852e08f53105d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditFullAccountService.java",
+        "sha256": "sha256:48bb55347cfb9b2adfb6afe8395f030749d9cfae7b8d8860604f2633636e00f3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditLogViewAssembler.java",
+        "sha256": "sha256:257d3879ccaa6e11380cb6ca1e0fdd161d59bfd503fbe84353e885b8b3b9d943"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditQueryParser.java",
+        "sha256": "sha256:d35f10741c98dcd955ef903137c003b4244ace01ff4422e73c0ee0e7f0bce834"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditSnapshotMasker.java",
+        "sha256": "sha256:90ee6c5ac12104f0eae2592b5ddf07648595029cf31a903518c6614305722705"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/FullAccountView.java",
+        "sha256": "sha256:1dc2f2c2002dee8838185658d67e898dfd0e0aac31bff38061cdf3111cfcb4c0"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/LoginLogItemView.java",
+        "sha256": "sha256:d9da5d3b39cc3649bde9a6deabac737d7954cd1b64c886847050c703f7cff6c5"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/LoginLogPageView.java",
+        "sha256": "sha256:bd1a0a9628f130a1984c32c580d62b8fde1deae0b454021fc09278c8bbcc359c"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/LoginLogQuery.java",
+        "sha256": "sha256:e77b0597ae3adc8df3c7c5e737334d8340545940c6dea4b8f544d5a6ce1e2335"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/LoginLogQueryService.java",
+        "sha256": "sha256:3685483c3f841fe47de6b4ec36882015806c62c644c2317c07b1f2bc7c762f9e"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/OperationLogItemView.java",
+        "sha256": "sha256:0d4af388572735e73e1adca4140592da311389dc288e253c1a5071bdb662b063"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/OperationLogPageView.java",
+        "sha256": "sha256:b142685b39df7961a344c69d73afb4d82064a872b18b29e9802ebc8f030d0412"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/OperationLogQuery.java",
+        "sha256": "sha256:2b63da6a27da27aca3e643dca405e97ec3b15f46348a75d45130f3e1d53f5be0"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/query/OperationLogQueryService.java",
+        "sha256": "sha256:4b7f65c7ceca3e01ae2f5e02501c742342753d0c12ff5442bd1fcf8553f945cb"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/writer/SensitiveDataSanitizer.java",
+        "sha256": "sha256:af6088e72804c0f791ff7e01d87be9f28ecf23ec68c5fde088a50b559e5454f5"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditCursor.java",
+        "sha256": "sha256:ccd19550d2676190d3236502549203c199b6258184c3ad1689f8d335b2a59716"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditEnumCodec.java",
+        "sha256": "sha256:cf496b902b1479bcb39bcb6465d263354d6b1907976a6547920775754fd7796f"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditError.java",
+        "sha256": "sha256:97e676cdfc2ce2ea8639ac2b87a9af48461adf729a67e024fc2da52485495d76"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLog.java",
+        "sha256": "sha256:6b5a56b74cb1109434d6a7f4924185c4eee838e82047eb17276fdeea804182c7"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLogFilter.java",
+        "sha256": "sha256:3ab0e530ba0d9309ed7909712bfbc3949927b3e4b8ee2b30e86934a829fbfef7"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLogRepository.java",
+        "sha256": "sha256:3233b07904f9410c4d0292d086aff3e130093407416af78acefa73f5c35c8fa3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditMasker.java",
+        "sha256": "sha256:8939b0a6e0eb6cd397df7db64c4c9a7d0eb08929d9b8c446ac25318c6e3998ce"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationException.java",
+        "sha256": "sha256:ba1532a1ae6f14d99f122a7721e667ce3fc8a248e55a467ce979ea0f93b03a28"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLog.java",
+        "sha256": "sha256:5fe6a0f8b79e18c9b97bff021515d052ad63f9b7dea0675b9aa39c6194a7a125"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLogFilter.java",
+        "sha256": "sha256:8369ef918aa47b9f0f3ea408ddf2241c35e1066367e4b9185e5c3f54ca1c1ba6"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLogRepository.java",
+        "sha256": "sha256:59c01c51ea6cb4767a078c1d01e72ddc779d74cb5cf2ec2e34a1189b636ad1e1"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogMapper.java",
+        "sha256": "sha256:4aaee78ff73deca079f389ab3df29ce540a71080085e49999e8687cd9d109702"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogRecord.java",
+        "sha256": "sha256:a69a04c365e624b3e1d4d21a12e71956a9a1ba2a61fb85db4a861218abdca8ca"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogRepositoryImpl.java",
+        "sha256": "sha256:5439198716400a385ec2a5f74e55c8494a365779f30ca2bfdaceed23fcd8eab2"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogMapper.java",
+        "sha256": "sha256:924708b1b15ac262886a4a5ba90e608c27e0a1e7ee10738a9c9931f4e59a5444"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogRecord.java",
+        "sha256": "sha256:1b1bf2f4962301c3a5b548ec8bed90bd2514541ca46c7f8efed58bec9828cfdd"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogRepositoryImpl.java",
+        "sha256": "sha256:88924a7cf902792e71d5e369084c7c5a5ca531ebf9c393987dc0f0f0c49aee2a"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/interfaces/AuditController.java",
+        "sha256": "sha256:d9a46f65f9800c6c4ff91bde1bc4587e3e40705880303dfa88d96998787bb2e1"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/interfaces/AuditExceptionHandler.java",
+        "sha256": "sha256:70f0038963d7d34393c7db32bdb398ddb6d0a5eaf92db10a39339e1e6640a774"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/interfaces/FullAccountRequest.java",
+        "sha256": "sha256:1747810f074b0a3626dee9f0df5f8e52f4f2b8abbffa40fb7ead0f7c2da3416d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/interfaces/FullAccountResultResponse.java",
+        "sha256": "sha256:09a86b5896b9e8a852ae8b96fbd8112f8dd1d4ce1ec0c10256ebfab425a3f0ad"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/interfaces/LoginLogItemResponse.java",
+        "sha256": "sha256:6481111fa223e67045092efb9c4890f438f57baaa35e41d6016e98fe71f86427"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/interfaces/LoginLogPageResponse.java",
+        "sha256": "sha256:bc0284b701c4c55780e8fbdc745b501af499ea3c79495a9a988535fae8f25312"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/interfaces/OperationLogItemResponse.java",
+        "sha256": "sha256:83a8878d8393d2a98347cb1721d5b84e5e6ad645aba3f2784467137906383c02"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/interfaces/OperationLogPageResponse.java",
+        "sha256": "sha256:90fc22995c20b72950432f5ede6c6d2be7c5275c98d174f1eed83d827493d49d"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditFullAccountIT.java",
+        "sha256": "sha256:d9287b3b112ad126ae88abbbbe65cd610f8f9eb5457f67f715e550c5e00f0e53"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditIntegrationTest.java",
+        "sha256": "sha256:0f4a7919f989f7aed6977748d3fe66f1339dde14d849b0ac64358c1ad17f5713"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditQueryIT.java",
+        "sha256": "sha256:58448925a44f084bd27f7a62f1c95fe1f40fd35dcc9b5d54eb445fe043c8dbfe"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditWriteIT.java",
+        "sha256": "sha256:4929081e20f7bc63ee64ca9144169568fbb2fd9a6be468048070b950da379ae5"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AuditApiIT.java",
+        "sha256": "sha256:ecc7988500dc411e09185035a3cff51b28e62fc99b4862536651ace56e6e8e60"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AuditPartitionIT.java",
+        "sha256": "sha256:0ce56a7c3b4d6a1ab6febd91365ff86b5b1309ac17643575f9b6f4d1d06b352b"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/application/query/AuditQueryParserTest.java",
+        "sha256": "sha256:9bad9b23195148f6f47f4ddcc0f1ac8bd117ad498efc4fa0b37bf53af132d275"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/application/query/AuditSnapshotMaskerTest.java",
+        "sha256": "sha256:cfcdae75ebe43931d61957a602e4719af0d4e488738af47ac67c66b5f79b8bca"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/application/query/LoginLogQueryServiceTest.java",
+        "sha256": "sha256:858d836bc9b33bf7a4fc515174463d870a74de05452f661355dd419df48184a6"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/application/query/OperationLogQueryServiceTest.java",
+        "sha256": "sha256:03a288a2c436d86c36e77af72d0918fbbad96a1c76f300c76d12ac7550189ae2"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/application/writer/SensitiveDataSanitizerTest.java",
+        "sha256": "sha256:6b120cf68c20ee279615de0d765299f2a29c971aebd1febb55aea43b022f0d87"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/domain/AuditCursorTest.java",
+        "sha256": "sha256:b3fddfe7e420a935f6dd3da303354bd3447d900ba4c4988c9a3164374ab5a84d"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/domain/AuditMaskerTest.java",
+        "sha256": "sha256:df77a46d02066b4b0e10e04b08b4a3644ba95f7eab69b15e8f8ec0e97c499433"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/contract/Api007AuditContractTest.java",
+        "sha256": "sha256:9864f8c06ece2098a145a86c6d79ca7b22984446e310d2c79c4d13e4f6f62175"
+      },
+      {
+        "path": "frontend/src/api/audit.ts",
+        "sha256": "sha256:cc665c309a41bcdf98fba616de443c3f20912379a121bd354ac71012b2e55f3f"
+      },
+      {
+        "path": "frontend/src/layout/navigation.ts",
+        "sha256": "sha256:b5900fb1e330c1244ea24f94bc09dad04b296c30f210b50f2e96b3d7b3af8ff2"
+      },
+      {
+        "path": "frontend/src/router/index.ts",
+        "sha256": "sha256:2965311a1ce551c7ee92c346bf9f37a75d07bc0b886a05cb8c609033fc2efa98"
+      },
+      {
+        "path": "frontend/src/router/modules/audit.ts",
+        "sha256": "sha256:e96a70bf23ecf888d87e1849092aa0b3af8be84f5fad6d1e7df396dcc8a23708"
+      },
+      {
+        "path": "frontend/src/stores/audit.ts",
+        "sha256": "sha256:b55560c635817915d3cedf2fd8dd36bafa23d0b991f0fc8d7ffd5dbf8de84d48"
+      },
+      {
+        "path": "frontend/src/views/audit/AuditFullAccountDialog.vue",
+        "sha256": "sha256:bab5dcc56339f6095b31c700d5901a095eb44fbb0499bc413b7a1093a9ee0da7"
+      },
+      {
+        "path": "frontend/src/views/audit/AuditLogPage.vue",
+        "sha256": "sha256:ecf8ab3f091f9631ad88728067c177fd102ffae2a2e66b2d79e7ae3d72573de5"
+      },
+      {
+        "path": "frontend/src/views/audit/AuditPagination.vue",
+        "sha256": "sha256:117d6c9939faf7f5b6a6c3abe4985c1353599ed63d3811343d284b431fd87bd5"
+      },
+      {
+        "path": "frontend/src/views/audit/LoginAuditDetailDrawer.vue",
+        "sha256": "sha256:e299b1cf8703c870a6f7f6fdf8384dfd719c5920d1797f4f0ed5d978d17ea6a0"
+      },
+      {
+        "path": "frontend/src/views/audit/LoginAuditFilter.vue",
+        "sha256": "sha256:0f9cd1ec97ee986945cc7c718091f3cf0ccf3c0a386b3e18e7b2aaaf51910b3c"
+      },
+      {
+        "path": "frontend/src/views/audit/LoginAuditPanel.vue",
+        "sha256": "sha256:c633838fcdc5d5c527d5589bd1c6146310243f0ffd1e8ee6f9c43f9fc4d33972"
+      },
+      {
+        "path": "frontend/src/views/audit/LoginAuditTable.vue",
+        "sha256": "sha256:e148c7e534699e0d8edbc37786030a356f584aa18419b7899888f3fb7e59dd2b"
+      },
+      {
+        "path": "frontend/src/views/audit/OperationAuditDetailDrawer.vue",
+        "sha256": "sha256:60817f6857996e47096e89daa97e9ef4e5dfc7034d68c29d9848b3355d62095f"
+      },
+      {
+        "path": "frontend/src/views/audit/OperationAuditFilter.vue",
+        "sha256": "sha256:55b43d433bbcd7c98ba353b6e77f7998bd5ee0141c91cf690bd971ab74f58593"
+      },
+      {
+        "path": "frontend/src/views/audit/OperationAuditPanel.vue",
+        "sha256": "sha256:e11b8872a6a15f26973043d39646941774506ede38bf6d21127fa4013c7633c6"
+      },
+      {
+        "path": "frontend/src/views/audit/OperationAuditTable.vue",
+        "sha256": "sha256:919c6e8450ce4e9068b6e945b9f999892be5e73c613358fdfa1ba298513f0770"
+      },
+      {
+        "path": "frontend/src/views/audit/auditFormat.ts",
+        "sha256": "sha256:650d0c67ef143e8cc3fbf1c36b5d5af855ef2e4f2f522aac871924ae5df02f94"
+      },
+      {
+        "path": "frontend/src/views/audit/styles/AuditDetailDrawer.scss",
+        "sha256": "sha256:e3aac07fcf7187b4f7553bf81bc44e24f9804d0d1264566b357c4186439e2805"
+      },
+      {
+        "path": "frontend/src/views/audit/styles/AuditFullAccountDialog.scss",
+        "sha256": "sha256:c2e38657c73102feaa09f49e323b133ac3dabbafb649c2ab8e9fc3a65c8f214b"
+      },
+      {
+        "path": "frontend/src/views/audit/styles/AuditLogPage.scss",
+        "sha256": "sha256:a3f354016c1e9b6067c91f1de4ead0a4ce0d393c8451f192571b33f5ac1462b4"
+      },
+      {
+        "path": "frontend/src/views/audit/styles/AuditPanels.scss",
+        "sha256": "sha256:7f0365126f5ed67c18cc0350b91f37beb044438a09238026b98dc8170fcff0bf"
+      },
+      {
+        "path": "frontend/src/views/audit/useAuditOverlayFocus.ts",
+        "sha256": "sha256:dcfd2217f05fa10ff33264833bad0f6547abb487736b8632541c66c52996c979"
+      },
+      {
+        "path": "frontend/tests/unit/audit/AuditLogPage.spec.ts",
+        "sha256": "sha256:b996f4bf3654b8e91d124de971df08d42a83f7db1dc7c6c6fbbcd9be5d2beb0b"
+      },
+      {
+        "path": "frontend/tests/unit/audit/AuditPanels.spec.ts",
+        "sha256": "sha256:9a9ae963abea3534e806c14ae4ef13c3f884a2be4427711b4f176ccb891c2094"
+      },
+      {
+        "path": "frontend/tests/unit/audit/auditApi.spec.ts",
+        "sha256": "sha256:2fa9a975d779901e0457b33abd25c1d5d88d19ad8d3bb103b652feb1050e6f95"
+      },
+      {
+        "path": "frontend/tests/unit/audit/auditFormat.spec.ts",
+        "sha256": "sha256:050271b4ffbda94983798703fdd0946f84d40f2ced8fa04b3e6b7ed9481eef06"
+      },
+      {
+        "path": "frontend/tests/unit/audit/auditRouter.spec.ts",
+        "sha256": "sha256:802df52a16f48a0375f496c64083660bb64eb616f07ea19821810483206cee86"
+      },
+      {
+        "path": "frontend/tests/unit/audit/auditStore.spec.ts",
+        "sha256": "sha256:0191f26fe0e743225d524ae19e91253b97e564a3e9b9732695291c0cd9feaafd"
+      },
+      {
+        "path": "frontend/tests/unit/audit/testHelpers.ts",
+        "sha256": "sha256:00067b10d9753e1db7a95da529dcc5bdcd81389333c9d6e8dbdde316995fe155"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-AUDIT-01-01-junit.xml",
+        "sha256": "sha256:d67e58f331afdd5b6a27f119c8b3f14d31eff4423ba7790c9c0199672c2d4651"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-AUDIT-01-01.json",
+    "plan_hash": "sha256:ff71f02a518705b04638a0d8cb3ec2da82472c5765030bb3a47bdaa5dc28bb42",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/audit/api/AuditConstants.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditAccountAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditFullAccountService.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditLogViewAssembler.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditQueryParser.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/AuditSnapshotMasker.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/FullAccountView.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/LoginLogItemView.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/LoginLogPageView.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/LoginLogQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/OperationLogItemView.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/OperationLogPageView.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/query/OperationLogQueryService.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/writer/SensitiveDataSanitizer.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditCursor.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditEnumCodec.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditError.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLog.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLogFilter.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLogRepository.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditMasker.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationException.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLog.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLogFilter.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLogRepository.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogMapper.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogRecord.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogMapper.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogRecord.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/AuditController.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/AuditExceptionHandler.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/FullAccountRequest.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/FullAccountResultResponse.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/LoginLogItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/LoginLogPageResponse.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/OperationLogItemResponse.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/OperationLogPageResponse.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditFullAccountIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditIntegrationTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditQueryIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditWriteIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AuditApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AuditPartitionIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/query/AuditQueryParserTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/query/AuditSnapshotMaskerTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/writer/SensitiveDataSanitizerTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/domain/AuditCursorTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/domain/AuditMaskerTest.java",
+      "backend/src/test/java/com/riccon/rbac/contract/Api007AuditContractTest.java",
+      "docs/tasks/rbac/rbac-task-audit-01-01-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/audit.ts",
+      "frontend/src/layout/navigation.ts",
+      "frontend/src/router/index.ts",
+      "frontend/src/router/modules/audit.ts",
+      "frontend/src/stores/audit.ts",
+      "frontend/src/views/audit/AuditDetailDrawer.vue",
+      "frontend/src/views/audit/AuditFullAccountDialog.vue",
+      "frontend/src/views/audit/AuditLogPage.vue",
+      "frontend/src/views/audit/AuditPagination.vue",
+      "frontend/src/views/audit/LoginAuditFilter.vue",
+      "frontend/src/views/audit/LoginAuditPanel.vue",
+      "frontend/src/views/audit/LoginAuditTable.vue",
+      "frontend/src/views/audit/OperationAuditFilter.vue",
+      "frontend/src/views/audit/OperationAuditPanel.vue",
+      "frontend/src/views/audit/OperationAuditTable.vue",
+      "frontend/src/views/audit/auditFormat.ts",
+      "frontend/src/views/audit/styles/AuditDetailDrawer.scss",
+      "frontend/src/views/audit/styles/AuditFullAccountDialog.scss",
+      "frontend/src/views/audit/styles/AuditLogPage.scss",
+      "frontend/src/views/audit/styles/AuditPanels.scss",
+      "frontend/tests/unit/audit/AuditLogPage.spec.ts",
+      "frontend/tests/unit/audit/AuditPanels.spec.ts",
+      "frontend/tests/unit/audit/auditApi.spec.ts",
+      "frontend/tests/unit/audit/auditFormat.spec.ts",
+      "frontend/tests/unit/audit/auditRouter.spec.ts",
+      "frontend/tests/unit/audit/auditStore.spec.ts",
+      "frontend/tests/unit/audit/testHelpers.ts"
+    ]
+  },
+  "evidence_hash": "sha256:0a5c65ae7c51ad18fb7982e5f236ebd74514f54dd94b01084702a450b0e00c86",
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "pass: 13 条 covers_ac（AC-AUDIT-01-01/02/03/04/06/07/09/10/11/15/16/17/18）与实现/测试映射一致；P11A/P11B 的 170002 回到第 1 页、复制脱敏 JSON/详情文本与 C-G-10 文案、打开聚焦/Tab/Esc/焦点返回、完整账号 100002 清令牌跳转登录均已在代码与 Vitest 中落地；11.6 可访问性验证未执行但已按规范在 DELIVERY §2/§3/§4 如实登记为部分偏离并给出关闭条件（不阻断）。",
+      "consistency-traceability": "pass: TASK v1.2 的 13 条 covers_ac、24 条本任务 TC 自动化标识与 JUnit 94 suites/555 testcases 匹配；trace --path audit-feat-01 exit 1 的 13 条 finding 全为 AC-AUDIT-01-05/08/12/13/14 对应 TC，经 task-list v3.6 第 228/231/235-237/252 行核对均属 TASK-AUDIT-01-02 承接，与 DELIVERY §3 偏差 5 一致；changed_files=86 = plan 80 - AuditDetailDrawer.vue + 7 个已登记同写域文件且全部在 write_scope/doc_scope；DELIVERY v1.1、task-list v3.6、JUnit、前端 420 用例和构建产物数字彼此一致。附注（非本 DELIVERY 缺陷）：TASK v1.2 §2/§3 生成区引用的 API-RBAC-007 v1.0、DB-RBAC-001 v1.9、TD-RBAC-001 v1.7 为已归档版本，当前有效版本为 v1.1/v1.10/v1.8；核对 API v1.1 差异仅同步 DB 引用与 OpenAPI 文件名、接口契约语义未变，且 Api007AuditContractTest 读取当前 revised 文档与 OpenAPI。",
+      "api-db-uiux": "pass（1 条 minor）: API-RBAC-007-01/02/05 的路径/方法/统一信封/权限/错误码/时间/分页/游标/封顶/脱敏与 API v1.1/OpenAPI 3.1 一致；SQL 参数化、显式列、唯一排序、复合游标、封顶计数与分区基线正确；P11 页面结构、文案、六态、分页/详情/完整账号/焦点键盘交互基本符合 UIUX-RBAC-001；复制失败提示 4 秒自动消失偏离 UIUX 持久失败提示要求（minor）。",
+      "implementation-correctness": "pass（1 条 minor）: 首轮 Critic 的 6 个 major 问题均有实际代码/测试/DELIVERY 整改：stores/audit.ts 由 506 行精简至 485 总行数且 DELIVERY 行数口径改为总行数并与实测一致；三覆盖层共享 useAuditOverlayFocus 实现焦点/键盘/滚动；170002 增加回到第 1 页；详情抽屉复制与反馈；11.6 如实登记部分偏离；完整账号 100002 清令牌并跳转保留地址；无越界/计划外未登记文件、无占位符/TODO。100002 重新登录后 audit store 未重置导致残留错误态/旧弹窗（minor，可重试/关闭恢复）。",
+      "tests-evidence": "pass（1 条 minor）: 本次实跑 pnpm --dir frontend test exit 0（76 文件/420 用例，audit 6 文件 33 用例）与 pnpm --dir frontend build exit 0；JUnit 94 suites/555 testcases/0 failure/error/skipped 与 94 个 surefire XML 逐项一致，新增 10 个测试类 49 用例数与文档一致；红阶段日志真实失败（后端编译错误/前端 6 suites failed、387 passed）；DELIVERY 声称的 420 用例、33 audit 用例、485 行等数字均为真实。共享焦点 hook 的嵌套 Esc 仅关最上层与滚动恢复分支未被 Vitest 断言（minor）。",
+      "security-readability": "pass: 无真实凭据或敏感数据入库/入文档；查询接口 @RequiresPermission(\"sys:audit:query\")，完整账号仅 AUTHENTICATED 入口 + 服务层实时校验 sys:sensitive-data:view、成功先独立事务留痕后返回、失败关闭 100008 不返回敏感值、拒绝类失败 4 次重试失败仍保留原 403/404；列表/快照默认脱敏，复制仅复制服务端已脱敏文本；100002 清理内存令牌并保留地址跳转登录；DELIVERY 结构完整、无模板占位符或模糊结论。"
+    },
+    "old_findings_closure": [
+      {
+        "finding": "1. stores/audit.ts 506 行超 500 且 DELIVERY 用非空行数误报",
+        "status": "closed",
+        "evidence": "Node 实测总行数 frontend/src/stores/audit.ts=485（≤500），api/audit.ts=279、auditFormat.ts=210、useAuditOverlayFocus.ts=125，组件最大 OperationAuditPanel=187/LoginAuditPanel=186/OperationAuditDetailDrawer=177（≤300），views/audit 直接文件 13 个；DELIVERY §2 第 38 行已改为总行数口径且数字全部一致。"
+      },
+      {
+        "finding": "2. 三个覆盖层缺键盘/焦点管理",
+        "status": "closed",
+        "evidence": "新增 useAuditOverlayFocus.ts:24-125（打开 nextTick 聚焦 82、Tab 循环 31-55、Esc 仅栈顶 57-69、焦点返回 103-107、滚动/overflow 恢复 78-80,95-102），OperationAuditDetailDrawer.vue:68/84-90、LoginAuditDetailDrawer.vue:84/91-98、AuditFullAccountDialog.vue:19/24-32 均使用；AuditPanels.spec.ts:189-251 覆盖打开聚焦/Tab/Esc/焦点返回，实跑 pnpm --dir frontend test 通过。嵌套 Esc/滚动恢复分支缺测作为 minor finding 记录，不构成旧阻断未关闭。"
+      },
+      {
+        "finding": "3. 170002 缺「回到第 1 页」",
+        "status": "closed",
+        "evidence": "OperationAuditPanel.vue:125-141 与 LoginAuditPanel.vue:124-140 在 errorCode===170002 时渲染「回到第 1 页」并调用 store.resetOperationPaging()/resetLoginPaging()；stores/audit.ts:325-331、425-431 重置 pageNum=1/cursorMode=false/cursor=null/cursorHistory=[] 后重新加载；AuditLogPage.spec.ts:155-194 对两个面板断言按钮存在、点击后请求参数 pageNum=1 且恢复列表，实跑通过。"
+      },
+      {
+        "finding": "4. 详情抽屉缺复制与反馈",
+        "status": "closed",
+        "evidence": "OperationAuditDetailDrawer.vue:51-61,76-78,111-149,163-172 为 changeBefore/changeAfter/extraInfo 提供「复制 JSON」并调用 navigator.clipboard.writeText 复制当前脱敏文本，为空复制「无快照数据」；LoginAuditDetailDrawer.vue:29-45,67-77,119-140 提供「复制详情文本」；成功/失败文案与 C-G-10 完全一致（「已复制到剪贴板」/「复制失败，请手动选择文本复制。」），带 role=status/alert 与手动关闭；AuditPanels.spec.ts:128-187 覆盖操作抽屉复制成功/失败与登录详情复制，实跑通过。失败提示 4 秒自动消失的持久性偏差作为 minor finding 记录，复制功能本身已闭合。"
+      },
+      {
+        "finding": "5. 11.6 可访问性验证未执行却写符合",
+        "status": "closed",
+        "evidence": "DELIVERY v1.1 §2 第 38 行/43 行将前端编码规范与 UIUX 自检结论改为「部分偏离」，§3 偏差 6（第 54 行）记录条款 11.6、原因（项目未安装 Playwright/axe 且相关配置不在写域）、影响、G6/上线前补齐真实浏览器键盘全流程与自动检查并归档后关闭的条件，§4 第 60/87 行列为未执行；不再将 11.6 写成「符合」。"
+      },
+      {
+        "finding": "6. 完整账号 100002 绕过统一鉴权处理",
+        "status": "closed",
+        "evidence": "frontend/src/api/audit.ts:257-268 在 envelope.code===100002 时调用 clearMemoryToken() 并抛出 SdlcApiError；AuditLogPage.vue:31-50 监听 operation/login/fullAccount 的 100002，清理 auth/authz 并通过 router.replace('/login', query.redirect=current.fullPath) 保留当前地址；auditApi.spec.ts:94-104 断言清令牌，AuditLogPage.spec.ts:196-215 断言跳转 /login 且 redirect=/audit 及令牌为空，实跑通过；DELIVERY §3 偏差 7 登记了因 http.ts 不在写域保留手工请求头的原因与验证。重新登录后 store 残留作为 minor finding 记录，原阻断（不清令牌/不跳转）已闭合。"
+      },
+      {
+        "finding": "7. 缺乱序竞态测试（minor）",
+        "status": "closed",
+        "evidence": "frontend/tests/unit/audit/auditStore.spec.ts:151-177 构造操作审计先发后回乱序响应并断言旧响应被忽略、loading 归零；179-202 构造完整账号旧响应晚回与关闭后迟到响应并断言不覆盖当前数据/不重新打开；实跑 pnpm --dir frontend test 33 个 audit 用例全部通过，DELIVERY §1 第 29 行描述与实际用例一致。"
+      }
+    ],
+    "not_covered": [
+      "未在本次审查重跑 ./backend/mvnw -q test 与 ./backend/mvnw -q verify（只读核对现有 green 日志、94 个 Surefire XML 与聚合 JUnit 的逐项一致性及哈希）",
+      "未执行真实浏览器全量键盘操作与 axe/读屏人工走查（11.6 已按 DELIVERY §3 偏差 6 登记为未执行）",
+      "未执行 Playwright E2E、性能压测/EXPLAIN 分区裁剪抽样与独立渗透测试（DELIVERY §4 已列为未验证）",
+      "未做视觉比对/对比度仪器测量与 200% 缩放人工检查",
+      "未修改或提交任何代码/文档/证据/任务清单/.sdlc/reviews；仅写入本 v2 审查报告"
+    ],
+    "machine_gates": {
+      "lint_delivery": "exit 0 (findings=0 errors=0)",
+      "lint_task_list": "exit 0 (findings=0 errors=0)",
+      "docpack_verify": "exit 0 (ok=true tasks=1；生成区 136.3KB 软告警已登记)",
+      "trace_repo_root": "exit 0 (checked=92 findings=0 errors=0)",
+      "frontend_test": "exit 0 (76 files / 420 tests passed)",
+      "frontend_build": "exit 0 (2004 modules；AuditLogPage-tQ3qa0PT.js 独立分包)",
+      "stage_check_G3_G4": "exit 0 / exit 0",
+      "stage_check_G5": "exit 1：仅 STAGE-CHECK-GATE「DELIVERY 尚无独立 Critic 记录」，其余证据绑定均通过（mode=git、evidence_hash=sha256:0a5c65ae…、变更文件=86、计划合法性/write_scope/doc_scope/受保护路径无 error），属提交前预期",
+      "trace_audit_feat_01": "exit 1 (13 findings)：全部为 TASK-AUDIT-01-02 承接的 AC-AUDIT-01-05/08/12/13/14 对应 TC（006/007/010/018-022/030/032/033/035/036），与 DELIVERY §3 偏差 5 及 task-list 一致，非本任务缺陷"
+    },
+    "evidence_verification": {
+      "hashes": "pack target_hash 复算 sha256:38dc6bded582c878d67888a91578becdc1109f2523743af7ac429d43a09c5aea 与目标文档一致；evidence_hash sha256:0a5c65ae7c51ad18fb7982e5f236ebd74514f54dd94b01084702a450b0e00c86 与 stage-check G5 打印值一致；delivery_evidence.code_files 84 个文件哈希与当前工作区比对 0 不一致，plan_hash 与 junit_files.sha256 均与当前文件一致。",
+      "junit_vs_surefire": "backend/target/surefire-reports 94 个 TEST-*.xml 与 .sdlc/evidence/TASK-AUDIT-01-01-junit.xml：均 94 suites/555 testcases/0 failure/0 error/0 skipped；AuditApiIT=24、AuditPartitionIT=2、Api007AuditContractTest=1、AuditQueryParserTest=7、AuditSnapshotMaskerTest=2、SensitiveDataSanitizerTest=3、AuditMaskerTest=4、AuditCursorTest=2、OperationLogQueryServiceTest=2、LoginLogQueryServiceTest=2，合计新增 10 个测试类 49 用例；ModuleBoundaryArchTest=4。",
+      "frontend_tests": "本次实跑 pnpm --dir frontend test：76 文件/420 用例通过；脚本计数 frontend/tests/unit/audit 下 6 个 spec 共 33 个 it（auditApi 5、auditStore 6、auditRouter 3、auditFormat 4、AuditLogPage 7、AuditPanels 8），与 DELIVERY 第 29/77 行一致；red-frontend.log 为 6 suites failed/387 passed。",
+      "scope": "changed_files 86 全部位于 TASK v1.2 write_scope/doc_scope（outside scope 为空）；计划 80 文件中 AuditDetailDrawer.vue 未创建，另有 7 个同写域文件，全部在 DELIVERY §3 偏差 2 逐项登记；受保护路径（TASK §3 生成区、模板、门禁脚本、契约、历史 TASK-AUTH-01-01 JUnit、backend/pom.xml、frontend/package.json/锁文件）无改动。"
+    }
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:de51d63eb4c1a4d537d3fe38bc550eef330d48b18feb3c4686f874f94b5de7a7"
+}
