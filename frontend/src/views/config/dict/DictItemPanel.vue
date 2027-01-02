@@ -70,7 +70,7 @@ function submitItems(): void {
 </script>
 
 <template>
-  <section class="dict-item-panel" aria-label="字典项维护区">
+  <section class="dict-item-panel" aria-label="字典项维护区" :aria-busy="loading || submitting ? 'true' : undefined">
     <div
       v-if="!selectedType && loading"
       class="state-card skeleton-card"
@@ -105,7 +105,7 @@ function submitItems(): void {
             :aria-busy="submitting ? 'true' : undefined"
             @click="emit('edit-type')"
           >
-            编辑类型
+            {{ submitting ? '处理中…' : '编辑类型' }}
           </button>
           <button
             v-if="canUpdate && selectedType.enableStatus === 'ENABLED'"
@@ -115,7 +115,7 @@ function submitItems(): void {
             :aria-busy="submitting ? 'true' : undefined"
             @click="emit('disable-type')"
           >
-            停用类型
+            {{ submitting ? '处理中…' : '停用类型' }}
           </button>
           <button
             v-if="canUpdate && selectedType.enableStatus === 'DISABLED'"
@@ -125,7 +125,7 @@ function submitItems(): void {
             :aria-busy="submitting ? 'true' : undefined"
             @click="emit('enable-type')"
           >
-            启用类型
+            {{ submitting ? '处理中…' : '启用类型' }}
           </button>
           <button
             v-if="canDelete"
@@ -136,7 +136,7 @@ function submitItems(): void {
             :aria-describedby="deleteTypeDisabledReason ? 'deleteTypeDisabledReason' : undefined"
             @click="emit('delete-type')"
           >
-            删除类型
+            {{ submitting ? '处理中…' : '删除类型' }}
           </button>
           <button
             v-if="canCreate"

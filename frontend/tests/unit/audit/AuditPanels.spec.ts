@@ -27,6 +27,7 @@ function createTrigger(): HTMLButtonElement {
 
 describe('P11 筛选、分页与完整账号弹窗组件', () => {
   afterEach(() => {
+    vi.useRealTimers();
     Object.defineProperty(navigator, 'clipboard', { value: originalClipboard, configurable: true });
     document.body.innerHTML = '';
     document.body.style.overflow = '';
@@ -248,5 +249,145 @@ describe('P11 筛选、分页与完整账号弹窗组件', () => {
     await nextTick();
     expect(document.activeElement).toBe(trigger);
     wrapper.unmount();
+  });
+
+  it('两个详情抽屉复制失败提示持久保留，成功提示 4 秒后关闭且可手动关闭', async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn()
+      .mockRejectedValueOnce(new Error('denied'))
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('denied'));
+    mockClipboard(writeText);
+    const operation = mount(OperationAuditDetailDrawer, {
+      props: {
+        open: true,
+        item: operationItem({ changeBefore: '{"before":1}', changeAfter: '{"after":2}', extraInfo: '' }),
+        canSensitive: false,
+      },
+      attachTo: document.body,
+    });
+    await nextTick();
+
+    await operation.find('button[aria-label="复制变更前值 JSON"]').trigger('click');
+    await flushPromises();
+    expect(operation.find('[role="alert"]').text()).toContain('复制失败，请手动选择文本复制。');
+    await vi.advanceTimersByTimeAsync(4000);
+    await nextTick();
+    expect(operation.find('[role="alert"]').text()).toContain('复制失败，请手动选择文本复制。');
+    expect(operation.text()).not.toContain('已复制到剪贴板');
+
+    await operation.find('button[aria-label="关闭复制提示"]').trigger('click');
+    await nextTick();
+    expect(operation.find('[role="alert"]').exists()).toBe(false);
+
+    await operation.find('button[aria-label="复制变更后值 JSON"]').trigger('click');
+    await flushPromises();
+    expect(operation.find('[role="status"]').text()).toContain('已复制到剪贴板');
+    await vi.advanceTimersByTimeAsync(3999);
+    await nextTick();
+    expect(operation.find('[role="status"]').exists()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1);
+    await nextTick();
+    expect(operation.find('[role="status"]').exists()).toBe(false);
+    operation.unmount();
+
+    const login = mount(LoginAuditDetailDrawer, {
+      props: { open: true, item: loginItem(), canSensitive: false },
+      attachTo: document.body,
+    });
+    await nextTick();
+    await login.findAll('button').find((button) => button.text() === '复制详情文本')!.trigger('click');
+    await flushPromises();
+    expect(login.find('[role="alert"]').text()).toContain('复制失败，请手动选择文本复制。');
+    await vi.advanceTimersByTimeAsync(4000);
+    await nextTick();
+    expect(login.find('[role="alert"]').text()).toContain('复制失败，请手动选择文本复制。');
+    await login.find('button[aria-label="关闭复制提示"]').trigger('click');
+    await nextTick();
+    expect(login.find('[role="alert"]').exists()).toBe(false);
+    login.unmount();
+  });
+
+  it('嵌套覆盖层首次 Esc 只关闭最上层并将焦点返回下层触发元素，第二次 Esc 才关闭下层', async () => {
+    const trigger = createTrigger();
+    const drawer = mount(OperationAuditDetailDrawer, {
+      props: { open: false, item: operationItem(), canSensitive: true },
+      attachTo: document.body,
+    });
+    await drawer.setProps({ open: true });
+    await nextTick();
+    const fullAccountButton = drawer.findAll('button')
+      .find((button) => button.text() === '查看完整操作人账号')!;
+    fullAccountButton.element.focus();
+
+    const modal = mount(AuditFullAccountDialog, {
+      props: { open: false, loading: true, data: null, error: '', info: '' },
+      attachTo: document.body,
+    });
+    await modal.setProps({ open: true });
+    await nextTick();
+    expect(document.activeElement).toBe(modal.find('[role="dialog"]').element);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await nextTick();
+    expect(modal.emitted('close')).toHaveLength(1);
+    expect(drawer.emitted('close')).toBeUndefined();
+
+    await modal.setProps({ open: false });
+    await nextTick();
+    expect(document.activeElement).toBe(fullAccountButton.element);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await nextTick();
+    expect(drawer.emitted('close')).toHaveLength(1);
+    await drawer.setProps({ open: false });
+    await nextTick();
+    expect(document.activeElement).toBe(trigger);
+    modal.unmount();
+    drawer.unmount();
+  });
+
+  it('覆盖层关闭后恢复打开前滚动位置与 body overflow', async () => {
+    let scrollX = 120;
+    let scrollY = 340;
+    const originalScrollX = Object.getOwnPropertyDescriptor(window, 'scrollX');
+    const originalScrollY = Object.getOwnPropertyDescriptor(window, 'scrollY');
+    const originalScrollTo = window.scrollTo;
+    Object.defineProperty(window, 'scrollX', { configurable: true, get: () => scrollX });
+    Object.defineProperty(window, 'scrollY', { configurable: true, get: () => scrollY });
+    const scrollTo = vi.fn((x: number | ScrollToOptions, y?: number) => {
+      if (typeof x === 'number') {
+        scrollX = x;
+        scrollY = y ?? scrollY;
+      } else {
+        scrollX = x.left ?? scrollX;
+        scrollY = x.top ?? scrollY;
+      }
+    });
+    Object.defineProperty(window, 'scrollTo', { configurable: true, value: scrollTo });
+    const trigger = createTrigger();
+    const drawer = mount(LoginAuditDetailDrawer, {
+      props: { open: false, item: loginItem(), canSensitive: false },
+      attachTo: document.body,
+    });
+    await drawer.setProps({ open: true });
+    await nextTick();
+    expect(document.body.style.overflow).toBe('hidden');
+    scrollX = 0;
+    scrollY = 0;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await drawer.setProps({ open: false });
+    await nextTick();
+    expect(scrollTo).toHaveBeenCalledWith(120, 340);
+    expect(scrollX).toBe(120);
+    expect(scrollY).toBe(340);
+    expect(document.activeElement).toBe(trigger);
+    expect(document.body.style.overflow).not.toBe('hidden');
+    drawer.unmount();
+    if (originalScrollX) Object.defineProperty(window, 'scrollX', originalScrollX);
+    else delete (window as unknown as Record<string, unknown>).scrollX;
+    if (originalScrollY) Object.defineProperty(window, 'scrollY', originalScrollY);
+    else delete (window as unknown as Record<string, unknown>).scrollY;
+    Object.defineProperty(window, 'scrollTo', { configurable: true, value: originalScrollTo });
   });
 });

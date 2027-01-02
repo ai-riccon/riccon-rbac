@@ -78,9 +78,11 @@ function onPageSizeChange(event: Event): void {
           v-if="canCreate"
           type="button"
           class="primary-button"
+          :disabled="submitting"
+          :aria-busy="submitting ? 'true' : undefined"
           @click="emit('create-item')"
         >
-          新增字典项
+          {{ submitting ? '处理中…' : '新增字典项' }}
         </button>
       </template>
     </div>
@@ -117,7 +119,7 @@ function onPageSizeChange(event: Event): void {
               :aria-busy="submitting ? 'true' : undefined"
               @click="emit('edit-item', item)"
             >
-              编辑
+              {{ submitting ? '处理中…' : '编辑' }}
             </button>
             <button
               v-if="canUpdate && item.enableStatus === 'ENABLED'"
@@ -127,7 +129,7 @@ function onPageSizeChange(event: Event): void {
               :aria-busy="submitting ? 'true' : undefined"
               @click="emit('disable-item', item)"
             >
-              停用
+              {{ submitting ? '处理中…' : '停用' }}
             </button>
             <button
               v-if="canUpdate && item.enableStatus === 'DISABLED'"
@@ -137,7 +139,7 @@ function onPageSizeChange(event: Event): void {
               :aria-busy="submitting ? 'true' : undefined"
               @click="emit('enable-item', item)"
             >
-              启用
+              {{ submitting ? '处理中…' : '启用' }}
             </button>
             <button
               v-if="canDelete"
@@ -147,7 +149,7 @@ function onPageSizeChange(event: Event): void {
               :aria-busy="submitting ? 'true' : undefined"
               @click="emit('delete-item', item)"
             >
-              删除
+              {{ submitting ? '处理中…' : '删除' }}
             </button>
           </td>
         </tr>

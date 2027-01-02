@@ -192,7 +192,16 @@ export function useDictWriteActions(context: DictWriteActionsContext) {
   }
 
   async function findLatestItem(target: DictItemItem): Promise<DictItemItem | null> {
-    for (let pageNum = 1; pageNum <= 50; pageNum += 1) {
+    const exact = await listDictItems(target.dictTypeId, {
+      itemValue: target.itemValue,
+      pageNum: 1,
+      pageSize: 200,
+    });
+    const exactFound = exact.list.find((item) => item.dictItemId === target.dictItemId);
+    if (exactFound) {
+      return exactFound;
+    }
+    for (let pageNum = 1; pageNum <= 51; pageNum += 1) {
       const page = await listDictItems(target.dictTypeId, { pageNum, pageSize: 200 });
       const found = page.list.find((item) => item.dictItemId === target.dictItemId);
       if (found) {
@@ -223,6 +232,10 @@ export function useDictWriteActions(context: DictWriteActionsContext) {
         if (latest) {
           itemDrawer.value = { mode: 'edit', target: latest };
           itemDrawerKey.value += 1;
+        } else {
+          drawerError.value = mapDictWriteError(100004);
+          drawerShowRefresh.value = false;
+          drawerCanRetry.value = false;
         }
         await store.loadDictItems();
       }

@@ -170,9 +170,10 @@ function onPageSizeChange(event: Event): void {
           type="button"
           class="primary-button"
           :disabled="submitting"
+          :aria-busy="submitting ? 'true' : undefined"
           @click="emit('create')"
         >
-          新增字典类型
+          {{ submitting ? '处理中…' : '新增字典类型' }}
         </button>
       </template>
     </div>

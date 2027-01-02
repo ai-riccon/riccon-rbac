@@ -28,7 +28,7 @@ async function setupPage(permissions: string[] = ['sys:audit:query']) {
   await router.isReady();
   const wrapper = mount(AuditLogPage, { global: { plugins: [pinia, router] } });
   await flushPromises();
-  return { wrapper, router, authz };
+  return { wrapper, router, authz, pinia };
 }
 
 describe('P11A/P11B 审计日志页面', () => {
@@ -212,5 +212,51 @@ describe('P11A/P11B 审计日志页面', () => {
     expect(router.currentRoute.value.path).toBe('/login');
     expect(router.currentRoute.value.query.redirect).toBe('/audit');
     expect(getMemoryToken()).toBeNull();
+  });
+
+  it('100002 重置 audit store，重新登录返回 /audit 自动重新加载且无残留弹窗与错误', async () => {
+    setMemoryToken('expired-token');
+    let operationCalls = 0;
+    apiClient.defaults.adapter = async (config: AxiosRequestConfig) => {
+      if (config.url === '/v1/audit/operation-logs') {
+        operationCalls += 1;
+        return response(envelope(0, 'success', operationPage({ list: [operationItem()] })), 200);
+      }
+      if (config.url === '/v1/audit/login-logs') {
+        return response(envelope(0, 'success', loginPage()), 200);
+      }
+      if (config.url === '/v1/audit/full-accounts') {
+        return response(envelope(100002, '未认证或凭证已过期', null), 401);
+      }
+      return response(envelope(0, 'success', null), 200);
+    };
+    const { wrapper, router, authz, pinia } = await setupPage(['sys:audit:query', 'sys:sensitive-data:view']);
+    await wrapper.findAll('button').find((button) => button.text() === '详情')!.trigger('click');
+    const fullButton = wrapper.findAll('button').find((button) => button.text() === '查看完整操作人账号')!;
+    await fullButton.trigger('click');
+    await flushPromises();
+    expect(router.currentRoute.value.path).toBe('/login');
+    const store = useAuditStore();
+    expect(store.fullAccountOpen).toBe(false);
+    expect(store.fullAccountLoading).toBe(false);
+    expect(store.fullAccountData).toBeNull();
+    expect(store.fullAccountError).toBe('');
+    expect(store.fullAccountErrorCode).toBeNull();
+    expect(store.operation.ready).toBe(false);
+    expect(store.operation.list).toEqual([]);
+    expect(store.operation.detail).toBeNull();
+    wrapper.unmount();
+
+    authz.$patch({ loaded: true, permissionCodes: ['sys:audit:query', 'sys:sensitive-data:view'] });
+    await router.push('/audit');
+    await router.isReady();
+    const before = operationCalls;
+    const reentered = mount(AuditLogPage, { global: { plugins: [pinia, router] } });
+    await flushPromises();
+    expect(operationCalls).toBe(before + 1);
+    expect(reentered.text()).toContain('a***n');
+    expect(reentered.text()).not.toContain('完整审计账号');
+    expect(reentered.find('[role="dialog"]').exists()).toBe(false);
+    reentered.unmount();
   });
 });

@@ -26,7 +26,8 @@ const emit = defineEmits<{ confirm: []; close: [] }>();
 const cancelRef = ref<HTMLButtonElement | null>(null);
 const closeRef = ref<HTMLButtonElement | null>(null);
 const timeError = ref<ExportTimeRangeError | null>(null);
-const title = computed(() => (props.tab === 'operation' ? '导出操作审计记录？' : '导出登录日志？'));
+const confirmTitle = computed(() => (props.tab === 'operation' ? '导出操作审计记录？' : '导出登录日志？'));
+const title = computed(() => (props.loading ? '正在导出 CSV' : confirmTitle.value));
 const body = computed(() => exportConfirmBody(props.tab, props.summary));
 
 const containerRef = useAuditOverlayFocus(

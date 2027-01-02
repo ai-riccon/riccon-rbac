@@ -1,0 +1,225 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/00-governance/changes/cr-20270102-008-g5-g6-minor-remediation.md",
+  "target_hash": "sha256:f7a6967751efa109d0c5b11bb74641f6fffe2c597caf5fe6e74f8eca368da8e9",
+  "verdict": "revise",
+  "blocking_count": 2,
+  "finding_count": 4,
+  "findings": [
+    {
+      "severity": "major",
+      "dimension": "consistency-traceability",
+      "location": "docs/00-governance/changes/cr-20270102-008-g5-g6-minor-remediation.md:23,27,35-36,40,61,69（§1 第 6 条、§2 引言与表、§3、§4）",
+      "summary": "上一轮 major #3 未完全关闭：CR 虽已在 §1 第 6 条与 §2 第 40 行改为“新增 2027-01-02 周期缺陷文件、旧 rbac-bugs.md 保持不动”，但 §2 引言（27 行）、§2 第 35-36 行（“替代缺陷登记”）、§3（61 行“BUG/TR 走替代版本”）与 §4（69 行“BUG 与 TR 替代版本”）仍把 BUG 登记描述为替代版本更新，与 §1/§2 表格及仓库实际基线处置矛盾。",
+      "evidence": "当前仓库 `git status --porcelain=v2` 仅有 `R100 docs/.archive/20270101/docs/testing/rbac/rbac-tr-v1.0.0.md <- docs/testing/rbac/rbac-tr-v1.0.0.md`；`docs/testing/rbac/rbac-bugs.md` 无任何变更，`docs/.archive/20270101/docs/testing/rbac/` 仅含 `rbac-tp-001-test-plan.md` 与 `rbac-tr-v1.0.0.md`；新增文件为 `docs/testing/rbac/rbac-20270102-bugs.md` v1.1（非替代版本）；归档 TR 与 HEAD 原文件哈希均为 `e89ca3b7952b1c8ab6443f8d150933699a9ecf84`。上一轮 suggestion 要求“统一 CR §1 与 §2/§4…仅 rbac-tr-v1.0.0.md 使用替代版本”，当前 §2:27/§3:61/§4:69 仍称 BUG 走替代版本，未统一。",
+      "suggestion": "将 §2 引言改为“新增周期缺陷登记 docs/testing/rbac/rbac-20270102-bugs.md 与 TR 替代版本…”，§2 第 35-36 行改为“见 2027-01-02 周期缺陷登记”，§3 第 61 行与 §4 第 69 行改为“BUG 登记新增周期文件 / TR 走替代版本并重新独立 Critic 审查”，确保 CR 全文与 §1 第 6 条、§2 第 40 行及仓库实际一致。"
+    },
+    {
+      "severity": "major",
+      "dimension": "tests-evidence",
+      "location": "docs/tasks/rbac/task-list.md:68；docs/testing/rbac/rbac-tr-v1.0.0-revised.md:159,163；docs/00-governance/traceability-matrix.md:62；docs/00-governance/changes/cr-20270102-008-g5-g6-minor-remediation.md:41-42（§2 TR/task-list 行）",
+      "summary": "关联文档提前声明独立 Critic 复核已完成/已留证，但当前仓库没有对应审查记录且阶段门禁阻断：task-list v3.16 第 68 行称 TR 替代版本与 rbac-20270102-bugs.md“已出具并完成独立 Critic 复核”，TR v1.3 §8 第 163 行称“CR、三份 TASK/DELIVERY 与 TR/BUG … 均由全新只读隔离 Critic 子会话审查并 review submit 留证”，实际 `.sdlc/reviews/` 无 `rbac-tr-v1.0.0-revised.md`、`rbac-20270102-bugs.md`、三份新 DELIVERY 的记录，三份新 TASK v1.1 的旧 pass 记录哈希已过期；G4/G5/G6 阶段门禁均未通过。该问题与上一轮 major #2（task-list 提前声明未完成的 G6/回归结论）同类，属于修复引入的回归。",
+      "evidence": "实际执行 `node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G6` exitCode=1 findings=2：`rbac-20270102-bugs.md` 与 `rbac-tr-v1.0.0-revised.md` 尚无结果；`stage-check --phase G5` exitCode=1 findings=3：三份新 DELIVERY 尚无结果；`stage-check --phase G4 --task TASK-AUDIT-01-04/TASK-CONFIG-01-02/TASK-CONFIG-02-02` 均 exitCode=1 findings=1 `REVIEW-RESULT-STALE`（旧记录哈希 `71f5e2f4…`/`6a8dddeb…`/`ff5c47cc…`，当前文档哈希 `2d43c82b…`/`5cc30db6…`/`79ea5733…`）。`.sdlc/reviews/` 最新相关记录只有上一轮 CR `72426e1058337c9b.json`（revise）与三份旧 TASK 哈希的 pass 记录，无上述新/更新文档记录。`docs/testing/rbac/rbac-tr-v1.0.0-revised.md:159` 亦仍称“TR（本文件）…使用全新只读隔离 Critic 子会话审核并由 review submit 写入”，无对应记录。",
+      "suggestion": "在独立 Critic 实际审查并 review submit 之前，将 task-list:68、TR §8:159/163 与追溯矩阵:62 的“已完成独立 Critic 复核/均已审查并留证/独立 Critic 关闭”改为“待独立 Critic 复核，以 .sdlc/reviews/ 实际记录为准”；或先完成 TR/BUG/三份 TASK/DELIVERY 的审查提交再回填。修复后重跑 stage-check G4/G5/G6 至零 error，并在 CR §2 TR/task-list 行如实记录结果。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/00-governance/changes/cr-20270102-008-g5-g6-minor-remediation.md:37-40,64（§2 表、§3）",
+      "summary": "CR 表中新文档版本与执行事实标注陈旧：§2 第 37-40 行把三份新 TASK 与 rbac-20270102-bugs.md 记为 v1.0，但当前实际均为 v1.1；§3 第 64 行称 TASK-CONFIG-01-02“仅新增测试文件，采用 bugfix + new_test_files”，与该 TASK/计划/交付实际修改四个生产源文件并新增测试不符。",
+      "evidence": "frontmatter 实际：`docs/tasks/rbac/rbac-task-audit-01-04-minor-remediation.md:4`、`rbac-task-config-01-02-dict-minor-remediation.md:4`、`rbac-task-config-02-02-param-minor-remediation.md:4` 与 `docs/testing/rbac/rbac-20270102-bugs.md:3` 均为 `version: v1.1`；`.sdlc/plans/TASK-CONFIG-01-02.json` 的 `files` 含 `useDictWriteActions.ts`、`DictItemPanel.vue`、`DictItemTable.vue`、`DictTypePanel.vue` 四个 `frontend/src/views/config/dict/*` 生产文件，`git status` 显示这 4 个生产文件与新增测试 `frontend/tests/unit/config-dict/DictRemediation.spec.ts` 均已修改/新增，DELIVERY §1.1 亦登记生产修复。",
+      "suggestion": "将 CR §2 表版本更新为当前实际 v1.1（或注明“初始 v1.0，整改后 v1.1”），并把 §3 计划模式说明改为 TASK-CONFIG-01-02 为 bugfix 计划、含新增测试文件且实际修复 P09 字典实现缺陷（修改 4 个生产源文件 + 新增测试文件）。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/tasks/rbac/task-list.md:10,68,332（§1/§4/v3.15 变更记录）",
+      "summary": "task-list v3.16 残留与当前状态不符的旧表述：第 10 行依据仍写“19 个 TASK 任务包”（实际 22 个）；第 68 行对 TASK-AUDIT-01-02/TASK-CONFIG-01-01/TASK-CONFIG-02-01 仍写“测试待 G6”，但当前进度与 TR 已全部标记测试通过；第 332 行 v3.15 变更记录写“原 TR v1.2 与 BUG v1.3 原样归档”，与旧 rbac-bugs.md 从未归档、仅 TR 归档实际不符。",
+      "evidence": "`docs/tasks/rbac/` 实际有 22 个 TASK 文档（含 3 个 remediation TASK），task-list:49 与 55-64 已写全部 22 个任务完成、173/173 AC 测试通过，而 line 68 三处“测试待 G6”旧文案仍在；`git status` 与 `docs/.archive/20270101/docs/testing/rbac/` 仅见 TR 归档、无 `rbac-bugs.md`。",
+      "suggestion": "更新 task-list §1 依据为 22 个 TASK 任务包；删除 line 68 中三处“测试待 G6”过时括注；在 v3.16/v3.17 变更说明中补充更正 v3.15 关于 BUG 归档的口径（保留历史条目只追加），保持活文档与仓库实际一致。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:fd5358ce43f190a64bdb2023e2964c1a603dad79fc6221b3f867f535c03b9ecf",
+      "verdict": "revise",
+      "blocking_count": 3,
+      "finding_count": 4
+    },
+    {
+      "target_hash": "sha256:f7a6967751efa109d0c5b11bb74641f6fffe2c597caf5fe6e74f8eca368da8e9",
+      "verdict": "revise",
+      "blocking_count": 2,
+      "finding_count": 4
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "14d68127412c34bbb2e7f16caf486f30fc56a06de1e2cce2c6908167da9cf926",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T10:46:01.810Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2a2d63f5ffe9PrmVBwkM2WflN",
+    "critic_session": "ses_d2a0715b8ffea8sv5pU7lZIlkO",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "deviation",
+      "evidence": "条款要求 CR §2 change-impact 逐项处置与实际 diff/替代归档链路自洽且下游同步。实际 `change impact` exit 0 结构完整，但 CR §2:27、§2:35-36、§3:61、§4:69 仍称 BUG 登记走替代版本，与 §1.6:23、§2:40 及仓库实际（rbac-bugs.md 未变更/未归档，仅新增周期文件）矛盾；且 CR 关联的 task-list/TR 提前声明独立 Critic 复核完成而 stage-check G6 仍 findings=2。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "6.1 废弃与归档",
+      "verdict": "compliant",
+      "evidence": "TR 替代版本按镜像路径归档：`docs/.archive/20270101/docs/testing/rbac/rbac-tr-v1.0.0.md` 存在，归档 blob 与 HEAD 原文件哈希一致（`e89ca3b7952b1c8ab6443f8d150933699a9ecf84`），`git status` 显示 R100；旧 `docs/testing/rbac/rbac-bugs.md` v1.3 未移动/未修改，归档目录不含该文件，与 CR §1.6/§2:40“旧基线保持不动、新增周期缺陷文件”的实际状态一致。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.2 版本号",
+      "verdict": "compliant",
+      "evidence": "`docs/testing/rbac/rbac-tr-v1.0.0-revised.md:2-7` 使用更高 `version: v1.3`，并填写 `原文档版本: v1.2`、`变更来源: CR-20270102-008`、`替代文档: docs/.archive/20270101/docs/testing/rbac/rbac-tr-v1.0.0.md`；change-map（178 行）标注原归属版本 v1.2、变更类型修改。新周期缺陷文件 `rbac-20270102-bugs.md` 为 v1.1。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "TR v1.3 §3/§4/§5/§7/§8 统计与仓库真实 JUnit 取证一致：解析 `.sdlc/evidence/TASK-AUDIT-01-04-junit.xml` 得 111 suites/716 testcases、0 failure/error/skipped；`.sdlc/evidence/TASK-AUDIT-01-04-frontend-junit.xml`（及两份前端任务 JUnit）均为 95 suites/525 testcases、0 failure/error/skipped；红阶段日志 `.sdlc/evidence/g6/TASK-AUDIT-01-04-red-target.log` 实含 5 failures、`TASK-CONFIG-01-02-red-target.log` 5 failures、`TASK-CONFIG-02-02-red-target.log` 1 failure；TR §4 的 11 个缺陷严重级别计数（严重 1、一般 6、提示 4）与两份 BUG 登记一致。上一轮“TR 正文未刷新”问题已实质关闭。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "10.1 缺陷记录内容",
+      "verdict": "compliant",
+      "evidence": "`docs/testing/rbac/rbac-20270102-bugs.md:15-24` 索引与 `:28-162` 详情覆盖 BUG-RBAC-004 至 011，每条包含唯一编号、标题、严重级别、优先级、发现环境、复现步骤、预期结果、实际结果、附件、关联需求或用例、发现人、当前状态，关闭状态附红/绿日志与 JUnit 证据路径；旧 `docs/testing/rbac/rbac-bugs.md` v1.3 保持不动。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "11.4 独立复核与验证",
+      "verdict": "deviation",
+      "evidence": "条款要求 Agent 生成的测试内容与报告有独立复核记录。实际 `.sdlc/reviews/` 无 `rbac-tr-v1.0.0-revised.md`、`rbac-20270102-bugs.md` 与三份新 DELIVERY 的审查记录；三份新 TASK v1.1 旧 pass 记录哈希过期（stage-check G4 --task 均 exitCode=1 `REVIEW-RESULT-STALE`）；`stage-check --phase G6` exitCode=1 findings=2（TR/BUG 尚无结果），`stage-check --phase G5` exitCode=1 findings=3（三份 DELIVERY 尚无结果）。但 task-list:68、TR:159/163 与矩阵:62 已宣称复核完成/已提交留证。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "deviation",
+      "evidence": "条款要求任何“通过/完成”结论必须附实际执行结果，未执行或未覆盖不得写成通过。task-list v3.16:68 称 TR 替代版本与 rbac-20270102-bugs.md“已出具并完成独立 Critic 复核”，TR v1.3 §8:163 称 CR、三份 TASK/DELIVERY 与 TR/BUG“均由全新只读隔离 Critic 子会话审查并 review submit 留证”，但 `.sdlc/reviews/` 无对应记录且 stage-check G4/G5/G6 均未通过，结论缺少实际证据支撑。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/00-governance/changes/cr-20270102-008-g5-g6-minor-remediation.md",
+      "exit_code": 0,
+      "summary": "command=lint ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs change impact --file docs/00-governance/changes/cr-20270102-008-g5-g6-minor-remediation.md --json",
+      "exit_code": 0,
+      "summary": "ok=true complete=true targets=4 changed=5 related=1 missing=[] findings=[]；已登记全部 5 份变更文档与 1 份关联文档的影响评估"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence",
+      "exit_code": 0,
+      "summary": "command=trace ok=true exitCode=0 checked=113 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-04",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1；OK TASK-AUDIT-01-04 生成区 63.6KB / 总计 76.8KB"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-CONFIG-01-02",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1；OK TASK-CONFIG-01-02 生成区 49.1KB / 总计 60.5KB"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-CONFIG-02-02",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1；OK TASK-CONFIG-02-02 生成区 33.5KB / 总计 42.6KB"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/testing/rbac/rbac-tr-v1.0.0-revised.md",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/testing/rbac/rbac-20270102-bugs.md",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "previous_blocking_findings": [
+      {
+        "id": "prev-major-1-tr-refresh-docscope",
+        "summary": "TR v1.3 仅改 frontmatter/change-map 未刷新正文，且三个 TASK doc_scope 不含 TR",
+        "closed": true,
+        "evidence": "`git diff --no-index --stat docs/.archive/20270101/docs/testing/rbac/rbac-tr-v1.0.0.md docs/testing/rbac/rbac-tr-v1.0.0-revised.md` 显示 37 insertions/22 deletions，§3/§4/§5/§7/§8 已刷新 111 suites/716 testcases、95 文件/525 用例与 BUG-RBAC-004 至 011 关闭记录，与实跑 JUnit 计数一致；三份 TASK v1.1 的 doc_scope 均含 `docs/testing/rbac/rbac-tr-v1.0.0-revised.md`（rbac-task-audit-01-04:23、rbac-task-config-01-02:19、rbac-task-config-02-02:16）。"
+      },
+      {
+        "id": "prev-major-2-tasklist-progress-and-evidence",
+        "summary": "task-list 进度自相矛盾并提前声明未执行的真实回归证据/JUnit",
+        "closed": false,
+        "evidence": "状态/计数矛盾已修复：task-list v3.16:49/55-64 为 173/173 完成，JUnit 文件真实存在且 111/716、95/525、0 failure/error/skipped。但 task-list:68 与 TR:159/163 仍提前声明独立 Critic 复核已完成/已留证，而 stage-check G6 exitCode=1 findings=2（TR/BUG 尚无结果）、G5 exitCode=1 findings=3（三份 DELIVERY 尚无结果）、G4 三任务均 REVIEW-RESULT-STALE，原 finding 的“未完成结论写成完成/以实际证据为准”口径未完全关闭。"
+      },
+      {
+        "id": "prev-major-3-bug-baseline-disposition",
+        "summary": "CR 对 rbac-bugs.md 基线处置前后矛盾且与实际仓库不符",
+        "closed": false,
+        "evidence": "§1.6:23 与 §2:40 已改为新增周期缺陷文件 `rbac-20270102-bugs.md`、旧 `rbac-bugs.md` 保持不动，仓库实际也一致（旧文件未变更、归档目录仅 tp/tr）。但 §2:27、§2:35-36、§3:61、§4:69 仍写“BUG 登记与 TR 以替代版本更新/替代缺陷登记/BUG/TR 走替代版本/BUG 与 TR 替代版本”，同一矛盾在修复残留文本中仍存在，故未完全关闭。"
+      }
+    ],
+    "previous_minor_findings": [
+      {
+        "id": "prev-minor-bug-attribution",
+        "summary": "CR §2 缺陷编号关联错位（AUDIT-01-01 含 008、AUDIT-01-02 含 006）",
+        "closed": true,
+        "evidence": "当前 CR §2:33 TASK-AUDIT-01-01 行已改为 BUG-RBAC-006/007/011，§2:34 TASK-AUDIT-01-02 行已改为 BUG-RBAC-004/005/011，与 `docs/testing/rbac/rbac-20270102-bugs.md:17-24` 及 `rbac-task-audit-01-04-minor-remediation.md:47` 一致；唯 35-36 行“替代缺陷登记”措辞已并入本轮 major finding 1。"
+      }
+    ],
+    "machine_gate_checks": [
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G6",
+        "exit_code": 1,
+        "summary": "ok=false findings=2：`docs/testing/rbac/rbac-20270102-bugs.md`、`docs/testing/rbac/rbac-tr-v1.0.0-revised.md` 尚无 Critic 结果"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5",
+        "exit_code": 1,
+        "summary": "ok=false findings=3：三份新 TASK DELIVERY 尚无 Critic 结果"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-AUDIT-01-04 / TASK-CONFIG-01-02 / TASK-CONFIG-02-02",
+        "exit_code": 1,
+        "summary": "三次均 ok=false findings=1 `REVIEW-RESULT-STALE`：三份 TASK v1.1 当前哈希与旧 pass 记录哈希不一致"
+      }
+    ],
+    "other_checks": {
+      "junit_counts": "TASK-AUDIT-01-04-junit.xml 111 suites/716 testcases/0 failure-0 error-0 skipped；TASK-AUDIT-01-04-frontend-junit.xml、TASK-CONFIG-01-02-junit.xml、TASK-CONFIG-02-02-junit.xml 均 95 suites/525 testcases/0 failure-0 error-0 skipped",
+      "archive": "docs/.archive/20270101/docs/testing/rbac/ 仅含 rbac-tp-001-test-plan.md 与 rbac-tr-v1.0.0.md；归档 TR blob e89ca3b7952b1c8ab6443f8d150933699a9ecf84 与 HEAD 原文件一致；旧 rbac-bugs.md 未变更、未归档",
+      "review_records": ".sdlc/reviews/ 无 rbac-tr-v1.0.0-revised.md、rbac-20270102-bugs.md、三份新 DELIVERY 记录；三份 TASK v1.1 当前哈希无对应 pass 记录",
+      "note": "verification_runs 仅收录策略要求 exit_code=0 的通过复跑；失败门禁真实退出码与摘要记录于 machine_gate_checks 与 findings.evidence。"
+    }
+  },
+  "prev_record_hash": "sha256:b7c92380fdf31e61946c4455a640a744e1816f32ef99b5740da1d9a27e744f48",
+  "record_hash": "sha256:1e5d019e64f3d7fd22cfc803f0bb52652784f7d501af45097e44f7e9a33cbe92"
+}

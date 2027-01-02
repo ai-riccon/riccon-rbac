@@ -57,6 +57,9 @@ function showCopyMessage(message: string, failed: boolean): void {
   clearCopyMessage();
   copyFailed.value = failed;
   copyMessage.value = message;
+  if (failed) {
+    return;
+  }
   copyTimer = setTimeout(() => {
     copyMessage.value = '';
     copyFailed.value = false;

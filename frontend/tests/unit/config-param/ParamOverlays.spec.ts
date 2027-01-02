@@ -1,5 +1,6 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import type { AxiosRequestConfig, AxiosResponse } from 'axios';
+import { nextTick } from 'vue';
 import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -126,10 +127,42 @@ describe('P10 参数抽屉与对话框', () => {
     await wrapper.find('#paramValue').setValue('10');
     await wrapper.findAll('button').find((button) => button.text() === '创建参数')!.trigger('click');
     await flushPromises();
+    await nextTick();
     expect(wrapper.find('[role="dialog"]').text()).toContain(
       '请求正在处理或当前状态不允许该操作，本次操作结果未确认。请稍后重试。',
     );
     expect(wrapper.findAll('button').some((button) => button.text() === '刷新数据')).toBe(false);
+    expect((wrapper.find('#paramValue').element as HTMLTextAreaElement).value).toBe('10');
+    const summary = wrapper.find('[role="alert"].form-error-summary');
+    expect(summary.exists()).toBe(true);
+    expect(document.activeElement).toBe(summary.element);
+  });
+
+  it('服务端 160009 字段错误展示字段与摘要并聚焦错误摘要且保留输入', async () => {
+    apiClient.defaults.adapter = async (config: AxiosRequestConfig) => {
+      if (config.method?.toLowerCase() === 'post') {
+        return response(envelope(160009, '参数编码已存在', null), 409);
+      }
+      return response(envelope(0, 'success', { total: 0, list: [] }), 200);
+    };
+    const wrapper = await mountPage();
+    await flushPromises();
+    await wrapper.findAll('button').find((button) => button.text() === '新增参数')!.trigger('click');
+    await flushPromises();
+    await wrapper.find('#paramCode').setValue('sys.upload.limit');
+    await wrapper.find('#paramName').setValue('上传限制');
+    await wrapper.find('#paramValue').setValue('10');
+    await wrapper.findAll('button').find((button) => button.text() === '创建参数')!.trigger('click');
+    await flushPromises();
+    await nextTick();
+    const dialog = wrapper.find('[role="dialog"]');
+    expect(dialog.text()).toContain('参数编码已存在，请更换。');
+    const summary = wrapper.find('[role="alert"].form-error-summary');
+    expect(summary.exists()).toBe(true);
+    expect(summary.text()).toContain('参数编码已存在，请更换。');
+    expect(document.activeElement).toBe(summary.element);
+    expect((wrapper.find('#paramCode').element as HTMLInputElement).value).toBe('sys.upload.limit');
+    expect((wrapper.find('#paramName').element as HTMLInputElement).value).toBe('上传限制');
     expect((wrapper.find('#paramValue').element as HTMLTextAreaElement).value).toBe('10');
   });
 
@@ -150,7 +183,7 @@ describe('P10 参数抽屉与对话框', () => {
     const dialog = wrapper.find('[role="dialog"]');
     expect(dialog.text()).toContain('编辑参数「上传限制」');
     expect(dialog.text()).toContain('参数编码创建后不可修改');
-    expect(dialog.text()).toContain('状态变更请在列表通过停用或启用操作完成');
+    expect(dialog.text()).toContain('状态变更可在列表通过停用或启用操作完成');
     const codeInput = wrapper.find('#paramCode');
     expect((codeInput.element as HTMLInputElement).value).toBe('sys.upload.limit');
     expect(codeInput.attributes('disabled')).toBeDefined();

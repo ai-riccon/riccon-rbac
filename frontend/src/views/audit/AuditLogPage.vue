@@ -40,12 +40,14 @@ function handleBack(): void {
 function handleLogout(): void {
   authStore.signOut();
   authzStore.reset();
+  store.$reset();
   void router.push('/login');
 }
 
 function redirectToLogin(): void {
   authStore.signOut();
   authzStore.reset();
+  store.$reset();
   const current = router.currentRoute.value;
   if (current.path !== '/login') {
     void router.replace({ path: '/login', query: { redirect: current.fullPath } });
@@ -83,6 +85,7 @@ watch(
       }, 4000);
     }
   },
+  { immediate: true },
 );
 
 onBeforeUnmount(() => {
@@ -90,6 +93,7 @@ onBeforeUnmount(() => {
     clearTimeout(exportNoticeTimer);
     exportNoticeTimer = null;
   }
+  store.clearExportNotice();
 });
 </script>
 

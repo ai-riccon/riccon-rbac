@@ -74,7 +74,7 @@ async function setupPage(permissions: string[] = ['sys:audit:query']) {
   await router.isReady();
   const wrapper = mount(AuditLogPage, { global: { plugins: [pinia, router] } });
   await flushPromises();
-  return { wrapper, router };
+  return { wrapper, router, pinia };
 }
 
 function defaultAdapter(calls: AxiosRequestConfig[]) {
@@ -176,6 +176,38 @@ describe('P11A/P11B 审计日志导出页面交互', () => {
     await flushPromises();
     expect(wrapper.text()).not.toContain('导出已开始，文件将自动下载；已记录导出审计。');
     wrapper.unmount();
+  });
+
+  it('导出成功轻提示在卸载时清理 store，已有提示重入挂载后重新计时 4 秒', async () => {
+    vi.useFakeTimers();
+    const calls: AxiosRequestConfig[] = [];
+    apiClient.defaults.adapter = defaultAdapter(calls);
+    const stub = stubDownload();
+    restoreDownload = stub.restore;
+    const { wrapper, router, pinia } = await setupPage(['sys:audit:query', 'sys:audit:export']);
+    await wrapper.findAll('button').find((button) => button.text() === '导出 CSV')!.trigger('click');
+    await flushPromises();
+    const confirm = wrapper.findAll('button').filter((button) => button.text() === '导出 CSV').at(-1)!;
+    await confirm.trigger('click');
+    await flushPromises();
+    const store = useAuditStore();
+    expect(store.exportNotice).toBe('导出已开始，文件将自动下载；已记录导出审计。');
+
+    wrapper.unmount();
+    expect(store.exportNotice).toBe('');
+
+    store.exportNotice = '重入保留提示';
+    const reentered = mount(AuditLogPage, { global: { plugins: [pinia, router] } });
+    await flushPromises();
+    expect(reentered.text()).toContain('重入保留提示');
+    await vi.advanceTimersByTimeAsync(3999);
+    await flushPromises();
+    expect(reentered.text()).toContain('重入保留提示');
+    await vi.advanceTimersByTimeAsync(1);
+    await flushPromises();
+    expect(store.exportNotice).toBe('');
+    expect(reentered.text()).not.toContain('重入保留提示');
+    reentered.unmount();
   });
 
   it('登录日志标签导出使用登录筛选与 login-logs.csv', async () => {
@@ -313,7 +345,14 @@ describe('P11A/P11B 审计日志导出页面交互', () => {
     expect(getMemoryToken()).toBeNull();
     expect(router.currentRoute.value.path).toBe('/login');
     expect(router.currentRoute.value.query.redirect).toBe('/audit');
-    expect(useAuditStore().exportErrorCode).toBe(100002);
+    const store = useAuditStore();
+    expect(store.exportErrorCode).toBeNull();
+    expect(store.exportError).toBe('');
+    expect(store.exportOpen).toBe(false);
+    expect(store.exportLoading).toBe(false);
+    expect(store.exportNotice).toBe('');
+    expect(store.operation.ready).toBe(false);
+    expect(store.operation.list).toEqual([]);
     wrapper.unmount();
   });
 });

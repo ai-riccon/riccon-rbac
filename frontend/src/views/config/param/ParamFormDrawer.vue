@@ -232,7 +232,7 @@ function requestClose(): void {
             <p class="readonly-value">
               {{ values.enableStatus === 'ENABLED' ? '启用' : '停用' }}
             </p>
-            <p class="field-hint">状态变更请在列表通过停用或启用操作完成</p>
+            <p class="field-hint">状态变更可在列表通过停用或启用操作完成</p>
           </template>
           <p v-if="fieldError('enableStatus')" class="field-error">{{ fieldError('enableStatus') }}</p>
         </div>

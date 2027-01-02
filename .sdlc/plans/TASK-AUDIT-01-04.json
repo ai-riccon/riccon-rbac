@@ -1,0 +1,88 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-AUDIT-01-04",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-audit-01-04-minor-remediation.md",
+    "covers_ac": ["AC-AUDIT-01-01", "AC-AUDIT-01-02", "AC-AUDIT-01-12"],
+    "note": "CR-20270102-008 授权修复 BUG-RBAC-004（进度标题）、BUG-RBAC-005（成功提示生命周期/store 清理）、BUG-RBAC-006（复制失败持久 alert）、BUG-RBAC-007（100002 audit store 重置）并补齐 BUG-RBAC-011 中登录日志导出超时/失败集成测试、嵌套 Esc 与滚动恢复测试；需修正既有测试中 100002 后 store 断言与补充断言，经用户确认采用 feature 计划，禁止修改旧 TASK/DELIVERY/计划/历史 JUnit 基线。"
+  },
+  "files": [
+    "frontend/src/views/audit/AuditExportDialog.vue",
+    "frontend/src/views/audit/AuditLogPage.vue",
+    "frontend/src/views/audit/OperationAuditDetailDrawer.vue",
+    "frontend/src/views/audit/LoginAuditDetailDrawer.vue",
+    "frontend/tests/unit/audit/AuditPanels.spec.ts",
+    "frontend/tests/unit/audit/AuditLogPage.spec.ts",
+    "frontend/tests/unit/audit-export/AuditExportDialog.spec.ts",
+    "frontend/tests/unit/audit-export/AuditLogPageExport.spec.ts",
+    "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportStreamerLoginTest.java",
+    "backend/src/test/java/com/riccon/rbac/audit/AuditExportLoginFailureIT.java",
+    "docs/tasks/rbac/rbac-task-audit-01-04-delivery.md",
+    "docs/tasks/rbac/task-list.md",
+    "docs/testing/rbac/rbac-20270102-bugs.md"
+  ],
+  "steps": [
+    "核对 docpack verify --task TASK-AUDIT-01-04、stage-check G4 与 CR/TASK 独立 Critic 记录；写 .sdlc/active-task.json 指向本计划。",
+    "红阶段：先在 AuditExportDialog.spec.ts/AuditPanels.spec.ts/AuditLogPageExport.spec.ts/AuditLogPage.spec.ts 增加失败断言并实跑 pnpm --dir frontend test -- tests/unit/audit tests/unit/audit-export，保留真实失败日志与退出码（预期 1）。",
+    "绿阶段：最小修改 AuditExportDialog.vue（loading 标题「正在导出 CSV」）、AuditLogPage.vue（exportNotice watch immediate、卸载清理定时器与 store.clearExportNotice()、redirectToLogin/退出重置 audit store）、OperationAuditDetailDrawer.vue 与 LoginAuditDetailDrawer.vue（失败持久 alert 不启动自动关闭定时器，成功 4 秒关闭，关闭/卸载清理）。",
+    "新增后端纯覆盖测试 AuditExportStreamerLoginTest.java（登录日志导出分批游标/300s 查询超时/deadline 超时/空批次/短末批/QueryTimeoutException）与 AuditExportLoginFailureIT.java（登录导出超时后连接归还、追加 FAILURE 审计、查询超时 300s、无 P1-ALERT），实跑目标后端测试并以真实结果为准（纯覆盖直接绿不伪造红灯；若失败指向测试夹具/断言仅在测试代码内修正，指向后端生产缺陷则停止并走 CR 扩展写域/新建修复任务，不越界改后端生产代码）。",
+    "全量回归：pnpm --dir frontend test -- --reporter=default --reporter=junit --outputFile=../.sdlc/evidence/TASK-AUDIT-01-04-frontend-junit.xml；pnpm --dir frontend build；./backend/mvnw -q test；./backend/mvnw -q verify；聚合真实 Surefire 报告到 .sdlc/evidence/TASK-AUDIT-01-04-junit.xml 并恢复历史 TASK-AUTH-01-01-junit.xml（若被构建插件覆盖）。",
+    "交付与门禁：编写 docs/tasks/rbac/rbac-task-audit-01-04-delivery.md，更新 task-list 与本轮缺陷登记，执行 lint/trace/docpack verify/stage-check G4/G5/G6 与独立 Critic；清理 active-task 与临时文件。"
+  ],
+  "risks": [
+    {
+      "risk": "100002 重置 audit store 影响既有测试与跳转",
+      "mitigation": "仅在 100002 跳转/退出时重置；更新过时断言并新增重登返回 /audit 自动加载且无残留弹窗/错误测试",
+      "rollback": "恢复 AuditLogPage.vue 原有跳转清理逻辑与测试断言（不推荐）"
+    },
+    {
+      "risk": "复制失败持久提示与成功 4 秒提示定时器互串",
+      "mitigation": "成功分支启动定时器、失败分支清理且不启动；手动关闭/卸载清理；fake timers 断言 4 秒前后与手动关闭",
+      "rollback": "恢复两个详情抽屉原 showCopyMessage 实现"
+    },
+    {
+      "risk": "登录日志导出超时集成测试受 Testcontainers 稳定性影响",
+      "mitigation": "复用既有审计集成夹具与真实时钟推进，新增独立测试类不改既有测试链",
+      "rollback": "移除新增测试类（不推荐）"
+    },
+    {
+      "risk": "修改旧 TASK 文件使旧 G5 证据判定变化",
+      "mitigation": "新任务独立审查记录包含新 code_files 快照，旧 JUnit/计划不改；复跑 G5 全局与受影响旧 TASK 门禁",
+      "rollback": "恢复旧文件（不推荐）"
+    }
+  ],
+  "verification": [
+    {
+      "command": "pnpm --dir frontend test -- tests/unit/audit tests/unit/audit-export",
+      "expected": "红阶段失败退出码 1，绿阶段目标测试全部通过退出码 0",
+      "evidence": ".sdlc/evidence/g6/TASK-AUDIT-01-04-red-target.log"
+    },
+    {
+      "command": "pnpm --dir frontend test -- --reporter=default --reporter=junit --outputFile=../.sdlc/evidence/TASK-AUDIT-01-04-frontend-junit.xml",
+      "expected": "全量 Vitest 通过，真实 JUnit 归档",
+      "evidence": ".sdlc/evidence/TASK-AUDIT-01-04-frontend-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 与 Vite 生产构建通过"
+    },
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "后端全量测试通过，Surefire 报告包含新增登录导出测试"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "后端全量构建/测试/打包通过"
+    },
+    {
+      "command": "aggregate backend/target/surefire-reports/TEST-*.xml to .sdlc/evidence/TASK-AUDIT-01-04-junit.xml",
+      "expected": "真实 Surefire 报告等价聚合，0 failure/error/skipped",
+      "evidence": ".sdlc/evidence/TASK-AUDIT-01-04-junit.xml"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-AUDIT-01-04",
+      "expected": "exitCode=0 findings=0（独立 Critic 通过并 review submit 后）"
+    }
+  ]
+}

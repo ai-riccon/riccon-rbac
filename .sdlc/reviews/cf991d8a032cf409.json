@@ -1,0 +1,161 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/testing/rbac/rbac-tr-v1.0.0-revised.md",
+  "target_hash": "sha256:3ab20fedaee89694f27f3880a235686e5cfe08b3d3d0597cda6f6514e5b91a2b",
+  "verdict": "revise",
+  "blocking_count": 2,
+  "finding_count": 3,
+  "findings": [
+    {
+      "target": "docs/testing/rbac/rbac-tr-v1.0.0-revised.md",
+      "severity": "major",
+      "dimension": "implementation-correctness",
+      "location": "docs/testing/rbac/rbac-tr-v1.0.0-revised.md:18",
+      "summary": "TR v1.3 声称被测版本已完成本地提交（仅未推送），但本轮 CR-20270102-008 的代码、TASK/DELIVERY、TR/BUG 与证据当前均未提交，仓库无包含本轮改动的本地提交",
+      "evidence": "TR :18 写“仓库基线 commit a94c6f7 上应用 G6 缺陷修复 TASK-DEPT-01-03、TASK-AUDIT-01-03 与 CR-20270102-008 遗留 minor 修复 TASK-AUDIT-01-04、TASK-CONFIG-01-02、TASK-CONFIG-02-02 的代码变更并完成 G6 文档回填；本地提交未推送”。实测 `git log --oneline -1` 为 d4d515a（上一轮 G6 提交），`git status --short` 显示 docs/tasks/rbac/rbac-task-audit-01-04-minor-remediation.md、rbac-task-config-01-02-dict-minor-remediation.md、rbac-task-config-02-02-param-minor-remediation.md、三份新 DELIVERY、rbac-tr-v1.0.0-revised.md、rbac-20270102-bugs.md、cr-20270102-008 与两个后端测试类均为 ?? 未跟踪，9 个前端源码/测试文件为 M 未暂存修改，另仅有旧 TR 的 rename 暂存；不存在覆盖本轮变更的本地提交。",
+      "suggestion": "在提交本轮审查前先完成本地提交（保持不推送），或将 TR :18 如实改为“当前工作区变更尚未提交（后续本地提交不推送）”，待提交后再刷新表述并重新 pack/审查。"
+    },
+    {
+      "target": "docs/testing/rbac/rbac-tr-v1.0.0-revised.md",
+      "severity": "major",
+      "dimension": "implementation-correctness",
+      "location": "docs/testing/rbac/rbac-tr-v1.0.0-revised.md:163",
+      "summary": "TR v1.3 第 163 行以完成时态声称 CR、三份 TASK/DELIVERY 与 TR/BUG 均已由全新只读隔离 Critic 审查并 review submit 留证，但 .sdlc/reviews/ 缺少 TR/BUG/DELIVERY 的审查记录且 CR 记录已过期，G6 门禁实测未通过",
+      "evidence": "TR :163 写“CR-20270102-008、三份 TASK/DELIVERY 与 TR/BUG 替代/新增文档均由全新只读隔离 Critic 子会话审查并 review submit 留证（以 .sdlc/reviews/ 记录为准）”。实测 `.sdlc/reviews/` 最新 4 条为 2027-01-02 18:25:39 写入，仅覆盖 CR 与 3 份 TASK（e72c8cd87a6b4f13.json、ce9976d30761d7be.json、a2693a60411e97d4.json、72426e1058337c9b.json），无 rbac-tr-v1.0.0-revised.md、rbac-20270102-bugs.md 及三份新 DELIVERY 的审查记录；CR 记录 target_hash=sha256:fd5358ce43f190a64bdb2023e2964c1a603dad79fc6221b3f867f535c03b9ecf 与当前 CR 文件 sha256:f7a6967751efa109d0c5b11bb74641f6fffe2c597caf5fe6e74f8eca368da8e9 不一致（当前 CR v1.1 未被该记录覆盖）。`node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G6` 实测 exit 1，findings 明确列出 docs/testing/rbac/rbac-20270102-bugs.md 与 docs/testing/rbac/rbac-tr-v1.0.0-revised.md 尚无 Critic 审查结果；stage-check G4 --task 三个任务均因 REVIEW-RESULT-STALE exit 1。",
+      "suggestion": "待独立 Critic 完成对 CR v1.1、三份 TASK/DELIVERY、TR v1.3 与 BUG v1.1 的审查并由 review submit 写入 .sdlc/reviews/ 后，再据实际记录回填第 163 行；在此之前改为“尚待审查/审查记录以 .sdlc/reviews/ 为准，未预填通过结论”。"
+    },
+    {
+      "target": "docs/testing/rbac/rbac-tr-v1.0.0-revised.md",
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/testing/rbac/rbac-tr-v1.0.0-revised.md:156,163",
+      "summary": "TR §8 仍引用 task-list v3.14（当前为 v3.16），且“旧 rbac-bugs.md v1.3 与 TR v1.2 原样归档”的表述与归档事实不符（rbac-bugs.md 未被归档，仅原样保留在原路径）",
+      "evidence": "TR :156 写“据实回填 10 份 TC 用例集（v1.1）、task-list（v3.14）、追溯矩阵、BUG 登记（v1.3）与 TR”，但 docs/tasks/rbac/task-list.md frontmatter 为 version: v3.16，变更记录含 v3.15/v3.16。TR :163 写“旧 rbac-bugs.md v1.3 与 TR v1.2 原样归档保持历史基线”；实测 docs/.archive/20270101/docs/testing/rbac/ 目录仅含 rbac-tp-001-test-plan.md 与 rbac-tr-v1.0.0.md，`git status` 显示 docs/testing/rbac/rbac-bugs.md 无任何变更/移动（保持原位未修改），归档的只有 TR v1.2。",
+      "suggestion": "将第 156 行历史版本说明更新或标注为当时版本、并补充本轮 task-list v3.16 同步事实；将第 163 行改为“旧 rbac-bugs.md v1.3 保持原位未修改，TR v1.2 原样归档至 docs/.archive/20270101/docs/testing/rbac/rbac-tr-v1.0.0.md”。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:3ab20fedaee89694f27f3880a235686e5cfe08b3d3d0597cda6f6514e5b91a2b",
+      "verdict": "revise",
+      "blocking_count": 2,
+      "finding_count": 3
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "14d68127412c34bbb2e7f16caf486f30fc56a06de1e2cce2c6908167da9cf926",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T10:47:05.253Z"
+  },
+  "bundle_hash": "sha256:2d35f493e790f4a89b21bea3d0e2badeac19afc5566f45a9ea3e4155a8c88a89",
+  "bundle_size": 5,
+  "bundle_targets": [
+    "docs/tasks/rbac/rbac-task-audit-01-04-minor-remediation.md",
+    "docs/tasks/rbac/rbac-task-config-01-02-dict-minor-remediation.md",
+    "docs/tasks/rbac/rbac-task-config-02-02-param-minor-remediation.md",
+    "docs/testing/rbac/rbac-tr-v1.0.0-revised.md",
+    "docs/testing/rbac/rbac-20270102-bugs.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2a2d63f5ffe9PrmVBwkM2WflN",
+    "critic_session": "ses_d2a0715b4ffeqONb5zBTH9JTC2",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "### 4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TR v1.3 frontmatter 含 version: v1.3、原文档版本: v1.2、变更来源: CR-20270102-008、替代文档: docs/.archive/20270101/docs/testing/rbac/rbac-tr-v1.0.0.md，含 change-map 表；旧 TR v1.2 以 rename 方式原样归档（git diff --cached --stat 显示 0 内容变更）；旧 docs/testing/rbac/rbac-bugs.md v1.3 未修改、按 CR 采用新增周期文件 rbac-20270102-bugs.md。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 9.2 数据真实性",
+      "verdict": "compliant",
+      "evidence": "统计与真实证据一致：TASK-AUDIT-01-04-junit.xml=111 suites/716 testcases/0 failure/error/skipped；TASK-AUDIT-01-04-frontend-junit.xml、TASK-CONFIG-01-02-junit.xml、TASK-CONFIG-02-02-junit.xml 均 95 suites/525 testcases/0 failure/error/skipped；E2E-RBAC-junit.xml 5 testcases/0 失败；TR §3 291 条 TC/§5 173 条 AC 表与归档 v1.2 逐项一致；trace --repo-root . --junit .sdlc/evidence exit 0、findings=0。注：TR 中“本地提交未推送/已审查留证”的非统计状态声明另见 findings。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 8.4 回归范围",
+      "verdict": "compliant",
+      "evidence": "BUG v1.1 的 BUG-RBAC-004 至 011 逐项给出复现步骤、预期/实际、修复任务、红阶段/直接绿日志与目标/全量回归、JUnit 证据及关闭状态；TR 记录目标测试（审计 12 文件/72 用例、config-dict 6/6、config-param 6/6）与全量前后端回归及 Playwright E2E 5/5 复跑证据；TASK §4/§6 要求真实退出码且纯覆盖分支如实直接绿。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "### 10.2 严重级别",
+      "verdict": "compliant",
+      "evidence": "rbac-20270102-bugs.md 为每条缺陷记录严重级别及判定依据（BUG-RBAC-004/009/010/011 提示，BUG-RBAC-005/006/007/008 一般）；TR §4 汇总严重 1、一般 6、提示 4、合计 11 与旧 BUG 文件 BUG-RBAC-001/002/003 及新登记 004 至 011 一致，全部为已关闭且无遗留。"
+    },
+    {
+      "standard": "docs/standards/ui-ux-design-standard.md",
+      "clause": "### 6.5 消息提示",
+      "verdict": "compliant",
+      "evidence": "对照代码与测试：OperationAuditDetailDrawer.vue/LoginAuditDetailDrawer.vue 的 showCopyMessage 在 failed 分支直接 return，不启动 4000ms 定时器，失败提示为持久 role=alert；成功提示仍 4 秒关闭；AuditPanels.spec.ts 使用 fake timers 断言 4000ms 后失败提示仍在、成功提示 4 秒关闭；AuditExportDialog.vue loading 标题为“正在导出 CSV”匹配 UIUX-RBAC-001 C-A-11。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "### 12.1 测试范围",
+      "verdict": "compliant",
+      "evidence": "新增/修改测试真实挂载组件并通过 axios adapter 模拟网络：DictRemediation.spec.ts 6 用例覆盖 100005 刷新/20,000 容量/第 51 页兜底/未找到错误/aria-busy 与全部写按钮「处理中…」；ParamOverlays.spec.ts 6 用例覆盖固定文案与服务端 100005/160009 摘要聚焦；AuditPanels/AuditLogPage/AuditLogPageExport/AuditExportDialog 断言具体标题、role、store 状态、activeElement、scrollTo 与定时器边界；Vitest JUnit 95 suites/525 testcases 0 failure。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "### 5.1 禁止事项",
+      "verdict": "deviation",
+      "evidence": "TR v1.3 :18 宣称本轮变更已“本地提交未推送”但 git status 显示全部未提交；:163 声称 CR/三份 TASK/DELIVERY 与 TR/BUG 均已审查并 review submit 留证，而 .sdlc/reviews/ 无 TR/BUG/DELIVERY 记录且 CR 记录哈希过期，stage-check G6 实测 exit 1。详见 findings。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path <5 份目标文档逐一执行>",
+      "exit_code": 0,
+      "summary": "5 份目标文档 lint 全部 ok=true exitCode=0 findings=0 errors=0 warnings=0（每份约 40-43s）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-04 / TASK-CONFIG-01-02 / TASK-CONFIG-02-02",
+      "exit_code": 0,
+      "summary": "三任务 docpack verify 均 exit 0：生成区/总计 63.6KB/76.8KB、49.1KB/60.5KB、33.5KB/42.6KB"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence",
+      "exit_code": 0,
+      "summary": "trace ok=true checked=113 findings=0 errors=0 warnings=0"
+    },
+    {
+      "command": "node -e <解析 .sdlc/evidence/TASK-AUDIT-01-04-junit.xml、TASK-AUDIT-01-04-frontend-junit.xml、TASK-CONFIG-01-02-junit.xml、TASK-CONFIG-02-02-junit.xml、TASK-DEPT-01-03-junit.xml、E2E-RBAC-junit.xml 的 testsuite/testcase 计数>",
+      "exit_code": 0,
+      "summary": "后端本轮 JUnit 111 suites/716 testcases/0 failure/error/skipped；前端三份 JUnit 各 95 suites/525 testcases/0 failure/error/skipped；历史 G6 109/676；E2E 5 testcases/0 失败；AuditExportLoginFailureIT 35 用例（含继承）、AuditExportStreamerLoginTest 5 用例、DictRemediation.spec.ts 6 用例均在 JUnit 中"
+    },
+    {
+      "command": "git status --short; git log --oneline -1; git diff --stat",
+      "exit_code": 0,
+      "summary": "HEAD=d4d515a；本轮 5 份目标文档及三份 DELIVERY/CR 等为未跟踪（??），9 个前端源码/测试文件为未暂存修改（M），旧 TR 为暂存 rename，无本轮本地提交"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "dimensions": [
+      "spec-correctness",
+      "consistency-traceability",
+      "api-db-uiux",
+      "implementation-correctness",
+      "tests-evidence",
+      "security-readability"
+    ],
+    "notes": "已核对 v1.3 替代版本合规（frontmatter 原文档版本/变更来源/替代文档、change-map、旧 v1.2 原样归档 0 diff）、真实全量统计与旧记录一致（291 TC/173 AC/57 FR 表逐项一致；111/716、95/525、E2E 5/5）、BUG-RBAC-001 至 011 全部关闭与 §6 未执行项未写成通过；发现 TR :18 VCS 状态不实与 :163 审查留证提前声称两项 major，及 §8 版本/归档措辞 minor。"
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:61bdc7406c33a5ffa5b9b3dc2365eb8f9768732a9ab028ac4374c17cc3cd852a"
+}

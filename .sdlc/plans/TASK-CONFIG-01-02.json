@@ -1,0 +1,66 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-CONFIG-01-02",
+  "mode": "bugfix",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-config-01-02-dict-minor-remediation.md",
+    "covers_ac": ["AC-CONFIG-01-01", "AC-CONFIG-01-06"],
+    "note": "CR-20270102-008 授权修复 BUG-RBAC-008（字典项 100005 刷新定位覆盖 20,000 容量且未找到不静默保留旧 version）、BUG-RBAC-009（P09 右面板 aria-busy/写按钮可见加载指示）并补齐 BUG-RBAC-011 中字典项刷新回归测试；仅新增 DictRemediation.spec.ts，不修改既有测试文件，采用 bugfix 计划。"
+  },
+  "files": [
+    "frontend/src/views/config/dict/useDictWriteActions.ts",
+    "frontend/src/views/config/dict/DictItemPanel.vue",
+    "frontend/src/views/config/dict/DictItemTable.vue",
+    "frontend/src/views/config/dict/DictTypePanel.vue",
+    "docs/tasks/rbac/rbac-task-config-01-02-delivery.md",
+    "docs/tasks/rbac/task-list.md",
+    "docs/testing/rbac/rbac-20270102-bugs.md"
+  ],
+  "new_test_files": [
+    "frontend/tests/unit/config-dict/DictRemediation.spec.ts"
+  ],
+  "steps": [
+    "核对 docpack verify --task TASK-CONFIG-01-02、stage-check G4 与 CR/TASK 独立 Critic；写 .sdlc/active-task.json。",
+    "红阶段：新增 frontend/tests/unit/config-dict/DictRemediation.spec.ts，覆盖字典项 100005 刷新（当前筛选/分页排除记录仍回填最新标签/显示顺序/version 并以最新 version 提交成功）、20,000 容量精确 itemValue 查询定位、未找到明确错误「目标资源不存在或已被删除，请刷新列表后重试。」并刷新列表不静默保留旧 version、右面板 section aria-busy 与挂起写请求时面板/行内写按钮及 DictItemTable/DictTypePanel 空态新增按钮 disabled/aria-busy/「处理中…」；实跑 pnpm --dir frontend test -- tests/unit/config-dict/DictRemediation.spec.ts 保留失败日志与退出码 1。",
+    "绿阶段：修改 useDictWriteActions.ts 的 findLatestItem 优先按 itemValue 精确筛选，未命中按 pageSize=200 翻页至合法偏移上限 51 页兜底；refreshDrawerData 未找到时设置 mapDictWriteError(100004) 文案、清 refresh/retry 标记并刷新列表；修改 DictItemPanel.vue section aria-busy 与全部写按钮提交中文案「处理中…」，DictItemTable.vue 行内写按钮与空态「新增字典项」按钮提交中 disabled/aria-busy/文案「处理中…」，DictTypePanel.vue 空态新增按钮提交中 disabled/aria-busy/文案「处理中…」。",
+    "全量回归：pnpm --dir frontend test -- --reporter=default --reporter=junit --outputFile=../.sdlc/evidence/TASK-CONFIG-01-02-junit.xml；pnpm --dir frontend build；保留红/绿/全量日志于 .sdlc/evidence/g6/。",
+    "交付与门禁：编写 docs/tasks/rbac/rbac-task-config-01-02-delivery.md，更新 task-list 与缺陷登记，执行 lint/trace/docpack verify/stage-check G4/G5/G6 与独立 Critic；清理 active-task 与临时文件。"
+  ],
+  "risks": [
+    {
+      "risk": "翻页兜底超过 API 偏移上限",
+      "mitigation": "精确 itemValue 查询优先覆盖 20,000 容量；兜底循环限定 51 页并处理未找到错误",
+      "rollback": "恢复 findLatestItem 原 50 页循环与静默返回 null（不推荐）"
+    },
+    {
+      "risk": "编辑抽屉键重建后输入回填",
+      "mitigation": "保留 itemDrawerKey += 1 重建抽屉与最新 target 回填；未找到时明确错误",
+      "rollback": "恢复 refreshDrawerData 原逻辑（不推荐）"
+    },
+    {
+      "risk": "提交中文案影响既有测试选择器",
+      "mitigation": "仅在 submitting 为 true 时切换为「处理中…」，非提交态文案不变",
+      "rollback": "恢复组件按钮文案切换（不推荐）"
+    }
+  ],
+  "verification": [
+    {
+      "command": "pnpm --dir frontend test -- tests/unit/config-dict/DictRemediation.spec.ts",
+      "expected": "红阶段失败退出码 1，绿阶段全部通过退出码 0",
+      "evidence": ".sdlc/evidence/g6/TASK-CONFIG-01-02-red-target.log"
+    },
+    {
+      "command": "pnpm --dir frontend test -- --reporter=default --reporter=junit --outputFile=../.sdlc/evidence/TASK-CONFIG-01-02-junit.xml",
+      "expected": "全量 Vitest 通过，真实 JUnit 归档",
+      "evidence": ".sdlc/evidence/TASK-CONFIG-01-02-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 与 Vite 生产构建通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-CONFIG-01-02",
+      "expected": "exitCode=0 findings=0（独立 Critic 通过并 review submit 后）"
+    }
+  ]
+}

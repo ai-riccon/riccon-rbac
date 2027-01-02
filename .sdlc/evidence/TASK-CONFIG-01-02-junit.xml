@@ -1,0 +1,1343 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="525" failures="0" errors="0" time="45.3956093">
+    <testsuite name="tests/unit/audit-export/AuditExportDialog.spec.ts" timestamp="2027-01-02T10:30:24.305Z" hostname="Ricky-Home" tests="7" failures="0" errors="0" skipped="0" time="0.405198">
+        <testcase classname="tests/unit/audit-export/AuditExportDialog.spec.ts" name="审计导出确认弹窗组件 &gt; 操作审计确认框展示标题正文与取消/导出按钮且默认焦点在取消" time="0.144178">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditExportDialog.spec.ts" name="审计导出确认弹窗组件 &gt; 登录日志确认框展示登录账号保留与强制下线账号说明" time="0.0281666">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditExportDialog.spec.ts" name="审计导出确认弹窗组件 &gt; 单边时间在对应字段提示且不发出确认请求" time="0.057855">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditExportDialog.spec.ts" name="审计导出确认弹窗组件 &gt; 倒置或超过 366 天时间范围提示非法且不发出确认请求" time="0.012986">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditExportDialog.spec.ts" name="审计导出确认弹窗组件 &gt; 合法筛选确认时发出 confirm 事件" time="0.0785422">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditExportDialog.spec.ts" name="审计导出确认弹窗组件 &gt; 进度状态显示流式导出提示并禁用重复提交与关闭" time="0.0462495">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditExportDialog.spec.ts" name="审计导出确认弹窗组件 &gt; 错误状态持久展示错误与重试/关闭入口" time="0.0341288">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/audit-export/AuditLogPageExport.spec.ts" timestamp="2027-01-02T10:30:24.308Z" hostname="Ricky-Home" tests="8" failures="0" errors="0" skipped="0" time="1.300556">
+        <testcase classname="tests/unit/audit-export/AuditLogPageExport.spec.ts" name="P11A/P11B 审计日志导出页面交互 &gt; 仅具备 sys:audit:export 时显示页头导出 CSV 主按钮" time="0.2840262">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditLogPageExport.spec.ts" name="P11A/P11B 审计日志导出页面交互 &gt; 操作审计导出按当前筛选发送空/非空条件并成功下载与显示提示" time="0.3302233">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditLogPageExport.spec.ts" name="P11A/P11B 审计日志导出页面交互 &gt; 成功轻提示 4 秒后自动消失" time="0.102322">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditLogPageExport.spec.ts" name="P11A/P11B 审计日志导出页面交互 &gt; 导出成功轻提示在卸载时清理 store，已有提示重入挂载后重新计时 4 秒" time="0.1201657">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditLogPageExport.spec.ts" name="P11A/P11B 审计日志导出页面交互 &gt; 登录日志标签导出使用登录筛选与 login-logs.csv" time="0.0692794">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditLogPageExport.spec.ts" name="P11A/P11B 审计日志导出页面交互 &gt; 无权限/并发超限/导出失败/流中断展示对应持久错误并支持重试与关闭" time="0.198947">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditLogPageExport.spec.ts" name="P11A/P11B 审计日志导出页面交互 &gt; 时间范围单边或非法时显示字段错误且不发起导出请求" time="0.094821">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/AuditLogPageExport.spec.ts" name="P11A/P11B 审计日志导出页面交互 &gt; 导出返回 100002 时清理令牌并跳转登录保留当前地址" time="0.0982253">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/audit-export/auditExportApi.spec.ts" timestamp="2027-01-02T10:30:24.311Z" hostname="Ricky-Home" tests="6" failures="0" errors="0" skipped="0" time="0.02773">
+        <testcase classname="tests/unit/audit-export/auditExportApi.spec.ts" name="审计导出 API 调用与边界校验 &gt; 操作审计导出 POST blob 不发送幂等键并解析附件文件名" time="0.0099977">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportApi.spec.ts" name="审计导出 API 调用与边界校验 &gt; 登录日志导出无筛选时发送空对象并回退默认文件名" time="0.0014145">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportApi.spec.ts" name="审计导出 API 调用与边界校验 &gt; JSON 错误 blob 映射业务错误码与 HTTP 状态" time="0.0032006">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportApi.spec.ts" name="审计导出 API 调用与边界校验 &gt; 导出返回 170003 时抛出导出失败业务错误" time="0.0014245">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportApi.spec.ts" name="审计导出 API 调用与边界校验 &gt; 导出 100002 时清理内存令牌并抛出未认证错误" time="0.001351">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportApi.spec.ts" name="审计导出 API 调用与边界校验 &gt; 网络异常映射为 -1 错误码" time="0.0056675">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/audit-export/auditExportFormat.spec.ts" timestamp="2027-01-02T10:30:24.313Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.030235">
+        <testcase classname="tests/unit/audit-export/auditExportFormat.spec.ts" name="审计导出校验、摘要与错误映射 &gt; 导出时间范围校验：单边缺失、倒置、相等与超过 366 天均非法" time="0.0049902">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportFormat.spec.ts" name="审计导出校验、摘要与错误映射 &gt; 导出 payload 将时间转为 +08:00 并省略未设置筛选" time="0.0011809">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportFormat.spec.ts" name="审计导出校验、摘要与错误映射 &gt; 导出筛选摘要与确认框正文按 P11A/P11B 文案生成" time="0.0011787">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportFormat.spec.ts" name="审计导出校验、摘要与错误映射 &gt; 导出错误码映射约定提示文案" time="0.0007295">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportFormat.spec.ts" name="审计导出校验、摘要与错误映射 &gt; 下载自觉触发浏览器附件下载并释放对象 URL" time="0.0196713">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/audit-export/auditExportStore.spec.ts" timestamp="2027-01-02T10:30:24.315Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.068915">
+        <testcase classname="tests/unit/audit-export/auditExportStore.spec.ts" name="审计导出状态管理 &gt; 操作审计导出使用当前筛选请求并成功后关闭弹窗与给出提示" time="0.0328973">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportStore.spec.ts" name="审计导出状态管理 &gt; 登录日志导出按登录筛选发送并在失败后保留错误与重试" time="0.0079744">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportStore.spec.ts" name="审计导出状态管理 &gt; 导出进行中阻止重复提交与关闭，关闭后忽略迟到响应" time="0.0102203">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportStore.spec.ts" name="审计导出状态管理 &gt; 导出 100002 保留错误码并清理内存令牌" time="0.0133816">
+        </testcase>
+        <testcase classname="tests/unit/audit-export/auditExportStore.spec.ts" name="审计导出状态管理 &gt; 关闭导出弹窗清理错误并允许重新打开" time="0.0016448">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/audit/AuditAccessibilityFix.spec.ts" timestamp="2027-01-02T10:30:24.316Z" hostname="Ricky-Home" tests="4" failures="0" errors="0" skipped="0" time="0.2935576">
+        <testcase classname="tests/unit/audit/AuditAccessibilityFix.spec.ts" name="BUG-RBAC-002/003 审计页面可访问性回归 &gt; 操作审计筛选已选条件容器使用合法 group 语义并保留 aria-label" time="0.0619535">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditAccessibilityFix.spec.ts" name="BUG-RBAC-002/003 审计页面可访问性回归 &gt; 登录日志筛选已选条件容器使用合法 group 语义并保留 aria-label" time="0.0478115">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditAccessibilityFix.spec.ts" name="BUG-RBAC-002/003 审计页面可访问性回归 &gt; 操作审计详情抽屉关闭按钮与复制按钮可见文本包含于可访问名称" time="0.127637">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditAccessibilityFix.spec.ts" name="BUG-RBAC-002/003 审计页面可访问性回归 &gt; 登录日志详情抽屉关闭按钮与复制提示关闭按钮可见文本包含于可访问名称" time="0.0537922">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/audit/AuditLogPage.spec.ts" timestamp="2027-01-02T10:30:24.317Z" hostname="Ricky-Home" tests="8" failures="0" errors="0" skipped="0" time="1.0618803">
+        <testcase classname="tests/unit/audit/AuditLogPage.spec.ts" name="P11A/P11B 审计日志页面 &gt; 加载操作审计列表展示脱敏字段并切换登录日志标签" time="0.2789581">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditLogPage.spec.ts" name="P11A/P11B 审计日志页面 &gt; 筛选时间范围非法时阻止请求并显示字段旁错误，清除筛选恢复默认查询" time="0.1023404">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditLogPage.spec.ts" name="P11A/P11B 审计日志页面 &gt; 详情抽屉只读展示字段，具备敏感权限时查看完整账号成功并显示审计提示，关闭清除" time="0.2273617">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditLogPage.spec.ts" name="P11A/P11B 审计日志页面 &gt; 无权限与加载失败显示对应状态与操作入口" time="0.1181799">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditLogPage.spec.ts" name="P11A/P11B 审计日志页面 &gt; 分页与游标按钮按封顶状态显示并请求下一页" time="0.0708448">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditLogPage.spec.ts" name="P11A/P11B 审计日志页面 &gt; 170002 分页错误状态提供回到第 1 页并按第 1 页重新查询" time="0.0857232">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditLogPage.spec.ts" name="P11A/P11B 审计日志页面 &gt; 完整账号返回 100002 时清理令牌并跳转登录且保留当前地址" time="0.0635786">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditLogPage.spec.ts" name="P11A/P11B 审计日志页面 &gt; 100002 重置 audit store，重新登录返回 /audit 自动重新加载且无残留弹窗与错误" time="0.112145">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/audit/AuditPanels.spec.ts" timestamp="2027-01-02T10:30:24.320Z" hostname="Ricky-Home" tests="11" failures="0" errors="0" skipped="0" time="0.758444">
+        <testcase classname="tests/unit/audit/AuditPanels.spec.ts" name="P11 筛选、分页与完整账号弹窗组件 &gt; 操作审计筛选表单渲染枚举中文标签并在查询/清除时发出事件" time="0.1486114">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditPanels.spec.ts" name="P11 筛选、分页与完整账号弹窗组件 &gt; 登录日志筛选表单渲染账号/事件/来源地址字段" time="0.0457339">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditPanels.spec.ts" name="P11 筛选、分页与完整账号弹窗组件 &gt; 分页组件显示封顶与游标文案并禁用下一页" time="0.0676385">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditPanels.spec.ts" name="P11 筛选、分页与完整账号弹窗组件 &gt; 完整账号弹窗展示加载、成功与错误状态且空值不展示" time="0.0360252">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditPanels.spec.ts" name="P11 筛选、分页与完整账号弹窗组件 &gt; 操作审计详情支持复制当前脱敏 JSON 并给出成功/失败反馈" time="0.19221">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditPanels.spec.ts" name="P11 筛选、分页与完整账号弹窗组件 &gt; 登录日志详情支持复制当前脱敏详情文本" time="0.0369844">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditPanels.spec.ts" name="P11 筛选、分页与完整账号弹窗组件 &gt; 操作与登录详情抽屉支持焦点移入、Tab 循环、Esc 关闭与焦点返回" time="0.0797562">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditPanels.spec.ts" name="P11 筛选、分页与完整账号弹窗组件 &gt; 完整账号弹窗支持焦点移入、Tab 循环、Esc 关闭与焦点返回" time="0.0099722">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditPanels.spec.ts" name="P11 筛选、分页与完整账号弹窗组件 &gt; 两个详情抽屉复制失败提示持久保留，成功提示 4 秒后关闭且可手动关闭" time="0.0728142">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditPanels.spec.ts" name="P11 筛选、分页与完整账号弹窗组件 &gt; 嵌套覆盖层首次 Esc 只关闭最上层并将焦点返回下层触发元素，第二次 Esc 才关闭下层" time="0.0213903">
+        </testcase>
+        <testcase classname="tests/unit/audit/AuditPanels.spec.ts" name="P11 筛选、分页与完整账号弹窗组件 &gt; 覆盖层关闭后恢复打开前滚动位置与 body overflow" time="0.0410755">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/audit/auditApi.spec.ts" timestamp="2027-01-02T10:30:24.322Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.0613692">
+        <testcase classname="tests/unit/audit/auditApi.spec.ts" name="审计 API 调用与边界校验 &gt; 操作审计查询传递筛选与分页参数并校验响应" time="0.027184">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditApi.spec.ts" name="审计 API 调用与边界校验 &gt; 登录日志查询支持游标与来源地址筛选并校验响应" time="0.016425">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditApi.spec.ts" name="审计 API 调用与边界校验 &gt; 完整账号接口不发送 Idempotency-Key 并解包敏感数据" time="0.0072631">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditApi.spec.ts" name="审计 API 调用与边界校验 &gt; 完整账号接口失败映射业务错误码与 HTTP 状态" time="0.0035494">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditApi.spec.ts" name="审计 API 调用与边界校验 &gt; 完整账号接口响应 100002 时清理内存令牌并抛出未认证错误" time="0.0031816">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/audit/auditFormat.spec.ts" timestamp="2027-01-02T10:30:24.323Z" hostname="Ricky-Home" tests="4" failures="0" errors="0" skipped="0" time="0.0103631">
+        <testcase classname="tests/unit/audit/auditFormat.spec.ts" name="审计展示格式化与错误文案 &gt; 枚举显示中文标签" time="0.0047837">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditFormat.spec.ts" name="审计展示格式化与错误文案 &gt; 时间按 UTC+8 显示为 YYYY-MM-DD HH:mm:ss 且请求转换为 +08:00 ISO" time="0.0013815">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditFormat.spec.ts" name="审计展示格式化与错误文案 &gt; 查询时间范围仅同时提供且结束不晚于开始时非法，单边允许" time="0.0007621">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditFormat.spec.ts" name="审计展示格式化与错误文案 &gt; 查询错误与完整账号错误映射契约文案" time="0.000669">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/audit/auditRouter.spec.ts" timestamp="2027-01-02T10:30:24.325Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.0073075">
+        <testcase classname="tests/unit/audit/auditRouter.spec.ts" name="P11 审计日志路由与导航映射 &gt; auditRoutes 声明 /audit 懒加载路由与查询权限" time="0.0042939">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditRouter.spec.ts" name="P11 审计日志路由与导航映射 &gt; 管理端路由挂载 auditRoutes" time="0.0002963">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditRouter.spec.ts" name="P11 审计日志路由与导航映射 &gt; navigation 将 sys:audit:query 映射到 /audit 并参与首个可见叶子计算" time="0.0010342">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/audit/auditStore.spec.ts" timestamp="2027-01-02T10:30:24.326Z" hostname="Ricky-Home" tests="6" failures="0" errors="0" skipped="0" time="0.1570637">
+        <testcase classname="tests/unit/audit/auditStore.spec.ts" name="审计 Store 状态与分页/游标/完整账号 &gt; 加载操作审计、筛选、清空与浅翻页参数正确" time="0.0512446">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditStore.spec.ts" name="审计 Store 状态与分页/游标/完整账号 &gt; 封顶或深翻页切换游标模式并支持上一页游标与回到第 1 页" time="0.0133608">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditStore.spec.ts" name="审计 Store 状态与分页/游标/完整账号 &gt; 登录日志筛选映射与分页加载正确" time="0.0314683">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditStore.spec.ts" name="审计 Store 状态与分页/游标/完整账号 &gt; 无权限与加载失败状态可区分，完整账号成功/失败与关闭清除敏感值" time="0.027963">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditStore.spec.ts" name="审计 Store 状态与分页/游标/完整账号 &gt; 竞态保护：旧查询响应晚于新查询返回时被忽略" time="0.0052804">
+        </testcase>
+        <testcase classname="tests/unit/audit/auditStore.spec.ts" name="审计 Store 状态与分页/游标/完整账号 &gt; 竞态保护：完整账号旧响应与关闭后的迟到响应不覆盖当前状态" time="0.0044085">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-login/LoginPage.spec.ts" timestamp="2027-01-02T10:30:24.328Z" hostname="Ricky-Home" tests="15" failures="0" errors="0" skipped="0" time="1.8122739">
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 进入页面展示准备状态并加载验证码图片" time="0.2229998">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 点击图片与刷新按钮会获取新的 captchaId 并更新图片" time="0.2740208">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 验证码加载失败时展示错误占位并支持重新加载" time="0.070368">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 未勾选告知时登录按钮禁用并显示原因，提交空表单给出字段错误且不发请求" time="0.1965466">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 登录成功保存内存令牌并跳转到首页" time="0.1835211">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 登录成功后按 redirect 查询参数返回原地址" time="0.1184563">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 110002 提示账号或密码错误并清空密码与验证码后刷新验证码" time="0.0755524">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 110001 保留账号密码并清空验证码刷新验证码" time="0.0535989">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 110004 显示服务端剩余分钟数并刷新验证码" time="0.0400807">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 110005 保留账号密码验证码输入与当前 captchaId 且不刷新验证码" time="0.0439836">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 显示密码切换按钮更新输入类型与 aria-pressed" time="0.0296979">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 个人信息处理告知弹窗展示五条摘要并可关闭" time="0.0504102">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 准备态与加载完成态均只有一个 h1，且标题层级顺序正确" time="0.1010831">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 必填控件具备 required 与 aria-required 且有可访问标签" time="0.0554274">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/LoginPage.spec.ts" name="P01 登录页 &gt; 告知弹窗具备焦点陷阱、背景 inert/aria-hidden 与关闭后焦点恢复" time="0.2891861">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-login/authApi.spec.ts" timestamp="2027-01-02T10:30:24.332Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.0795652">
+        <testcase classname="tests/unit/auth-login/authApi.spec.ts" name="认证接口模块 &gt; createCaptcha 调用 POST /v1/auth/captcha 并校验响应字段" time="0.0298393">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/authApi.spec.ts" name="认证接口模块 &gt; login 以 camelCase 提交请求并返回登录响应" time="0.014017">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/authApi.spec.ts" name="认证接口模块 &gt; 登录接口返回 110002 时抛出业务异常" time="0.0317261">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-login/authStore.spec.ts" timestamp="2027-01-02T10:30:24.333Z" hostname="Ricky-Home" tests="2" failures="0" errors="0" skipped="0" time="0.0257208">
+        <testcase classname="tests/unit/auth-login/authStore.spec.ts" name="认证状态与内存令牌 &gt; 登录成功时令牌仅保存在内存状态与内存模块" time="0.0213723">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/authStore.spec.ts" name="认证状态与内存令牌 &gt; 退出登录清空内存令牌与用户信息且不触碰持久存储" time="0.0014611">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-login/http.spec.ts" timestamp="2027-01-02T10:30:24.334Z" hostname="Ricky-Home" tests="12" failures="0" errors="0" skipped="0" time="0.1646253">
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; 成功信封校验后返回 data 且超时配置为 15000 毫秒" time="0.0184349">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; 非零业务码抛出携带 code/message/traceId 的 BusinessError" time="0.0053562">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; 内存令牌注入 Authorization 请求头且不写入浏览器持久存储" time="0.0145938">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; 100002 响应清空内存令牌并抛出业务异常" time="0.0026423">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; 网络异常转换为可读 BusinessError" time="0.0392469">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; 响应信封结构非法时抛出 100500 业务异常" time="0.0301545">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; 按模板规则拒绝前导零/非六位业务码与空 traceId 的信封" time="0.0037333">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; X-Trace-Id 自动生成透传，显式传入时保持原值并回填业务异常 traceId" time="0.0082601">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; 非豁免写请求自动注入 Idempotency-Key，同一业务重试复用调用方提供的键" time="0.015184">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; 登录与验证码豁免路径不注入 Idempotency-Key，显式传入请求头时保留" time="0.005183">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; 超时时间通过环境变量配置管理且非法值回退默认 15000 毫秒" time="0.0125427">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/http.spec.ts" name="http 统一请求模块 &gt; 100002 响应通知已注册的未认证处理器并携带业务异常" time="0.0064896">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-login/loginValidation.spec.ts" timestamp="2027-01-02T10:30:24.337Z" hostname="Ricky-Home" tests="9" failures="0" errors="0" skipped="0" time="0.0098607">
+        <testcase classname="tests/unit/auth-login/loginValidation.spec.ts" name="登录表单校验 &gt; 必填项均为空时返回四条明确错误文案" time="0.0034574">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/loginValidation.spec.ts" name="登录表单校验 &gt; 仅空白账号与验证码按空值处理，全部填写且勾选时无错误" time="0.0009406">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/loginValidation.spec.ts" name="登录错误码文案与动作映射 &gt; 110001 提示验证码失效并清空验证码刷新" time="0.0006554">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/loginValidation.spec.ts" name="登录错误码文案与动作映射 &gt; 110002 提示账号或密码错误并清空密码与验证码刷新" time="0.000325">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/loginValidation.spec.ts" name="登录错误码文案与动作映射 &gt; 110003 提示账号停用并清空验证码刷新" time="0.0002578">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/loginValidation.spec.ts" name="登录错误码文案与动作映射 &gt; 110004 解析剩余分钟并清空验证码刷新" time="0.0004268">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/loginValidation.spec.ts" name="登录错误码文案与动作映射 &gt; 110005 提示请求过于频繁并保留所有输入与当前验证码" time="0.0002958">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/loginValidation.spec.ts" name="登录错误码文案与动作映射 &gt; 100007 与 100500 使用系统繁忙与服务不可用文案" time="0.000285">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/loginValidation.spec.ts" name="登录错误码文案与动作映射 &gt; 网络异常映射为可重试的提示" time="0.0003076">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-login/router.spec.ts" timestamp="2027-01-02T10:30:24.339Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="4.4006792">
+        <testcase classname="tests/unit/auth-login/router.spec.ts" name="路由守卫 &gt; 未登录访问受保护根路由重定向到登录页" time="4.3134106">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/router.spec.ts" name="路由守卫 &gt; 已登录访问登录页重定向到受保护首页，退出后再次拦截" time="0.0057617">
+        </testcase>
+        <testcase classname="tests/unit/auth-login/router.spec.ts" name="路由守卫 &gt; 100002 未认证响应清理认证状态并跳转登录保留当前完整地址" time="0.0791233">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-session/OnlineSessionsPage.spec.ts" timestamp="2027-01-02T10:30:24.340Z" hostname="Ricky-Home" tests="9" failures="0" errors="0" skipped="0" time="0.7870333">
+        <testcase classname="tests/unit/auth-session/OnlineSessionsPage.spec.ts" name="P07 在线会话页面 &gt; 加载后展示页头、排序说明、脱敏列表字段与强制下线入口" time="0.1462333">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/OnlineSessionsPage.spec.ts" name="P07 在线会话页面 &gt; 无强制下线权限时展示只读提示并隐藏强制下线入口" time="0.0237755">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/OnlineSessionsPage.spec.ts" name="P07 在线会话页面 &gt; 筛选查询显示 chips，支持单个移除与清除全部筛选" time="0.162288">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/OnlineSessionsPage.spec.ts" name="P07 在线会话页面 &gt; 加载失败按 100007 显示认证依赖不可用文案并可重试，无权限显示 403 文案" time="0.0626021">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/OnlineSessionsPage.spec.ts" name="P07 在线会话页面 &gt; 加载态展示 5 行表格骨架与无障碍文本" time="0.045639">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/OnlineSessionsPage.spec.ts" name="P07 在线会话页面 &gt; 筛选超长时展示字段错误摘要并通过 aria-describedby 关联输入框" time="0.0643671">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/OnlineSessionsPage.spec.ts" name="P07 在线会话页面 &gt; 无在线会话时显示空状态文案与刷新按钮" time="0.0152589">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/OnlineSessionsPage.spec.ts" name="P07 在线会话页面 &gt; 强制下线确认框默认焦点取消、Esc 取消并恢复焦点，确认后携带幂等键并显示成功反馈" time="0.1811342">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/OnlineSessionsPage.spec.ts" name="P07 在线会话页面 &gt; 强制下线返回 100004 时提示目标已不在线并刷新列表" time="0.0829693">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-session/authSessionApi.spec.ts" timestamp="2027-01-02T10:30:24.342Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.027985">
+        <testcase classname="tests/unit/auth-session/authSessionApi.spec.ts" name="auth-session API 模块 &gt; 在线会话查询使用 GET、原样 camelCase 参数并过滤空白筛选" time="0.0178675">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/authSessionApi.spec.ts" name="auth-session API 模块 &gt; 强制下线 POST 携带 userId 请求体与显式 Idempotency-Key 请求头" time="0.0033068">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/authSessionApi.spec.ts" name="auth-session API 模块 &gt; 响应字段缺失时抛出 100500 业务异常" time="0.0044578">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-session/authSessionRouter.spec.ts" timestamp="2027-01-02T10:30:24.343Z" hostname="Ricky-Home" tests="2" failures="0" errors="0" skipped="0" time="0.1283801">
+        <testcase classname="tests/unit/auth-session/authSessionRouter.spec.ts" name="P07 在线会话路由模块 &gt; 导出 /sessions 路由且声明登录与权限元数据" time="0.0050418">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/authSessionRouter.spec.ts" name="P07 在线会话路由模块 &gt; 在线会话接口返回 100002 时清空认证状态并跳转 P01 保留来源地址" time="0.1189648">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-session/authSessionStore.spec.ts" timestamp="2027-01-02T10:30:24.343Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.0549567">
+        <testcase classname="tests/unit/auth-session/authSessionStore.spec.ts" name="在线会话 store &gt; 首次加载使用默认分页并写入列表与总数" time="0.0218306">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/authSessionStore.spec.ts" name="在线会话 store &gt; 查询筛选回到第一页并保存已应用筛选，移除与清除筛选重新请求" time="0.0093416">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/authSessionStore.spec.ts" name="在线会话 store &gt; 加载失败保留错误码与消息供页面映射" time="0.002893">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/authSessionStore.spec.ts" name="在线会话 store &gt; 并发列表请求乱序返回时丢弃旧响应并仅由最新请求清理 loading" time="0.0042551">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/authSessionStore.spec.ts" name="在线会话 store &gt; 强制下线成功后清理待重试状态，网络失败保留同一幂等键供重试复用" time="0.0141877">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/auth-session/sessionFormat.spec.ts" timestamp="2027-01-02T10:30:24.345Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.0109222">
+        <testcase classname="tests/unit/auth-session/sessionFormat.spec.ts" name="P07 会话展示与错误映射 &gt; 时间统一按 UTC+8 显示为 YYYY-MM-DD HH:mm:ss" time="0.0037246">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/sessionFormat.spec.ts" name="P07 会话展示与错误映射 &gt; 筛选参数超过 64 字符返回字段错误" time="0.0016547">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/sessionFormat.spec.ts" name="P07 会话展示与错误映射 &gt; 偏移量 (pageNum-1)*pageSize 不超过 10000 才允许查询" time="0.0009152">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/sessionFormat.spec.ts" name="P07 会话展示与错误映射 &gt; 加载失败按 100007、100003、100001 与默认分支区分文案" time="0.0004218">
+        </testcase>
+        <testcase classname="tests/unit/auth-session/sessionFormat.spec.ts" name="P07 会话展示与错误映射 &gt; 强制下线失败按错误码映射专用文案" time="0.0005057">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/authorization/AdminLayout.spec.ts" timestamp="2027-01-02T10:30:24.347Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.485591">
+        <testcase classname="tests/unit/authorization/AdminLayout.spec.ts" name="管理端布局与导航 &gt; 按可见菜单树显示生效菜单与目录并隐藏按钮与停用节点" time="0.2654397">
+        </testcase>
+        <testcase classname="tests/unit/authorization/AdminLayout.spec.ts" name="管理端布局与导航 &gt; 无可见菜单的 P12 路由全屏显示并隐藏侧栏与顶栏" time="0.0847786">
+        </testcase>
+        <testcase classname="tests/unit/authorization/AdminLayout.spec.ts" name="管理端布局与导航 &gt; 点击退出登录清理认证与授权状态并跳转登录页" time="0.1275402">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/authorization/authzApi.spec.ts" timestamp="2027-01-02T10:30:24.348Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.0482995">
+        <testcase classname="tests/unit/authorization/authzApi.spec.ts" name="授权接口模块 API-RBAC-003-09 至 13 &gt; 查询权限标识集合与可见菜单树并解析嵌套节点字段" time="0.0226762">
+        </testcase>
+        <testcase classname="tests/unit/authorization/authzApi.spec.ts" name="授权接口模块 API-RBAC-003-09 至 13 &gt; 查询数据范围、数据范围判定与单权限校验时按 camelCase 契约传参" time="0.0131935">
+        </testcase>
+        <testcase classname="tests/unit/authorization/authzApi.spec.ts" name="授权接口模块 API-RBAC-003-09 至 13 &gt; 响应字段不符合契约时按 100500 拒绝并保留 100003 拒绝错误码" time="0.0094082">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/authorization/authzStore.spec.ts" timestamp="2027-01-02T10:30:24.349Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.1010791">
+        <testcase classname="tests/unit/authorization/authzStore.spec.ts" name="授权状态 store &gt; 实时刷新权限标识集合与可见菜单并计算首个可见叶子菜单" time="0.0518733">
+        </testcase>
+        <testcase classname="tests/unit/authorization/authzStore.spec.ts" name="授权状态 store &gt; 刷新失败时清空权限与菜单并按默认拒绝记录错误码" time="0.0281136">
+        </testcase>
+        <testcase classname="tests/unit/authorization/authzStore.spec.ts" name="授权状态 store &gt; 维护最近可用路由、缺失权限与重置清理内存授权状态" time="0.0152316">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/authorization/navigation.spec.ts" timestamp="2027-01-02T10:30:24.351Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.0237864">
+        <testcase classname="tests/unit/authorization/navigation.spec.ts" name="管理端导航投影纯函数 &gt; 按显示顺序排序并过滤停用节点、按钮节点、空目录与无权限菜单" time="0.0051833">
+        </testcase>
+        <testcase classname="tests/unit/authorization/navigation.spec.ts" name="管理端导航投影纯函数 &gt; 同级按 displayOrder、createTime、menuId 升序稳定排序" time="0.015169">
+        </testcase>
+        <testcase classname="tests/unit/authorization/navigation.spec.ts" name="管理端导航投影纯函数 &gt; 计算首个可见叶子菜单与面包屑" time="0.0010394">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/authorization/permissionDirective.spec.ts" timestamp="2027-01-02T10:30:24.352Z" hostname="Ricky-Home" tests="4" failures="0" errors="0" skipped="0" time="0.1601136">
+        <testcase classname="tests/unit/authorization/permissionDirective.spec.ts" name="v-permission 权限按钮指令 &gt; 无权限时隐藏元素并设置无障碍隐藏属性，具备权限时保持可见" time="0.1239834">
+        </testcase>
+        <testcase classname="tests/unit/authorization/permissionDirective.spec.ts" name="v-permission 权限按钮指令 &gt; 权限被收回后响应式隐藏元素" time="0.0102459">
+        </testcase>
+        <testcase classname="tests/unit/authorization/permissionDirective.spec.ts" name="v-permission 权限按钮指令 &gt; 数组默认全部满足、any 修饰符任一满足、空值默认拒绝" time="0.0198372">
+        </testcase>
+        <testcase classname="tests/unit/authorization/permissionDirective.spec.ts" name="v-permission 权限按钮指令 &gt; 安装助手向应用幂等注册 permission 指令" time="0.0034668">
+            <system-err>
+[Vue warn]: Cannot unmount an app that is not mounted.
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/authorization/routerGuard.spec.ts" timestamp="2027-01-02T10:30:24.353Z" hostname="Ricky-Home" tests="7" failures="0" errors="0" skipped="0" time="4.5484338">
+        <testcase classname="tests/unit/authorization/routerGuard.spec.ts" name="授权路由守卫 &gt; 未登录访问受保护路由重定向登录页并保留原目标" time="3.9587111">
+        </testcase>
+        <testcase classname="tests/unit/authorization/routerGuard.spec.ts" name="授权路由守卫 &gt; 强制改密与密码过期标记仍重定向 P02 并保留原因与原目标" time="0.1446275">
+        </testcase>
+        <testcase classname="tests/unit/authorization/routerGuard.spec.ts" name="授权路由守卫 &gt; 有权限访问受保护路由时刷新权限集合与可见菜单并记录最近可用路由" time="0.3063283">
+        </testcase>
+        <testcase classname="tests/unit/authorization/routerGuard.spec.ts" name="授权路由守卫 &gt; 无权限直接访问 /users 被路由守卫送入 P12 并记录缺失权限" time="0.0170295">
+        </testcase>
+        <testcase classname="tests/unit/authorization/routerGuard.spec.ts" name="授权路由守卫 &gt; 权限与菜单加载失败时默认拒绝进入 P12 并清空缓存授权" time="0.0069193">
+        </testcase>
+        <testcase classname="tests/unit/authorization/routerGuard.spec.ts" name="授权路由守卫 &gt; 已加载权限访问首页时进入首个可见叶子菜单，无可见菜单时进入 P12" time="0.1015207">
+        </testcase>
+        <testcase classname="tests/unit/authorization/routerGuard.spec.ts" name="授权路由守卫 &gt; 业务接口返回 100003 时重新加载权限集合与可见菜单" time="0.01069">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/authorization/userAuthorizationFlow.spec.ts" timestamp="2027-01-02T10:30:24.356Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.6640245">
+        <testcase classname="tests/unit/authorization/userAuthorizationFlow.spec.ts" name="管理端授权端到端组件流 &gt; 有用户查询权限的用户显示用户管理菜单与查询按钮且隐藏新增与删除按钮" time="0.2639711">
+        </testcase>
+        <testcase classname="tests/unit/authorization/userAuthorizationFlow.spec.ts" name="管理端授权端到端组件流 &gt; 无用户管理菜单权限的用户导航不显示该菜单且直接访问 /users 显示 P12 无权限结果" time="0.10593">
+        </testcase>
+        <testcase classname="tests/unit/authorization/userAuthorizationFlow.spec.ts" name="管理端授权端到端组件流 &gt; 内置超级管理员显示全部生效菜单与按钮并隐藏停用或非生效节点" time="0.0843854">
+        </testcase>
+        <testcase classname="tests/unit/authorization/userAuthorizationFlow.spec.ts" name="管理端授权端到端组件流 &gt; 已登录访问首页加载权限与菜单后进入首个可见叶子菜单" time="0.1249319">
+        </testcase>
+        <testcase classname="tests/unit/authorization/userAuthorizationFlow.spec.ts" name="管理端授权端到端组件流 &gt; 无任何可见菜单时首页进入全屏 P12 并保留退出登录入口与修改密码链接" time="0.0815532">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-dict/DictManagementPage.spec.ts" timestamp="2027-01-02T10:30:24.358Z" hostname="Ricky-Home" tests="7" failures="0" errors="0" skipped="0" time="1.1621941">
+        <testcase classname="tests/unit/config-dict/DictManagementPage.spec.ts" name="P09 字典管理页面 &gt; 首次渲染展示启动态、加载类型列表并选择类型加载存在性与字典项" time="0.2763636">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictManagementPage.spec.ts" name="P09 字典管理页面 &gt; 按名称与状态筛选类型支持 chips 与清除全部筛选" time="0.1935854">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictManagementPage.spec.ts" name="P09 字典管理页面 &gt; 新增字典类型打开抽屉、提交携带幂等键并刷新列表" time="0.227782">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictManagementPage.spec.ts" name="P09 字典管理页面 &gt; 字典项加载失败保留类型列表与选中类型并展示局部错误重试" time="0.0467171">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictManagementPage.spec.ts" name="P09 字典管理页面 &gt; 整页 403 展示无权限文案与返回/退出入口，只读模式隐藏写入口" time="0.1060375">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictManagementPage.spec.ts" name="P09 字典管理页面 &gt; 编辑类型 100005 提供刷新数据并重建抽屉回填最新名称与版本" time="0.1485769">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictManagementPage.spec.ts" name="P09 字典管理页面 &gt; 停用类型经确认框提交当前字段与版本并刷新状态" time="0.1602722">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-dict/DictOverlays.spec.ts" timestamp="2027-01-02T10:30:24.361Z" hostname="Ricky-Home" tests="6" failures="0" errors="0" skipped="0" time="0.5332929">
+        <testcase classname="tests/unit/config-dict/DictOverlays.spec.ts" name="P09 字典抽屉与对话框 &gt; 新增字典类型抽屉校验必填字段并提交规范化前的表单值" time="0.2200304">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictOverlays.spec.ts" name="P09 字典抽屉与对话框 &gt; 编辑字典类型抽屉编码与状态只读并展示服务端字段错误与刷新入口" time="0.137562">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictOverlays.spec.ts" name="P09 字典抽屉与对话框 &gt; 新增字典项抽屉校验字段并展示所属类型" time="0.1086245">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictOverlays.spec.ts" name="P09 字典抽屉与对话框 &gt; 编辑字典项抽屉状态只读并提示状态变更位置" time="0.012141">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictOverlays.spec.ts" name="P09 字典抽屉与对话框 &gt; 确认对话框按操作类型展示标题正文确认文案且默认焦点在取消按钮" time="0.0434805">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictOverlays.spec.ts" name="P09 字典抽屉与对话框 &gt; 放弃修改对话框默认聚焦继续编辑并支持 Esc 取消与放弃修改" time="0.0087548">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-dict/DictRemediation.spec.ts" timestamp="2027-01-02T10:30:24.364Z" hostname="Ricky-Home" tests="6" failures="0" errors="0" skipped="0" time="1.4838113">
+        <testcase classname="tests/unit/config-dict/DictRemediation.spec.ts" name="P09 字典管理遗留修复 &gt; 字典项编辑 100005 刷新按 itemValue 精确定位并回填最新版本，20,000 容量下以最新 version 提交成功" time="0.6030426">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictRemediation.spec.ts" name="P09 字典管理遗留修复 &gt; 字典项 100005 刷新精确查询未命中时兜底扫描至合法第 51 页定位并回填最新版本" time="0.6697061">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictRemediation.spec.ts" name="P09 字典管理遗留修复 &gt; 字典项 100005 刷新找不到目标时展示明确错误并刷新列表，不静默保留旧 version" time="0.1060166">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictRemediation.spec.ts" name="P09 字典管理遗留修复 &gt; P09 右面板加载时声明 aria-busy，挂起写请求时全部写按钮禁用、aria-busy 且显示处理中" time="0.081744">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictRemediation.spec.ts" name="P09 字典管理遗留修复 &gt; P09 空态新增字典类型按钮提交中显示处理中并带 aria-busy" time="0.0056257">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/DictRemediation.spec.ts" name="P09 字典管理遗留修复 &gt; P09 空态新增字典项按钮提交中显示处理中并带 aria-busy" time="0.0108235">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-dict/configDictApi.spec.ts" timestamp="2027-01-02T10:30:24.367Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.0552434">
+        <testcase classname="tests/unit/config-dict/configDictApi.spec.ts" name="字典管理接口模块 &gt; 列表查询裁剪空白筛选参数并校验 DictTypePage" time="0.0160797">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictApi.spec.ts" name="字典管理接口模块 &gt; 详情、字典项列表与启用项读取使用契约路径和查询参数" time="0.0077169">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictApi.spec.ts" name="字典管理接口模块 &gt; 新增字典类型规范化默认字段、注入幂等键并读取重放响应头" time="0.0027965">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictApi.spec.ts" name="字典管理接口模块 &gt; 编辑类型与字典项、启停字段、删除参数与 data=null 符合契约" time="0.0072038">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictApi.spec.ts" name="字典管理接口模块 &gt; 非法路径参数与 100002 响应转换为业务错误并清理内存令牌" time="0.0183211">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-dict/configDictFormat.spec.ts" timestamp="2027-01-02T10:30:24.369Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.0114089">
+        <testcase classname="tests/unit/config-dict/configDictFormat.spec.ts" name="字典管理格式化与校验 &gt; 映射加载错误、状态标签与分页偏移上限" time="0.003582">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictFormat.spec.ts" name="字典管理格式化与校验 &gt; 删除类型禁用原因基于无筛选存在性状态与总数判定" time="0.0005761">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictFormat.spec.ts" name="字典管理格式化与校验 &gt; 映射 100005 场景一/二、幂等冲突、160001 至 160014 错误" time="0.0027507">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictFormat.spec.ts" name="字典管理格式化与校验 &gt; 校验字典类型表单并转换创建/编辑请求" time="0.0012016">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictFormat.spec.ts" name="字典管理格式化与校验 &gt; 校验字典项表单与筛选长度并转换请求" time="0.0010781">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-dict/configDictRouter.spec.ts" timestamp="2027-01-02T10:30:24.371Z" hostname="Ricky-Home" tests="2" failures="0" errors="0" skipped="0" time="0.0474437">
+        <testcase classname="tests/unit/config-dict/configDictRouter.spec.ts" name="字典管理路由与导航映射 &gt; 提供 /dicts 路由并声明认证、标题与 sys:dict:list 权限元数据" time="0.0314294">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictRouter.spec.ts" name="字典管理路由与导航映射 &gt; 管理端路由表挂载 /dicts 且导航将 sys:dict:list 映射到 /dicts" time="0.0135732">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-dict/configDictStore.spec.ts" timestamp="2027-01-02T10:30:24.372Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.0292287">
+        <testcase classname="tests/unit/config-dict/configDictStore.spec.ts" name="字典管理 Store &gt; 加载字典类型按筛选分页查询并忽略乱序旧响应" time="0.0105409">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictStore.spec.ts" name="字典管理 Store &gt; 选中类型清空字典项筛选回第一页并同时执行存在性查询与列表查询" time="0.0036377">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictStore.spec.ts" name="字典管理 Store &gt; 存在性查询失败与字典项加载失败分别记录状态且保留选中类型" time="0.0025383">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictStore.spec.ts" name="字典管理 Store &gt; 网络失败保留待重试写操作并在重试时复用同一幂等键" time="0.0053733">
+        </testcase>
+        <testcase classname="tests/unit/config-dict/configDictStore.spec.ts" name="字典管理 Store &gt; 业务失败清除待重试写操作并覆盖类型/字典项写方法" time="0.0045724">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-param/ParamManagementPage.spec.ts" timestamp="2027-01-02T10:30:24.374Z" hostname="Ricky-Home" tests="8" failures="0" errors="0" skipped="0" time="0.9370843">
+        <testcase classname="tests/unit/config-param/ParamManagementPage.spec.ts" name="P10 参数管理页面 &gt; 首次渲染展示启动态并加载参数列表字段与排序说明" time="0.1212169">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamManagementPage.spec.ts" name="P10 参数管理页面 &gt; 按名称、编码与状态筛选展示 chips 并支持清除全部筛选" time="0.1458798">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamManagementPage.spec.ts" name="P10 参数管理页面 &gt; 新增参数抽屉提交携带幂等键与默认启用并刷新列表" time="0.2634324">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamManagementPage.spec.ts" name="P10 参数管理页面 &gt; 编辑参数 100005 展示刷新数据并回填最新版本与值" time="0.1470225">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamManagementPage.spec.ts" name="P10 参数管理页面 &gt; 停用参数经确认框提交状态与版本并刷新" time="0.0732417">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamManagementPage.spec.ts" name="P10 参数管理页面 &gt; 删除参数经确认框携带 version 查询参数与幂等键" time="0.0715058">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamManagementPage.spec.ts" name="P10 参数管理页面 &gt; 403 展示无权限视图与返回/退出入口且只读模式隐藏写操作" time="0.0447807">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamManagementPage.spec.ts" name="P10 参数管理页面 &gt; 列表加载失败展示错误卡并可重试，空态区分无筛选与有筛选" time="0.0668246">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-param/ParamOverlays.spec.ts" timestamp="2027-01-02T10:30:24.377Z" hostname="Ricky-Home" tests="6" failures="0" errors="0" skipped="0" time="1.3049424">
+        <testcase classname="tests/unit/config-param/ParamOverlays.spec.ts" name="P10 参数抽屉与对话框 &gt; 新增抽屉校验必填与长度，未保存关闭需确认并保留输入" time="0.478956">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamOverlays.spec.ts" name="P10 参数抽屉与对话框 &gt; 新增参数 100005 按场景②提示并保留输入且不显示刷新数据" time="0.19731">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamOverlays.spec.ts" name="P10 参数抽屉与对话框 &gt; 服务端 160009 字段错误展示字段与摘要并聚焦错误摘要且保留输入" time="0.2372771">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamOverlays.spec.ts" name="P10 参数抽屉与对话框 &gt; 编辑抽屉编码只读并提示不可修改，状态只读并提示通过列表启停" time="0.0844068">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamOverlays.spec.ts" name="P10 参数抽屉与对话框 &gt; 网络失败重试复用幂等键并在重放响应时提示重放文案" time="0.2812254">
+        </testcase>
+        <testcase classname="tests/unit/config-param/ParamOverlays.spec.ts" name="P10 参数抽屉与对话框 &gt; 确认对话框默认聚焦取消、Esc 取消，放弃对话框默认聚焦继续编辑" time="0.022689">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-param/configParamApi.spec.ts" timestamp="2027-01-02T10:30:24.381Z" hostname="Ricky-Home" tests="4" failures="0" errors="0" skipped="0" time="0.0603692">
+        <testcase classname="tests/unit/config-param/configParamApi.spec.ts" name="参数管理接口模块 &gt; 列表查询裁剪空白筛选并校验 ParamPage" time="0.0197464">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamApi.spec.ts" name="参数管理接口模块 &gt; 详情、按编码读取与非法资源标识符合契约" time="0.028962">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamApi.spec.ts" name="参数管理接口模块 &gt; 新增/编辑/启停/删除写接口携带幂等键、版本与重放头" time="0.0063771">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamApi.spec.ts" name="参数管理接口模块 &gt; 业务错误抛出携带错误码异常，100002 清理内存令牌，160013 保留 409" time="0.0030587">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-param/configParamFormat.spec.ts" timestamp="2027-01-02T10:30:24.383Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.010825">
+        <testcase classname="tests/unit/config-param/configParamFormat.spec.ts" name="参数管理格式化与校验 &gt; 表单校验覆盖编码、名称、参数值必填、长度、状态与备注" time="0.0043635">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamFormat.spec.ts" name="参数管理格式化与校验 &gt; 筛选校验与偏移量上限" time="0.0007139">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamFormat.spec.ts" name="参数管理格式化与校验 &gt; 错误映射覆盖 160008 至 160013、100005 场景区分与字段定位" time="0.0011595">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamFormat.spec.ts" name="参数管理格式化与校验 &gt; 请求转换与表单回填保持契约字段" time="0.0009772">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamFormat.spec.ts" name="参数管理格式化与校验 &gt; 常量文案与枚举标签符合 P10 契约" time="0.0004439">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-param/configParamRouter.spec.ts" timestamp="2027-01-02T10:30:24.386Z" hostname="Ricky-Home" tests="2" failures="0" errors="0" skipped="0" time="0.0384225">
+        <testcase classname="tests/unit/config-param/configParamRouter.spec.ts" name="参数管理路由与导航映射 &gt; 提供 /params 路由并声明认证、标题与 sys:param:list 权限元数据" time="0.023205">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamRouter.spec.ts" name="参数管理路由与导航映射 &gt; 管理端路由表挂载 /params 且导航将 sys:param:list 映射到 /params" time="0.0127892">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/config-param/configParamStore.spec.ts" timestamp="2027-01-02T10:30:24.387Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.1138004">
+        <testcase classname="tests/unit/config-param/configParamStore.spec.ts" name="参数管理状态模块 &gt; 加载列表携带筛选与分页并忽略乱序旧响应" time="0.0674868">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamStore.spec.ts" name="参数管理状态模块 &gt; 筛选与分页更新请求参数，清除筛选恢复默认" time="0.0040197">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamStore.spec.ts" name="参数管理状态模块 &gt; 网络失败保留待重试写操作并在重试时复用同一幂等键" time="0.0339566">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamStore.spec.ts" name="参数管理状态模块 &gt; 业务冲突失败清除待重试写操作" time="0.0026855">
+        </testcase>
+        <testcase classname="tests/unit/config-param/configParamStore.spec.ts" name="参数管理状态模块 &gt; 记录列表错误码与消息" time="0.002903">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/dept/DeptFormDrawer.spec.ts" timestamp="2027-01-02T10:30:24.389Z" hostname="Ricky-Home" tests="7" failures="0" errors="0" skipped="0" time="0.5420281">
+        <testcase classname="tests/unit/dept/DeptFormDrawer.spec.ts" name="P06 部门表单抽屉 &gt; 新增模式渲染必填字段、默认上级与提交校验错误摘要" time="0.2713378">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptFormDrawer.spec.ts" name="P06 部门表单抽屉 &gt; 填写合法内容后提交发出 camelCase 表单值" time="0.0350837">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptFormDrawer.spec.ts" name="P06 部门表单抽屉 &gt; 编辑根部门时上级字段禁用并固定为 0，显示不可调整上级说明" time="0.0293014">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptFormDrawer.spec.ts" name="P06 部门表单抽屉 &gt; 编辑非根部门提示不可移动到自身或下级部门并预填原值" time="0.017147">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptFormDrawer.spec.ts" name="P06 部门表单抽屉 &gt; 展示服务端字段错误并支持刷新数据与网络重试入口" time="0.0543071">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptFormDrawer.spec.ts" name="P06 部门表单抽屉 &gt; 未保存修改时取消先弹出放弃确认框且默认焦点在继续编辑，beforeunload 被阻止" time="0.091994">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptFormDrawer.spec.ts" name="P06 部门表单抽屉 &gt; 提交中禁用提交与取消且 Esc 不关闭抽屉" time="0.0402437">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/dept/DeptManagementDelete.spec.ts" timestamp="2027-01-02T10:30:24.391Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.6179715">
+        <testcase classname="tests/unit/dept/DeptManagementDelete.spec.ts" name="P06 部门管理页面删除交互 &gt; 根部门与有下级部门删除禁用并显示原因，删除普通部门需确认且支持取消与成功反馈" time="0.3889063">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementDelete.spec.ts" name="P06 部门管理页面删除交互 &gt; 删除被引用部门返回 150007/150008 时页内持久提示且列表保持不变" time="0.1465265">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementDelete.spec.ts" name="P06 部门管理页面删除交互 &gt; 删除网络失败后可重试并复用同一幂等键，成功刷新列表" time="0.079741">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/dept/DeptManagementPage.spec.ts" timestamp="2027-01-02T10:30:24.393Z" hostname="Ricky-Home" tests="12" failures="0" errors="0" skipped="0" time="1.175928">
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 加载部门树展示页头、排序说明、树表字段与展开收起" time="0.165045">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 本地搜索保留祖先路径并展示搜索空态与初始化空态" time="0.0878009">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 加载态展示 6 行骨架且禁用搜索，失败可重试，403 展示无权限与退出入口" time="0.1431432">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 首次渲染展示校验会话与加载权限启动态，再进入加载骨架" time="0.0246306">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 只读模式显示只读提示并隐藏新增、编辑、删除入口" time="0.0318192">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 新增部门抽屉默认上级为根部门，提交携带幂等键并成功刷新树" time="0.2460872">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 新增同名冲突在字段旁提示并保留输入，网络失败重试复用同一幂等键" time="0.1254767">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 搜索过滤后编辑部门仍从完整树排除隐藏的自身与全部后代候选" time="0.0499523">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 创建与删除幂等重放时展示 C-G-11 重放提示而非新操作成功文案" time="0.0977451">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 编辑幂等重放时展示 C-G-11 重放提示并保留刷新结果" time="0.0470114">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 删除返回 100002 时清理认证状态并跳转登录页保留原地址" time="0.0557803">
+        </testcase>
+        <testcase classname="tests/unit/dept/DeptManagementPage.spec.ts" name="P06 部门管理页面 &gt; 编辑非根部门排除自身与子树并提交 version，100005 展示刷新数据按钮" time="0.0988958">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/dept/deptApi.spec.ts" timestamp="2027-01-02T10:30:24.397Z" hostname="Ricky-Home" tests="9" failures="0" errors="0" skipped="0" time="0.1141008">
+        <testcase classname="tests/unit/dept/deptApi.spec.ts" name="部门管理接口模块 &gt; 查询部门树时原样解析嵌套节点与 children 数组" time="0.0191449">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptApi.spec.ts" name="部门管理接口模块 &gt; 新增与编辑部门提交 camelCase 请求体、透传幂等键并返回非重放结果" time="0.0077525">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptApi.spec.ts" name="部门管理接口模块 &gt; 删除部门携带 version 查询参数并接受 code=0 且 data=null 的成功响应" time="0.0041675">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptApi.spec.ts" name="部门管理接口模块 &gt; 创建、编辑、删除均识别 Idempotent-Replay 响应头为 true" time="0.0039943">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptApi.spec.ts" name="部门管理接口模块 &gt; 删除部门业务失败保留错误码和 HTTP 状态，网络失败转换为 -1" time="0.0117239">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptApi.spec.ts" name="部门管理接口模块 &gt; 删除响应 100002 时清理内存令牌并抛出业务异常" time="0.0062866">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptApi.spec.ts" name="部门管理接口模块 &gt; 部门树响应字段缺失时转换为 100500 业务异常" time="0.0110045">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptApi.spec.ts" name="部门管理接口模块 &gt; 新增与编辑未传备注时归一为空串，删除非法参数直接以 100001 拒绝" time="0.0032061">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptApi.spec.ts" name="部门管理接口模块 &gt; 删除响应体不是统一信封或状态非 2xx 时映射为 100500" time="0.0441281">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/dept/deptFormat.spec.ts" timestamp="2027-01-02T10:30:24.400Z" hostname="Ricky-Home" tests="6" failures="0" errors="0" skipped="0" time="0.0145481">
+        <testcase classname="tests/unit/dept/deptFormat.spec.ts" name="部门格式化与树工具 &gt; 时间按 UTC+8 显示为 YYYY-MM-DD HH:mm:ss，空值显示破折号" time="0.0036555">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptFormat.spec.ts" name="部门格式化与树工具 &gt; 表单校验覆盖必填、长度、正整数与有效输入分支" time="0.0018429">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptFormat.spec.ts" name="部门格式化与树工具 &gt; 表单值转换为 camelCase 请求并携带 version" time="0.0005029">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptFormat.spec.ts" name="部门格式化与树工具 &gt; 加载与写入错误码映射为约定的持久提示与字段提示" time="0.0017568">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptFormat.spec.ts" name="部门格式化与树工具 &gt; 本地搜索过滤保留祖先路径且不破坏原始树" time="0.0019299">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptFormat.spec.ts" name="部门格式化与树工具 &gt; 树查询与展平工具返回正确深度、父子链、子树与父级选项" time="0.0025016">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/dept/deptRouter.spec.ts" timestamp="2027-01-02T10:30:24.401Z" hostname="Ricky-Home" tests="1" failures="0" errors="0" skipped="0" time="0.7057432">
+        <testcase classname="tests/unit/dept/deptRouter.spec.ts" name="部门管理路由模块 &gt; 提供 /depts 路由并声明认证、标题与 sys:dept:list 权限元数据" time="0.7025437">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/dept/deptStore.spec.ts" timestamp="2027-01-02T10:30:24.401Z" hostname="Ricky-Home" tests="9" failures="0" errors="0" skipped="0" time="0.0964199">
+        <testcase classname="tests/unit/dept/deptStore.spec.ts" name="部门 Pinia store &gt; 加载部门树成功后保存树、默认展开父节点并结束加载态" time="0.0238565">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptStore.spec.ts" name="部门 Pinia store &gt; 加载失败记录错误码与消息并清空树，403 标明无权限" time="0.0047386">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptStore.spec.ts" name="部门 Pinia store &gt; 快速连续加载时早发晚到的旧响应不覆盖新结果" time="0.004421">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptStore.spec.ts" name="部门 Pinia store &gt; 支持关键搜索、展开收起与展开指定部门祖先路径" time="0.0066295">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptStore.spec.ts" name="部门 Pinia store &gt; 新增成功清理待处理写入并返回部门标识与版本" time="0.0051897">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptStore.spec.ts" name="部门 Pinia store &gt; 网络失败保留待处理写入，重试复用同一幂等键与请求体" time="0.0131575">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptStore.spec.ts" name="部门 Pinia store &gt; 响应头幂等重放标记通过 store 透传给调用方" time="0.0210624">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptStore.spec.ts" name="部门 Pinia store &gt; 业务失败清理待处理写入且不保留重试键" time="0.0072364">
+        </testcase>
+        <testcase classname="tests/unit/dept/deptStore.spec.ts" name="部门 Pinia store &gt; 编辑与删除网络失败后重试沿用各自幂等键与路径参数" time="0.0076059">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/forbidden/ForbiddenPage.spec.ts" timestamp="2027-01-02T10:30:24.403Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.3930456">
+        <testcase classname="tests/unit/forbidden/ForbiddenPage.spec.ts" name="P12 无权限 403 页面 &gt; 路由守卫首次解析时展示启动态文案且不提供操作按钮" time="0.0729725">
+        </testcase>
+        <testcase classname="tests/unit/forbidden/ForbiddenPage.spec.ts" name="P12 无权限 403 页面 &gt; 默认展示无权限说明、缺失权限示例并按优先级发出返回目标" time="0.1052471">
+        </testcase>
+        <testcase classname="tests/unit/forbidden/ForbiddenPage.spec.ts" name="P12 无权限 403 页面 &gt; 无最近可用路由时回落到首个可见叶子菜单，无任何目标时禁用返回并展示原因" time="0.0502404">
+        </testcase>
+        <testcase classname="tests/unit/forbidden/ForbiddenPage.spec.ts" name="P12 无权限 403 页面 &gt; 无可见菜单时全屏展示说明与修改密码入口并禁用返回按钮" time="0.0301914">
+        </testcase>
+        <testcase classname="tests/unit/forbidden/ForbiddenPage.spec.ts" name="P12 无权限 403 页面 &gt; 退出登录打开确认框，默认焦点取消，Esc 关闭恢复焦点，确认发出退出事件" time="0.1308749">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/forbidden/forbiddenFormat.spec.ts" timestamp="2027-01-02T10:30:24.405Z" hostname="Ricky-Home" tests="2" failures="0" errors="0" skipped="0" time="0.0061667">
+        <testcase classname="tests/unit/forbidden/forbiddenFormat.spec.ts" name="P12 无权限页纯函数 &gt; 返回目标优先使用本次会话最近可用站内路由，其次首个可见叶子菜单" time="0.003255">
+        </testcase>
+        <testcase classname="tests/unit/forbidden/forbiddenFormat.spec.ts" name="P12 无权限页纯函数 &gt; 说明文案按是否存在缺失权限标识拼接示例片段" time="0.0004942">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/forbidden/forbiddenRouter.spec.ts" timestamp="2027-01-02T10:30:24.405Z" hostname="Ricky-Home" tests="1" failures="0" errors="0" skipped="0" time="0.1454672">
+        <testcase classname="tests/unit/forbidden/forbiddenRouter.spec.ts" name="P12 无权限路由模块 &gt; 导出 /forbidden 路由并声明登录要求与标题，不设置固定权限标识" time="0.1429964">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/menu-nav/menuStatusFlow.spec.ts" timestamp="2027-01-02T10:30:24.406Z" hostname="Ricky-Home" tests="2" failures="0" errors="0" skipped="0" time="0.4075876">
+        <testcase classname="tests/unit/menu-nav/menuStatusFlow.spec.ts" name="停用与重新启用菜单后的管理端导航显示联动 &gt; 停用菜单后原会话触发 100003 刷新权限与菜单，导航隐藏该菜单且下级按钮入口消失" time="0.3381889">
+        </testcase>
+        <testcase classname="tests/unit/menu-nav/menuStatusFlow.spec.ts" name="停用与重新启用菜单后的管理端导航显示联动 &gt; 重新启用菜单后启用下级 B1 恢复入口显示而停用下级 B2 仍隐藏" time="0.0670764">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/menu-nav/menuStatusRefresh.spec.ts" timestamp="2027-01-02T10:30:24.406Z" hostname="Ricky-Home" tests="4" failures="0" errors="0" skipped="0" time="0.6435461">
+        <testcase classname="tests/unit/menu-nav/menuStatusRefresh.spec.ts" name="菜单状态变更后的导航与权限显示联动 &gt; P05 仅具备菜单查询权限时按只读模式渲染并隐藏写操作入口" time="0.4135543">
+        </testcase>
+        <testcase classname="tests/unit/menu-nav/menuStatusRefresh.spec.ts" name="菜单状态变更后的导航与权限显示联动 &gt; P05 具备菜单写权限时显示写操作入口且不进入只读模式" time="0.08359">
+        </testcase>
+        <testcase classname="tests/unit/menu-nav/menuStatusRefresh.spec.ts" name="菜单状态变更后的导航与权限显示联动 &gt; 菜单停用写操作成功后自动刷新当前用户权限集合与可见菜单" time="0.0704339">
+        </testcase>
+        <testcase classname="tests/unit/menu-nav/menuStatusRefresh.spec.ts" name="菜单状态变更后的导航与权限显示联动 &gt; 菜单写操作失败不刷新授权且卸载后解除刷新订阅" time="0.0729101">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/menu/MenuFormDrawer.spec.ts" timestamp="2027-01-02T10:30:24.408Z" hostname="Ricky-Home" tests="8" failures="0" errors="0" skipped="0" time="0.8071613">
+        <testcase classname="tests/unit/menu/MenuFormDrawer.spec.ts" name="P05 菜单表单抽屉 &gt; 新增模式渲染必填字段、目录权限标识禁用并提交校验错误摘要" time="0.3515297">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuFormDrawer.spec.ts" name="P05 菜单表单抽屉 &gt; 切换上级为菜单时联动节点类型为按钮并允许填写权限标识后提交" time="0.0554674">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuFormDrawer.spec.ts" name="P05 菜单表单抽屉 &gt; 切换类型为目录时清空并禁用权限标识" time="0.0588933">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuFormDrawer.spec.ts" name="P05 菜单表单抽屉 &gt; 编辑模式只读展示类型与状态并预填原字段" time="0.0390343">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuFormDrawer.spec.ts" name="P05 菜单表单抽屉 &gt; 编辑目录时权限标识字段禁用并保持为空" time="0.026446">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuFormDrawer.spec.ts" name="P05 菜单表单抽屉 &gt; 展示服务端字段错误并支持刷新数据与网络重试入口" time="0.0665311">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuFormDrawer.spec.ts" name="P05 菜单表单抽屉 &gt; 未保存修改时取消先弹出放弃确认框且默认焦点在继续编辑，beforeunload 被阻止" time="0.1806533">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuFormDrawer.spec.ts" name="P05 菜单表单抽屉 &gt; 提交中禁用提交与取消且 Esc 不关闭抽屉" time="0.0258898">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/menu/MenuManagementActions.spec.ts" timestamp="2027-01-02T10:30:24.411Z" hostname="Ricky-Home" tests="10" failures="0" errors="0" skipped="0" time="1.3828074">
+        <testcase classname="tests/unit/menu/MenuManagementActions.spec.ts" name="P05 菜单管理写操作与异常处理 &gt; 新增、编辑、启停与删除幂等重放均展示重放提示而非新操作成功文案" time="0.5708554">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementActions.spec.ts" name="P05 菜单管理写操作与异常处理 &gt; 删除返回 100002 时清理认证状态并跳转登录页保留原地址" time="0.1064207">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementActions.spec.ts" name="P05 菜单管理写操作与异常处理 &gt; 停用与删除无输入操作返回 100005 展示无保留输入冲突文案与刷新数据按钮" time="0.1127206">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementActions.spec.ts" name="P05 菜单管理写操作与异常处理 &gt; 新增返回 100005 使用无 version 文案且不显示刷新数据按钮并保留输入" time="0.0706107">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementActions.spec.ts" name="P05 菜单管理写操作与异常处理 &gt; 按类型筛选后仍有原始子节点的行删除禁用并展示原因" time="0.0490383">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementActions.spec.ts" name="P05 菜单管理写操作与异常处理 &gt; 停用网络失败后页内重试复用同一幂等键与请求体并成功" time="0.062826">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementActions.spec.ts" name="P05 菜单管理写操作与异常处理 &gt; 启用直调网络失败后页内重试复用同一幂等键与请求体并成功" time="0.0697837">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementActions.spec.ts" name="P05 菜单管理写操作与异常处理 &gt; 删除业务冲突展示页内错误，网络失败保留幂等键并支持页内重试" time="0.1277961">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementActions.spec.ts" name="P05 菜单管理写操作与异常处理 &gt; 状态与删除权限或参数失败展示页内错误提示" time="0.0635567">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementActions.spec.ts" name="P05 菜单管理写操作与异常处理 &gt; 轻提示在 4 秒后自动消失" time="0.1464237">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/menu/MenuManagementPage.spec.ts" timestamp="2027-01-02T10:30:24.418Z" hostname="Ricky-Home" tests="9" failures="0" errors="0" skipped="0" time="1.9316889">
+        <testcase classname="tests/unit/menu/MenuManagementPage.spec.ts" name="P05 菜单管理页面 &gt; 加载菜单树展示页头、排序说明、类型徽标、有效状态与展开收起" time="0.4213437">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementPage.spec.ts" name="P05 菜单管理页面 &gt; 本地搜索匹配名称或权限标识保留祖先路径，并支持类型、状态筛选与清除条件" time="0.2803522">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementPage.spec.ts" name="P05 菜单管理页面 &gt; 首次渲染展示启动态，加载展示 8 行骨架并禁用筛选，失败可重试，403 展示无权限与退出入口" time="0.1532594">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementPage.spec.ts" name="P05 菜单管理页面 &gt; 只读模式显示只读提示并隐藏新增、编辑、启停与删除入口" time="0.0752489">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementPage.spec.ts" name="P05 菜单管理页面 &gt; 新增下级菜单抽屉按上级联动类型并提交幂等请求与刷新树" time="0.2599141">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementPage.spec.ts" name="P05 菜单管理页面 &gt; 新增同名冲突字段提示并保留输入，网络失败重试复用同一幂等键" time="0.2705832">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementPage.spec.ts" name="P05 菜单管理页面 &gt; 编辑菜单只读类型与状态、排除自身与子树候选并提交 version，100005 展示刷新数据按钮" time="0.153307">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementPage.spec.ts" name="P05 菜单管理页面 &gt; 停用弹出确认框默认焦点取消，启用直接调用状态接口并反馈轻提示" time="0.2259012">
+        </testcase>
+        <testcase classname="tests/unit/menu/MenuManagementPage.spec.ts" name="P05 菜单管理页面 &gt; 删除二次确认按受影响角色数提示并刷新树，目录删除使用目录文案" time="0.0881979">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/menu/menuApi.spec.ts" timestamp="2027-01-02T10:30:24.421Z" hostname="Ricky-Home" tests="9" failures="0" errors="0" skipped="0" time="0.0706271">
+        <testcase classname="tests/unit/menu/menuApi.spec.ts" name="菜单管理接口模块 &gt; 查询菜单树时原样解析嵌套节点、空 children 与目录 null 权限标识" time="0.019423">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuApi.spec.ts" name="菜单管理接口模块 &gt; 新增、编辑、启停与删除提交 camelCase 请求并透传幂等键" time="0.01708">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuApi.spec.ts" name="菜单管理接口模块 &gt; 四个写接口均识别 Idempotent-Replay 响应头为 true" time="0.0060383">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuApi.spec.ts" name="菜单管理接口模块 &gt; 业务失败保留错误码和 HTTP 状态，网络失败转换为 -1" time="0.0114033">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuApi.spec.ts" name="菜单管理接口模块 &gt; 响应 100002 时清理内存令牌并抛出业务异常" time="0.0019718">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuApi.spec.ts" name="菜单管理接口模块 &gt; 菜单树响应字段缺失时转换为 100500 业务异常" time="0.0029153">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuApi.spec.ts" name="菜单管理接口模块 &gt; 删除非法菜单标识或版本直接在客户端以 100001 拒绝" time="0.0009391">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuApi.spec.ts" name="菜单管理接口模块 &gt; 响应体不是统一信封或状态非 2xx 时映射为 100500" time="0.0031618">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuApi.spec.ts" name="菜单管理接口模块 &gt; 写响应 code=0 但 data=null 时按 100500 拒绝" time="0.0046823">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/menu/menuFormat.spec.ts" timestamp="2027-01-02T10:30:24.424Z" hostname="Ricky-Home" tests="10" failures="0" errors="0" skipped="0" time="0.0166583">
+        <testcase classname="tests/unit/menu/menuFormat.spec.ts" name="P05 菜单格式化与校验工具 &gt; 提供排序说明、重放与加载/无权限文案常量" time="0.0027824">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuFormat.spec.ts" name="P05 菜单格式化与校验工具 &gt; 映射菜单类型、启用状态与生效状态标签" time="0.0016604">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuFormat.spec.ts" name="P05 菜单格式化与校验工具 &gt; 本地筛选按名称或权限标识匹配并保留祖先路径，父节点命中保留完整子树" time="0.0019715">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuFormat.spec.ts" name="P05 菜单格式化与校验工具 &gt; 类型与有效状态筛选保留祖先路径并支持组合条件" time="0.0008137">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuFormat.spec.ts" name="P05 菜单格式化与校验工具 &gt; 扁平化树时计算继承有效状态与展开行" time="0.0012406">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuFormat.spec.ts" name="P05 菜单格式化与校验工具 &gt; 提供树统计、查找、祖先路径、子树与父节点候选禁用原因" time="0.0025262">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuFormat.spec.ts" name="P05 菜单格式化与校验工具 &gt; 校验表单必填、长度、目录权限标识与正整数顺序" time="0.0008136">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuFormat.spec.ts" name="P05 菜单格式化与校验工具 &gt; 结合上级候选校验层级约束" time="0.000543">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuFormat.spec.ts" name="P05 菜单格式化与校验工具 &gt; 转换为创建/编辑请求时目录权限标识置空并保留原类型状态版本" time="0.0005926">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuFormat.spec.ts" name="P05 菜单格式化与校验工具 &gt; 映射全部菜单错误码为字段与提示文案" time="0.0011711">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/menu/menuRouter.spec.ts" timestamp="2027-01-02T10:30:24.431Z" hostname="Ricky-Home" tests="1" failures="0" errors="0" skipped="0" time="0.714915">
+        <testcase classname="tests/unit/menu/menuRouter.spec.ts" name="菜单管理路由模块 &gt; 提供 /menus 路由并声明认证、标题与 sys:menu:list 权限元数据" time="0.7120828">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/menu/menuStore.spec.ts" timestamp="2027-01-02T10:30:24.431Z" hostname="Ricky-Home" tests="8" failures="0" errors="0" skipped="0" time="0.3209983">
+        <testcase classname="tests/unit/menu/menuStore.spec.ts" name="菜单 Pinia store &gt; 加载菜单树成功后保存树、默认展开父节点并结束加载态" time="0.0605707">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuStore.spec.ts" name="菜单 Pinia store &gt; 加载失败记录错误码与消息并清空树，403 标明无权限" time="0.0059209">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuStore.spec.ts" name="菜单 Pinia store &gt; 快速连续加载时早发晚到的旧响应不覆盖新结果" time="0.0694429">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuStore.spec.ts" name="菜单 Pinia store &gt; 支持搜索、类型与状态筛选、清除筛选、展开收起与展开祖先路径" time="0.0280964">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuStore.spec.ts" name="菜单 Pinia store &gt; 新增成功清理待处理写入并返回菜单标识与版本" time="0.0041198">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuStore.spec.ts" name="菜单 Pinia store &gt; 网络失败保留待处理写入，创建/编辑/启停/删除重试复用各自幂等键与请求体" time="0.094603">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuStore.spec.ts" name="菜单 Pinia store &gt; 响应头幂等重放标记通过 store 透传给调用方" time="0.0186806">
+        </testcase>
+        <testcase classname="tests/unit/menu/menuStore.spec.ts" name="菜单 Pinia store &gt; 业务失败清理待处理写入且不保留重试键" time="0.0059894">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/password/PasswordChangePage.spec.ts" timestamp="2027-01-02T10:30:24.434Z" hostname="Ricky-Home" tests="17" failures="0" errors="0" skipped="0" time="1.5947593">
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 强制改密模式展示警告条、只读密码字段语义与退出登录按钮" time="0.2572208">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 密码过期模式展示密码过期警告条" time="0.1123979">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 主动模式展示默认说明与返回按钮，点击返回发出 back 事件" time="0.0703627">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; loading 为 true 时展示居中卡片骨架与正在加载文案" time="0.0618233">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 必填与两次新密码不一致时阻止提交并聚焦错误摘要与字段 aria 关联" time="0.166574">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 服务端 110011 映射到原密码字段并保留输入" time="0.0812206">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 服务端 110012 映射到确认新密码字段" time="0.1363264">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 服务端 110010 映射到新密码字段并展示修正方法" time="0.06158">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 100005 冲突展示无版本写操作文案、保留输入且不显示刷新数据按钮" time="0.0761828">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 网络失败展示重试按钮且重试复用同一幂等键" time="0.1084649">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 强制模式修改成功清除标记、展示恢复文案并跳转原目标地址" time="0.0596096">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 主动模式修改成功展示成功提示且停留在当前页" time="0.0800855">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 幂等重放展示重放提示且不清除强制改密标记、不跳转、不宣称生效" time="0.0689309">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 提交中禁用全部输入与按钮并展示正在保存与请勿关闭提示" time="0.024065">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 表单已输入时退出登录确认框默认焦点取消，确认后清理敏感输入与认证状态并直接跳转登录页" time="0.0884078">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 修改密码返回 100002 时清理认证状态并跳转登录页保留当前地址" time="0.0262068">
+            <system-err>
+[VUE_ROUTER_R0020] No active route record was found when calling `onBeforeRouteLeave()`. Maybe you called it inside of App.vue?
+├▶ fix: Call it from a component rendered inside &lt;router-view&gt; (a page component or one of its children), not from App.vue.
+╰▶ see: https://router.vuejs.org/guide/advanced/composition-api.html#Navigation-Guards
+
+            </system-err>
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordChangePage.spec.ts" name="P02 修改密码页 &gt; 有未保存输入时路由离开弹出放弃修改确认框，确认放弃后离开且 beforeunload 受保护" time="0.1047963">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/password/PasswordDiscardDialog.spec.ts" timestamp="2027-01-02T10:30:24.441Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.2996128">
+        <testcase classname="tests/unit/password/PasswordDiscardDialog.spec.ts" name="P02 放弃未保存修改确认框 &gt; 展示标题、正文与继续编辑/放弃修改按钮且默认焦点在继续编辑" time="0.1547178">
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordDiscardDialog.spec.ts" name="P02 放弃未保存修改确认框 &gt; 点击按钮发出 cancel/confirm 且 Escape 发出 cancel" time="0.037314">
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordDiscardDialog.spec.ts" name="P02 放弃未保存修改确认框 &gt; Tab 在弹窗内循环并支持关闭后焦点恢复" time="0.0781716">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/password/PasswordInput.spec.ts" timestamp="2027-01-02T10:30:24.442Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.154324">
+        <testcase classname="tests/unit/password/PasswordInput.spec.ts" name="密码输入组件 &gt; 默认以 type=password 遮罩输入并提供显示/隐藏切换按钮" time="0.1289575">
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordInput.spec.ts" name="密码输入组件 &gt; 输入与失焦事件向父组件同步且透传 aria-invalid 与 aria-describedby" time="0.0146633">
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordInput.spec.ts" name="密码输入组件 &gt; 禁用时输入与切换按钮均禁用" time="0.007081">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/password/PasswordPolicyHint.spec.ts" timestamp="2027-01-02T10:30:24.443Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.1738064">
+        <testcase classname="tests/unit/password/PasswordPolicyHint.spec.ts" name="密码策略提示组件 &gt; 展示需求说明与长度/类别实时状态且不以密码原文作为提示内容" time="0.137405">
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordPolicyHint.spec.ts" name="密码策略提示组件 &gt; 长度不足时对应条目为未满足而其余条目为已满足" time="0.0060589">
+        </testcase>
+        <testcase classname="tests/unit/password/PasswordPolicyHint.spec.ts" name="密码策略提示组件 &gt; 支持传入自定义策略与空密码初始未满足" time="0.0272491">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/password/passwordApi.spec.ts" timestamp="2027-01-02T10:30:24.445Z" hostname="Ricky-Home" tests="7" failures="0" errors="0" skipped="0" time="0.0373554">
+        <testcase classname="tests/unit/password/passwordApi.spec.ts" name="修改本人密码 API &gt; 提交 camelCase 密码字段、幂等键与内存令牌并允许 data=null 成功响应" time="0.0180841">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordApi.spec.ts" name="修改本人密码 API &gt; 未传入幂等键时生成 8 至 64 字符幂等键且无重放头时 replay=false" time="0.0027939">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordApi.spec.ts" name="修改本人密码 API &gt; 业务错误透传错误码、消息与 HTTP 状态并保持输入不回显在错误中" time="0.0037078">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordApi.spec.ts" name="修改本人密码 API &gt; 100002 未认证响应清理内存令牌后抛出原错误" time="0.0021019">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordApi.spec.ts" name="修改本人密码 API &gt; 网络异常映射为 code=-1 且不修改原错误输入" time="0.0048623">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordApi.spec.ts" name="修改本人密码 API &gt; 响应 data 非 null 或非法信封按 100500 处理" time="0.0026147">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordApi.spec.ts" name="修改本人密码 API &gt; 请求字段为空时按 100001 拒绝且不发起网络请求" time="0.0007027">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/password/passwordFormat.spec.ts" timestamp="2027-01-02T10:30:24.447Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.0117841">
+        <testcase classname="tests/unit/password/passwordFormat.spec.ts" name="P02 修改密码格式化与校验 &gt; 校验必填与两次新密码一致并返回字段错误" time="0.0051222">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordFormat.spec.ts" name="P02 修改密码格式化与校验 &gt; 110011/110012/110008-110010 映射到对应字段并给出修正方法" time="0.0019423">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordFormat.spec.ts" name="P02 修改密码格式化与校验 &gt; 100005/100006/100007/100500/网络异常映射到页内提示与重试标记" time="0.0010425">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordFormat.spec.ts" name="P02 修改密码格式化与校验 &gt; 强制改密与密码过期原因按优先级解析并返回对应警告文案" time="0.0007528">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordFormat.spec.ts" name="P02 修改密码格式化与校验 &gt; 成功/重放文案与强制模式恢复后续跳转落点符合契约" time="0.0007595">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/password/passwordPolicy.spec.ts" timestamp="2027-01-02T10:30:24.448Z" hostname="Ricky-Home" tests="4" failures="0" errors="0" skipped="0" time="0.0114658">
+        <testcase classname="tests/unit/password/passwordPolicy.spec.ts" name="密码策略纯函数 &gt; 默认策略为最小 8、最大 20、必需 3 类且需求文案与 UIUX 一致" time="0.0039286">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordPolicy.spec.ts" name="密码策略纯函数 &gt; 按大写、小写、数字、特殊字符四类统计密码字符类别" time="0.0025103">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordPolicy.spec.ts" name="密码策略纯函数 &gt; 默认策略下 Abcd1234 合规、Abc123 长度不足、21 位超出上限、全小写类别不足" time="0.0016418">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordPolicy.spec.ts" name="密码策略纯函数 &gt; 按传入策略评估最小长度 10 的接受与拒绝" time="0.000421">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/password/passwordRouter.spec.ts" timestamp="2027-01-02T10:30:24.449Z" hostname="Ricky-Home" tests="6" failures="0" errors="0" skipped="0" time="0.1001025">
+        <testcase classname="tests/unit/password/passwordRouter.spec.ts" name="P02 修改密码路由与强制改密守卫 &gt; /password 路由声明 requiresAuth 与标题且导出守卫工厂" time="0.006877">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordRouter.spec.ts" name="P02 修改密码路由与强制改密守卫 &gt; 未登录访问 /password 重定向登录页并保留 redirect" time="0.0231495">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordRouter.spec.ts" name="P02 修改密码路由与强制改密守卫 &gt; 已登录且无强制改密标记时可访问普通路由与 P02" time="0.0282087">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordRouter.spec.ts" name="P02 修改密码路由与强制改密守卫 &gt; passwordChangeRequired=true 访问其他路由重定向 P02 并带原因与原目标" time="0.0035546">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordRouter.spec.ts" name="P02 修改密码路由与强制改密守卫 &gt; passwordExpired=true 时优先提示密码过期并允许停留在 P02" time="0.0038138">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordRouter.spec.ts" name="P02 修改密码路由与强制改密守卫 &gt; 清除强制改密标记后可访问其他路由，退出登录后受保护路由回到登录页" time="0.0318559">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/password/passwordStore.spec.ts" timestamp="2027-01-02T10:30:24.451Z" hostname="Ricky-Home" tests="7" failures="0" errors="0" skipped="0" time="0.071392">
+        <testcase classname="tests/unit/password/passwordStore.spec.ts" name="修改密码 Store &gt; 初始状态为空表单且更新字段与清理敏感输入生效" time="0.0091959">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordStore.spec.ts" name="修改密码 Store &gt; 提交成功记录 success 结果并清理待重试幂等状态" time="0.0139189">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordStore.spec.ts" name="修改密码 Store &gt; 幂等重放响应记录 replay 结果且不重复发送请求" time="0.004161">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordStore.spec.ts" name="修改密码 Store &gt; 网络失败保留待重试请求且同一载荷重试复用同一幂等键" time="0.0134345">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordStore.spec.ts" name="修改密码 Store &gt; 业务错误清理待重试状态且下一次提交生成新的幂等键" time="0.006544">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordStore.spec.ts" name="修改密码 Store &gt; 网络失败后修改载荷不视为同一重试，提交生成新幂等键" time="0.0042218">
+        </testcase>
+        <testcase classname="tests/unit/password/passwordStore.spec.ts" name="修改密码 Store &gt; 非业务异常按网络错误记录且提交态在结束后复位" time="0.0128907">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/role/RoleConfigDrawer.spec.ts" timestamp="2027-01-02T10:30:24.452Z" hostname="Ricky-Home" tests="11" failures="0" errors="0" skipped="0" time="0.9859166">
+        <testcase classname="tests/unit/role/RoleConfigDrawer.spec.ts" name="RoleConfigDrawer 配置角色抽屉 &gt; 三标签独立保存：权限项保存提交全量集合与最新 version 并提示即时生效" time="0.2278052">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleConfigDrawer.spec.ts" name="RoleConfigDrawer 配置角色抽屉 &gt; 缺少写权限的标签只读回显并提示缺少权限，不显示保存按钮" time="0.0985844">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleConfigDrawer.spec.ts" name="RoleConfigDrawer 配置角色抽屉 &gt; 保存遇 100005 显示刷新数据按钮，刷新后重新加载详情" time="0.0796006">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleConfigDrawer.spec.ts" name="RoleConfigDrawer 配置角色抽屉 &gt; 菜单树不可用时权限项保存禁用并提示局部错误；数据范围自定义部门可保存" time="0.0773097">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleConfigDrawer.spec.ts" name="RoleConfigDrawer 配置角色抽屉 &gt; 菜单树失败后重试成功保留原已分配权限项且保存不丢失" time="0.0598915">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleConfigDrawer.spec.ts" name="RoleConfigDrawer 配置角色抽屉 &gt; 已分配的停用权限项可取消勾选并保存，不提交无效项" time="0.0538699">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleConfigDrawer.spec.ts" name="RoleConfigDrawer 配置角色抽屉 &gt; 失焦只校验当前字段且不抢焦点，提交失败后聚焦错误摘要" time="0.1676111">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleConfigDrawer.spec.ts" name="RoleConfigDrawer 配置角色抽屉 &gt; 保存基本信息提交中按钮禁用并带 aria-busy 与加载文案" time="0.0564107">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleConfigDrawer.spec.ts" name="RoleConfigDrawer 配置角色抽屉 &gt; 未修改时取消按钮关闭抽屉" time="0.0420954">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleConfigDrawer.spec.ts" name="RoleConfigDrawer 配置角色抽屉 &gt; 标签页支持方向键切换与 aria 关联，打开时焦点进入标题" time="0.0874371">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleConfigDrawer.spec.ts" name="RoleConfigDrawer 配置角色抽屉 &gt; 保存基本信息后同步更新抽屉标题与详情" time="0.0327861">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/role/RoleCreateDrawer.spec.ts" timestamp="2027-01-02T10:30:24.455Z" hostname="Ricky-Home" tests="8" failures="0" errors="0" skipped="0" time="0.9523126">
+        <testcase classname="tests/unit/role/RoleCreateDrawer.spec.ts" name="RoleCreateDrawer 新增角色抽屉 &gt; 单页三分区提交一次创建请求并发出 created 事件" time="0.3179565">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleCreateDrawer.spec.ts" name="RoleCreateDrawer 新增角色抽屉 &gt; 必填校验阻止提交并展示字段错误" time="0.0913237">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleCreateDrawer.spec.ts" name="RoleCreateDrawer 新增角色抽屉 &gt; 菜单树与部门树不可用时降级提示，仍可按空权限项与非自定义范围创建" time="0.0323379">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleCreateDrawer.spec.ts" name="RoleCreateDrawer 新增角色抽屉 &gt; 失焦校验不抢焦点，提交校验失败后焦点进入错误摘要" time="0.1814966">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleCreateDrawer.spec.ts" name="RoleCreateDrawer 新增角色抽屉 &gt; 网络失败后重试复用幂等键并在重试提交中显示 aria-busy" time="0.0800142">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleCreateDrawer.spec.ts" name="RoleCreateDrawer 新增角色抽屉 &gt; 离开确认框打开时背景 inert 且继续编辑后焦点返回触发元素" time="0.1295322">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleCreateDrawer.spec.ts" name="RoleCreateDrawer 新增角色抽屉 &gt; 自定义数据范围未选部门时错误通过 aria-describedby 关联控件并阻止提交" time="0.0710533">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleCreateDrawer.spec.ts" name="RoleCreateDrawer 新增角色抽屉 &gt; 新建 100005 显示无版本场景提示且不显示刷新数据按钮" time="0.0450141">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/role/RoleDataScopeSelector.spec.ts" timestamp="2027-01-02T10:30:24.457Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.1488046">
+        <testcase classname="tests/unit/role/RoleDataScopeSelector.spec.ts" name="RoleDataScopeSelector 数据范围选择器 &gt; 展示五种范围说明并支持切换自定义部门勾选" time="0.1102451">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleDataScopeSelector.spec.ts" name="RoleDataScopeSelector 数据范围选择器 &gt; 部门树不可用时禁用自定义部门并说明原因" time="0.0198503">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleDataScopeSelector.spec.ts" name="RoleDataScopeSelector 数据范围选择器 &gt; 字段错误通过 aria-describedby 关联到对应控件" time="0.0156315">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/role/RoleManagementActions.spec.ts" timestamp="2027-01-02T10:30:24.458Z" hostname="Ricky-Home" tests="6" failures="0" errors="0" skipped="0" time="0.69311">
+        <testcase classname="tests/unit/role/RoleManagementActions.spec.ts" name="P04 角色管理页面操作 &gt; 停用使用确认框且默认焦点取消，确认后提交目标状态与版本并更新列表" time="0.3385332">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleManagementActions.spec.ts" name="P04 角色管理页面操作 &gt; 启用直接调用不弹确认框，并按权限隐藏配置与删除操作" time="0.0521088">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleManagementActions.spec.ts" name="P04 角色管理页面操作 &gt; 删除使用确认框，确认后携带 version 查询参数并移除角色" time="0.0512866">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleManagementActions.spec.ts" name="P04 角色管理页面操作 &gt; 停用提交期间确认按钮与行按钮带 aria-busy 与加载文案" time="0.0736457">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleManagementActions.spec.ts" name="P04 角色管理页面操作 &gt; 启用返回重放标记时展示重放提示，删除 130008 时展示错误并刷新列表" time="0.098578">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleManagementActions.spec.ts" name="P04 角色管理页面操作 &gt; 无权限用户新增、配置入口隐藏且内置角色行操作禁用" time="0.0760563">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/role/RoleManagementPage.spec.ts" timestamp="2027-01-02T10:30:24.460Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.7734773">
+        <testcase classname="tests/unit/role/RoleManagementPage.spec.ts" name="P04 角色管理页面 &gt; 加载展示页头、排序说明、角色列、内置与关联用户禁用原因" time="0.3215573">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleManagementPage.spec.ts" name="P04 角色管理页面 &gt; 筛选查询与清除全部筛选向接口传递精确匹配参数" time="0.1706664">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleManagementPage.spec.ts" name="P04 角色管理页面 &gt; 支持每页条数切换并按有无筛选区分空态" time="0.1567564">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleManagementPage.spec.ts" name="P04 角色管理页面 &gt; 只读属性或仅 list 权限时隐藏写操作并显示只读提示" time="0.0790468">
+        </testcase>
+        <testcase classname="tests/unit/role/RoleManagementPage.spec.ts" name="P04 角色管理页面 &gt; 首次加载显示骨架，失败展示错误并可重试，403 展示无权限与退出事件" time="0.0428993">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/role/RolePermissionTree.spec.ts" timestamp="2027-01-02T10:30:24.463Z" hostname="Ricky-Home" tests="4" failures="0" errors="0" skipped="0" time="0.3078062">
+        <testcase classname="tests/unit/role/RolePermissionTree.spec.ts" name="RolePermissionTree 权限项树 &gt; 展示目录与停用节点禁用原因、计数与勾选交互" time="0.1235386">
+        </testcase>
+        <testcase classname="tests/unit/role/RolePermissionTree.spec.ts" name="RolePermissionTree 权限项树 &gt; 搜索按名称或权限标识过滤并保留祖先路径" time="0.0581355">
+        </testcase>
+        <testcase classname="tests/unit/role/RolePermissionTree.spec.ts" name="RolePermissionTree 权限项树 &gt; 支持节点展开收起并声明 aria-expanded" time="0.042274">
+        </testcase>
+        <testcase classname="tests/unit/role/RolePermissionTree.spec.ts" name="RolePermissionTree 权限项树 &gt; 搜索时隐藏展开按钮，且已分配的失效节点可取消勾选移除" time="0.0780361">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/role/roleApi.spec.ts" timestamp="2027-01-02T10:30:24.464Z" hostname="Ricky-Home" tests="6" failures="0" errors="0" skipped="0" time="0.043422">
+        <testcase classname="tests/unit/role/roleApi.spec.ts" name="角色管理接口模块 &gt; 列表查询传递筛选分页参数并校验 RolePage" time="0.0162322">
+        </testcase>
+        <testcase classname="tests/unit/role/roleApi.spec.ts" name="角色管理接口模块 &gt; 详情解析 permissionItems 并按角色标识 GET" time="0.0067271">
+        </testcase>
+        <testcase classname="tests/unit/role/roleApi.spec.ts" name="角色管理接口模块 &gt; 创建角色规范化默认字段、注入幂等键并读取重放响应头" time="0.0034319">
+        </testcase>
+        <testcase classname="tests/unit/role/roleApi.spec.ts" name="角色管理接口模块 &gt; 编辑、权限分配、数据范围、启停与删除提交契约字段并支持 data=null 删除" time="0.008059">
+        </testcase>
+        <testcase classname="tests/unit/role/roleApi.spec.ts" name="角色管理接口模块 &gt; 非 CUSTOM 数据范围提交空数组，非法路径与未知响应转换为业务错误" time="0.0039177">
+        </testcase>
+        <testcase classname="tests/unit/role/roleApi.spec.ts" name="角色管理接口模块 &gt; 100002 响应清理内存令牌并抛出可识别业务异常" time="0.0021166">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/role/roleFormat.spec.ts" timestamp="2027-01-02T10:30:24.466Z" hostname="Ricky-Home" tests="4" failures="0" errors="0" skipped="0" time="0.0110028">
+        <testcase classname="tests/unit/role/roleFormat.spec.ts" name="角色页面格式化与校验 &gt; 状态与数据范围标签及说明符合文案清单" time="0.0043762">
+        </testcase>
+        <testcase classname="tests/unit/role/roleFormat.spec.ts" name="角色页面格式化与校验 &gt; 错误码映射字段与持久提示文案" time="0.0023608">
+        </testcase>
+        <testcase classname="tests/unit/role/roleFormat.spec.ts" name="角色页面格式化与校验 &gt; 基本校验覆盖必填、长度与自定义部门" time="0.0008612">
+        </testcase>
+        <testcase classname="tests/unit/role/roleFormat.spec.ts" name="角色页面格式化与校验 &gt; 请求构造过滤非 CUSTOM 部门并保留 CUSTOM 去重排序" time="0.0008942">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/role/roleRouter.spec.ts" timestamp="2027-01-02T10:30:24.468Z" hostname="Ricky-Home" tests="1" failures="0" errors="0" skipped="0" time="0.7291511">
+        <testcase classname="tests/unit/role/roleRouter.spec.ts" name="角色管理路由模块 &gt; 提供 /roles 路由并声明认证、标题与 sys:role:list 权限元数据" time="0.726256">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/role/roleStore.spec.ts" timestamp="2027-01-02T10:30:24.468Z" hostname="Ricky-Home" tests="5" failures="0" errors="0" skipped="0" time="0.075981">
+        <testcase classname="tests/unit/role/roleStore.spec.ts" name="角色 store &gt; 加载角色列表按筛选分页并防止过期响应覆盖" time="0.0258796">
+        </testcase>
+        <testcase classname="tests/unit/role/roleStore.spec.ts" name="角色 store &gt; 加载详情并保留错误码" time="0.0066968">
+        </testcase>
+        <testcase classname="tests/unit/role/roleStore.spec.ts" name="角色 store &gt; 网络失败保留待重试幂等键，重试复用同键且成功更新详情与清除待重试" time="0.0320037">
+        </testcase>
+        <testcase classname="tests/unit/role/roleStore.spec.ts" name="角色 store &gt; 详情加载忽略过期响应" time="0.0054123">
+        </testcase>
+        <testcase classname="tests/unit/role/roleStore.spec.ts" name="角色 store &gt; 业务错误不保留待重试且透传重放标记" time="0.0032537">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/security-policy/SecurityPolicyDiscardDialog.spec.ts" timestamp="2027-01-02T10:30:24.470Z" hostname="Ricky-Home" tests="2" failures="0" errors="0" skipped="0" time="0.2764726">
+        <testcase classname="tests/unit/security-policy/SecurityPolicyDiscardDialog.spec.ts" name="P08 未保存离开确认框 &gt; 展示标题、正文与按钮，默认焦点在继续编辑，点击放弃修改发出 confirm" time="0.2518198">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyDiscardDialog.spec.ts" name="P08 未保存离开确认框 &gt; Escape 键取消离开，继续编辑与取消均发出 cancel" time="0.0211191">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/security-policy/SecurityPolicyGroupCard.spec.ts" timestamp="2027-01-02T10:30:24.470Z" hostname="Ricky-Home" tests="3" failures="0" errors="0" skipped="0" time="0.2137012">
+        <testcase classname="tests/unit/security-policy/SecurityPolicyGroupCard.spec.ts" name="P08 安全策略分组卡片组件 &gt; 渲染分组标题、字段标签、范围与默认值提示及受控输入值" time="0.1379455">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyGroupCard.spec.ts" name="P08 安全策略分组卡片组件 &gt; 输入与失焦发出语义事件，错误时展示 role=alert 并关联 aria 属性" time="0.0493617">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyGroupCard.spec.ts" name="P08 安全策略分组卡片组件 &gt; 只读模式使用 readonly 属性而非 disabled 灰化，提交中可禁用输入" time="0.0217094">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/security-policy/SecurityPolicyPage.spec.ts" timestamp="2027-01-02T10:30:24.471Z" hostname="Ricky-Home" tests="14" failures="0" errors="0" skipped="0" time="1.3575474">
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 加载后展示页头、文案、策略版本、信息条、三组 9 项字段及保存按钮" time="0.2547453">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 无修改权限时显示只读提示条、隐藏保存按钮且字段 readonly 可复制" time="0.1245135">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 加载中展示 3 张分组卡片骨架与无障碍文本「正在加载安全策略…」" time="0.1170149">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 加载失败展示整页错误卡、重试与返回，无权限展示 403 状态与操作" time="0.0933256">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 失焦校验展示字段内联错误并用 aria-describedby/aria-errormessage 关联输入框" time="0.089329">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 提交全量校验失败聚焦错误摘要并保留输入，最小长度大于最大长度显示联动错误" time="0.1511471">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 保存成功提交全量 9 项与 version，携带幂等键并显示 4 秒成功轻提示与更新版本" time="0.0742418">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 重放响应展示幂等重放提示且不重复宣称新操作生效" time="0.0567668">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 110013 服务端校验失败展示具体非法参数并落到对应字段，保留输入" time="0.0526361">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 100005 版本冲突展示冲突文案与刷新数据按钮，保留输入并刷新后回填最新值" time="0.076664">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 网络异常显示统一网络提示与重试按钮，主保存按钮复键重试并成功" time="0.0646373">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 保存返回 100002 时清理 authStore 与内存令牌并跳转登录页保留当前地址" time="0.0549701">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 有未保存修改时路由离开弹出确认框：默认焦点继续编辑、Escape 取消、确认放弃后离开" time="0.1085272">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/SecurityPolicyPage.spec.ts" name="P08 安全策略页面 &gt; 有未保存修改时 beforeunload 阻止离开，离开页面后清理监听" time="0.0353766">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/security-policy/securityPolicyApi.spec.ts" timestamp="2027-01-02T10:30:24.474Z" hostname="Ricky-Home" tests="8" failures="0" errors="0" skipped="0" time="0.0908279">
+        <testcase classname="tests/unit/security-policy/securityPolicyApi.spec.ts" name="安全策略 API 模块 &gt; GET /v1/auth/security-policy 解析 9 项策略与 version 并透传 camelCase" time="0.0271519">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyApi.spec.ts" name="安全策略 API 模块 &gt; GET 响应字段非法时抛出统一内部错误 100500" time="0.0168207">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyApi.spec.ts" name="安全策略 API 模块 &gt; GET 失败信封保留业务错误码与消息" time="0.0251068">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyApi.spec.ts" name="安全策略 API 模块 &gt; PUT 携带幂等键、追踪头、认证令牌与全量 9 项及 version，非重放返回 replay=false" time="0.0058256">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyApi.spec.ts" name="安全策略 API 模块 &gt; PUT 响应头 Idempotent-Replay=true 时返回 replay=true 与首次响应数据" time="0.0015871">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyApi.spec.ts" name="安全策略 API 模块 &gt; PUT 业务失败抛出对应错误码且不清空输入数据" time="0.0030855">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyApi.spec.ts" name="安全策略 API 模块 &gt; PUT 返回 100002 时清理内存令牌并抛出未认证错误" time="0.0020263">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyApi.spec.ts" name="安全策略 API 模块 &gt; PUT 网络异常抛出 -1 与统一网络错误提示" time="0.0062054">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/security-policy/securityPolicyFormat.spec.ts" timestamp="2027-01-02T10:30:24.477Z" hostname="Ricky-Home" tests="6" failures="0" errors="0" skipped="0" time="0.0136436">
+        <testcase classname="tests/unit/security-policy/securityPolicyFormat.spec.ts" name="P08 安全策略格式化与校验 &gt; 字段定义覆盖 3 组 9 项参数、范围与默认值及固定文案" time="0.0073416">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyFormat.spec.ts" name="P08 安全策略格式化与校验 &gt; 表单校验覆盖非整数、范围越界、最小长度大于最大长度与合法边界" time="0.0013243">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyFormat.spec.ts" name="P08 安全策略格式化与校验 &gt; 单字段校验返回对应字段错误并支持边界值" time="0.0005478">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyFormat.spec.ts" name="P08 安全策略格式化与校验 &gt; toUpdateRequest 原样输出 9 项 camelCase 整数与 version" time="0.0004864">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyFormat.spec.ts" name="P08 安全策略格式化与校验 &gt; 解析 110013 服务端消息并落到对应字段，保留原始消息" time="0.0005094">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyFormat.spec.ts" name="P08 安全策略格式化与校验 &gt; 写入错误码映射覆盖 110013、100005、100006、110006/110007、100007/100500 与网络异常" time="0.0010238">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/security-policy/securityPolicyRouter.spec.ts" timestamp="2027-01-02T10:30:24.478Z" hostname="Ricky-Home" tests="1" failures="0" errors="0" skipped="0" time="0.7143726">
+        <testcase classname="tests/unit/security-policy/securityPolicyRouter.spec.ts" name="安全策略路由模块 &gt; 提供 /security-policy 路由并声明认证、标题与 sys:security-policy:view 权限元数据" time="0.7121124">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/security-policy/securityPolicyStore.spec.ts" timestamp="2027-01-02T10:30:24.479Z" hostname="Ricky-Home" tests="9" failures="0" errors="0" skipped="0" time="0.0746476">
+        <testcase classname="tests/unit/security-policy/securityPolicyStore.spec.ts" name="安全策略 Pinia store &gt; loadPolicy 成功后保存基线与字符串表单、结束加载态且无脏标记" time="0.0211282">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyStore.spec.ts" name="安全策略 Pinia store &gt; loadPolicy 403 记录错误码并清空策略，isForbidden 为 true" time="0.0039766">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyStore.spec.ts" name="安全策略 Pinia store &gt; 快速连续加载时早发晚到的旧响应不覆盖新结果" time="0.0038572">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyStore.spec.ts" name="安全策略 Pinia store &gt; updateField 更新输入并标记脏，save 提交全量请求、更新基线与版本" time="0.0076413">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyStore.spec.ts" name="安全策略 Pinia store &gt; 网络失败保留输入与 pendingSave，retrySave 复用同一幂等键并成功更新基线" time="0.016622">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyStore.spec.ts" name="安全策略 Pinia store &gt; 网络失败后未修改输入直接再次 save 复用同一 pendingSave 幂等键" time="0.0061984">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyStore.spec.ts" name="安全策略 Pinia store &gt; 网络失败后修改输入会清除旧 pendingSave，新保存使用新的幂等键" time="0.0057801">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyStore.spec.ts" name="安全策略 Pinia store &gt; 业务失败（110013）清理 pendingSave 但保留用户输入" time="0.0031322">
+        </testcase>
+        <testcase classname="tests/unit/security-policy/securityPolicyStore.spec.ts" name="安全策略 Pinia store &gt; refreshPolicy 重新读取最新策略并回填表单与版本（100005 刷新数据）" time="0.0037269">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/user/UserDialogs.spec.ts" timestamp="2027-01-02T10:30:24.482Z" hostname="Ricky-Home" tests="4" failures="0" errors="0" skipped="0" time="0.3147374">
+        <testcase classname="tests/unit/user/UserDialogs.spec.ts" name="P03 用户确认、重置密码与完整信息弹窗 &gt; 确认弹窗展示标题正文、默认焦点取消并触发确认/取消/重试" time="0.1492591">
+        </testcase>
+        <testcase classname="tests/unit/user/UserDialogs.spec.ts" name="P03 用户确认、重置密码与完整信息弹窗 &gt; 重置密码弹窗校验必填与一致后提交，默认焦点取消并展示字段错误" time="0.0504451">
+        </testcase>
+        <testcase classname="tests/unit/user/UserDialogs.spec.ts" name="P03 用户确认、重置密码与完整信息弹窗 &gt; 完整信息弹窗在加载/成功/失败态展示对应文案且失败不展示明文" time="0.0299576">
+        </testcase>
+        <testcase classname="tests/unit/user/UserDialogs.spec.ts" name="P03 用户确认、重置密码与完整信息弹窗 &gt; 弹窗支持 Esc 关闭、Tab 焦点圈定与关闭后焦点返回触发元素" time="0.0811516">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/user/UserFormDrawer.spec.ts" timestamp="2027-01-02T10:30:24.483Z" hostname="Ricky-Home" tests="6" failures="0" errors="0" skipped="0" time="0.44831">
+        <testcase classname="tests/unit/user/UserFormDrawer.spec.ts" name="P03 用户新增/编辑抽屉 &gt; 新增校验必填与两次密码一致后提交合法载荷" time="0.2180649">
+        </testcase>
+        <testcase classname="tests/unit/user/UserFormDrawer.spec.ts" name="P03 用户新增/编辑抽屉 &gt; 编辑模式登录账号只读、状态只读并提交当前状态与版本" time="0.0130768">
+        </testcase>
+        <testcase classname="tests/unit/user/UserFormDrawer.spec.ts" name="P03 用户新增/编辑抽屉 &gt; 编辑模式仅改部门保持脱敏姓名默认值时原样提交，由服务端保留真实姓名" time="0.0114344">
+        </testcase>
+        <testcase classname="tests/unit/user/UserFormDrawer.spec.ts" name="P03 用户新增/编辑抽屉 &gt; 编辑模式部门选项不可用时保留原 deptId 可保存，新增模式禁用创建并说明原因" time="0.0210674">
+        </testcase>
+        <testcase classname="tests/unit/user/UserFormDrawer.spec.ts" name="P03 用户新增/编辑抽屉 &gt; 服务端字段错误在对应字段旁展示并支持重试按钮" time="0.0128099">
+        </testcase>
+        <testcase classname="tests/unit/user/UserFormDrawer.spec.ts" name="P03 用户新增/编辑抽屉 &gt; 未保存修改点击取消时弹出放弃确认，确认后关闭" time="0.1540457">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/user/UserManagementPage.spec.ts" timestamp="2027-01-02T10:30:24.485Z" hostname="Ricky-Home" tests="7" failures="0" errors="0" skipped="0" time="0.9917361">
+        <testcase classname="tests/unit/user/UserManagementPage.spec.ts" name="P03 用户管理页面 &gt; 加载展示脱敏用户列表、保护禁用原因与只读模式" time="0.2926637">
+        </testcase>
+        <testcase classname="tests/unit/user/UserManagementPage.spec.ts" name="P03 用户管理页面 &gt; 筛选查询与清除全部筛选调用列表接口并显示空态" time="0.1577214">
+        </testcase>
+        <testcase classname="tests/unit/user/UserManagementPage.spec.ts" name="P03 用户管理页面 &gt; 网络失败后展示重试入口并使用同一 Idempotency-Key 重试" time="0.0877243">
+        </testcase>
+        <testcase classname="tests/unit/user/UserManagementPage.spec.ts" name="P03 用户管理页面 &gt; 加载失败展示返回入口，完整信息 404 提示并刷新列表" time="0.0512199">
+        </testcase>
+        <testcase classname="tests/unit/user/UserManagementPage.spec.ts" name="P03 用户管理页面 &gt; 新增用户服务端 120001 按登录账号字段展示并保留输入" time="0.135803">
+        </testcase>
+        <testcase classname="tests/unit/user/UserManagementPage.spec.ts" name="P03 用户管理页面 &gt; 重置密码服务端 110010 按新密码字段展示并保留输入" time="0.0578015">
+        </testcase>
+        <testcase classname="tests/unit/user/UserManagementPage.spec.ts" name="P03 用户管理页面 &gt; 新增网络失败后在抽屉重试复用同一幂等键并关闭抽屉" time="0.2053246">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/user/userApi.spec.ts" timestamp="2027-01-02T10:30:24.487Z" hostname="Ricky-Home" tests="2" failures="0" errors="0" skipped="0" time="0.0397108">
+        <testcase classname="tests/unit/user/userApi.spec.ts" name="用户管理接口模块 &gt; 列表查询传递筛选分页参数并校验 UserPage" time="0.020203">
+        </testcase>
+        <testcase classname="tests/unit/user/userApi.spec.ts" name="用户管理接口模块 &gt; 写接口注入幂等键、读取重放头，full-info 不发送幂等键" time="0.0165304">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/user/userFormat.spec.ts" timestamp="2027-01-02T10:30:24.488Z" hostname="Ricky-Home" tests="2" failures="0" errors="0" skipped="0" time="0.0071922">
+        <testcase classname="tests/unit/user/userFormat.spec.ts" name="用户管理格式化与错误映射 &gt; 映射状态、列表错误与 403 文案" time="0.0039447">
+        </testcase>
+        <testcase classname="tests/unit/user/userFormat.spec.ts" name="用户管理格式化与错误映射 &gt; 映射业务错误码为字段与页内提示" time="0.0008097">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/user/userRouter.spec.ts" timestamp="2027-01-02T10:30:24.489Z" hostname="Ricky-Home" tests="1" failures="0" errors="0" skipped="0" time="0.0081349">
+        <testcase classname="tests/unit/user/userRouter.spec.ts" name="P03 用户管理路由模块 &gt; 注册 /users 路由并声明登录与查询权限" time="0.0055238">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/unit/user/userStore.spec.ts" timestamp="2027-01-02T10:30:24.489Z" hostname="Ricky-Home" tests="2" failures="0" errors="0" skipped="0" time="0.0575629">
+        <testcase classname="tests/unit/user/userStore.spec.ts" name="用户管理状态仓库 &gt; 加载列表并传递筛选与分页参数，403 标记无权限" time="0.0366033">
+        </testcase>
+        <testcase classname="tests/unit/user/userStore.spec.ts" name="用户管理状态仓库 &gt; 写操作网络失败保留同一幂等键重试，成功后更新行版本" time="0.0189278">
+        </testcase>
+    </testsuite>
+</testsuites>

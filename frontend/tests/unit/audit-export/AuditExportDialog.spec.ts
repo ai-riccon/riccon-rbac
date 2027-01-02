@@ -110,6 +110,7 @@ describe('审计导出确认弹窗组件', () => {
     const wrapper = mountDialog({ loading: true, open: true });
     await nextTick();
 
+    expect(wrapper.find('#auditExportDialogTitle').text()).toBe('正在导出 CSV');
     expect(wrapper.find('[role="status"]').text())
       .toContain('正在按筛选条件查询并流式生成文件，耗时取决于记录数量，请勿关闭页面。');
     expect(wrapper.find('[role="dialog"]').attributes('aria-busy')).toBe('true');

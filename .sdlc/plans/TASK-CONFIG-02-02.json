@@ -1,0 +1,56 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-CONFIG-02-02",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-config-02-02-param-minor-remediation.md",
+    "covers_ac": ["AC-CONFIG-02-02", "AC-CONFIG-02-03", "AC-CONFIG-02-04"],
+    "note": "CR-20270102-008 授权修复 BUG-RBAC-010（参数编辑抽屉状态只读提示对齐 UIUX C-PARAM-02 固定文案）并补齐 BUG-RBAC-011 中服务端 submitError/fieldErrors 后错误摘要聚焦 Vitest 断言；需更新既有 ParamOverlays.spec.ts 过期文案断言，经用户确认采用 feature 计划。"
+  },
+  "files": [
+    "frontend/src/views/config/param/ParamFormDrawer.vue",
+    "frontend/tests/unit/config-param/ParamOverlays.spec.ts",
+    "docs/tasks/rbac/rbac-task-config-02-02-delivery.md",
+    "docs/tasks/rbac/task-list.md",
+    "docs/testing/rbac/rbac-20270102-bugs.md"
+  ],
+  "steps": [
+    "核对 docpack verify --task TASK-CONFIG-02-02、stage-check G4 与 CR/TASK 独立 Critic；写 .sdlc/active-task.json。",
+    "红阶段：将 ParamOverlays.spec.ts 状态只读提示断言改为 UIUX-RBAC-001 §5.4 C-PARAM-02 固定文案「状态变更可在列表通过停用或启用操作完成」，并新增服务端 100005/160009 错误摘要焦点回归断言（role=alert.form-error-summary 存在、document.activeElement 为摘要、字段错误与输入保留）；实跑 pnpm --dir frontend test -- tests/unit/config-param/ParamOverlays.spec.ts 保留失败日志与退出码 1。",
+    "绿阶段：最小修改 ParamFormDrawer.vue 状态只读提示为固定文案；服务端错误摘要 watch 若现有实现通过断言则保持并如实记录该部分为回归覆盖（不伪造红灯），失败则补最小修复。",
+    "全量回归：pnpm --dir frontend test -- --reporter=default --reporter=junit --outputFile=../.sdlc/evidence/TASK-CONFIG-02-02-junit.xml；pnpm --dir frontend build；保留红/绿/全量日志于 .sdlc/evidence/g6/。",
+    "交付与门禁：编写 docs/tasks/rbac/rbac-task-config-02-02-delivery.md，更新 task-list 与缺陷登记，执行 lint/trace/docpack verify/stage-check G4/G5/G6 与独立 Critic；清理 active-task 与临时文件。"
+  ],
+  "risks": [
+    {
+      "risk": "UIUX §2.3 与 C-PARAM-02 重复表述差异",
+      "mitigation": "按固定文案清单 C-PARAM-02 对齐并在 CR/DELIVERY 登记差异，不改上游基线",
+      "rollback": "恢复原提示文案与旧断言（不推荐，会重新偏离固定文案）"
+    },
+    {
+      "risk": "服务端错误摘要焦点断言受异步渲染影响",
+      "mitigation": "使用 flushPromises/nextTick 并断言具体摘要元素",
+      "rollback": "不适用（仅测试补齐）"
+    }
+  ],
+  "verification": [
+    {
+      "command": "pnpm --dir frontend test -- tests/unit/config-param/ParamOverlays.spec.ts",
+      "expected": "红阶段失败退出码 1，绿阶段全部通过退出码 0",
+      "evidence": ".sdlc/evidence/g6/TASK-CONFIG-02-02-red-target.log"
+    },
+    {
+      "command": "pnpm --dir frontend test -- --reporter=default --reporter=junit --outputFile=../.sdlc/evidence/TASK-CONFIG-02-02-junit.xml",
+      "expected": "全量 Vitest 通过，真实 JUnit 归档",
+      "evidence": ".sdlc/evidence/TASK-CONFIG-02-02-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 与 Vite 生产构建通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-CONFIG-02-02",
+      "expected": "exitCode=0 findings=0（独立 Critic 通过并 review submit 后）"
+    }
+  ]
+}
