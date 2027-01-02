@@ -1,0 +1,312 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-dept-01-03-delivery.md",
+  "target_hash": "sha256:3dca177d27fa1a377171ed16359d5da4867d409663b5f3f3dbfb1ed47c4e0f5d",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 2,
+  "findings": [
+    {
+      "target": "docs/tasks/rbac/rbac-task-dept-01-03-delivery.md",
+      "severity": "minor",
+      "dimension": "consistency-traceability",
+      "location": "docs/tasks/rbac/rbac-task-dept-01-03-delivery.md §3 偏差 5（第57行）与 §5 第 12 行（第84行）",
+      "summary": "G5 --task 实测 findings 构成与偏差 5 描述不一致：当前为 23 条 = 22 条 TASK-SCOPE-DIFF + 1 条 STAGE-CHECK-GATE，已不含 TASK-PLAN-MISMATCH（v1.2 登记 5 个前端路径后该规则不再命中），且未列明第 23 条为当前 DELIVERY 待提交 Critic 记录。",
+      "evidence": "实跑 `node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-DEPT-01-03` exit 1 findings=23：22×TASK-SCOPE-DIFF（17 个共享文档/任务 + frontend/src/views/audit/OperationAuditFilter.vue、LoginAuditFilter.vue、OperationAuditDetailDrawer.vue、LoginAuditDetailDrawer.vue 与 frontend/tests/unit/audit/AuditAccessibilityFix.spec.ts）+ 1×STAGE-CHECK-GATE（`docs/tasks/rbac/rbac-task-dept-01-03-delivery.md 尚无结果`，提交本报告后消除），无 TASK-PLAN-MISMATCH；DELIVERY:57 仍写“报告 `TASK-SCOPE-DIFF`/`TASK-PLAN-MISMATCH`（实测退出码 1）”，DELIVERY:84 仅列 TASK-SCOPE-DIFF 未说明 23 条构成。",
+      "suggestion": "将 §3 偏差 5 与 §5 第 12 行更新为当前实测：exit 1、findings=23 = 22 条 TASK-SCOPE-DIFF（含上述 5 个前端路径与共享 G6 文档）+ 1 条 STAGE-CHECK-GATE（本 DELIVERY 待 Critic 记录，提交后消除），删除已不再出现的 TASK-PLAN-MISMATCH 表述。"
+    },
+    {
+      "target": "docs/tasks/rbac/rbac-task-dept-01-03-delivery.md",
+      "severity": "minor",
+      "dimension": "implementation-correctness",
+      "location": "docs/tasks/rbac/rbac-task-dept-01-03-delivery.md §3 偏差 6（第58行）",
+      "summary": "§3 偏差 6 称既有校验“由全量 DeptInternalApiIT/DeptConcurrencyIT/DeptApiIT 行为测试覆盖”，与测试内容不符：这些测试仅覆盖根部门确保成功/幂等与不变量正常路径，未断言 >64 字符名称抛 BusinessException 或非根/parent_id!=0 抛 IllegalStateException 的显式异常分支，且与同段“上述两个显式异常分支缺少服务级直接断言”表述矛盾。",
+      "evidence": "核查 backend/src/test/java/com/riccon/rbac/dept/：DeptInternalApiIT.java:58-104 仅覆盖 ensureRootDepartment 创建一次与复用既有根部门正常/幂等路径；DeptApiIT.java:232-233 仅断言根行 is_root=1 等成功值；DeptConcurrencyIT 为并发成功期望；DeptRootConcurrencyIT.java 5 个用例无 64 字符名称或 validateRootInvariant 抛错断言；DeptRootService.java:105-108（IllegalStateException）与 :115-117（BusinessException）两个显式抛出分支无测试命中。",
+      "suggestion": "改为“新增并发/唯一键/重试耗尽/中断分支已覆盖；既有根部门成功与幂等路径由 DeptInternalApiIT/DeptConcurrencyIT/DeptApiIT 覆盖，但两个显式异常抛出分支无测试覆盖（已登记 §4 遗留）”，避免用行为测试“覆盖”表述掩盖失败分支未测。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:3dca177d27fa1a377171ed16359d5da4867d409663b5f3f3dbfb1ed47c4e0f5d",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 2
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "14d68127412c34bbb2e7f16caf486f30fc56a06de1e2cce2c6908167da9cf926",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T09:42:00.093Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2ab6f00bffesKkuWIuqRAiws6",
+    "critic_session": "ses_d2a405558ffe4ZYwwhKOkJ9TIh",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "9.9 重试策略",
+      "verdict": "compliant",
+      "evidence": "DeptRootService.java:34-37,63-72,95-103 定义 ROOT_ENSURE_MAX_ATTEMPTS=5（首次+最多4次重试）、20/40/80/160ms 递增退避合计 300ms、第5次抛出原异常、中断恢复中断标志；只捕获 DuplicateKeyException/PessimisticLockingFailureException，BusinessException/IllegalStateException 不重试；重试目标根部门确保幂等（REQUIRES_NEW 独立事务 + findRoot/唯一键当前读幂等）；DELIVERY §1/§2/§3 偏差 2、TASK §4、计划重试口径一致，5 个 DeptRootConcurrencyIT 用例通过。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.4 覆盖目标",
+      "verdict": "deviation",
+      "evidence": "DELIVERY §2 第44行已如实改判为“部分偏离”：新增并发/重试/中断分支由 DeptRootConcurrencyIT 5 个用例覆盖，但既有 resolveRootName >64 字符 BusinessException（DeptRootService.java:115-117）与 validateRootInvariant IllegalStateException（:105-108）两个显式抛出分支未新增直接单测（经抽查 dept 测试目录确认无对应失败分支断言），§3 偏差 6 与 §4 第65行已登记为非阻断遗留；不再错误宣称全部符合，原 major 关闭。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "12.4 信息深度",
+      "verdict": "deviation",
+      "evidence": "DeptRootService.java:22-26 类注释、30-37 常量注释、50 独立 REQUIRES_NEW 事务原因注释、55 公开方法 Javadoc 已补；但公开方法 Javadoc（54-59）未逐项列出 @throws 异常条件、返回值非空与 64 字符名称上限约束，常量未标明取值来源；DELIVERY §2 第44行标“部分偏离”并在 §3 偏差 6/§4 第65行登记 Javadoc 缺口为既有约束非阻断遗留，结论与代码实况一致。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "12.1 适用对象",
+      "verdict": "compliant",
+      "evidence": "DeptRootService.java:22-26 应用服务类级文档注释、:54-59 公开方法 Javadoc、:30-37 各常量注释齐全；改动文件 120 行、单方法 <80 行；事务边界与退避原因均有中文行内注释。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "8.4 回归范围",
+      "verdict": "compliant",
+      "evidence": "缺陷关联用例 DeptRootConcurrencyIT 红阶段第7轮复现 DeadlockLoserDataAccessException（TASK-DEPT-01-03-red-target.log exit 1），绿阶段目标复跑通过（TASK-DEPT-01-03-green-target.log exit 0）；同域 DeptConcurrencyIT/DeptInternalApiIT 与全量后端 109 suites/676 testcases 0 failure/error/skipped（.sdlc/evidence/TASK-DEPT-01-03-junit.xml 实测且与当前 109 个 Surefire TEST-*.xml 676 testcase 逐条一致）；前端 94 文件/513 用例与构建日志存在；未执行性能/EXPLAIN/渗透/人工读屏/跨浏览器在 §4 与 TR §6 如实标注。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "第 10 章 缺陷管理",
+      "verdict": "compliant",
+      "evidence": "docs/testing/rbac/rbac-bugs.md 中 BUG-RBAC-001 含唯一编号、标题、严重级别与判定依据（10.2）、优先级、发现环境、复现步骤、预期/实际、附件、关联需求/用例、发现人、当前状态十项；状态已关闭附红阶段复现、绿阶段目标通过、最终 clean verify/test 与 109 suites/676 testcases JUnit 证据，并关联自动化回归用例 DeptRootConcurrencyIT；§3 缺陷分析给出根因与改进动作。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TASK-DEPT-01-03 §2 引用活动基线 TD-RBAC-001 v1.8、API-RBAC-005 v1.1、DB-RBAC-001 v1.10、ADR-0007 v1.3，实测 docpack verify --task TASK-DEPT-01-03 exit 0（生成区 24.2KB / 总计 34KB）、trace --repo-root . --junit .sdlc/evidence exit 0（checked=105 findings=0）；缺陷修复经 CR-20270102-006/007 授权，未改写 PRD/MOD/FEAT/TD/API/DB/UIUX 与旧 TASK/DELIVERY/JUnit 基线；DELIVERY/TC/task-list/BUG/TR 按活动文档与 CR 回填。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §5 逐条列出命令、真实退出码与证据路径：红阶段 exit 1、共享工作区 G5 --task exit 1 如实列明，1-11 项实测结果与证据文件存在且 JUnit 109/676 核对一致；独立 Critic 与 G5 总体不预填通过；§4 标注性能/EXPLAIN/渗透/人工读屏/跨浏览器未验证，未写成通过；仅存在 findings 所述两处 minor 表述偏差。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.1 改动文件清单",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §1.1 列出修改生产文件 1 个、新增测试 1 个、计划与证据、文档更新与未修改项；delivery_evidence.changed_files 共 27 个文件均可在 §1.1/§3 偏差 5 与 CR-006/007、audit DELIVERY 归属说明中对上（2 后端文件 + 5 前端审计文件 + 2 CR + 矩阵 + 2 TASK + 2 DELIVERY + task-list + 10 TC + BUG + TR），与提交 80f7b8b 及工作区差异一致。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "2.3 超出范围的处理",
+      "verdict": "compliant",
+      "evidence": "TASK-DEPT-01-03 frontmatter write_scope 仅 DeptRootService.java 与新增 DeptRootConcurrencyIT.java，两项改动与计划 files/new_test_files 一致；文档改动在 doc_scope（task-list、delivery、rbac-bugs）内；同工作区 5 个前端文件与共享 G6 文档在 §3 偏差 5 披露归属 TASK-AUDIT-01-03/G6 活文档回填，未发现本任务越界改动其他生产代码、构建配置、模板或契约。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "3.2 存储保护",
+      "verdict": "compliant",
+      "evidence": "本次改动不涉及密码散列、会话令牌、脱敏或存储保护逻辑；DeptRootConcurrencyIT 使用 Testcontainers 隔离 MySQL/Redis 与构造数据/随机测试密码，仓库与日志未见真实凭据或个人敏感数据；未引入新依赖。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "9.2 禁止的操作",
+      "verdict": "compliant",
+      "evidence": "未发现攻击性代码、关闭安全检查、输出真实敏感数据或伪造执行结果；DELIVERY 首行标注“本文档由 Agent 生成”并写明依据；未执行推送、部署或生产写操作；未修改 gate 脚本、模板或契约。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-03-delivery.md --junit .sdlc/evidence/TASK-DEPT-01-03-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0；DELIVERY v1.2 与 JUnit 证据结构校验零 error。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=105 findings=0 errors=0 warnings=0；291 TC / 173 AC 追溯零 finding。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-DEPT-01-03",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 findings=0；无未关闭开放问题，TASK 引用切片/write_scope/lint 就绪，Critic 记录 .sdlc/reviews/53ae5f12ec8d7f51.json 通过。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-03",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0；生成区 24.2KB / 总计 34KB，coverage.complete=true，与 DELIVERY 记录一致。"
+    },
+    {
+      "command": "PowerShell 只读核对：解析 .sdlc/evidence/TASK-DEPT-01-03-junit.xml 并与 backend/target/surefire-reports/TEST-*.xml 逐 testcase 比对，同时检查 .sdlc/review-packs/tools、frontend/node_modules/@playwright/test、.sdlc/active-task.json 与 5173 监听",
+      "exit_code": 0,
+      "summary": "junit=109 suites/676 testcases/0 failure/0 error/0 skipped，DeptRootConcurrencyIT 5 用例；与当前 109 个 Surefire 报告 676 testcase 逐条比对 IDENTICAL；工具目录=False、Playwright 链接=False、active-task=False、端口 5173 监听=0。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-DEPT-01-03",
+    "base_commit": "a94c6f70fceeee7ca9fcedefefc500380282d98e",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java",
+      "backend/src/test/java/com/riccon/rbac/dept/DeptRootConcurrencyIT.java",
+      "docs/00-governance/changes/cr-20270102-006-g6-defect-remediation.md",
+      "docs/00-governance/changes/cr-20270102-007-g6-tc-backfill.md",
+      "docs/00-governance/traceability-matrix.md",
+      "docs/tasks/rbac/rbac-task-audit-01-03-a11y-fix.md",
+      "docs/tasks/rbac/rbac-task-audit-01-03-delivery.md",
+      "docs/tasks/rbac/rbac-task-dept-01-03-delivery.md",
+      "docs/tasks/rbac/rbac-task-dept-01-03-root-concurrency-fix.md",
+      "docs/tasks/rbac/task-list.md",
+      "docs/testing/rbac/audit-feat-01-test-cases.md",
+      "docs/testing/rbac/auth-feat-01-test-cases.md",
+      "docs/testing/rbac/auth-feat-02-test-cases.md",
+      "docs/testing/rbac/config-feat-01-test-cases.md",
+      "docs/testing/rbac/config-feat-02-test-cases.md",
+      "docs/testing/rbac/dept-feat-01-test-cases.md",
+      "docs/testing/rbac/menu-feat-01-test-cases.md",
+      "docs/testing/rbac/rbac-bugs.md",
+      "docs/testing/rbac/rbac-tr-v1.0.0.md",
+      "docs/testing/rbac/role-feat-01-test-cases.md",
+      "docs/testing/rbac/role-feat-02-test-cases.md",
+      "docs/testing/rbac/user-feat-01-test-cases.md",
+      "frontend/src/views/audit/LoginAuditDetailDrawer.vue",
+      "frontend/src/views/audit/LoginAuditFilter.vue",
+      "frontend/src/views/audit/OperationAuditDetailDrawer.vue",
+      "frontend/src/views/audit/OperationAuditFilter.vue",
+      "frontend/tests/unit/audit/AuditAccessibilityFix.spec.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java",
+        "sha256": "sha256:14eaeb45a51ba3959c85df0753cd2af07e5ddc4cb92a37727db5a6b38041b1cc"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/dept/DeptRootConcurrencyIT.java",
+        "sha256": "sha256:bfb48b02e48d0c0dfdb69b4ce051560575f5bb1f27bb8af734d3a13905766b3f"
+      },
+      {
+        "path": "frontend/src/views/audit/LoginAuditDetailDrawer.vue",
+        "sha256": "sha256:3595b9cad26190270b29a3cc2ceef7f04c571f52c69d87b2738a3d2b7769f08f"
+      },
+      {
+        "path": "frontend/src/views/audit/LoginAuditFilter.vue",
+        "sha256": "sha256:5fedb1b158ee3d21a5b324bf54243b10a698e399cb988b754080e4280648c6fb"
+      },
+      {
+        "path": "frontend/src/views/audit/OperationAuditDetailDrawer.vue",
+        "sha256": "sha256:6b4c31049097ed6d93d9099b9c9bdb903d64498d8cecfa0e0a0a2cb2a697399e"
+      },
+      {
+        "path": "frontend/src/views/audit/OperationAuditFilter.vue",
+        "sha256": "sha256:4a784854f68887c1bf063f750b1d31a34f738b91838918afd024072248547187"
+      },
+      {
+        "path": "frontend/tests/unit/audit/AuditAccessibilityFix.spec.ts",
+        "sha256": "sha256:935dbd644a271d7f0e8309a92374ec4d80602e2178e75ba499fc5cfef9f792d4"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-DEPT-01-03-junit.xml",
+        "sha256": "sha256:63a587a67eaff1b2c1a65441ad126152caf6642e3a8ba7a93cdf13f3bde34120"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-DEPT-01-03.json",
+    "plan_hash": "sha256:d0d1aa5292a1c54f8caf97030e118ae2d619316494d43365d48a58943a593128",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/dept/application/DeptRootService.java"
+    ]
+  },
+  "evidence_hash": "sha256:ce3e119905e5ab108fbeacbbeb05b812427071f02227e986082863c1b2d15d8b",
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "pass：本任务为无规格变化的缺陷修复，沿用 AC-DEPT-01-01 既有绑定口径（FEAT-DEPT-01 未单列根部门初始化 AC，TASK §1 已说明）；未新增/修改 FR/BR/AC/阈值/字段，修复后 IF-DEPT-06 并发幂等语义与上游 TD/API/DB/ADR 活动基线一致。",
+      "consistency-traceability": "pass（含 1 项 minor）：编号/版本/引用可追溯，docpack verify 与 trace 均 exit 0；DELIVERY v1.2 已同步 109 suites/676 testcases、3 个定向复跑 testsuite 来源、5 个前端文件归属、Java 11.4/12 部分偏离与偏差 6/遗留；残留 minor 为 §3 偏差 5/§5 第12行 G5 findings 构成描述过期（finding 1）。",
+      "api-db-uiux": "pass：未修改 HTTP/OpenAPI/DDL/UIUX；DeptRootApi.ensureRootDepartment 签名与异常语义（BusinessException/IllegalStateException/原数据库异常）不变；沿用 dept_node 唯一索引 uk_dept_node_parent_id_dept_name_delete_token 与 is_root=1/parent_id=0 不变量；REQUIRES_NEW 仅包裹根部门幂等确保，已作为偏差 3 披露影响与回滚。",
+      "implementation-correctness": "pass（含 1 项 minor）：DeptRootService.java 实现 5 次尝试、20/40/80/160ms 递增退避共 300ms、DuplicateKey/PessimisticLockingFailureException 外层统一重试、第5次抛原异常、中断恢复标志、非并发异常不重试，与 TASK §4/计划/§1 描述一致；改动仅 write_scope 两文件及计划/证据/doc_scope 文档；原 major（Java 11.4/12 虚报符合）已关闭，残留 minor 为 §3 偏差 6 对既有校验行为测试覆盖的措辞不准确（finding 2）。",
+      "tests-evidence": "pass：红阶段第7轮真实 DeadlockLoserDataAccessException（exit 1），绿阶段目标复跑 exit 0；JUnit 实测 109 suites/676 testcases/0 failure/error/skipped，DeptRootConcurrencyIT 5 用例且与当前 Surefire 报告 676 testcase 逐条 IDENTICAL；旧探针 110 suites/673 与最终 109/676、3 个 testsuite 来自 17:14:38 定向复跑（当前 3 个报告时间戳一致）说明准确；前端日志 94 文件/513 用例；BUG-RBAC-001 关闭证据完整。",
+      "security-readability": "pass：无真实凭据/密钥/个人敏感数据入库或日志；测试使用随机密码与 Testcontainers 隔离库；未改鉴权、租户隔离、脱敏或审计；DELIVERY 结构完整无占位符/模板填充句；未执行项在 §4/TR §6 如实标注。"
+    },
+    "previous_blocking_findings": [
+      {
+        "original_severity": "major",
+        "summary": "DELIVERY §2 Java 后端编码规范 11.4/12 章曾宣称“符合”，未如实登记既有 64 字符名称 BusinessException 与 validateRootInvariant IllegalStateException 显式分支无直接单测及 Javadoc 缺口。",
+        "status": "closed_with_minor",
+        "evidence": "DELIVERY v1.2 §2 第44行已改为“部分偏离”，逐项载明 resolveRootName 64 字符 BusinessException、validateRootInvariant IllegalStateException 显式分支未新增直接单测，以及公开方法 Javadoc 未列异常/上限/返回值非空与常量来源缺口；§3 偏差 6（第58行）与 §4 遗留（第65行）登记为非阻断遗留，不再宣称 Java 11.4/12 全部符合。本轮 standards_checked 对 11.4/12.4 判 deviation 与实况一致；残留 minor 仅为 §3 偏差 6 中“既有校验由行为测试覆盖”措辞不准确（见 finding 2），不构成阻断。"
+      },
+      {
+        "original_severity": "minor",
+        "summary": "§3 偏差 1 旧探针聚合数字（110 suites/673）与最终（109 suites/676）表述及 3 个 testsuite 定向复跑来源说明",
+        "status": "closed",
+        "evidence": "DELIVERY:53 写明旧探针 TEST-com.riccon.rbac.dept.DeptRootProbeIT.xml（dept-root-probe.log 15:49 对齐）致较早聚合为 110 suites/673 testcases（与上一轮审查记录一致），clean verify/test 后 109 个 XML 无 Probe，3 个 testsuite 来自 17:14:38 定向复跑、其余来自全量 test/clean verify；实测当前 109 个 Surefire 报告（3 个 17:14:38、其余 17:12:56）与 JUnit XML 676 testcase 逐条一致。"
+      },
+      {
+        "original_severity": "minor",
+        "summary": "§3 偏差 5 未登记同工作区 5 个前端文件路径",
+        "status": "closed_with_minor",
+        "evidence": "DELIVERY:57 已逐项列出 frontend/src/views/audit/OperationAuditFilter.vue、LoginAuditFilter.vue、OperationAuditDetailDrawer.vue、LoginAuditDetailDrawer.vue 与 frontend/tests/unit/audit/AuditAccessibilityFix.spec.ts 归属 TASK-AUDIT-01-03（其 DELIVERY 0ddc8dda3a26a321.json pass）；G5 实测 TASK-PLAN-MISMATCH 因此消除，但 §3 偏差 5 仍残留 TASK-PLAN-MISMATCH 旧表述及未列 STAGE-CHECK-GATE/findings=23（finding 1）。"
+      }
+    ],
+    "evidence_checks": {
+      "junit": ".sdlc/evidence/TASK-DEPT-01-03-junit.xml：109 suites / 676 testcases / 0 failure / 0 error / 0 skipped；DeptRootConcurrencyIT 5 用例（concurrentEnsureRootAlwaysCreatesSingleRootWithBothCallsSucceed、duplicateKeyRaceReturnsExistingRootIdempotently、duplicateKeyRetryExhaustionThrowsOriginalAfterFiveAttempts、pessimisticLockRetryExhaustionThrowsOriginalAfterFiveAttempts、interruptedRetryRestoresInterruptFlagAndThrowsOriginal）；与 backend/target/surefire-reports 109 个 TEST-*.xml 676 testcase 逐条 IDENTICAL。",
+      "logs": "TASK-DEPT-01-03-red-target.log（exit 1，第7轮 DeadlockLoserDataAccessException）；TASK-DEPT-01-03-green-target.log（exit 0）；backend-test-after-fix.log、backend-verify-final.log、frontend-test-after-fix.log（94 files/513 tests passed）、frontend-build-after-fix.log 均存在且与 DELIVERY 记录一致；历史失败证据保留。",
+      "cleanup": "稳定状态下 .sdlc/active-task.json=False、.sdlc/review-packs/tools=False、frontend/node_modules/@playwright/test=False、端口 5173 无监听；审查期间观察到并行会话短时创建后又清理临时 Playwright 工具/5173 并更新 TR/BUG/E2E 证据，属其他并行工作，与本目标 DELIVERY v1.2 文件哈希（与 pack target_hash 一致）无关。",
+      "git": "HEAD=80f7b8b（基线 a94c6f7，已含 v1.1 及 G6 交付，未推送）；DELIVERY v1.2 为当前待审未提交改动，DELIVERY 未宣称 v1.2 已提交或工作区全净；delivery_evidence.changed_files 27 项与 §1.1/§3 偏差 5 归属一致；plan_hash 与 pack 一致。"
+    },
+    "machine_gates": [
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-dept-01-03-delivery.md --junit .sdlc/evidence/TASK-DEPT-01-03-junit.xml",
+        "exit_code": 0,
+        "summary": "checked=1 findings=0 errors=0 warnings=0"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-DEPT-01-03",
+        "exit_code": 0,
+        "summary": "生成区 24.2KB / 总计 34KB，coverage.complete=true"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence",
+        "exit_code": 0,
+        "summary": "checked=105 findings=0 errors=0 warnings=0"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G4 --task TASK-DEPT-01-03",
+        "exit_code": 0,
+        "summary": "findings=0；Critic 记录 53ae5f12ec8d7f51.json pass"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-DEPT-01-03",
+        "exit_code": 1,
+        "summary": "findings=23 = 22 TASK-SCOPE-DIFF（共享工作区 17 文档/任务 + 5 前端文件）+ 1 STAGE-CHECK-GATE（本 DELIVERY 待 Critic 记录，提交后消除）；无 TASK-PLAN-MISMATCH；DELIVERY §3 偏差 5 描述见 finding 1（minor）"
+      },
+      {
+        "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G6 --task TASK-DEPT-01-03",
+        "exit_code": 1,
+        "summary": "findings=2：docs/testing/rbac/rbac-bugs.md 与 docs/testing/rbac/rbac-tr-v1.0.0.md 尚无独立 Critic 结果；属相邻交付物审查状态，非本 DELIVERY 内容错误"
+      }
+    ],
+    "not_covered": [
+      "未重跑后端 Maven/Testcontainers 测试与前端 Vitest/build、Playwright/axe（只读审查，避免修改构建产物/历史证据）；改为核对已落盘真实日志、Surefire 报告与 JUnit XML 并验证 676 testcase 逐条一致。",
+      "未执行性能压测、MySQL EXPLAIN、独立渗透测试、人工读屏、跨浏览器矩阵；DELIVERY §4 与 TR §6 已列为未验证，本轮不记为通过。",
+      "未修改任何仓库文件（仅写入本 critic 报告）；并行会话在审查期间对 BUG/TR/E2E 证据的更新不在本报告目标范围内。"
+    ]
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:ebf24ddcecd02ec932c78382cbf669e388f7d706adc20ae07249c4ed618750f4"
+}

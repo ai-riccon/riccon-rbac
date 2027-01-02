@@ -1,0 +1,192 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/testing/rbac/rbac-bugs.md",
+  "target_hash": "sha256:835c03eea249348ea957b0a2a2579722fbfe0a0e7cdd62c7376eb202fcee99a8",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 0,
+  "findings": [],
+  "attempts": [
+    {
+      "target_hash": "sha256:835c03eea249348ea957b0a2a2579722fbfe0a0e7cdd62c7376eb202fcee99a8",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 0
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "14d68127412c34bbb2e7f16caf486f30fc56a06de1e2cce2c6908167da9cf926",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T09:45:50.282Z"
+  },
+  "bundle_hash": "sha256:02d488db89848bcba45079856e4cc699d324b62211d59734ece27a3659397189",
+  "bundle_size": 2,
+  "bundle_targets": [
+    "docs/testing/rbac/rbac-tr-v1.0.0.md",
+    "docs/testing/rbac/rbac-bugs.md"
+  ],
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2ab6f00bffesKkuWIuqRAiws6",
+    "critic_session": "ses_d2a3b13d4ffe8qETZkYTPE6gqM",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "8.2 准出标准",
+      "verdict": "compliant",
+      "evidence": "TR §7（138-140 行）按真实结果列明 291/291 TC 通过、P0 143/143、致命/严重遗留 0、一般缺陷修复率 100%，同时明确性能压测、EXPLAIN、渗透、人工读屏、跨浏览器未执行且非功能要求尚不可判定，不建议直接宣告生产发布验收通过；未把未执行项写成通过。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "8.3 偏离准出标准的发布",
+      "verdict": "compliant",
+      "evidence": "TR §7（140 行）明确若偏离 8.3 发布须书面确认偏离项、风险、缓解措施与责任人并保留 §6 未执行项与处理计划，且保留真实准出建议；未伪造偏离已获批准。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "8.4 回归范围",
+      "verdict": "compliant",
+      "evidence": "上一轮阻断已关闭：`.sdlc/evidence/E2E-RBAC-junit.xml` testsuite timestamp 为 `2027-01-02T09:36:29.826Z`（本地 17:36），5 tests/0 failures/0 errors/0 skipped，晚于前端 axe/单元修复（16:23/16:49）与后端最终 clean verify/test/定向绿跑（17:07-17:14）；`.sdlc/evidence/e2e/e2e-run.log`（mtime 17:36:46）为 `5 passed (16.4s)`（与 JUnit time=16.36282 一致），`.sdlc/evidence/e2e/artifacts/` 5 组 trace.zip/截图 mtime 17:36:35-45 且均已在提交 ce526c3 更新；修复前日志 `.sdlc/evidence/e2e/e2e-run-before-fix.log`（15:34）保留；TR §3/§4/§7/§8 与 BUG 三个关闭记录均引用该修复后回归证据，另有后端 676 testcases、前端 513 用例与 axe 30 次复扫 0 违规。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "10.1 缺陷记录内容",
+      "verdict": "compliant",
+      "evidence": "`docs/testing/rbac/rbac-bugs.md` 第 17-74 行 3 条缺陷记录均含唯一编号、标题、严重级别、优先级、复现步骤、预期/实际结果、发现环境（含基线 commit/浏览器或容器版本）、附件路径（实存）、关联需求或用例、发现人、当前状态；附件日志/截图/报告/失败 XML 均可在仓库内核对。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "10.2 严重级别",
+      "verdict": "compliant",
+      "evidence": "BUG 文档第 31/48/65 行记录判定依据：BUG-RBAC-001 以并发根部门确保失败属核心流程结果错误判严重；BUG-RBAC-002/003 以界面语义/可访问名称问题且有可见替代信息判一般，并注明 axe impact=serious 按 WCAG 规则记录；与 10.2 表格定义及保留依据要求一致。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "10.3 处理流程",
+      "verdict": "compliant",
+      "evidence": "BUG 三个当前状态（第 40/57/74 行）均记录修复任务 TASK-DEPT-01-03/TASK-AUDIT-01-03、CR-20270102-006、红→绿回归、JUnit/axe 与修复后 E2E 5/5 验证通过记录（E2E-RBAC-junit.xml 09:36:29Z 实存）；无“无验证记录关闭”的情况。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "10.5 回归与用例补充",
+      "verdict": "compliant",
+      "evidence": "BUG-RBAC-001 关联 DeptRootConcurrencyIT 5 个用例（源码 5 个 @Test 且 @Tag(\"AC-DEPT-01-01\")）；BUG-RBAC-002/003 关联 AuditAccessibilityFix.spec.ts 4 个用例（红 4 失败/绿 4 通过，Vitest JUnit 94 suites/513 cases 0 failure）；回归执行按 8.4 补跑修复后 Playwright E2E 5/5（09:36:29Z）与全量回归，记录已写入 BUG v1.3 与 TR v1.2。"
+    },
+    {
+      "standard": "docs/standards/document-knowledge-management-standard.md",
+      "clause": "4.3 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "TR v1.2/BUG v1.3 为 G6 测试执行与缺陷记录更新，变更来源 CR-20270102-006/CR-20270102-007，TC 结果回填依 4.3 允许；`git diff --name-only a94c6f7 HEAD` 未改上游 PRD/FEAT/TD/API/DB/UIUX/模板/契约/门禁，未改 backend/pom.xml、frontend/package.json 与锁文件；TR/BUG 自身版本引用（BUG v1.3、task-list v3.14、交付说明 v1.2/v1.1）与磁盘一致。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "3.4 证据分级与可核对",
+      "verdict": "compliant",
+      "evidence": "TR §3/§4/§8 与 BUG 关闭记录的统计均由实际证据核对：后端 JUnit 109 suites/676 testcases/0 failure/error/skipped（无 ProbeIT，DeptRootConcurrencyIT 5 用例）、前端 JUnit 94 suites/513 cases、E2E JUnit 5 cases timestamp 09:36:29.826Z 且 artifacts mtime 17:36、axe 修复前 24 扫描/7 serious 与修复后 30 扫描/0 违规、failedChecks=[]、consoleErrors=[]；未执行专项 §6 如实标注未验证；本轮 lint/trace 实测 exit 0。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "4.2 变更流自上而下",
+      "verdict": "compliant",
+      "evidence": "缺陷经 CR-20270102-006 授权 TASK-DEPT-01-03/TASK-AUDIT-01-03 修复，测试结果回填经 CR-20270102-007；提交 ce526c3 改动仅限证据、审查记录、交付说明与 TR/BUG 记录，未反向修改上游基线或旧 TASK/DELIVERY/JUnit；工作区清洁且 2 个本地提交未推送（main ahead 2）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "9.9 重试策略",
+      "verdict": "compliant",
+      "evidence": "BUG-RBAC-001 分析引用 9.9（重试次数/间隔与总耗时上限）准确对应规范 683-690 行；`DeptRootService.java:35,37,51,66-67,98` 实测 ROOT_ENSURE_MAX_ATTEMPTS=5、RETRY_BACKOFF_BASE_MILLIS=20（20/40/80/160ms 递增，累计上限 300ms）、PROPAGATION_REQUIRES_NEW、捕获 DuplicateKeyException/PessimisticLockingFailureException 且第 5 次抛原异常；`DeptRootConcurrencyIT` 5 用例 passed。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "10.2 编译与测试",
+      "verdict": "compliant",
+      "evidence": "BUG-RBAC-001 分析将 10.2 标注为（并发验证）与规范 703-709 行「幂等、并发、事务相关的改动必须有对应的验证」一致；最终 `mvnw clean verify`/`test` 产物 `.sdlc/evidence/TASK-DEPT-01-03-junit.xml` 实测 109 suites/676 cases/0 failure/error/skipped。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.1 适用范围",
+      "verdict": "compliant",
+      "evidence": "BUG-RBAC-001 分析将 11.1 标注为（缺陷复现测试），对应规范 737 行「缺陷修复须先补充能复现该缺陷的测试，再修改生产代码」；红阶段 `.sdlc/evidence/g6/TASK-DEPT-01-03-red-target.log` 实存失败（exit 1）与 `dept-root-probe.log` 6 次 DeadlockLoserDataAccessException，绿阶段转通过。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "11.4 覆盖目标",
+      "verdict": "compliant",
+      "evidence": "BUG v1.3 第 78 行已将 11.4 更正为（方法/分支/异常/边界覆盖目标），与规范 765-774 行「公开方法/条件分支两方向/显式抛出异常位置/空集合零值上限边界」一致；`DeptRootConcurrencyIT.java:51-135` 5 个 @Test 覆盖 20 轮并发、唯一键竞争幂等、两类异常重试耗尽与线程中断，JUnit 5 cases 0 failure；既有未修改分支的直接单测缺口已在 dept 交付说明 v1.2 §3 偏差 6/§4 如实披露。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.1 语义化结构",
+      "verdict": "compliant",
+      "evidence": "`OperationAuditFilter.vue:111` 与 `LoginAuditFilter.vue:109` 实测为 `<div class=\"audit-filter__chips\" role=\"group\" aria-label=\"已选条件\">`；修复后 `a11y-report.json` 30 次扫描 0 violations（summary totalViolations=0），修复前 aria-prohibited-attr 5 次扫描违规已清零。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.3 替代文本与表单标签",
+      "verdict": "compliant",
+      "evidence": "`OperationAuditDetailDrawer.vue:93,116-119,144-147,161,171` 与 `LoginAuditDetailDrawer.vue:101,129,139` 实测关闭按钮 aria-label/可见文本统一为「关闭详情抽屉」、复制按钮可见文本与 aria-label 一致、复制提示关闭按钮可见文本「关闭」包含于 aria-label「关闭复制提示」；`AuditAccessibilityFix.spec.ts` 4 用例 passed，axe 修复后 label-content-name-mismatch 0 违规。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "11.6 可访问性验证",
+      "verdict": "compliant",
+      "evidence": "`.sdlc/evidence/e2e/a11y/a11y-report.json`（generatedAt 2027-01-02T08:25:41.890Z，本地 16:25 晚于修复）实测 30 次 axe 扫描 total/seriousCritical=0、failedChecks=[]、consoleErrors=[]；14 条 keyboardFlows 中 13 条 ok=true，focus-indicator-sample 8 个 tabStops 均 focusVisible=true 且脚本未记录失败，满足键盘验证与自动检查无严重问题的要求。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/testing/rbac/rbac-tr-v1.0.0.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=23709ms errors=0 warnings=0（2027-01-02 本轮实测）。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/testing/rbac/rbac-bugs.md",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=lint ok=true exitCode=0 checked=1 findings=0 duration=23721ms errors=0 warnings=0（2027-01-02 本轮实测）。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root . --junit .sdlc/evidence",
+      "exit_code": 0,
+      "summary": "[sdlc-gate] command=trace ok=true exitCode=0 checked=105 findings=0 duration=28510ms errors=0 warnings=0（291 TC/173 AC 追溯检查零 error，本轮实测）。"
+    },
+    {
+      "command": "git status --porcelain; git log --oneline -5; git branch -vv; git remote -v",
+      "exit_code": 0,
+      "summary": "git status --porcelain 输出为空（工作区清洁）；HEAD=ce526c3（fix(g6): 修复后重跑 E2E 并同步审查整改证据），main 相对 origin/main 为 ahead 2（ce526c3、80f7b8b 两个本地提交未推送），无推送记录。"
+    }
+  ],
+  "manual_review": null,
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "已核对 BUG-RBAC-001/002/003 的唯一编号、标题、严重级别及 10.2 判定依据、优先级、复现步骤、预期/实际结果、发现环境、附件、关联需求/用例、发现人、当前状态共十项齐全；严重级别划分与 10.2 一致。",
+      "consistency-traceability": "已核对缺陷关联 FEAT-DEPT-01/FEAT-AUDIT-01、AC-DEPT-01-01/AC-AUDIT-01-01/02、IF-DEPT-06、TASK-DEPT-01-01/TASK-AUDIT-01-01、CR-20270102-006、UIUX §5.4 C-A-07、前端规范 11.1/11.3/11.6、Java 规范 9.9/10.2/11.1/11.4、测试规范第 10 章与 8.4/10.5；交付说明版本 dept v1.2（磁盘 v1.2）、audit v1.1（磁盘 v1.1）一致；附件路径均实存。",
+      "api-db-uiux": "已核对 BUG-RBAC-002/003 的 axe 节点描述：修复前报告 P11-audit-detail-drawer-open label-content-name-mismatch 5 节点、P11-audit-login-detail-drawer-open 2 节点；aria-prohibited-attr 在 P11 操作审计/登录日志/详情/导出 5 次扫描命中；修复源码 role=group 与关闭/复制按钮无差异，修复后 30 次扫描 0 违规。",
+      "implementation-correctness": "已核对 DeptRootService 5 次尝试/20-40-80-160ms 退避/REQUIRES_NEW/两类异常捕获与抛出原语义，DeptRootConcurrencyIT 5 个 @Test 均 @Tag(\"AC-DEPT-01-01\")，AuditAccessibilityFix 4 个用例红→绿记录存在；交付说明 v1.2 如实披露既有分支单测缺口。",
+      "tests-evidence": "上一轮 BUG major 已关闭：三个当前状态行（第 40/57/74 行）均补充修复后重跑 Playwright E2E 5/5 通过（E2E-RBAC-junit.xml timestamp 2027-01-02T09:36:29Z、e2e-run.log），时间晚于各缺陷修复完成，满足 8.4/10.5 回归证据要求；修复后目标 Vitest 4/4、全量 94/513、后端 109/676、axe 30 次 0 违规均与证据文件核对一致，无伪造证据或新 blocker/major。",
+      "security-readability": "已检查 BUG 文档无明文凭据/密钥/个人敏感数据，无模板占位与空表；结构与状态字段完整可核对。"
+    },
+    "previous_round_blockers_closed": [
+      "major（3 个 BUG 关闭记录缺修复后 E2E 回归证据，不符合 8.4/10.5）：已关闭，3 条当前状态行均引用修复后 E2E 5/5（09:36:29Z）证据。",
+      "minor（BUG-RBAC-001 分析对 Java 规范 11.4 描述为并发与缺陷覆盖不准确）：已关闭，第 78 行更正为 9.9/10.2/11.1/11.4 与测试规范第 10 章，11.4 注明方法/分支/异常/边界覆盖目标，与规范原文一致。"
+    ],
+    "not_covered": [
+      "未重新执行 Maven、Vitest、Playwright E2E 与 axe 扫描（只读角色），仅核对日志/JUnit/JSON/截图/源码/文件时间与 git 提交内容。",
+      "未重新运行 20 轮并发压测与全部 UIUX 页面人工走查，仅核对红绿日志、JUnit、axe 报告与源码。"
+    ]
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:1a255c7c19929761cceaa6d9c91072b99e004a616d7573498411eab0705c2af7"
+}

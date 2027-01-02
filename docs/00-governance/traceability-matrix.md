@@ -1,6 +1,6 @@
 # 需求追溯矩阵
 
-**版本**：v4.24
+**版本**：v4.25
 **说明**：本文件由 kit 提供最小 v4 基线，初始不带示例数据行；新增特性时填写真实编号与证据路径，发布前逐项核对。`sdlc-gate trace` 校验结构与证据链。
 
 ## 1. 主追溯表
@@ -44,7 +44,7 @@
 | 每条功能需求有实现归属（模块/接口/数据规则），且有技术方案覆盖 | G2 TD-RBAC-001 §3 覆盖 10 个 FEAT、57 条 FR 与全部 BR/GBR；§7 登记 78 个接口项，§6 列 17 张表数据主权与数据分类基线 | 是 |
 | 验收标准均在特性卡标注对应 FR，且每条 FR 至少被一条验收标准覆盖 | 运行 G1 lint 核对 10 份 FEAT 的 FR 与 AC 表 | 是 |
 | 每个界面相关功能需求都有 UI/UX 设计覆盖 | G2 已交付 UIUX-RBAC-001 `docs/design/rbac/rbac-uiux-001-admin-console.md`（v1.4；覆盖 10 个 FEAT / P01–P12 页面；§1.1 页面-需求映射、§4.2 逐页 10 状态表、§4.3 组件状态矩阵、§5 文案与字段映射、§7 可访问性；第三方评审报告 UIUX-RBAC-001-L1 的 3 项 major 及复审发现、UIUX-RBAC-001-L2 的 4 项 minor 与上轮遗留 minor 均已整改；lint exit 0；独立 Critic 审查通过记录 `.sdlc/reviews/ac30d6365a6e281d.json`，0 findings）；交互/视觉评审与实机走查待项目团队后续执行（见文档 §9.3/§9.4，不宣称已执行） | 是 |
-| 每个特性都有任务包，任务包引用有效，无孤立代码 | G3 已创建 17 个 TASK，G6 经 CR-20270102-006 新增 TASK-DEPT-01-03 与 TASK-AUDIT-01-03 共 19 个 TASK，与 docs/tasks/rbac/task-list.md v3.13 及 173 条 AC 全量一致；docpack verify（TASK-DEPT-01-03 24.2KB、TASK-AUDIT-01-03 59.4KB）与 TASKLIST-CONSISTENCY 零 error；全部 TASK 已交付代码/测试/DELIVERY，无孤立代码 | 是 |
+| 每个特性都有任务包，任务包引用有效，无孤立代码 | G3 已创建 17 个 TASK，G6 经 CR-20270102-006 新增 TASK-DEPT-01-03 与 TASK-AUDIT-01-03 共 19 个 TASK，与 docs/tasks/rbac/task-list.md v3.14 及 173 条 AC 全量一致；docpack verify（TASK-DEPT-01-03 24.2KB、TASK-AUDIT-01-03 59.4KB）与 TASKLIST-CONSISTENCY 零 error；全部 TASK 已交付代码/测试/DELIVERY，无孤立代码 | 是 |
 | 每条验收标准都有测试用例；每条业务规则都有正例与反例用例 | G3 已产出 TP-RBAC-001 v1.1（`docs/testing/rbac/rbac-tp-001-test-plan-revised.md`，CR-20270101-001 按 G3 已完成事实更新 TASK/TASKLIST 与准入表述，原 v1.0 归档 `docs/.archive/20270101/docs/testing/rbac/rbac-tp-001-test-plan.md`）与 10 份 TC 用例集：173 条 AC 均被 TC 关联验收标准列引用，61 条模块 BR 与 6 条 GBR 的正例/反例映射见 TP-RBAC-001 第 3 节；17 个 TASK 与 task-list.md v1.5 已产出并通过 G3 门禁；17 个 TASK docpack verify exit 0；仓库级 lint/trace exit 0（0 findings）；TASK 仅 §3 生成区/§2 校验值机器刷新按升级后 kit 门禁与 CR-IMPACT-SYNC 豁免不视为本次 CR 改写（TP 独立 Critic 审查通过记录 `.sdlc/reviews/d3dd29be383d6a66.json`，0 findings，独立 Critic 会话 `ses_d30daff28fferey4fBRV4UzmwZ`；`stage-check --phase G3` exit 0）；测试执行与 JUnit 证据待 G6 | 是 |
 | 每个特性都有测试报告，测试计划/用例集/报告引用一致 | G6 已出具 TR-RBAC-v1.0.0（docs/testing/rbac/rbac-tr-v1.0.0.md，v1.0），覆盖 TP-RBAC-001 v1.1 与 10 份 TC 用例集 v1.1、10 个 FEAT；10 条主追溯行测试报告列统一为 TR-RBAC-v1.0.0；lint/trace 退出码 0（291/291 TC 通过、173/173 AC 覆盖）；TR 独立 Critic 审查记录以 .sdlc/reviews/ 为准 | 是 |
 | 每个上线特性都关联发布计划与测试报告 | G7 阶段产出 RELEASE 后核对 | 不适用 |
@@ -59,10 +59,10 @@
 | 每个代码提交都能映射到任务包，任务包能映射到特性，特性有唯一主归属模块与总纲 | G5 各 TASK 交付与 G6 修复 TASK-DEPT-01-03/TASK-AUDIT-01-03 均通过本地 main 提交对应各自 TASK、DELIVERY、计划与 JUnit 证据（未推送）；CR-20270102-006/007 记录缺陷修复与 TC 回填影响链路 | 是 |
 | 每个测试用例都能映射到验收标准/功能需求与特性，无孤立用例 | G6 已执行 291 条 TC（接口 261、契约 7、集成 19、E2E/系统 3、文档核验 1），每条均在“关联验收标准”列引用所属 FEAT 的真实 AC，173 条 AC 全部被引用；10 份 TC 升 v1.1 回填结果「通过」与真实 JUnit/E2E/axe 证据（TC-ROLE-02-017/018/022 证据绑定规范化），CR-20270102-007 记录活文档回填；trace --repo-root . --junit .sdlc/evidence 退出码 0 findings=0 | 是 |
 | 每份测试报告都能映射到测试计划、测试用例集、特性，失败用例关联缺陷 | TR-RBAC-v1.0.0 明确依据 TP-RBAC-001 v1.1 与 10 份 TC 用例集 v1.1，覆盖 10 个 FEAT 的 291 条 TC/173 条 AC；3 个缺陷 BUG-RBAC-001/002/003 均修复关闭并在 TR §4 关联回归证据；无失败用例需关联未关闭缺陷 | 是 |
-| 每个缺陷都能映射到特性/验收标准/用例，并有修复任务包与回归验证 | docs/testing/rbac/rbac-bugs.md v1.1 登记 BUG-RBAC-001（FEAT-DEPT-01、AC-DEPT-01-01、TASK-DEPT-01-03，严重）与 BUG-RBAC-002/003（FEAT-AUDIT-01、AC-AUDIT-01-01/02、TASK-AUDIT-01-03，一般）；均经 CR-20270102-006、TDD 红→绿、真实回归验证与独立 Critic 关闭，回归证据见 BUG 文档与两份修复 DELIVERY | 是 |
+| 每个缺陷都能映射到特性/验收标准/用例，并有修复任务包与回归验证 | docs/testing/rbac/rbac-bugs.md v1.3 登记 BUG-RBAC-001（FEAT-DEPT-01、AC-DEPT-01-01、TASK-DEPT-01-03，严重）与 BUG-RBAC-002/003（FEAT-AUDIT-01、AC-AUDIT-01-01/02、TASK-AUDIT-01-03，一般）；均经 CR-20270102-006、TDD 红→绿、真实回归验证与独立 Critic 关闭，回归证据见 BUG 文档与两份修复 DELIVERY | 是 |
 | 每个发布计划都能映射到测试报告、特性、任务包，发布范围无未验证项 | G7 阶段产出 RELEASE 并校验范围 | 不适用 |
 | 每个故障复盘/安全事件都能映射到发布版本（如相关）、涉及特性/任务包，改进项落到任务包或文档并登记在本表 §4 | G7/G8 阶段按需产出 INCIDENT/SECURITY 并登记 | 不适用 |
-| 代码/配置/数据库变更均有可反查的任务包；任务包完成不代表特性已验收 | G5/G6 代码与测试变更均可反查至 19 个 TASK（含缺陷修复 TASK-DEPT-01-03/TASK-AUDIT-01-03）、DELIVERY 与计划；数据库无新增/修改 DDL，配置无变更；task-list v3.13 与追溯矩阵主表任务包列一致；任务包完成不代表特性已验收，最终准入由 TR-RBAC-v1.0.0 §7 给出 | 是 |
+| 代码/配置/数据库变更均有可反查的任务包；任务包完成不代表特性已验收 | G5/G6 代码与测试变更均可反查至 19 个 TASK（含缺陷修复 TASK-DEPT-01-03/TASK-AUDIT-01-03）、DELIVERY 与计划；数据库无新增/修改 DDL，配置无变更；task-list v3.14 与追溯矩阵主表任务包列一致；任务包完成不代表特性已验收，最终准入由 TR-RBAC-v1.0.0 §7 给出 | 是 |
 
 ## 3. 跨模块引用登记
 
@@ -107,3 +107,4 @@
 | v4.22 | 2027-01-01 | Agent（用户确认） | 基线遗留问题整改（CR-20270101-001）：TP-RBAC-001 v1.1 按 G3 已完成事实更新 TASK/TASKLIST 与准入表述（17 个 TASK、task-list.md v1.5，原 v1.0 归档 docs/.archive/20270101/）；DB-RBAC-001 v1.10 修正依据证据路径仅引用真实存在记录、表/字段/索引不变（原 v1.9 归档 docs/.archive/20270101/）；API-RBAC-001/006 v1.2 与 API-RBAC-002/003/004/005/007 v1.1 同步 DB-RBAC-001 v1.10 引用并归档旧文档与同名 OpenAPI（接口契约语义不变）；登记历史 CR 元数据差异与历史 review 缺 coverage 限制；协调者修复 CR-IMPACT-SYNC/BASELINE-IMMUTABLE 判定不一致并升级 kit 门禁后 lint/trace/change impact 均 exit 0（0 findings），TASK 仅 §3 生成区/§2 校验值机器刷新按新门禁豁免不视为本次 CR 改写；新替代文档审查记录待协调者提交后回填 |
 | v4.23 | 2027-01-01 | Agent（用户确认） | 回填 CR-20270101-001 系列 10 份新文档独立 Critic 评审通过记录（CR ce0d3fa03c164960、TP d3dd29be383d6a66、DB f972a5341d353558、7 份 API 1796299619c35e1b/37e04b60d546b984/772d6443e5163113/94ef55bac336f8b0/a6ea59aae2f34a1e/dd1bfd585852903b/baa91bd0d265ea7d），0 findings；复跑 lint/trace/stage-check G0–G3 全部 exit 0、17 个 TASK docpack verify exit 0、change impact complete=true |
 | v4.24 | 2027-01-02 | Agent（用户确认） | G6 集成测试与验收回填：主追溯表 10 条 FEAT 行更新为已验收、测试报告 TR-RBAC-v1.0.0、FEAT-DEPT-01 任务包补 TASK-DEPT-01-03 并关联 BUG-RBAC-001、FEAT-AUDIT-01 任务包补 TASK-AUDIT-01-03 并关联 BUG-RBAC-002/003、代码提交列记录本地 main 提交（未推送）；17 项检查回填 2.1 第 7/8 项与 2.2 第 1–4/7 项为「是」并附 G6 真实执行证据（291/291 TC 通过、173/173 AC、3 个 BUG 关闭、trace/lint exit 0）；引用 CR-20270102-006/007、TR-RBAC-v1.0.0、rbac-bugs.md v1.1 |
+| v4.25 | 2027-01-02 | Agent（用户确认） | 响应 TR/BUG 终审 minor 并同步最终证据：更新检查项引用 task-list v3.14 与 rbac-bugs.md v1.3；BUG-RBAC-001/002/003 关闭记录补充修复后 Playwright E2E 5/5 复跑（2027-01-02T09:36:29Z）；最终后端 JUnit 109 suites/676 testcases、前端 94/513、E2E 5/5、axe 30 次扫描 0 违规；本地提交 ce526c3 未推送 |
