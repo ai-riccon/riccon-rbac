@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.riccon.rbac.audit.application.export.AuditExportService;
+import com.riccon.rbac.audit.application.export.LoginLogExportCriteria;
+import com.riccon.rbac.audit.application.export.OperationLogExportCriteria;
 import com.riccon.rbac.audit.application.query.AuditFullAccountService;
 import com.riccon.rbac.audit.application.query.FullAccountView;
 import com.riccon.rbac.audit.application.query.LoginLogPageView;
@@ -25,6 +28,7 @@ import com.riccon.rbac.platform.domain.TraceContext;
 import com.riccon.rbac.platform.interfaces.RequiresPermission;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * 审计查询接口入口：API-RBAC-007-01 操作审计查询、API-RBAC-007-02 登录日志查询与
@@ -39,16 +43,19 @@ public class AuditController {
     private final OperationLogQueryService operationLogQueryService;
     private final LoginLogQueryService loginLogQueryService;
     private final AuditFullAccountService fullAccountService;
+    private final AuditExportService auditExportService;
     private final ClientIpResolver clientIpResolver;
 
     public AuditController(
             OperationLogQueryService operationLogQueryService,
             LoginLogQueryService loginLogQueryService,
             AuditFullAccountService fullAccountService,
+            AuditExportService auditExportService,
             ClientIpResolver clientIpResolver) {
         this.operationLogQueryService = operationLogQueryService;
         this.loginLogQueryService = loginLogQueryService;
         this.fullAccountService = fullAccountService;
+        this.auditExportService = auditExportService;
         this.clientIpResolver = clientIpResolver;
     }
 
@@ -107,6 +114,40 @@ public class AuditController {
         return ApiResponse.success(
                 new LoginLogPageResponse(view.total(), view.totalCapped(), items, view.nextCursor()),
                 TraceContext.current(request));
+    }
+
+    /** 操作审计同步流式 CSV 导出（API-RBAC-007-03），权限与预检由应用服务校验并留痕。 */
+    @PostMapping("/operation-logs/export")
+    @RequiresPermission(RequiresPermission.AUTHENTICATED)
+    public void exportOperationLogs(
+            @RequestBody(required = false) OperationLogExportRequest body,
+            @RequestAttribute(AuthContext.REQUEST_ATTRIBUTE) AuthContext context,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+        OperationLogExportCriteria criteria = body == null
+                ? null
+                : new OperationLogExportCriteria(
+                        body.startTime(), body.endTime(), body.operatorAccount(),
+                        body.moduleType(), body.operationType(), body.resultStatus());
+        auditExportService.exportOperationLogs(
+                context, clientIpResolver.resolve(request), criteria, response);
+    }
+
+    /** 登录日志同步流式 CSV 导出（API-RBAC-007-04），权限与预检由应用服务校验并留痕。 */
+    @PostMapping("/login-logs/export")
+    @RequiresPermission(RequiresPermission.AUTHENTICATED)
+    public void exportLoginLogs(
+            @RequestBody(required = false) LoginLogExportRequest body,
+            @RequestAttribute(AuthContext.REQUEST_ATTRIBUTE) AuthContext context,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+        LoginLogExportCriteria criteria = body == null
+                ? null
+                : new LoginLogExportCriteria(
+                        body.startTime(), body.endTime(), body.loginAccount(),
+                        body.sourceIp(), body.resultStatus(), body.eventType());
+        auditExportService.exportLoginLogs(
+                context, clientIpResolver.resolve(request), criteria, response);
     }
 
     /** 查看完整操作人或登录账号（API-RBAC-007-05），豁免幂等键且不缓存敏感响应。 */

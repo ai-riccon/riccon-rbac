@@ -12,6 +12,9 @@ public interface AuditOperationLogRepository {
     /** 按过滤条件分页查询操作审计记录，按 operate_time 降序、id 降序返回。 */
     List<AuditOperationLog> findPage(AuditOperationLogFilter filter);
 
+    /** 按筛选条件与复合游标批量读取导出记录，设置单批查询超时秒数，按 operate_time 降序、id 降序返回。 */
+    List<AuditOperationLog> findExportBatch(AuditOperationLogFilter filter, int queryTimeoutSeconds);
+
     /** 按过滤条件统计匹配记录数，扫描上限 10001 条用于封顶计数。 */
     long countCapped(AuditOperationLogFilter filter);
 

@@ -18,10 +18,14 @@ function getFocusableElements(root: HTMLElement): HTMLElement[] {
 }
 
 /**
- * 审计详情抽屉与完整账号弹窗共用的键盘与焦点管理：打开聚焦弹窗、Tab 循环、
- * Esc 仅由最上层覆盖层关闭、关闭后焦点与滚动位置返回触发前状态。
+ * 审计详情抽屉、完整账号与导出弹窗共用的键盘与焦点管理：打开聚焦初始控件或弹窗、
+ * Tab 循环、Esc 仅由最上层覆盖层关闭、关闭后焦点与滚动位置返回触发前状态。
  */
-export function useAuditOverlayFocus(isOpen: () => boolean, onClose: () => void): Ref<HTMLElement | null> {
+export function useAuditOverlayFocus(
+  isOpen: () => boolean,
+  onClose: () => void,
+  initialFocus?: () => HTMLElement | null,
+): Ref<HTMLElement | null> {
   const containerRef = ref<HTMLElement | null>(null);
   let token: symbol | null = null;
   let previousFocus: HTMLElement | null = null;
@@ -79,7 +83,10 @@ export function useAuditOverlayFocus(isOpen: () => boolean, onClose: () => void)
     previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', handleKeydown);
-    void nextTick(() => containerRef.value?.focus());
+    void nextTick(() => {
+      const target = initialFocus?.() ?? containerRef.value;
+      target?.focus();
+    });
   }
 
   function deactivate(): void {

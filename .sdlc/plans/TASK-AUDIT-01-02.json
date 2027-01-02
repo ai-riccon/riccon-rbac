@@ -1,0 +1,159 @@
+{
+  "schema_version": "task-plan/v1",
+  "task": "TASK-AUDIT-01-02",
+  "mode": "feature",
+  "context": {
+    "task_pack": "docs/tasks/rbac/rbac-task-audit-01-02-export-retention.md",
+    "covers_ac": [
+      "AC-AUDIT-01-05",
+      "AC-AUDIT-01-08",
+      "AC-AUDIT-01-12",
+      "AC-AUDIT-01-13",
+      "AC-AUDIT-01-14"
+    ],
+    "note": "docpack verify 已通过（ok=true，生成区 128.3KB 超 64KB 软告警沿用 TASK §7 风险，coverage.complete=true）；G4 stage-check 通过；无未关闭开放问题；write_scope 仅覆盖 backend/src/main/java/com/riccon/rbac/audit/**、backend/src/test/java/com/riccon/rbac/audit/**、frontend/src/views/audit/**、frontend/src/api/audit.ts、frontend/src/stores/audit.ts、frontend/tests/unit/audit-export/**；计划在用户确认后写入 .sdlc/active-task.json，编码前加载并执行 sdlc-test-driven-development（红→绿→重构）。"
+  },
+  "files": [
+    "backend/src/main/java/com/riccon/rbac/audit/domain/AuditError.java",
+    "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLogRepository.java",
+    "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLogRepository.java",
+    "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogMapper.java",
+    "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogMapper.java",
+    "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogRepositoryImpl.java",
+    "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogRepositoryImpl.java",
+    "backend/src/main/java/com/riccon/rbac/audit/interfaces/AuditController.java",
+    "backend/src/main/java/com/riccon/rbac/audit/interfaces/OperationLogExportRequest.java",
+    "backend/src/main/java/com/riccon/rbac/audit/interfaces/LoginLogExportRequest.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportType.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/OperationLogExportCriteria.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/LoginLogExportCriteria.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/OperationLogExportQuery.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/LoginLogExportQuery.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportParser.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportConcurrencyLimiter.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportAuditLogger.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportCsvFormatter.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportAbortedException.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportStreamer.java",
+    "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportService.java",
+    "backend/src/test/java/com/riccon/rbac/audit/AuditApiIT.java",
+    "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditCrossModuleIT.java",
+    "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditExportIT.java",
+    "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditExportFailureIT.java",
+    "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditRetentionIT.java",
+    "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportParserTest.java",
+    "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportConcurrencyLimiterTest.java",
+    "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportCsvFormatterTest.java",
+    "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportStreamerTest.java",
+    "frontend/src/api/audit.ts",
+    "frontend/src/stores/audit.ts",
+    "frontend/src/views/audit/auditQuery.ts",
+    "frontend/src/views/audit/auditExport.ts",
+    "frontend/src/views/audit/auditFormat.ts",
+    "frontend/src/views/audit/useAuditOverlayFocus.ts",
+    "frontend/src/views/audit/AuditExportDialog.vue",
+    "frontend/src/views/audit/AuditLogPage.vue",
+    "frontend/src/views/audit/styles/AuditExportDialog.scss",
+    "frontend/src/views/audit/styles/AuditLogPage.scss",
+    "frontend/tests/unit/audit-export/testHelpers.ts",
+    "frontend/tests/unit/audit-export/auditExportApi.spec.ts",
+    "frontend/tests/unit/audit-export/auditExportFormat.spec.ts",
+    "frontend/tests/unit/audit-export/auditExportStore.spec.ts",
+    "frontend/tests/unit/audit-export/AuditExportDialog.spec.ts",
+    "frontend/tests/unit/audit-export/AuditLogPageExport.spec.ts",
+    "docs/tasks/rbac/rbac-task-audit-01-02-delivery.md",
+    "docs/tasks/rbac/task-list.md"
+  ],
+  "steps": [
+    "确认上游门禁：已执行 docpack verify --task TASK-AUDIT-01-02（exit 0，coverage.complete=true）与 stage-check --phase G4 --task TASK-AUDIT-01-02（exit 0）；核对 covers_ac 与 task-list 映射一致、无未关闭开放问题、模板/契约/规范齐备。",
+    "按 docs/standards/AGENTS.md 只读适用规范与章节：Agent 协作与交付规约 2–4 章及附录 B；Java 后端编码规范（任务类型选用表、2/4–9/11–12 章）；前端编码规范（任务类型选用表、2–13 章）；API 设计规范 2–6 章；MySQL 数据库设计规范 2–9 章；安全开发规范 2–3/7/9 章；测试规范 3/4–7/9/11 章；UI/UX 设计规范 P11A/P11B 相关交互与 10 状态/文案/令牌。",
+    "本计划经用户确认后写入 .sdlc/active-task.json（task=TASK-AUDIT-01-02，plan=.sdlc/plans/TASK-AUDIT-01-02.json）；后续仅修改 write_scope/doc_scope 与本计划 files 内的文件。",
+    "后端红阶段（先写失败测试并实跑 ./backend/mvnw -q test 记录真实退出码与日志）：在 backend/src/test/java/com/riccon/rbac/audit/** 新增单元测试与抽象集成测试链，方法名严格绑定 TC 自动化标识：AuditApiIT 继承链覆盖 assignRoleMenusAuditRecordsBeforeAfterDiff、deleteDictItemAuditRecordsBeforeValue、disableUserDisableParamUpdateRoleScopeAuditBeforeAfter（AC-AUDIT-01-05/08）、exportOperationLogsCsvRetainsFullOperatorAndWritesAudit、exportLoginLogsCsvRetainsFullAccountAndWritesAudit、auditExportInvalidTimeConditionsReturn170001、auditExportConcurrencyLimitReturns170004、exportAuditWriteFailureReturns170003NoStream、auditExportMissingBodyRejected（AC-AUDIT-01-12）、exportForbiddenWithoutPermissionWritesFailureAudit（AC-AUDIT-01-13）、logsAtExact180DaysStillQueryableAndExportable、auditLogsHaveNoMutationEndpointsAndDbRejectsUpdateDelete（AC-AUDIT-01-14）；补 exportStreamAbortReleasesConnectionAndAppendsFailureAudit 及超时/客户端中断/CSV 转义/并发槽位/解析边界用例。",
+    "后端绿阶段（最小实现）：在 backend/src/main/java/com/riccon/rbac/audit/** 实现 API-RBAC-007-03/04：POST /v1/audit/operation-logs/export 与 /v1/audit/login-logs/export（@RequiresPermission AUTHENTICATED + 服务层实时校验 sys:audit:export，无权限写失败导出审计并返回 403/100003）；独立事务导出审计（成功开始即留痕 REQUIRES_NEW 最多 4 次尝试失败关闭 500/170003，失败/拒绝/并发/中断追加 FAILURE 审计并记录 ERROR/P1-ALERT）；时间范围校验（单边/倒置/跨度>366 天 400/170001；请求体缺失/非法参数 400/100001）；单用户 1 与单实例 10 并发（429/170004）；300 秒总时限；按 (operateTime,id) 复合游标 200 条/批边查边写 RFC4180 CSV（Content-Type text/csv; charset=UTF-8，Content-Disposition attachment; filename=operation-logs.csv/login-logs.csv，导出保留完整账号与条件 extraInfo，不输出密码/验证码）；流异常/超时/客户端中断中止查询、释放连接并追加失败审计；仓储新增无 OFFSET 的 keyset 批量查询，复用既有索引与只读 mapper；新增 170003/170004 AuditError。",
+    "前端红阶段（先写失败测试并实跑 pnpm --dir frontend test 记录真实退出码与日志）：在 frontend/tests/unit/audit-export/** 编写 API、格式化/校验、Store、导出确认弹窗与 P11 页面导出交互用例，覆盖 权限隐藏/按钮显示、确认框文案与默认焦点取消、空筛选摘要、单边/倒置/超 366 天校验不请求、空对象 {} 请求体、POST 导出不发送 Idempotency-Key、成功下载 operation-logs.csv/login-logs.csv 与提示、170001/170003/170004/100003/流中断文案与重试/关闭、100002 清理令牌并跳转登录保留地址、导出中禁用重复提交与关闭、错误持久保留筛选。",
+    "前端绿阶段（最小实现）：在 frontend/src/api/audit.ts 增加 exportOperationLogs/exportLoginLogs（POST blob、手工请求头不发送 Idempotency-Key、Content-Disposition 文件名解析、JSON 错误信封转 SdlcApiError、100002 清理令牌）；在 frontend/src/stores/audit.ts 增加导出确认/进度/错误/提示状态与动作，并将查询/默认筛选辅助抽至 views/audit/auditQuery.ts 保持 store ≤500 行；在 views/audit/auditFormat.ts 增加导出时间校验、筛选摘要、错误映射与 payload 构造；在 views/audit/auditExport.ts 增加下载与提示辅助；新增 AuditExportDialog.vue 与样式（确认、进度、错误与重试/关闭，仅 --ric-* 令牌，复用 useAuditOverlayFocus 并支持初始聚焦取消按钮）；改造 AuditLogPage.vue 页头主按钮仅 sys:audit:export 显示、当前标签筛选导出、成功 4s 轻提示与 100002 跳转登录。",
+    "重构与回归：在测试全绿前提下整理职责与文件规模（组件≤300 行、其他≤500 行、无 any/禁用注释/内联样式/控制台输出、仅参数化 SQL 与显式列）；执行 ./backend/mvnw -q test、./backend/mvnw -q verify、pnpm --dir frontend test、pnpm --dir frontend build，核对既有用例零回归。",
+    "证据与交付：基于真实 backend/target/surefire-reports/TEST-*.xml 等价聚合 .sdlc/evidence/TASK-AUDIT-01-02-junit.xml（不修改 backend/pom.xml、不伪造/改写 testcase，git restore 历史 .sdlc/evidence/TASK-AUTH-01-01-junit.xml）；运行 trace --path docs/testing/rbac/audit-feat-01-test-cases.md --junit 确认全部 37 条 TC 匹配且零 finding；编写 docs/tasks/rbac/rbac-task-audit-01-02-delivery.md（模板六章、逐章自检、真实命令退出码、偏差与遗留、证据哈希与 Critic 记录）并更新 docs/tasks/rbac/task-list.md（AC-AUDIT-01-05/08/12/13/14 开发完成、FEAT-AUDIT-01 18/18、索引/进度/差异/变更记录）。",
+    "门禁与独立 Critic：运行 docpack verify、lint DELIVERY/task-list --junit、trace --repo-root .、stage-check --phase G5 --task TASK-AUDIT-01-02；通过后 review pack --file DELIVERY --author-session 当前会话 --json，派生全新只读 Critic 子会话按 contracts/review/review.json 输出 critic-report/v1（含真实 critic_session/standards_checked/verification_runs/evidence_hash），review submit 记录至 .sdlc/reviews/；阻断项修复后按预算复检并复跑 G5，最后清理 .sdlc/active-task.json。"
+  ],
+  "risks": [
+    {
+      "risk": "导出流 300 秒超时/客户端中断难以在集成测试中稳定复现，或连接未及时释放",
+      "mitigation": "导出按 (operateTime,id) 复合游标每批 200 条短查询，无跨批次长事务；使用注入 Clock 判定 300 秒截止；用 MockitoSpyBean 在批次间模拟时钟推进/连接关闭并断言 Hikari 活跃连接回到基线；流写出 IOException 包装为客户端中断并追加失败审计；另以 MockHttpServletResponse 单测覆盖写入异常路径",
+      "rollback": "回退 AuditExportStreamer/AuditExportService 及相关测试，保留既有查询/写入链路"
+    },
+    {
+      "risk": "导出开始即留痕失败仍输出 CSV、拒绝类失败审计失败改变原 4xx/429 响应、重试次数超限",
+      "mitigation": "开始成功审计使用独立 REQUIRES_NEW 事务首次+3 次重试，仍失败抛 170003 且不写响应头；拒绝类失败审计独立事务重试失败仅记录 ERROR/P1-ALERT 不覆盖原异常；失败路径在获得租约后先写成功审计再开流；以 AuditWriterImpl spy 故障注入断言 4 次尝试、170003 与无 CSV/附件头",
+      "rollback": "回退 AuditExportAuditLogger 与故障注入测试"
+    },
+    {
+      "risk": "并发限制（单用户 1/全局 10）竞态导致超限或租约泄漏",
+      "mitigation": "AuditExportConcurrencyLimiter 使用同步临界区维护用户计数与全局计数，tryAcquire 失败返回空不占资源，Lease.close 幂等并在 finally/try-with-resources 释放；单测与真实并发集成测试（阻塞首批次）验证单用户第二次与第 11 个全局请求返回 429/170004",
+      "rollback": "回退 limiter 与并发测试"
+    },
+    {
+      "risk": "审计导出 CSV 泄露凭据或复制逻辑绕过权限/错误处理",
+      "mitigation": "复用 AuditWriterImpl 的 SensitiveDataSanitizer 写入链路与既有数据；CSV 仅输出审计表既有字段（完整账号按契约保留），不含密码/验证码；导出接口 POST 手工请求头不发送 Idempotency-Key、服务层实时校验 sys:audit:export，前端隐藏按钮但不作为安全边界；集成测试断言无密码/验证码字段与错误响应不含 CSV",
+      "rollback": "回退导出接口与前端导出 UI"
+    },
+    {
+      "risk": "TC-AUDIT-01-022 需验证应用账号 UPDATE/DELETE 被 MySQL 拒绝，但集成测试容器默认账号非 riccon_rbac_app",
+      "mitigation": "在测试夹具中按 DB-RBAC-001 §9.2 创建仅 SELECT/INSERT 审计表的受限 MySQL 测试账号（或使用容器 root 执行 GRANT 后以受限账号 JDBC 连接）执行 UPDATE/DELETE 断言错误码 1142、影响行数 0 且记录不变；同时静态核对 API 文档/OpenAPI 无审计日志 PUT/PATCH/DELETE；不修改生产 DDL/迁移",
+      "rollback": "移除受限测试账号夹具，保留静态契约与日志不变断言"
+    },
+    {
+      "risk": "backend/pom.xml 不在 write_scope，Surefire 聚合固定写入 TASK-AUTH-01-01 证据；计划外文件越界",
+      "mitigation": "不修改 pom.xml/package.json/门禁/模板/契约/TASK §3；实跑测试后以等价脚本从真实 Surefire 报告聚合任务独立 JUnit，git restore 历史 TASK-AUTH-01-01 证据并在 DELIVERY §3 登记聚合偏差；frontend/src/stores/audit.ts 通过拆分辅助文件控制行数，计划外文件仅限 write_scope 并在 DELIVERY §3 登记",
+      "rollback": "删除任务 JUnit 后重跑聚合，历史证据以 git 基线为准"
+    },
+    {
+      "risk": "前端 11.6 真实浏览器键盘/axe 可访问性检查环境缺失，性能压测/渗透未执行",
+      "mitigation": "为导出确认框实现初始焦点取消、Tab 循环、Esc 受加载态约束、关闭焦点返回并用 Vitest 验证；DELIVERY §2 标为部分偏离、§3/§4 如实登记未执行项，不虚构通过结论",
+      "rollback": "不适用（仅验证待办）"
+    }
+  ],
+  "verification": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-02",
+      "expected": "exitCode=0 ok=true tasks=1；TASK-CONTEXT-INCOMPLETE 与 TASK-SLICE-SET-MATCH 为零，coverage.complete=true；生成区 128.3KB 超 64KB 软告警沿用 TASK §7 风险"
+    },
+    {
+      "command": "./backend/mvnw -q test",
+      "expected": "红阶段先写失败测试并实跑得到真实失败退出码 1；实现后全量后端单元/集成/契约/ArchUnit 测试通过，0 failure/error/skipped"
+    },
+    {
+      "command": "./backend/mvnw -q verify",
+      "expected": "完整构建、测试与打包通过，Surefire 真实报告经等价聚合生成 .sdlc/evidence/TASK-AUDIT-01-02-junit.xml（0 failure/error/skipped），历史 TASK-AUTH-01-01 证据保持基线",
+      "evidence": ".sdlc/evidence/TASK-AUDIT-01-02-junit.xml"
+    },
+    {
+      "command": "pnpm --dir frontend test",
+      "expected": "红阶段先写失败测试并实跑得到真实失败退出码 1；实现后全量 Vitest 通过，audit-export 新增用例覆盖导出 API/校验/Store/弹窗/页面交互且既有用例零回归"
+    },
+    {
+      "command": "pnpm --dir frontend build",
+      "expected": "vue-tsc --noEmit 严格类型检查与 Vite 生产构建通过（P11 页面懒加载分包）"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/audit-feat-01-test-cases.md --junit .sdlc/evidence/TASK-AUDIT-01-02-junit.xml",
+      "expected": "exitCode=0，FEAT-AUDIT-01 全部 37 条 TC 自动化标识在真实 JUnit 中存在且通过，findings=0"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-audit-01-02-delivery.md --junit .sdlc/evidence/TASK-AUDIT-01-02-junit.xml",
+      "expected": "exitCode=0 findings=0，DELIVERY 与 JUnit 证据结构校验通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-AUDIT-01-02-junit.xml",
+      "expected": "exitCode=0 findings=0，任务清单一致性与证据校验通过"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "expected": "exitCode=0，文档引用/任务清单/追溯校验零 error"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs stage-check --phase G5 --task TASK-AUDIT-01-02",
+      "expected": "独立 Critic 通过并 review submit 后 exitCode=0 findings=0；计划合法、evidence_hash 绑定、改动均在 write_scope/doc_scope 与计划 files 内、无越界与受保护路径"
+    }
+  ]
+}

@@ -1,0 +1,583 @@
+{
+  "schema_version": "critic-result/v1",
+  "target": "docs/tasks/rbac/rbac-task-audit-01-02-delivery.md",
+  "target_hash": "sha256:4b7e746d04565d32bd572819a886b185004524ec08bf9f2372cdeb5ca6113538",
+  "verdict": "pass",
+  "blocking_count": 0,
+  "finding_count": 4,
+  "findings": [
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "frontend/src/views/audit/AuditExportDialog.vue:29,80-86；docs/tasks/rbac/rbac-task-audit-01-02-delivery.md §4 第72行",
+      "summary": "P11 导出进度态标题仍使用确认态标题「导出操作审计记录？」/「导出登录日志？」，未使用 UIUX 界面文案清单 C-A-11 要求的进度标题「正在导出 CSV」；已在 DELIVERY §4 遗留清单如实登记，不影响功能与进度说明文案，不构成阻断。",
+      "evidence": "docs/design/rbac/rbac-uiux-001-admin-console.md:581（C-A-11）要求进度标题「正在导出 CSV」；AuditExportDialog.vue:29 `title` 固定返回确认标题，:80-86 loading 分支仍渲染该 `title`，全目录检索不到「正在导出 CSV」；AuditExportDialog.spec.ts:109-122 仅断言 role=status 进度说明与禁用按钮；DELIVERY §4:72 已明确登记该遗留及「待后续 UI 文案补齐时同步补充断言」。",
+      "suggestion": "按用户要求本轮不修改；后续迭代在 loading 态将标题切换为「正在导出 CSV」并补充进度标题断言，同时删除 §4 对应遗留项。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "api-db-uiux",
+      "location": "frontend/src/views/audit/AuditLogPage.vue:72-93；frontend/src/stores/audit.ts:419-421,441；docs/tasks/rbac/rbac-task-audit-01-02-delivery.md §4 第73行",
+      "summary": "导出成功轻提示的 4 秒自动消失定时器仅在页面挂载期间的 watch 回调中创建；页面卸载时只清理本地定时器、未清理全局 store 的 `exportNotice`，且 watch 未设 `immediate: true`，4 秒内离开并重入 /audit 时轻提示不会自动消失；已在 DELIVERY §4 如实登记，不影响导出主流程正确性，不构成阻断。",
+      "evidence": "AuditLogPage.vue:72-86 `watch(() => store.exportNotice, ...)` 无 immediate 选项；:88-93 `onBeforeUnmount` 仅 `clearTimeout(exportNoticeTimer)`，未调用 `store.clearExportNotice()`；stores/audit.ts:441 成功时设置 `exportNotice = EXPORT_SUCCESS_NOTICE`，仅 :419-421 的 timer 回调清理；DELIVERY §4:73 已如实描述该现象与后续修复方向。",
+      "suggestion": "按用户要求本轮不修改；后续迭代在 `onBeforeUnmount` 清理 `store.clearExportNotice()` 或将 watch 改为 `{ immediate: true }` 重新计时，并补充卸载重入用例。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "tests-evidence",
+      "location": "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportStreamerTest.java:46-173；backend/src/test/java/com/riccon/rbac/audit/AbstractAuditExportFailureIT.java:147-180；docs/tasks/rbac/rbac-task-audit-01-02-delivery.md §4 第74行",
+      "summary": "300 秒 deadline/查询超时/空批次/短末批/`QueryTimeoutException` 单测与失败集成测试目前仅直接覆盖操作审计导出，登录日志导出只直接覆盖 Writer IOException 路径；实现 `streamLoginLogs` 已具备同等语句超时与 deadline 复核逻辑，DELIVERY §4 已如实登记遗留，不构成阻断。",
+      "evidence": "AuditExportStreamerTest.java:48-156 的 5 条分批/超时/空批次/短末批/QueryTimeoutException 用例均调用 `streamOperationLogs`，唯一调用 `streamLoginLogs` 的 :160-173 为 Writer IOException 用例；AbstractAuditExportFailureIT.java:149-180 的 `exportStreamAbortReleasesConnectionAndAppendsFailureAudit` 仅调用 `exportOperationLogs`（:164）；对比 AuditExportStreamer.java:99-140 与 :55-96，登录日志链路具备对称的 `checkDeadline`、`remainingTimeoutSeconds`、`QueryTimeoutException` 映射与失败审计；DELIVERY §4:74 已登记。",
+      "suggestion": "按用户要求本轮不修改；后续迭代为登录日志导出补充等价 deadline/空批次/短末批/QueryTimeoutException 单测与失败集成断言，并同步删除 §4 遗留项。"
+    },
+    {
+      "severity": "minor",
+      "dimension": "implementation-correctness",
+      "location": "docs/tasks/rbac/rbac-task-audit-01-02-delivery.md §2 第49行",
+      "summary": "DELIVERY §2 前端编码规范自检行声称 `auditQuery.ts` 为 138 行，实测当前文件为 136 行；属交付说明中文件规模数字的轻微事实偏差，不影响 ≤500 行约束结论与功能正确性，不构成阻断。",
+      "evidence": "DELIVERY §2:49 写「`auditQuery.ts` 138」；按读写工具与脚本统计 `frontend/src/views/audit/auditQuery.ts` 实际 136 行（136 个换行且以换行结尾）；同句其他行数（stores/audit.ts 455、api/audit.ts 495、auditExport.ts 206、useAuditOverlayFocus.ts 132、AuditExportDialog.vue 132、AuditLogPage.vue 161）均与实测一致，仍满足非组件源文件 ≤500 行。",
+      "suggestion": "下次更新 DELIVERY 时将 §2 该行 `auditQuery.ts` 行数修正为 136（或移除易漂移的精确行数，仅保留 ≤500 行结论与统计日期）；本轮为非阻断 minor，无需为此新开审查周期。"
+    }
+  ],
+  "attempts": [
+    {
+      "target_hash": "sha256:4b7e746d04565d32bd572819a886b185004524ec08bf9f2372cdeb5ca6113538",
+      "verdict": "pass",
+      "blocking_count": 0,
+      "finding_count": 4
+    }
+  ],
+  "provenance": {
+    "pack_version": "4.1.0",
+    "kit_version": "4.1.0",
+    "template_version": "v4.0",
+    "gate_bundle_sha256": "ffeaf721931e471acb3869634654265aea7083da7556d4419f08cda525d7c109",
+    "node_version": "v24.21.0",
+    "timestamp": "2027-01-02T06:29:44.081Z"
+  },
+  "review_policy": {
+    "source": "file",
+    "sessionIsolation": "enforce",
+    "requireStandardsEvidence": true,
+    "requireVerificationRuns": true,
+    "requireManualReview": false,
+    "junitMetadata": "advisory",
+    "warnings": []
+  },
+  "session": {
+    "author_session": "ses_d2b41c3e5ffedvCqmBE145Qyql",
+    "critic_session": "ses_d2aee133affeB9qXA0p1lwT47Y",
+    "isolated": true
+  },
+  "standards_checked": [
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "对超时、网络抖动、锁冲突等可恢复异常，必须定义重试次数、重试间隔和总耗时上限，重试以保证幂等为前提；业务规则异常和参数错误不得重试；重试间隔必须递增。",
+      "verdict": "compliant",
+      "evidence": "`AuditExportAuditLogger.java:36-38,147-187`：`MAX_ATTEMPTS = 4`、`RETRY_BASE_MILLIS = 10L`（`RETRY_BASE_MILLIS * attempt` 形成 10/20/30ms 递增间隔）、`RETRY_TOTAL_BUDGET_MILLIS = 500L` 按 elapsed 判断预算、中断时 `Thread.currentThread().interrupt()` 恢复中断标志；失败关闭仍抛出 170003；JUnit 中 `AuditApiIT#exportAuditWriteFailureReturns170003NoStream(CapturedOutput)` 通过并断言 4 次尝试与 P1-ALERT；DELIVERY §2 与实现一致。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "事务传播行为使用默认值；使用新建事务、嵌套事务等非默认传播行为时必须注释说明原因。",
+      "verdict": "compliant",
+      "evidence": "`AuditExportAuditLogger.java:56-58` 显式设置 `TransactionDefinition.PROPAGATION_REQUIRES_NEW`，上一行注释说明「导出留痕独立于业务事务，失败关闭或拒绝类响应不得回滚导出行为」；符合 7.7 及边界说明（审计、操作日志等需在主事务回滚时保留的写入允许新建事务）。"
+    },
+    {
+      "standard": "docs/standards/java-backend-coding-standard.md",
+      "clause": "单文件不超过 500 行，单方法不超过 80 行，嵌套层级不超过 4 层；复杂分支使用提前返回。",
+      "verdict": "compliant",
+      "evidence": "实测新增/修改 Java 文件行数最大为 `AbstractAuditExportIT.java` 374 行，`AuditExportStreamer.java` 193、`AuditExportAuditLogger.java` 207、`AuditExportService.java` 130、`AuditOperationLogRepositoryImpl.java` 173、`AuditLoginLogRepositoryImpl.java` 162，均 ≤500 行；公开方法体短小（如 `streamOperationLogs`/`streamLoginLogs` 约 42 行、`execute` 27 行、`findExportBatch` 17 行），分支采用提前返回。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "每个请求必须设置超时，超时时间通过配置管理。",
+      "verdict": "compliant",
+      "evidence": "`frontend/src/api/audit.ts:193-199` 定义 `DEFAULT_AUDIT_EXPORT_TIMEOUT_MS = 310000`，读取 `import.meta.env.VITE_AUDIT_EXPORT_TIMEOUT_MS` 且仅正有限数生效、否则回退 310000；`:338-346` `requestExportFile` 在 `apiClient.request` 上显式传入 `timeout: AUDIT_EXPORT_TIMEOUT_MS`，覆盖 `api/http.ts:5` 默认 15000ms；`auditExportApi.spec.ts:42-48,76-80` 对操作审计与登录日志导出均断言 `timeout: 310000`（且 ≥300000）。v1.1 major 已关闭；`.sdlc/review-packs/TASK-AUDIT-01-02-frontend-test.log` 实测 93 文件/509 用例通过，`frontend-build.log` 实测 `vue-tsc --noEmit` 与 Vite 构建通过。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "交付前必须完成两项验证：使用键盘完整操作一遍全部功能；运行项目指定的可访问性自动检查，结果中没有严重和明显级别的问题。",
+      "verdict": "deviation",
+      "evidence": "DELIVERY §3 偏差3 与 §4 明确登记真实浏览器键盘全量走查与项目指定可访问性自动检查未执行（项目无 Playwright/axe 且依赖配置不在写域），§2 标为「部分偏离」而非通过；仅以 Vitest 覆盖弹窗默认焦点/键盘/错误分支，本轮只读未执行真实浏览器验证。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "鉴权失败时跳转登录并保留当前地址，以便登录后返回；无权限时给出明确提示，不得静默失败。前端对菜单和按钮的权限控制只用于改善体验，不得作为安全边界，权限校验以服务端为准。",
+      "verdict": "compliant",
+      "evidence": "`frontend/src/api/audit.ts:402-404` 对 100002 调用 `clearMemoryToken()`；`AuditLogPage.vue:59-70` 监听导出/查询/完整账号 100002 并 `redirectToLogin` 保留当前 fullPath；`AuditLogPageExport.spec.ts:288-318` 断言令牌清空、路由跳转 `/login?redirect=/audit`；导出按钮 `v-if=\"canExport\"`（`AuditLogPage.vue:103`）仅前端体验控制，服务端 `AuditExportService.java:106-119` 实时校验 `sys:audit:export` 并返回 403/100003，`AbstractAuditExportIT#exportForbiddenWithoutPermissionWritesFailureAudit` 断言 403/100003、无 CSV 附件并写失败审计。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "颜色、间距、圆角、字号、阴影和断点必须使用主题变量或设计令牌，禁止在组件样式中硬编码颜色值和非零的间距、字号数值。",
+      "verdict": "compliant",
+      "evidence": "本轮实际读取 `frontend/src/views/audit/styles/AuditExportDialog.scss:1-115` 与 `AuditLogPage.scss:1-92`：全部颜色/间距/圆角/字号/阴影使用 `var(--ric-*)` 令牌，仅有 `margin: 0`/`padding: 0`/`border: 0`/`inset: 0` 等零值与结构属性；两个组件均使用 `<style scoped lang=\"scss\">`。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "以下内容必须编写单元测试：工具函数，数据转换与格式化函数，自定义 hook 或组合式函数的逻辑，状态管理模块的操作函数，表单校验逻辑。",
+      "verdict": "compliant",
+      "evidence": "`frontend/tests/unit/audit-export` 5 个 spec 共 30 个 `it`（实测计数：auditExportApi.spec.ts 6、auditExportFormat.spec.ts 5、auditExportStore.spec.ts 5、AuditExportDialog.spec.ts 7、AuditLogPageExport.spec.ts 7），覆盖 `auditExport.ts` 校验/摘要/映射/下载、`stores/audit.ts` 导出动作、`api/audit.ts` 请求封装与弹窗组件；`frontend-test.log` 实测 93 文件/509 用例通过。"
+    },
+    {
+      "standard": "docs/standards/frontend-coding-standard.md",
+      "clause": "组件文件不超过 300 行，其他源文件不超过 500 行；单个函数不超过 80 行；条件与循环的嵌套不超过 4 层，复杂分支使用提前返回；每个目录的直接文件数不超过 20 个，超过时拆分子目录。",
+      "verdict": "compliant",
+      "evidence": "实测：`AuditExportDialog.vue` 132 行、`AuditLogPage.vue` 161 行（≤300）；`api/audit.ts` 495、`stores/audit.ts` 455、`auditExport.ts` 206、`auditQuery.ts` 136、`useAuditOverlayFocus.ts` 132（≤500）；`frontend/src/views/audit` 直接文件 16 个 ≤20；新增/修改函数体短小并多用提前返回。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "服务端对每个请求校验权限，默认拒绝；权限判断所需的身份只能来自认证上下文。",
+      "verdict": "compliant",
+      "evidence": "`AuditController.java:119-151` 两个导出入口标注 `@RequiresPermission(RequiresPermission.AUTHENTICATED)` 并从 `AuthContext` 取身份；`AuditExportService.java:106-119` 以 `operator.userId()` 实时查询 `sys:audit:export`，权限查询异常也 `allowed = false` 默认拒绝并写失败审计后抛 403/100003；`AbstractAuditExportIT#exportForbiddenWithoutPermissionWritesFailureAudit` 真实 HTTP 断言 403/100003、无 CSV 附件且两类导出各写一条 FAILURE 审计。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "敏感数据在界面上默认脱敏展示，手机号只显示前三位和后四位，证件号只显示首尾各一位；确需查看完整信息时，必须校验单独的权限并记录访问日志。数据导出必须记录依据与操作日志。",
+      "verdict": "compliant",
+      "evidence": "导出需 `sys:audit:export`；`AuditExportService.java:60-63,91-93` 在流输出前调用 `recordStartSuccess` 写 operationType=EXPORT 审计，拒绝/预检失败/流中止调用 `recordFailure`；`AuditExportAuditLogger.java:89-121` extraInfo 记录导出类型与非空筛选/时间范围；`AbstractAuditExportIT` 断言导出审计 extraInfo 含条件，查询列表仍脱敏（`a***n`/`z***n`），CSV 按契约保留完整账号且不含 password/captcha。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "密钥、令牌、数据库密码等凭据必须存放在项目统一的密钥管理系统或受控的环境变量中，通过引用方式使用。禁止把凭据写入代码、配置文件、脚本、文档和日志。",
+      "verdict": "compliant",
+      "evidence": "核对本次新增/修改代码、测试、DELIVERY、JUnit 与计划：无真实凭据/密钥/令牌；数据库配置继续引用受控环境变量；`AbstractAuditRetentionIT.java:66-73` 受限测试账号密码以随机 UUID 生成并在 finally 撤销/删除用户；前端令牌仅从内存 `getMemoryToken()` 读取、无 console.log/持久化；改动文件检索无 TODO/FIXME/console.log/@ts-ignore。"
+    },
+    {
+      "standard": "docs/standards/secure-development-standard.md",
+      "clause": "与安全相关的登录、权限变更、数据导出、管理操作等审计日志，保留期限不少于 180 天，要求按《MySQL 数据库设计规范》10.4 和《运维与可观测性规范》2.6 执行。",
+      "verdict": "compliant",
+      "evidence": "未新增/修改 DDL 或清理接口，未提供审计日志修改/删除 HTTP 接口；`AbstractAuditRetentionIT#auditLogsHaveNoMutationEndpointsAndDbRejectsUpdateDelete` 解析 OpenAPI 断言 `/v1/audit` 仅 GET/POST，并用受限账号验证 UPDATE/DELETE 返回 1142 且行数/内容不变、超级管理员仍可查询；`AbstractAuditExportIT#logsAtExact180DaysStillQueryableAndExportable` 验证满 180 天两类日志仍可查可导出；G7 归档/清理运维手册在 §4 明确为后续阶段。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "单元测试验证单个类、函数或模块在隔离环境下的行为，在内存中运行，不启动应用容器，不访问数据库、缓存、消息队列和外部接口。",
+      "verdict": "compliant",
+      "evidence": "新增 4 个单元测试类位于 `audit/application/export`：`AuditExportParserTest`(4)、`AuditExportConcurrencyLimiterTest`(2)、`AuditExportCsvFormatterTest`(3)、`AuditExportStreamerTest`(6) 共 15 用例，使用 Mockito mock、`MutableClock` 与 `MockHttpServletResponse`，未启动容器或连接外部依赖；集成断言单独由 Testcontainers 抽象链覆盖。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "报告中的统计数字必须来自执行记录。禁止手工估算或修改执行结果。失败的用例未经重新执行并通过，不得记为通过。",
+      "verdict": "compliant",
+      "evidence": "逐项比对 `.sdlc/evidence/TASK-AUDIT-01-02-junit.xml` 与 `backend/target/surefire-reports/TEST-*.xml`（108 个文件）：108 suites/671 testcases/0 failure/error/skipped 完全一致，无 failure/error 标签；JUnit sha256 与 pack `junit_files` 一致（1de666dd...），代码/计划哈希亦匹配；`AuditApiIT` 38、4 个新增测试类 2/3/4/6 与 DELIVERY 统计一致；`frontend-test.log` 实测 93 文件/509 用例通过、`frontend-build.log` 实测构建通过。"
+    },
+    {
+      "standard": "docs/standards/testing-standard.md",
+      "clause": "集成测试验证模块之间、服务之间以及系统与中间件之间的协作，包括数据流转、事务提交与回滚、消息发送与消费、缓存更新与失效、配置读取和数据库迁移脚本。集成测试使用真实的数据库、缓存、消息队列等中间件实例，第三方外部系统使用替身。涉及事务与一致性、消息、缓存、跨服务调用和数据迁移的改动必须有集成测试。",
+      "verdict": "compliant",
+      "evidence": "`AbstractAuditCrossModuleIT` → `AbstractAuditExportIT` → `AbstractAuditExportFailureIT` → `AbstractAuditRetentionIT` 集成链运行于 Testcontainers MySQL 8.4/Redis 7.4（green-backend-test.log 有真实容器启动记录），覆盖跨模块留痕（AC-05/08）、两类导出成功/完整账号/写入审计、非法时间 170001、缺失请求体 100001、无权限 403/100003、并发 429/170004、开始留痕失败 500/170003、流超时连接归还与失败审计、180 天可查可导、不可篡改；JUnit 中 `AuditApiIT` 38 用例全部通过。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "新增或修改接口与消息时，必须先更新接口文档与契约文件，并与提供方、调用方核对一致并记录后再修改实现。实现与契约不一致时，以契约为准，除非契约按变更记录同步更新。",
+      "verdict": "compliant",
+      "evidence": "上游 `docs/design/rbac/rbac-api-007-audit-revised.openapi.yaml:622,845` 定义操作审计 14 列、登录日志 8 列（均以 operateTime 开头、无 logId）；`AuditExportCsvFormatter.java:12-16` 及 `operationRow`/`loginRow` 顺序完全对齐；`AbstractAuditExportIT#exportCsvColumnsMatchOpenApiContract` 读取 OpenAPI description 逐列校验两类表头并在 JUnit 中通过；DELIVERY §1/§2/§5 与 task-list 已同步，v1.0 CSV 列偏差保持关闭。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "POST、PUT、PATCH、DELETE 接口默认全部要求调用方在请求头 `Idempotency-Key`（in: header, required: true）传递幂等键，同一业务操作重试时保持键不变。仅路径包含契约豁免关键字（login、logout、captcha、refresh-token、callback）或在 OpenAPI 中显式声明 `x-idempotent: false` 的特殊动作可豁免，且必须在文档中写明理由。",
+      "verdict": "compliant",
+      "evidence": "OpenAPI `rbac-api-007-audit-revised.openapi.yaml:578,801` 对 API-RBAC-007-03/04 显式声明 `x-idempotent: false`，API 文档说明同步流式 CSV 不可重放及开始即留痕理由；前端 `frontend/src/api/audit.ts:328-346` 手工请求头不发送 `Idempotency-Key`，`auditExportApi.spec.ts:55,74` 与 `AuditLogPageExport.spec.ts:154` 断言无该请求头；后端导出请求未携带幂等键仍成功且不写幂等快照。"
+    },
+    {
+      "standard": "docs/standards/api-design-standard.md",
+      "clause": "业务失败不得伪装成 HTTP 200。",
+      "verdict": "compliant",
+      "evidence": "`AuditError.java:8-12` 定义 100001(400)、170001(400)、170003(500)、170004(429)；`AbstractAuditExportIT`/`AbstractAuditExportFailureIT` 分别断言 400/170001、400/100001、403/100003、429/170004、500/170003 且 JSON 信封 data=null、无 CSV/附件头；仅成功导出返回 200 `text/csv; charset=UTF-8`。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "所有 SQL 必须使用参数绑定，禁止把外部输入拼接到 SQL 语句中。动态的列名、表名、排序字段不得来自外部输入，必须通过白名单映射。",
+      "verdict": "compliant",
+      "evidence": "`AuditOperationLogRepositoryImpl.java:23-25,54-70,90-121` 与 `AuditLoginLogRepositoryImpl.java:25-26,55-71,91-122`：导出查询使用固定显式列 SELECT 字符串，条件片段由固定字符串拼接 `?` 占位并通过 `statement.setObject` 绑定参数，表名/排序列为固定常量，无外部输入拼接；PreparedStatement 按剩余时间 `setQueryTimeout`；既有 Mapper 未修改且仍为 `#{}` 参数绑定；未新增 DDL/迁移。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "返回多行的查询必须分页，单页大小默认不超过 200 条。偏移量超过 10000 的深分页必须改用游标方式翻页，即以上一页最后一条记录的排序值作为下一页的查询条件。导出类操作同样分批进行，不得一次性读取全表。",
+      "verdict": "compliant",
+      "evidence": "`AuditExportStreamer.java:32-33,64-86,108-130` 使用 `BATCH_SIZE = 200` 与 `(operateTime, id)` 复合游标循环调用 `findExportBatch`；两份 RepositoryImpl 导出查询为 `ORDER BY operate_time DESC, id DESC LIMIT ?` 且游标条件 `(operate_time < ? OR (operate_time = ? AND id < ?))`，无 OFFSET、无 SELECT *；单测断言 200+1 两批与查询超时传参，集成测试用 205 条日志验证分批与流中止。"
+    },
+    {
+      "standard": "docs/standards/mysql-database-design-standard.md",
+      "clause": "提交评审前，必须在接近预期数据量的环境下对核心查询执行执行计划分析，结果须满足：使用了预期索引；访问类型不低于范围扫描，不出现全表扫描；预估扫描行数与实际返回行数处于同一数量级。",
+      "verdict": "deviation",
+      "evidence": "DELIVERY §3 偏差4 与 §4 如实登记 EXPLAIN 抽样与性能压测未执行（留待 G6/上线前按 TP 补齐），未写成通过；交付物无 EXPLAIN 结果或压测记录；本轮只读仅完成 SQL 静态索引/无 OFFSET/显式列核对。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "未执行或未覆盖不得写成通过。",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §5 逐项列出 1-14 项命令、真实退出码与日志路径（红阶段 exit 1 如实列明，G5 标注需独立 Critic 通过并 review submit 后实测），§3 偏差3-4 与 §4 列明性能/真实浏览器/可访问性/渗透未执行及真实 300 秒未实测；本轮实际复跑 trace 特性/lint DELIVERY/lint task-list/docpack verify/trace 全库全部 exit 0，与 §5 第 1、10-13 项相符。"
+    },
+    {
+      "standard": "docs/standards/agent-collaboration-guideline.md",
+      "clause": "每次任务完成后列出全部新增、修改、删除文件（路径与摘要），核对每项改动已落实且相关文档、脚本、配置、版本号、测试、生成物与相互引用保持同步，无遗漏、无漂移。",
+      "verdict": "compliant",
+      "evidence": "DELIVERY §1.1 按新增/修改生产代码、新增/修改测试、证据与文档分组列出文件与摘要；对照 pack `delivery_evidence.changed_files` 46 项（44 code_files + 2 docs）全部落在 TASK `write_scope`/`doc_scope` 与计划 `files`（49 项，未改的 `auditFormat.ts`、两个 Mapper 已在 §3 偏差2 说明）内；`git status` 改动与 pack 一致，未修改受保护门禁/模板/契约/构建配置/TASK §3，历史 `TASK-AUTH-01-01-junit.xml` 保持基线；task-list v3.11 与 DELIVERY 同步。"
+    }
+  ],
+  "verification_runs": [
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --path docs/testing/rbac/audit-feat-01-test-cases.md --junit .sdlc/evidence/TASK-AUDIT-01-02-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0；FEAT-AUDIT-01 全部 37 条 TC 自动化标识在交付 JUnit 中存在且通过。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/rbac-task-audit-01-02-delivery.md --junit .sdlc/evidence/TASK-AUDIT-01-02-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0；DELIVERY 与 JUnit 证据结构校验零 error。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs lint --path docs/tasks/rbac/task-list.md --junit .sdlc/evidence/TASK-AUDIT-01-02-junit.xml",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=1 findings=0 errors=0 warnings=0；任务清单 AC 状态/进度/索引/证据校验零 error。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs docpack verify --task TASK-AUDIT-01-02",
+      "exit_code": 0,
+      "summary": "ok=true tasks=1 exitCode=0；TASK 生成区 128.3KB / 总计 140.9KB，保留 64KB 软告警（coverage.complete=true）。"
+    },
+    {
+      "command": "node docs/00-governance/scripts/sdlc-gate.cjs trace --repo-root .",
+      "exit_code": 0,
+      "summary": "ok=true exitCode=0 checked=97 findings=0 errors=0 warnings=0；全库引用与任务清单追溯校验通过。"
+    }
+  ],
+  "manual_review": null,
+  "evidence": {
+    "schema_version": "delivery-evidence/v1",
+    "mode": "git",
+    "task": "TASK-AUDIT-01-02",
+    "base_commit": "3a6bea8eefcbb75a6080bed23b487767c0312f48",
+    "changed_files": [
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportAbortedException.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportConcurrencyLimiter.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportCsvFormatter.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportParser.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportService.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportStreamer.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportType.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/LoginLogExportCriteria.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/LoginLogExportQuery.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/OperationLogExportCriteria.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/OperationLogExportQuery.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditError.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLogRepository.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLogRepository.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/AuditController.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/LoginLogExportRequest.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/OperationLogExportRequest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditCrossModuleIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditExportFailureIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditExportIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditRetentionIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AuditApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportConcurrencyLimiterTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportCsvFormatterTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportParserTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportStreamerTest.java",
+      "docs/tasks/rbac/rbac-task-audit-01-02-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/audit.ts",
+      "frontend/src/stores/audit.ts",
+      "frontend/src/views/audit/AuditExportDialog.vue",
+      "frontend/src/views/audit/AuditLogPage.vue",
+      "frontend/src/views/audit/auditExport.ts",
+      "frontend/src/views/audit/auditQuery.ts",
+      "frontend/src/views/audit/styles/AuditExportDialog.scss",
+      "frontend/src/views/audit/styles/AuditLogPage.scss",
+      "frontend/src/views/audit/useAuditOverlayFocus.ts",
+      "frontend/tests/unit/audit-export/AuditExportDialog.spec.ts",
+      "frontend/tests/unit/audit-export/AuditLogPageExport.spec.ts",
+      "frontend/tests/unit/audit-export/auditExportApi.spec.ts",
+      "frontend/tests/unit/audit-export/auditExportFormat.spec.ts",
+      "frontend/tests/unit/audit-export/auditExportStore.spec.ts",
+      "frontend/tests/unit/audit-export/testHelpers.ts"
+    ],
+    "code_files": [
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportAbortedException.java",
+        "sha256": "sha256:90f51f0e74405ac612ba4a1897b1c51b16dfbf4aecc370e6f2eb978a3668bc39"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportAuditLogger.java",
+        "sha256": "sha256:d6fbdd34437fc2dfdb68227329493191e802e68b6c1f5eba3b1428cab8f56bf8"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportConcurrencyLimiter.java",
+        "sha256": "sha256:27f18ed6cdd22cd838d4a3ad9a2e934953d83939087c99ef5a87be1d4fdec471"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportCsvFormatter.java",
+        "sha256": "sha256:75fbe00051c32de9c49e05f0161d2e36317ae5fe749b40ebd570b00b656c96f8"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportParser.java",
+        "sha256": "sha256:88249f54e58665f9c68eca236b3464146af9bc89a0986613b8be6d005ba83c00"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportService.java",
+        "sha256": "sha256:b38f58c3221af6a7256a0f28345605f1d10fd42d797ec607aeb4c0a276c95025"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportStreamer.java",
+        "sha256": "sha256:cab885951973042c1851dda19542ab6f88c44eb1683aad684b763fca7fc7c2e3"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportType.java",
+        "sha256": "sha256:4dde49f574d9484ae0e32d4c19a916b69b1c092bb411515d74d4691588366d90"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/LoginLogExportCriteria.java",
+        "sha256": "sha256:dacb8f17edb9283c70859d11dc37f412471a0a5a6285e4658967d4c9cf7a4c5d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/LoginLogExportQuery.java",
+        "sha256": "sha256:3b47be8bd28c7e3a52dffb94c5b1945d8a3fd0ea49c629f304868a4c27257d25"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/OperationLogExportCriteria.java",
+        "sha256": "sha256:a45c20509c5d5b64cbb78fccc0c1cbddd8a140fe84876c6aea4ed43d4bc55358"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/application/export/OperationLogExportQuery.java",
+        "sha256": "sha256:dace4ff5ca5ed869e103d5f4fa6c7526f53a769a27278fe857427292a2e021a7"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditError.java",
+        "sha256": "sha256:5d65948d14d6066769eeb265a9c9c57ba964f8f8c113104630dbd95e1512f120"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLogRepository.java",
+        "sha256": "sha256:72641f48af0dc8b019804981d3266ac77f54db3a5204e29bdca8c262b4fb19fb"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLogRepository.java",
+        "sha256": "sha256:f1e5e8fa7880cf75514eabe9a783cbc562b059036f888c5ffe57fca9674af71d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogRepositoryImpl.java",
+        "sha256": "sha256:4276d8467cb5da8c859dbc4389e7b93e6199d0b8f39648d5af7010ec70a4be5d"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogRepositoryImpl.java",
+        "sha256": "sha256:db258bc588b494cb3be0fe6dbea2af647096b09edd6d08dbf6bab8235382d84b"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/interfaces/AuditController.java",
+        "sha256": "sha256:531411f75519f07321263857e89e183df948d80cb4a75a7e924a4fe1883b9bd0"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/interfaces/LoginLogExportRequest.java",
+        "sha256": "sha256:0a5fd22672b0504acf13dd594ce74fc7d8c940255a24ba52a2d25a29fdf9b033"
+      },
+      {
+        "path": "backend/src/main/java/com/riccon/rbac/audit/interfaces/OperationLogExportRequest.java",
+        "sha256": "sha256:516d10a074df23459b503d685e863c98535936a9053fc7df6115e71010c52e61"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditCrossModuleIT.java",
+        "sha256": "sha256:3a408ac928e322b23abe5c95b26ba7d25acbc3a01c0ad8ebd46533d7bfd5c172"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditExportFailureIT.java",
+        "sha256": "sha256:193f2092e92569f28ffaaec2b63ce84401d43028b4aef455227cfe5c3f73215c"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditExportIT.java",
+        "sha256": "sha256:137a2b5dee4078da897c23874498a48d2446fc663ec1134d4329560093c91a73"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditRetentionIT.java",
+        "sha256": "sha256:e495a08497ba9324ca642c3b78aaf271f9207d2b77053113519a0a6249454adb"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/AuditApiIT.java",
+        "sha256": "sha256:e60245b1dc3637f97b06f4d987df43a992a3002cf8a7237d3cb15c4c6b934af4"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportConcurrencyLimiterTest.java",
+        "sha256": "sha256:3060f48f4de381800b3c52061c0e781cdf8e3c11d1882268c672f87c756fedac"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportCsvFormatterTest.java",
+        "sha256": "sha256:7c89492bc04fd1e76615436322140f4d748bfd56e411c00748439aeb1ea6c9b9"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportParserTest.java",
+        "sha256": "sha256:3e230524ec5cc578978fc7f3027cc1f86a73af1d165384940e531388bf8ccaac"
+      },
+      {
+        "path": "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportStreamerTest.java",
+        "sha256": "sha256:5e7bd93c00956ec49e19987d098316ead6f548056a42532054b16b11079b3310"
+      },
+      {
+        "path": "frontend/src/api/audit.ts",
+        "sha256": "sha256:b9a2802a1f9a108fdb8104d2dedd923cf3f80d537291addc28825d7f0b6b39fd"
+      },
+      {
+        "path": "frontend/src/stores/audit.ts",
+        "sha256": "sha256:41242da9a5b2d06e14c9a42489d4f4ee378a4e2cb931d70a7871528f968ae9c3"
+      },
+      {
+        "path": "frontend/src/views/audit/AuditExportDialog.vue",
+        "sha256": "sha256:37899900b2605f46ab5c1ec8130e7541e27466e6d0090c3fe814f7b52b6a2e80"
+      },
+      {
+        "path": "frontend/src/views/audit/AuditLogPage.vue",
+        "sha256": "sha256:114d39d17ce13e6e69bf965282919c65c894e6aeabcf84a7b9a001ee072fe55f"
+      },
+      {
+        "path": "frontend/src/views/audit/auditExport.ts",
+        "sha256": "sha256:555bc0c941f18da4beecb08e20456d1ba61e1e1f297fdb2d9e39f4cde473aecf"
+      },
+      {
+        "path": "frontend/src/views/audit/auditQuery.ts",
+        "sha256": "sha256:3b0de80618ef683aef685275e63e9b9e05af019725cd5e3aefb0c625ef2b95e6"
+      },
+      {
+        "path": "frontend/src/views/audit/styles/AuditExportDialog.scss",
+        "sha256": "sha256:fa41877433f7964d7a869126bc591b0b5fe59dc3170fe5ac95e802f05ae967ba"
+      },
+      {
+        "path": "frontend/src/views/audit/styles/AuditLogPage.scss",
+        "sha256": "sha256:6d3cf074fbde993c263d04c60e4920cb8f304a90f5b83482303b423fe88c55df"
+      },
+      {
+        "path": "frontend/src/views/audit/useAuditOverlayFocus.ts",
+        "sha256": "sha256:63c5121a2c1e1b5339294d349f2cd92adf98e17c3404933611edd551e8ab4991"
+      },
+      {
+        "path": "frontend/tests/unit/audit-export/AuditExportDialog.spec.ts",
+        "sha256": "sha256:018d141d45b065c475bd3fcc00f73e094ad02b70a06173f12182a3f3ab105781"
+      },
+      {
+        "path": "frontend/tests/unit/audit-export/AuditLogPageExport.spec.ts",
+        "sha256": "sha256:b9a648beecbdd346fceadf191de4ede33a861d2b983f4572f7bd478c96cbe41f"
+      },
+      {
+        "path": "frontend/tests/unit/audit-export/auditExportApi.spec.ts",
+        "sha256": "sha256:6739f426c4fc9a06660f9be47ae9e66e056b5fc1b76076a415bfe87cee89545a"
+      },
+      {
+        "path": "frontend/tests/unit/audit-export/auditExportFormat.spec.ts",
+        "sha256": "sha256:bbcda8fdac4c001d5e301d1426fa298f7c6e90199e11cf320370e20967abe84e"
+      },
+      {
+        "path": "frontend/tests/unit/audit-export/auditExportStore.spec.ts",
+        "sha256": "sha256:bfc19332f4d651a3dcd9d2c4754f3bd2df7aa91b9b77e407b81cb35f09ff4101"
+      },
+      {
+        "path": "frontend/tests/unit/audit-export/testHelpers.ts",
+        "sha256": "sha256:a3d9542abdb1b754f12357bb861f44cadb50456974220cb35a5ee432d2064537"
+      }
+    ],
+    "junit_files": [
+      {
+        "path": ".sdlc/evidence/TASK-AUDIT-01-02-junit.xml",
+        "sha256": "sha256:1de666dd7a54acb1c884b125e5a33cc58b1f9812c1cebb4da2978052bf816d1b"
+      }
+    ],
+    "plan_path": ".sdlc/plans/TASK-AUDIT-01-02.json",
+    "plan_hash": "sha256:eacae58313f55d8ba75570e4fa21e987adb0bc1a4640774f6d39180a78056df8",
+    "plan_files": [
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportAbortedException.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportAuditLogger.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportConcurrencyLimiter.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportCsvFormatter.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportParser.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportService.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportStreamer.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/AuditExportType.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/LoginLogExportCriteria.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/LoginLogExportQuery.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/OperationLogExportCriteria.java",
+      "backend/src/main/java/com/riccon/rbac/audit/application/export/OperationLogExportQuery.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditError.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditLoginLogRepository.java",
+      "backend/src/main/java/com/riccon/rbac/audit/domain/AuditOperationLogRepository.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogMapper.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditLoginLogRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogMapper.java",
+      "backend/src/main/java/com/riccon/rbac/audit/infra/AuditOperationLogRepositoryImpl.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/AuditController.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/LoginLogExportRequest.java",
+      "backend/src/main/java/com/riccon/rbac/audit/interfaces/OperationLogExportRequest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditCrossModuleIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditExportFailureIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditExportIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AbstractAuditRetentionIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/AuditApiIT.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportConcurrencyLimiterTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportCsvFormatterTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportParserTest.java",
+      "backend/src/test/java/com/riccon/rbac/audit/application/export/AuditExportStreamerTest.java",
+      "docs/tasks/rbac/rbac-task-audit-01-02-delivery.md",
+      "docs/tasks/rbac/task-list.md",
+      "frontend/src/api/audit.ts",
+      "frontend/src/stores/audit.ts",
+      "frontend/src/views/audit/AuditExportDialog.vue",
+      "frontend/src/views/audit/AuditLogPage.vue",
+      "frontend/src/views/audit/auditExport.ts",
+      "frontend/src/views/audit/auditFormat.ts",
+      "frontend/src/views/audit/auditQuery.ts",
+      "frontend/src/views/audit/styles/AuditExportDialog.scss",
+      "frontend/src/views/audit/styles/AuditLogPage.scss",
+      "frontend/src/views/audit/useAuditOverlayFocus.ts",
+      "frontend/tests/unit/audit-export/AuditExportDialog.spec.ts",
+      "frontend/tests/unit/audit-export/AuditLogPageExport.spec.ts",
+      "frontend/tests/unit/audit-export/auditExportApi.spec.ts",
+      "frontend/tests/unit/audit-export/auditExportFormat.spec.ts",
+      "frontend/tests/unit/audit-export/auditExportStore.spec.ts",
+      "frontend/tests/unit/audit-export/testHelpers.ts"
+    ]
+  },
+  "evidence_hash": "sha256:db118f94c13e8f17434b4cfd7c45e1936650871caf5349965dc171d511330c49",
+  "coverage": {
+    "dimensions": {
+      "spec-correctness": "独立核对 v1.0 4 项 findings 与 v1.1 1 项 major 全部关闭：CSV 表头/列顺序与 OpenAPI 14/8 列无 logId 且 `exportCsvColumnsMatchOpenApiContract` 在 JUnit 通过；300 秒每批 `setQueryTimeout(remainingSeconds)`+查询后/空批/末批/flush 后/最终 deadline 复核+`QueryTimeoutException` 映射「导出超时」+失败审计与连接归还；9.9 重试为 4 次尝试/10-20-30ms 递增/500ms 预算并恢复中断标志；测试统计 108 suites/671 testcases、新增 4 类 15 单元用例 + `AuditApiIT` 新增 14（13 TC + 1 契约）共 29；前端导出请求显式 `timeout: 310000`（`VITE_AUDIT_EXPORT_TIMEOUT_MS` 可覆盖）且两类导出测试均断言。AC-AUDIT-01-05/08/12/13/14 与 TC trace exit 0。v1.1 3 项 minor 已如实登记 §4，未发现 blocker/major。",
+      "consistency-traceability": "TASK v1.0 上下游引用、OpenAPI/API 文档、DELIVERY v1.2、task-list v3.11、JUnit 与前端日志编号/统计/引用一致；DELIVERY §1/§2/§3/§4/§5/§6 与变更记录均同步记录 310000ms 超时整改与 3 项 minor 遗留；仅 §2 `auditQuery.ts` 行数 138 与实测 136 有 2 行偏差（minor）。",
+      "api-db-uiux": "核对 API-RBAC-007-03/04 路径/方法/AUTHENTICATED+sys:audit:export 实时权限/错误码 100001/100003/170001/170003/170004/幂等豁免/CSV 响应头与列顺序/完整账号/无修改删除接口/单用户 1 与全局 10 并发/300 秒与流中断失败审计均符合契约；SQL 参数化、显式列、keyset 分批无 OFFSET、受限账号 1142 不可改删；前端 P11A/P11B 按钮权限、确认/校验/摘要/进度说明/错误重试关闭/下载/100002 跳转及请求级 310000ms 超时符合；进度态标题与轻提示卸载重入计时 2 项 minor 已如实登记 §4。",
+      "implementation-correctness": "pack `changed_files` 46 项（44 code_files + 2 docs）全部存在、哈希逐项匹配、与 `git status` 一致，且全部落在 TASK `write_scope`/`doc_scope` 与计划 `files` 内；计划未改的 `auditFormat.ts` 与两个 Mapper 已在 §3 偏差2 说明；未修改 TASK §3/门禁/模板/契约/构建配置/历史证据，无 TODO/占位/凭据；v1.2 仅改动 `frontend/src/api/audit.ts` 与 `auditExportApi.spec.ts`，前端测试/构建日志（14:22）晚于改动（14:21），后端代码哈希与 v1.1 一致且 JUnit 保持 108/671；DELIVERY §2 文件行数存在 1 处轻微偏差（minor）。",
+      "tests-evidence": "JUnit XML 与 `backend/target/surefire-reports` 108 suites/671 testcases/0 failure/error/skipped 逐项一致，sha256 与 pack 匹配；`AuditApiIT` 38 用例、4 个新增单元类 2/3/4/6 共 15 用例，13 条 TC 用例方法名与 `exportCsvColumnsMatchOpenApiContract` 均在 JUnit 通过（含 `(CapturedOutput)` 参数化显示名）；前端 `audit-export` 5 文件 30 用例（6/5/5/7/7），`frontend-test.log` 93 文件/509 用例通过；未发现虚构/跳测；登录日志导出超时直接用例不足（minor，已登记 §4）。",
+      "security-readability": "服务端导出权限实时校验并默认拒绝，无权限/预检/并发/流中止/开始留痕失败均写失败审计或失败关闭；CSV 不输出密码/验证码/令牌，按契约保留完整账号且需授权+审计；审计只追加、受限账号验证 1142 不可改删、180 天可查可导；无真实凭据/敏感数据入库；文档结构完整，偏差/遗留/未验证项如实标注，未预填 G5 与 Critic 通过。"
+    },
+    "previous_findings": [
+      "v1.0 major（CSV 列/顺序与 OpenAPI 不一致）：已关闭——`AuditExportCsvFormatter.java:12-16` 与两类行均移除 `logId`，14/8 列与 OpenAPI :622/:845 一致；`AbstractAuditExportIT.java:36-39,330-362` 与 `AuditExportCsvFormatterTest` 同步，`exportCsvColumnsMatchOpenApiContract` 在 JUnit 通过；DELIVERY v1.2 保持一致。",
+      "v1.0 major（300 秒未约束进行中查询且空/末批漏检 deadline）：已关闭——两份 RepositoryImpl `findExportBatch` 通过 `PreparedStatement.setQueryTimeout(remainingSeconds)` 设置语句超时，`AuditExportStreamer.java:64-88,108-132` 查询前/后、逐行、flush 后与正常返回前复核 deadline，`QueryTimeoutException` 映射「导出超时」并经服务层追加 FAILURE 审计；`AuditExportStreamerTest` 6 用例与 `AbstractAuditExportFailureIT#exportStreamAbortReleasesConnectionAndAppendsFailureAudit` 在 JUnit 通过。",
+      "v1.0 minor（9.9 重试与自检措辞不一致）：已关闭——`AuditExportAuditLogger.java:36-38,147-187` 实现 4 次尝试、10/20/30ms 递增间隔、500ms 预算与中断标志恢复；DELIVERY §2/§3 与实现一致且不再称推荐性。",
+      "v1.0 minor（测试统计 5 类/25 用例不实）：已关闭——JUnit 实测 108 suites/671 testcases；新增 4 个单元测试类 15 用例，`AuditApiIT` 既有 24 + 新增 14（13 TC + 1 契约）共 38，总新增 29；DELIVERY §1/§2/§5 与 task-list v3.11 已统一。",
+      "v1.1 major（前端导出请求默认沿用统一客户端 15000ms 超时）：已关闭——`frontend/src/api/audit.ts:193-199,338-346` 导出请求显式 `timeout: AUDIT_EXPORT_TIMEOUT_MS`（默认 310000，支持 `VITE_AUDIT_EXPORT_TIMEOUT_MS` 正有限值覆盖），不沿用 `http.ts:5` 默认 15000ms；`auditExportApi.spec.ts:42-48,76-80` 对操作审计与登录日志导出均断言 timeout 310000（操作审计另断言 ≥300000）；DELIVERY §1/§2/§3/§4/§5/§6/变更记录同步，前端测试与构建日志实测 93/509 通过且晚于代码改动。",
+      "v1.1 3 项 minor（进度态标题、成功提示卸载重入计时、登录日志导出超时直接测试）：已在 DELIVERY §4 第71-74行逐条如实登记；本轮独立核验当前代码（`AuditExportDialog.vue:29,80-86`、`AuditLogPage.vue:72-93`、`AuditExportStreamerTest.java:46-173`、`AbstractAuditExportFailureIT.java:147-180`）仍与该描述一致且不影响主要功能正确性；按用户要求本轮不修改，不构成阻断，已作为 3 条 minor findings 记录。"
+    ],
+    "not_covered": [
+      "按只读审查约束未运行 `./backend/mvnw -q test/verify`、`pnpm --dir frontend test/build` 或任何会生成/改写工作区、证据文件的命令；以真实 Surefire 报告、JUnit XML 与 sha256、前端测试/构建日志及只读门禁/静态代码审查核验。",
+      "未执行真实 300 秒长流、真实浏览器键盘/axe 可访问性、性能压测、Playwright E2E 与独立渗透测试（DELIVERY §3 偏差3-4/§4 已按未验证登记）。",
+      "未执行 `review submit`（按只读要求仅写入本审查报告 JSON，不改动 `.sdlc/reviews/` 等其他文件），未执行 stage-check G5（等待 review submit 写入后由门禁校验）。"
+    ],
+    "machine_gates": {
+      "docpack_verify": "exit 0 ok=true tasks=1；生成区 128.3KB / 总计 140.9KB，保留 64KB 软告警（coverage.complete=true）",
+      "lint_delivery": "exit 0 findings=0",
+      "lint_task_list": "exit 0 findings=0",
+      "trace_feature": "exit 0 checked=1 findings=0",
+      "trace_repo": "exit 0 checked=97 findings=0"
+    },
+    "evidence_integrity": {
+      "target_hash_verified_against_current_file": true,
+      "pack_target_content_matches_current_file": true,
+      "pack_target_hash": "sha256:4b7e746d04565d32bd572819a886b185004524ec08bf9f2372cdeb5ca6113538",
+      "pack_evidence_hash": "sha256:db118f94c13e8f17434b4cfd7c45e1936650871caf5349965dc171d511330c49",
+      "code_file_hashes_verified": 44,
+      "junit_file_hash_verified": true,
+      "plan_hash_verified": true,
+      "changed_files_count": 46,
+      "changed_files_match_git_status": true,
+      "changed_files_all_in_plan_files": true,
+      "junit_matches_surefire": "108 suites/671 testcases/0 failure/error/skipped，与 backend/target/surefire-reports 逐项一致"
+    }
+  },
+  "prev_record_hash": null,
+  "record_hash": "sha256:2a86ba34bbbd25ee73fb9b182e0c0c7449c30db8f153008b540ac09e50cb5f9a"
+}

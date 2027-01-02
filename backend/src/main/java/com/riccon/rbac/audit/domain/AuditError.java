@@ -7,7 +7,9 @@ public enum AuditError {
 
     INVALID_PARAM(100001, 400, "请求参数不合法"),
     TIME_RANGE_INVALID(170001, 400, "时间范围不合法"),
-    PAGINATION_INVALID(170002, 400, "分页参数不合法");
+    PAGINATION_INVALID(170002, 400, "分页参数不合法"),
+    EXPORT_FAILED(170003, 500, "导出失败"),
+    EXPORT_CONCURRENCY_EXCEEDED(170004, 429, "导出并发超限，请稍后重试");
 
     private final int code;
     private final int httpStatus;

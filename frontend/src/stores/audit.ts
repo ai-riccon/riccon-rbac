@@ -1,66 +1,42 @@
 import { defineStore } from 'pinia';
 
 import {
+  exportLoginLogs,
+  exportOperationLogs,
   getLoginLogs,
   getOperationLogs,
   viewFullAuditAccounts,
-  type AuditLoginEventType,
   type AuditLogType,
-  type AuditModuleType,
-  type AuditOperationType,
-  type AuditResultStatus,
   type LoginLogItem,
-  type LoginLogQuery,
   type OperationLogItem,
-  type OperationLogQuery,
   type FullAccountResult,
 } from '@/api/audit';
 import { isBusinessError } from '@/api/http';
 import {
   mapFullAccountError,
   mapQueryError,
-  toIsoWithOffset,
 } from '@/views/audit/auditFormat';
+import {
+  EXPORT_SUCCESS_NOTICE,
+  buildLoginExportPayload,
+  buildOperationExportPayload,
+  downloadExportFile,
+  mapExportError,
+} from '@/views/audit/auditExport';
+import {
+  buildLoginQuery,
+  buildOperationQuery,
+  defaultLoginFilters,
+  defaultOperationFilters,
+  defaultPagingState,
+  normalizePageSize,
+  type AuditTab,
+  type LoginFilters,
+  type OperationFilters,
+  type PagingState,
+} from '@/views/audit/auditQuery';
 
-export type AuditTab = 'operation' | 'login';
-
-export interface OperationFilters {
-  startTime: string;
-  endTime: string;
-  operatorAccount: string;
-  moduleType: 'ALL' | AuditModuleType;
-  operationType: 'ALL' | AuditOperationType;
-  resultStatus: 'ALL' | AuditResultStatus;
-}
-
-export interface LoginFilters {
-  startTime: string;
-  endTime: string;
-  loginAccount: string;
-  sourceIp: string;
-  eventType: 'ALL' | AuditLoginEventType;
-  resultStatus: 'ALL' | AuditResultStatus;
-}
-
-interface TabPagingState {
-  list: never[];
-  total: number;
-  totalCapped: boolean;
-  nextCursor: string | null;
-  pageNum: number;
-  pageSize: number;
-  cursorMode: boolean;
-  cursor: string | null;
-  cursorHistory: string[];
-  loading: boolean;
-  initializing: boolean;
-  ready: boolean;
-  requestSeq: number;
-  errorCode: number | null;
-  errorMessage: string;
-}
-
-type PagingState = Omit<TabPagingState, 'list'>;
+export type { AuditTab, LoginFilters, OperationFilters } from '@/views/audit/auditQuery';
 
 interface OperationState extends PagingState {
   list: OperationLogItem[];
@@ -85,41 +61,17 @@ interface AuditState {
   fullAccountErrorCode: number | null;
   fullAccountInfo: string;
   fullAccountSeq: number;
+  exportOpen: boolean;
+  exportTab: AuditTab;
+  exportLoading: boolean;
+  exportError: string;
+  exportErrorCode: number | null;
+  exportNotice: string;
+  exportSeq: number;
 }
 
 const NETWORK_ERROR_MESSAGE = '网络异常，未能完成请求。请检查网络后重试。';
 const DEFAULT_FULL_ACCOUNT_INFO = '完整账号已显示；本次查看已记录操作审计（操作类型：查看完整信息）。';
-const PAGE_SIZE_OPTIONS = new Set([10, 20, 50, 100, 200]);
-
-function defaultOperationFilters(): OperationFilters {
-  return {
-    startTime: '',
-    endTime: '',
-    operatorAccount: '',
-    moduleType: 'ALL',
-    operationType: 'ALL',
-    resultStatus: 'ALL',
-  };
-}
-
-function defaultLoginFilters(): LoginFilters {
-  return {
-    startTime: '',
-    endTime: '',
-    loginAccount: '',
-    sourceIp: '',
-    eventType: 'ALL',
-    resultStatus: 'ALL',
-  };
-}
-
-function defaultPagingState(): PagingState {
-  return {
-    total: 0, totalCapped: false, nextCursor: null, pageNum: 1, pageSize: 20,
-    cursorMode: false, cursor: null, cursorHistory: [], loading: false, initializing: true,
-    ready: false, requestSeq: 0, errorCode: null, errorMessage: '',
-  };
-}
 
 function defaultOperationState(): OperationState {
   return { ...defaultPagingState(), filters: defaultOperationFilters(), list: [], detail: null };
@@ -140,48 +92,6 @@ function errorMessageOf(error: unknown): string {
   return error instanceof Error && error.message ? error.message : NETWORK_ERROR_MESSAGE;
 }
 
-function normalizePageSize(size: number): number {
-  return PAGE_SIZE_OPTIONS.has(size) ? size : 20;
-}
-
-function buildOperationQuery(state: OperationState): OperationLogQuery {
-  const filters = state.filters;
-  const query: OperationLogQuery = {
-    startTime: toIsoWithOffset(filters.startTime),
-    endTime: toIsoWithOffset(filters.endTime),
-    operatorAccount: filters.operatorAccount.trim() || undefined,
-    moduleType: filters.moduleType === 'ALL' ? undefined : filters.moduleType,
-    operationType: filters.operationType === 'ALL' ? undefined : filters.operationType,
-    resultStatus: filters.resultStatus === 'ALL' ? undefined : filters.resultStatus,
-    pageSize: state.pageSize,
-  };
-  if (state.cursorMode && state.cursor) {
-    query.cursor = state.cursor;
-  } else {
-    query.pageNum = state.pageNum;
-  }
-  return query;
-}
-
-function buildLoginQuery(state: LoginState): LoginLogQuery {
-  const filters = state.filters;
-  const query: LoginLogQuery = {
-    startTime: toIsoWithOffset(filters.startTime),
-    endTime: toIsoWithOffset(filters.endTime),
-    loginAccount: filters.loginAccount.trim() || undefined,
-    sourceIp: filters.sourceIp.trim() || undefined,
-    eventType: filters.eventType === 'ALL' ? undefined : filters.eventType,
-    resultStatus: filters.resultStatus === 'ALL' ? undefined : filters.resultStatus,
-    pageSize: state.pageSize,
-  };
-  if (state.cursorMode && state.cursor) {
-    query.cursor = state.cursor;
-  } else {
-    query.pageNum = state.pageNum;
-  }
-  return query;
-}
-
 export const useAuditStore = defineStore('audit', {
   state: (): AuditState => ({
     activeTab: 'operation',
@@ -194,6 +104,13 @@ export const useAuditStore = defineStore('audit', {
     fullAccountErrorCode: null,
     fullAccountInfo: '',
     fullAccountSeq: 0,
+    exportOpen: false,
+    exportTab: 'operation',
+    exportLoading: false,
+    exportError: '',
+    exportErrorCode: null,
+    exportNotice: '',
+    exportSeq: 0,
   }),
   getters: {
     isOperationForbidden(state): boolean {
@@ -480,6 +397,59 @@ export const useAuditStore = defineStore('audit', {
       this.fullAccountError = '';
       this.fullAccountErrorCode = null;
       this.fullAccountInfo = '';
+    },
+    openExportDialog(tab: AuditTab): void {
+      this.exportSeq += 1;
+      this.exportOpen = true;
+      this.exportTab = tab;
+      this.exportLoading = false;
+      this.exportError = '';
+      this.exportErrorCode = null;
+    },
+    closeExportDialog(): void {
+      if (this.exportLoading) {
+        return;
+      }
+      this.exportSeq += 1;
+      this.exportOpen = false;
+      this.exportLoading = false;
+      this.exportError = '';
+      this.exportErrorCode = null;
+    },
+    clearExportNotice(): void {
+      this.exportNotice = '';
+    },
+    async confirmExport(): Promise<void> {
+      if (this.exportLoading) {
+        return;
+      }
+      const seq = this.exportSeq + 1;
+      this.exportSeq = seq;
+      this.exportLoading = true;
+      this.exportError = '';
+      this.exportErrorCode = null;
+      try {
+        const result = this.exportTab === 'operation'
+          ? await exportOperationLogs(buildOperationExportPayload(this.operation.filters))
+          : await exportLoginLogs(buildLoginExportPayload(this.login.filters));
+        if (seq !== this.exportSeq) {
+          return;
+        }
+        downloadExportFile(result.blob, result.fileName);
+        this.exportLoading = false;
+        this.exportOpen = false;
+        this.exportNotice = EXPORT_SUCCESS_NOTICE;
+      } catch (error) {
+        if (seq !== this.exportSeq) {
+          return;
+        }
+        const code = errorCodeOf(error);
+        this.exportLoading = false;
+        this.exportErrorCode = code;
+        this.exportError = code === -1
+          ? mapExportError(code)
+          : mapExportError(code, errorMessageOf(error));
+      }
     },
   },
 });
